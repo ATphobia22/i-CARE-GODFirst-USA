@@ -60,13 +60,15 @@ jobs:
         run: |
           python scripts/national/build_state_funding.py --root .
           git diff --exit-code -- data/registry/state-funding.json site/data/state-funding
+      - name: Rebuild national faith and community beacon index
+        run: python scripts/national/build_faith_beacon_index.py
       - name: Rebuild deterministic state-funding review queue
         run: python scripts/national/build_state_funding_review_queue.py
       - name: Commit refreshed deterministic review queue
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/state-funding-reopen-2026-12-27/review-queue.json
+          git add evidence/state-funding-reopen-2026-12-27/review-queue.json site/data/care/faith-beacons.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(data): refresh state funding human review queue"
             git fetch origin main

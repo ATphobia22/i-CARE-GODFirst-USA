@@ -133,7 +133,7 @@ body.reduced *{transition:none!important;animation:none!important}
    <button type="button" id="fullscreenmap">⛶ Fullscreen</button>
    <button type="button" id="resetmap">Reset view</button>
   </div>
-  <div id="map"  <div id="map" role="application" aria-label="Interactive map of the United States with state and lighthouse layers. A searchable state list follows the map."></div>
+  <div id="map" role="application" aria-label="Interactive map of the United States with state and lighthouse layers. A searchable state list follows the map."></div>
   <details class="legendbox"><summary>Legend</summary><p class="legend"><span><span class="sw" style="background:#177245"></span>High human-verified share</span><span><span class="sw" style="background:#7fb069"></span>Medium</span><span><span class="sw" style="background:#e0c341"></span>Lower</span><span>🗼 Lighthouse source (badge = source count; tap cluster to zoom)</span><span>Gold outline = selected state</span></p></details>
   <p class="small" id="mapstatus" role="status" aria-live="polite"></p>
   <details><summary><strong>Accessible state list (map alternative)</strong></summary>
@@ -143,7 +143,7 @@ body.reduced *{transition:none!important;animation:none!important}
  </section>
 
  <div class="grid" style="margin-top:14px">
-  <section class="card" id="beacons"><h2>🗼 Verified Beacon Locations</h2><p class="small mut">Love · Grace · Mercy — real, operating community care sources. Verification = source identity/category only.</p><div id="beaconlist" aria-live="polite">Loading…</div></section>
+  <section class="card" id="beacons"><h2>🗼 Verified Beacon Locations</h2><p class="small mut">Love · Grace · Mercy — registered community sources. Church and faith-community markers are grouped at state-centroid level until an official street address is independently verified; they do not imply local service availability.</p><div id="beaconlist" aria-live="polite">Loading…</div></section>
   <section class="card" id="opportunities"><h2>💰 Grants.gov — Live Opportunities</h2><p class="small mut" id="oppmeta">Real-time federal funding opportunities; verify eligibility in the official NOFO.</p><div id="opplist" style="overflow:auto;max-height:520px">Loading…</div>
   <h3>Key Grant Deadlines</h3><div id="deadlines">Loading…</div></section>
  </div>
@@ -450,14 +450,14 @@ function pkg(code){return DATA.packages.find(p=>p.code===code)}
 function stateRec(code){return DATA.states.find(s=>s.usps===code)}
 async function load(){
  try{
-  const [states,pkgs,srcIdx,disc,cat,crit,fed,cov]=await Promise.all([
+  const [states,pkgs,srcIdx,disc,cat,crit,fed,cov,faith]=await Promise.all([
    jget("data/national/states.json"),jget("data/state-packages/index.json"),
    jget("data/national/sources/index.json").catch(()=>null),
    jget("data/discovery.json").catch(()=>({})),jget("data/catalog.json").catch(()=>null),
-   jget("data/criteria.json").catch(()=>null),jget("data/national/sources/federal.json").catch(()=>null),jget("data/coverage-scores.json").catch(()=>null)]);
+   jget("data/criteria.json").catch(()=>null),jget("data/national/sources/federal.json").catch(()=>null),jget("data/coverage-scores.json").catch(()=>null),jget("data/care/faith-beacons.json").catch(()=>null)]);
   DATA.states=states.records||[];DATA.packages=pkgs.packages||[];DATA.sourcesIndex=srcIdx;
   DATA.discovery=disc||{};DATA.catalog=cat;DATA.criteria=crit;
-  DATA.federal=(fed&&(fed.entries||fed.sources||fed.records))||[];DATA.coverage=cov;
+  DATA.federal=(fed&&(fed.entries||fed.sources||fed.records))||[];DATA.coverage=cov;DATA.faithBeacons=(faith&&Array.isArray(faith.items))?faith.items:[];
   buildSelectors();renderStats();renderStateTable();renderOpps();renderER();initMap();
   const hash=(location.hash||"").replace("#","").toUpperCase();
   const home=store.get("icare-settings",{}).home||"";
@@ -546,7 +546,18 @@ function drawLights(){
  lightLayer=L.markerClusterGroup?L.markerClusterGroup({maxClusterRadius:innerWidth<600?56:42,spiderfyOnMaxZoom:true,showCoverageOnHover:false,zoomToBoundsOnClick:true,disableClusteringAtZoom:7,
   iconCreateFunction:c=>L.divIcon({className:"lh-cluster",iconSize:[27,27],html:"<div>"+c.getChildCount()+"</div>"})}):L.layerGroup();
  const cat=$("#catfilter").value,ver=$("#verfilter").value;let n=0;
- if(DATA.current&&DATA.currentSources.length){
+ const faithCategories=new Set(["church","faith_community","nonprofit","community_center","ymca_ywca","youth","senior_center","food_bank","shelter","recovery","veterans","mutual_aid","tribal_native","tribal","other"]);
+ if(cat&&faithCategories.has(cat)){
+  const grouped=new Map();
+  (DATA.faithBeacons||[]).filter(s=>s.category===cat&&(!ver||s.verification_level===ver)&&(!PILLAR||s.pillar===PILLAR)).forEach(s=>{if(DATA.current&&s.state!==DATA.current)return;if(!grouped.has(s.state))grouped.set(s.state,[]);grouped.get(s.state).push(s)});
+  for(const [code,items] of grouped){const rec=stateRec(code);if(!rec)continue;n++;
+   const links=items.slice(0,20).map(s=>'<li><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.domain)+'</a></li>').join("");
+   const label=cat.replaceAll("_"," ");
+   L.marker(dispPt(code,rec.lat,rec.lon),{icon:lhIcon("list",items.length),title:items.length+" "+label+" registered beacons in "+code,keyboard:true})
+    .bindPopup("🗼 <strong>"+esc(code)+" — "+items.length+" "+esc(label)+" source records</strong><br><span class='small'>State-centroid index only. These are not exact church or facility coordinates; identity/category evidence is not service verification.</span><ul>"+links+"</ul>")
+    .addTo(lightLayer);
+  }
+ }else if(DATA.current&&DATA.currentSources.length){
   const rec=stateRec(DATA.current);
   DATA.currentSources.filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR))).forEach((s,i)=>{
    if(!rec)return;const j=jitter(s.id||s.name,i);n++;
@@ -561,7 +572,7 @@ function drawLights(){
     .addTo(lightLayer);}
  }
  if($("#lyrLights").getAttribute("aria-pressed")==="true")lightLayer.addTo(map);
- $("#mapstatus").textContent=n+" lighthouse marker"+(n===1?"":"s")+" shown"+(DATA.current?" for "+pkg(DATA.current).name:" (one per state/DC/PR, badge = source count)")+". Tap a cluster to zoom in.";
+ $("#mapstatus").textContent=n+" lighthouse marker"+(n===1?"":"s")+" shown"+(cat&&faithCategories.has(cat)?" for "+cat.replaceAll("_"," ")+"; markers are state-centroid summaries, not physical site pins":(DATA.current?" for "+pkg(DATA.current).name:" (one per state/DC/PR, badge = source count)"))+". Tap a marker for registered source links.";
 }
 async function selectState(code,updateHash=true){
  DATA.current=code||"";$("#statesel").value=DATA.current;

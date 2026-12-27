@@ -124,7 +124,7 @@ class NationalCommunityExpansionTests(unittest.TestCase):
             package = root / "site" / "data" / "state-packages" / "IN"
             package.mkdir(parents=True)
             (package / "sources.json").write_text(json.dumps({
-                "state_code": "IN",
+                "state_code": "ZZ",
                 "sources": [
                     {"id": "no-state", "name": "No state", "category": "church",
                      "url": "https://church.example.org", "verification_level": "listed"},

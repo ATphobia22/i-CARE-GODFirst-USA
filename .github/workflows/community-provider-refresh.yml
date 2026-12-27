@@ -31,7 +31,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install dataset parser and test dependencies
-        run: python -m pip install --disable-pip-version-check pytest openpyxl
+        run: python -m pip install --disable-pip-version-check pytest openpyxl pypdf
       - name: Test provider normalization and geography contracts
         run: python -m pytest -q tests/test_community_provider_pipeline.py
       - name: Download authoritative source datasets and build national provider snapshot
@@ -53,6 +53,7 @@ jobs:
           assert manifest["counts"]["american_job_centers"] >= 1000
           assert manifest["counts"]["workforce_boards"] >= 400
           assert manifest["counts"]["indiana_caa_sites"] >= 20
+          assert manifest["counts"]["state_caa_associations"] >= 30
           assert manifest["counts"]["states_covered"] >= 50
           assert manifest["shard_count"] >= 50
           assert len(manifest["provider_shards"]) >= 50
