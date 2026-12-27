@@ -538,7 +538,7 @@ def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
 def summarize_state_coverage(providers: list[dict[str, Any]]) -> tuple[dict[str, dict[str, int]], list[str]]:
     states = {code for fips, code in STATE_FIPS_TO_CODE.items() if fips not in {"60", "66", "69", "72", "78"}}
     coverage: dict[str, dict[str, int]] = {}
-    category_keys = {"library": "libraries", "health-center": "health_centers", "housing-authority": "housing_authorities", "community-action": "community_action_sites"}
+    category_keys = {"library": "libraries", "health-center": "health_centers", "housing-authority": "housing_authorities", "community-action": "community_action_sites", "community-action-state-office": "community_action_state_offices"}
     for provider in providers:
         state = str(provider.get("state") or "").upper()
         if state not in states:
