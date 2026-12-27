@@ -126,6 +126,11 @@ def provider_rows(snapshot: dict[str, Any], zip_centroids: dict[str, Any], valid
     return providers, services
 
 
+def execute_many(db, statement: str, rows: list[tuple[Any, ...]]) -> None:
+    with db.cursor() as cursor:
+        cursor.executemany(statement, rows)
+
+
 def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
     root = Path(root or BASE)
     provider_path = root / "site/data/community/providers.json.gz"
@@ -165,7 +170,7 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
         db.execute("""INSERT INTO national_data_imports(import_sha256,status,jurisdiction_count,county_count,zip_count,provider_count,source_manifest)
           VALUES(%s,'RUNNING',%s,%s,%s,%s,%s::jsonb) ON CONFLICT(import_sha256) DO UPDATE SET status='RUNNING',started_at=now()""",
           (import_sha, len(jurisdictions), len(counties), len(zips), len(providers), json.dumps(manifest)))
-        db.executemany("""INSERT INTO national_jurisdictions(code,fips,name,jurisdiction_type,source_url,source_as_of,import_sha256)
+        execute_many(db, """INSERT INTO national_jurisdictions(code,fips,name,jurisdiction_type,source_url,source_as_of,import_sha256)
           VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(code) DO UPDATE SET fips=EXCLUDED.fips,name=EXCLUDED.name,
           jurisdiction_type=EXCLUDED.jurisdiction_type,source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,
           import_sha256=EXCLUDED.import_sha256""", jurisdictions)
