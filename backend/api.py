@@ -137,6 +137,134 @@ def audit_latest(limit:int=Query(100,ge=1,le=250)):
     return {"last_run":dict(runs) if runs else None,"checks":list(checks),
             "notice":"HTTP status and checksums do not prove grant eligibility or deadline accuracy"}
 
+
+COMMUNITY_NETWORK_CATEGORIES = {
+    "basic-needs": ["community-action", "community-action-state-office", "community-action-state-association", "social-service"],
+    "housing-stability": ["housing-provider", "continuum-of-care", "housing-authority"],
+    "education-digital": ["library"],
+    "employment-restoration": ["workforce-provider", "reentry-provider", "american-job-center", "workforce-board"],
+    "health-family": ["health-center", "behavioral-health"],
+}
+NATIONAL_REFERRALS = [
+    {"id": "211", "label": "211 local assistance", "url": "https://www.211.org/"},
+    {"id": "find-your-caa", "label": "Find your Community Action Agency", "url": "https://communityactionpartnership.com/find-a-cap/"},
+    {"id": "find-treatment", "label": "SAMHSA FindTreatment.gov", "url": "https://findtreatment.gov/"},
+]
+
+
+@app.get("/v1/national/jurisdictions")
+def national_jurisdictions():
+    with connect() as db:
+        rows = db.execute("SELECT code,fips,name,jurisdiction_type,source_as_of FROM national_jurisdictions ORDER BY name").fetchall()
+    return {"schema": "icare.national_jurisdictions.v1", "count": len(rows), "items": list(rows)}
+
+
+@app.get("/v1/national/coverage")
+def national_coverage():
+    with connect() as db:
+        counts = db.execute("""SELECT
+            (SELECT count(*) FROM national_jurisdictions) AS jurisdictions,
+            (SELECT count(*) FROM national_counties) AS counties,
+            (SELECT count(*) FROM national_zip_geographies) AS zip_geographies,
+            (SELECT count(*) FROM community_providers WHERE is_published) AS providers,
+            (SELECT count(*) FROM national_sources) AS sources""").fetchone()
+        latest = db.execute("""SELECT import_sha256,status,started_at,completed_at
+            FROM national_data_imports ORDER BY started_at DESC LIMIT 1""").fetchone()
+    return {"schema": "icare.national_coverage.v1", "counts": dict(counts),
+            "latest_import": dict(latest) if latest else None,
+            "eligibility_verified": False, "availability_verified": False}
+
+
+@app.get("/v1/national/providers")
+def national_providers(
+    zip_code: str = Query(..., alias="zip", pattern=r"^[0-9]{5}$"),
+    radius_miles: int = Query(25, ge=1, le=100, alias="radius"),
+    service: str = Query("", max_length=80),
+    network: str = Query("", max_length=40),
+    state: str = Query("", pattern=r"^$|^[A-Za-z]{2}$"),
+    limit: int = Query(50, ge=1, le=100),
+):
+    service = service.strip().lower()
+    network = network.strip().lower()
+    state = state.strip().upper()
+    if network and network not in COMMUNITY_NETWORK_CATEGORIES:
+        raise HTTPException(400, "Unknown service network")
+    categories = COMMUNITY_NETWORK_CATEGORIES.get(network, [])
+    category_filter = categories if categories else None
+    with connect() as db:
+        geography = db.execute("""SELECT zip_code,state_code,county_geoid,county_name,latitude,longitude,
+            precision,source_as_of FROM national_zip_geographies WHERE zip_code=%s""", (zip_code,)).fetchone()
+        if not geography:
+            return {"schema": "icare.community_provider_search.v1", "status": "UNAVAILABLE",
+                    "filters": {"zip": zip_code, "radius": radius_miles, "service": service or None, "network": network or None},
+                    "geography": {"status": "UNAVAILABLE", "state": None, "county": None},
+                    "total": 0, "items": [], "local_referral_links": NATIONAL_REFERRALS,
+                    "provider_availability_verified": False, "eligibility_verified": False}
+        if state and state != geography["state_code"]:
+            raise HTTPException(400, "Selected state does not match the ZIP geography")
+        if service and not db.execute("SELECT 1 FROM community_provider_services WHERE service_code=%s LIMIT 1", (service,)).fetchone():
+            raise HTTPException(400, "Unknown service code")
+        rows = db.execute("""SELECT p.provider_id AS id,p.name,p.category,p.state_code AS state,
+            p.address,p.city,p.zip_code AS zip,p.phone,p.website,p.source_id,p.source_url,p.source_as_of,
+            p.location_precision,p.contact_status,p.availability_status,p.eligibility_status,p.services,
+            CASE WHEN p.location IS NULL THEN NULL ELSE round((ST_Distance(p.location,z.centroid)/1609.344)::numeric,2)::float8 END AS distance_miles,
+            CASE WHEN p.service_states @> jsonb_build_array(z.state_code) THEN 'STATEWIDE_REFERRAL'
+                 WHEN p.service_counties @> jsonb_build_array(z.county_name) THEN 'COUNTY_SERVICE_AREA'
+                 WHEN p.zip_code=z.zip_code THEN 'EXACT_ZIP' ELSE 'RADIUS' END AS match_type,
+            s.intake_status AS verified_intake_status,s.capacity_status AS verified_capacity_status,
+            s.verified_at AS service_verified_at,s.expires_at AS service_status_expires_at,
+            s.evidence_url AS service_status_evidence_url,s.reviewer_id AS service_status_reviewer
+            FROM national_zip_geographies z
+            JOIN community_providers p ON p.is_published AND (
+              p.zip_code=z.zip_code OR
+              (p.location IS NOT NULL AND ST_DWithin(p.location,z.centroid,%s)) OR
+              (z.county_name IS NOT NULL AND p.service_counties @> jsonb_build_array(z.county_name)) OR
+              p.service_states @> jsonb_build_array(z.state_code)
+            )
+            LEFT JOIN LATERAL (
+              SELECT intake_status,capacity_status,verified_at,expires_at,evidence_url,reviewer_id
+              FROM community_provider_service_status x
+              WHERE x.provider_id=p.provider_id AND x.expires_at>now()
+                AND (%s='' OR x.service_code=%s)
+              ORDER BY x.verified_at DESC LIMIT 1
+            ) s ON TRUE
+            WHERE z.zip_code=%s
+              AND (%s='' OR EXISTS (SELECT 1 FROM community_provider_services ps WHERE ps.provider_id=p.provider_id AND ps.service_code=%s))
+              AND (%s::text[] IS NULL OR p.category=ANY(%s::text[]))
+            ORDER BY CASE WHEN p.service_states @> jsonb_build_array(z.state_code) THEN 0
+                          WHEN p.service_counties @> jsonb_build_array(z.county_name) THEN 1
+                          WHEN p.zip_code=z.zip_code THEN 2 ELSE 3 END,
+                     distance_miles NULLS LAST,p.name
+            LIMIT %s""",
+            (radius_miles * 1609.344, service, service, zip_code, service, service,
+             category_filter, category_filter, limit)).fetchall()
+    items = []
+    for row in rows:
+        item = dict(row)
+        item["service_offerings"] = item.pop("services")
+        if item.get("verified_intake_status"):
+            item["availability_status"] = item.pop("verified_intake_status")
+            item["availability_evidence"] = {
+                "capacity_status": item.pop("verified_capacity_status"),
+                "verified_at": item.pop("service_verified_at"),
+                "expires_at": item.pop("service_status_expires_at"),
+                "evidence_url": item.pop("service_status_evidence_url"),
+                "reviewer_id": item.pop("service_status_reviewer"),
+            }
+        else:
+            for key in ("verified_intake_status","verified_capacity_status","service_verified_at",
+                        "service_status_expires_at","service_status_evidence_url","service_status_reviewer"):
+                item.pop(key, None)
+        items.append(item)
+    return {"schema": "icare.community_provider_search.v1", "status": "OBSERVED",
+            "filters": {"zip": zip_code, "radius": radius_miles, "state": geography["state_code"],
+                        "service": service or None, "network": network or None},
+            "geography": {"status": "OBSERVED", "state": geography["state_code"], "county": geography["county_name"],
+                          "precision": geography["precision"], "source_as_of": geography["source_as_of"]},
+            "total": len(items), "items": items, "local_referral_links": NATIONAL_REFERRALS,
+            "provider_availability_verified": False, "eligibility_verified": False}
+
+
 class ProposedClaim(BaseModel):
     field_name: str = Field(min_length=1,max_length=100)
     extracted_value: str | int | float | None

@@ -31,3 +31,22 @@ Public browsing and the current iPhone-facing website do not require a login, a 
 The separate GitHub Actions workflows for grant links and county archives run daily and commit public dated audit snapshots even when the backend is offline. A separately deployed backend makes private PostgreSQL history possible; worker default interval is 21600 seconds. Source status does not automatically modify grant applicant rules, cost-sharing, awards or deadlines.
 
 For optional AI model/repository review see docs/ai-tooling-evaluation.md. Pinned repo SHA and declared license can be verified, but neither checks model quality nor installs weights; inference endpoints need separate hosting/evaluation. Current API tests are in .github/workflows/backend.yml and use temporary PostgreSQL 17, not a durable production instance.
+
+
+## National service-delivery backend
+
+PostgreSQL now installs a versioned national service-delivery schema with PostGIS 3.5 or later. Run the idempotent import after schema setup:
+
+```bash
+python -m backend.bootstrap
+python -m backend.national_import
+```
+
+The importer loads 56 jurisdictions, all 52 available Census county-equivalent mirrors, the published national ZIP/ZCTA centroid crosswalk, and the compressed national provider snapshot. ZIP/ZCTA centroids approximate USPS ZIP geography; they are not exact delivery polygons. Provider records retain source provenance and geocode precision. Availability remains UNKNOWN and eligibility remains NOT_ASSESSED unless a dated human-reviewed status observation exists.
+
+Public endpoints:
+- `GET /v1/national/coverage`
+- `GET /v1/national/jurisdictions`
+- `GET /v1/national/providers?zip=47620&radius=25&service=primary-care`
+
+The legacy nine-county routes remain available. PostGIS point geometry and GiST indexes are active; county and jurisdiction polygon columns remain nullable until authoritative boundary geometries are imported.

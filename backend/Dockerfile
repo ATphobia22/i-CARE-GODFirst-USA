@@ -8,4 +8,4 @@ COPY site/data /app/site/data
 RUN chown -R grant:grant /app
 USER grant
 EXPOSE 8000
-CMD ["sh","-c","python -m backend.bootstrap && exec uvicorn backend.api:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers"]
+CMD ["sh","-c","python -m backend.bootstrap && python -m backend.national_import && exec uvicorn backend.api:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers"]

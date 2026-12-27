@@ -12,6 +12,9 @@ def seeded():
     bootstrap.setup()
     with connect() as db:
         assert bootstrap.seed(db)==(9,101)
+    from backend.national_import import import_national_snapshot
+    imported = import_national_snapshot()
+    assert imported["status"] in {"COMPLETED", "SKIPPED_UNCHANGED"}
 
 @pytest.fixture()
 def client():
