@@ -219,7 +219,7 @@ def read_acf_csbg_contacts(payload: bytes, retrieved_at: str) -> list[dict[str, 
         address_lines = []
         city = None
         zip_code = None
-        for index, line in enumerate(lines):
+        for line in lines:
             match = re.match(r"^(.+?),\s*[^,]*?\s+(\d{5})(?:-\d{4})?$", line)
             if match:
                 city = match.group(1).strip(" ,")
@@ -266,6 +266,369 @@ def read_acf_csbg_contacts(payload: bytes, retrieved_at: str) -> list[dict[str, 
         }
     return [records[code] for code in sorted(records)]
 
+
+def download(url: str, timeout: int = 60) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            status = response.status
+            payload = response.read(MAX_DOWNLOAD + 1)
+            if status == 202 and b"State CSBG Program Contact" in payload and b"CSBG Map State and Territory" in payload:
+                pass
+            elif status != 200:
+                raise RuntimeError(f"Source download failed: {url} HTTP {status}")
+    except Exception as error:
+        raise RuntimeError(f"Source download failed for {url}: {error}") from error
+    if len(payload) > MAX_DOWNLOAD:
+        raise RuntimeError(f"Source exceeds download limit: {url}")
+    if not payload:
+        raise RuntimeError(f"Empty source response: {url}")
+    return payload
+
+def download_optional(url: str, timeout: int = 30, downloader=download) -> bytes:
+    try:
+        return downloader(url, timeout=timeout)
+    except Exception as error:
+        print(f"Optional public directory unavailable; continuing with direct referral links: {url}: {error}", file=sys.stderr, flush=True)
+        return b""
+
+def discover_link(page_url: str, predicate) -> str:
+    parser = Links()
+    parser.feed(download(page_url).decode("utf-8", errors="replace"))
+    from urllib.parse import urljoin
+    for label, href in parser.links:
+        if predicate(label, href):
+            return urljoin(page_url, href)
+    raise RuntimeError(f"No authoritative download link found on {page_url}")
+
+def discover_hrsa_workbook() -> str:
+    # Exact public-domain workbook URL published as the downloadURL in the
+    # official Data.gov HRSA dataset record (HRSA-BPHC-71).
+    return HRSA_WORKBOOK
+
+def normalized_headers(headers: Iterable[Any]) -> dict[str, str]:
+    normalized: dict[str, str] = {}
+    for value in headers:
+        original = str(value or "").strip()
+        key = re.sub(r"[^A-Z0-9]", "", original.upper())
+        if key:
+            normalized[key] = original
+    return normalized
+
+def pick(row: dict[str, Any], field: str) -> str:
+    for alias in ALIASES[field]:
+        key = re.sub(r"[^A-Z0-9]", "", alias.upper())
+        if key in row and row[key] is not None:
+            value = str(row[key]).strip()
+            if value and value not in {"-1", "-3", "-4", "M", "N/A", "NA"}:
+                return value
+    return ""
+
+def coordinate(value: str, minimum: float, maximum: float) -> float | None:
+    try:
+        number = float(value)
+        return number if minimum <= number <= maximum else None
+    except (TypeError, ValueError):
+        return None
+
+def stable_id(source: str, supplied_id: str, name: str, address: str, zip_code: str) -> str:
+    key = supplied_id or "|".join((name.lower(), address.lower(), zip_code))
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:20]
+    return f"{source}:{digest}"
+
+def make_provider(source_id: str, source_url: str, category: str, row_values: dict[str, Any], source_as_of: str) -> dict[str, Any] | None:
+    row = normalized_headers(row_values.keys())
+    name = pick({key: row_values[original] for key, original in row.items()}, "name")
+    if not name:
+        return None
+    get = lambda field: pick({key: row_values[original] for key, original in row.items()}, field)
+    address, city, state_raw = get("address"), get("city"), get("state").upper()
+    state = STATE_CODES.get(state_raw, state_raw)
+    zip_code = re.sub(r"[^0-9]", "", get("zip"))[:5]
+    if len(zip_code) != 5:
+        zip_code = ""
+    lat, lon = coordinate(get("lat"), -90, 90), coordinate(get("lon"), -180, 180)
+    if lat is None or lon is None:
+        lat, lon = None, None
+    status = get("status")
+    if status == "23" or status.lower() in {"temporarily closed", "closed", "inactive"}:
+        return None
+    supplied_id = get("id")
+    if source_id == "imls-pls-fy2024" and get("sequence"):
+        supplied_id = supplied_id + "-" + get("sequence")
+    record_id = stable_id(source_id, supplied_id, name, address, zip_code)
+    website = get("website")
+    if website:
+        website = website.strip()
+        if website.lower().startswith("http://"):
+            website = "https://" + website[7:]
+        elif not website.lower().startswith("https://"):
+            website = "https://" + website
+        if not re.match(r"^https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:/|$)", website):
+            website = ""
+    county = get("county")
+    return {
+        "id": record_id, "name": name[:200], "category": category,
+        "address": address[:200] or None, "city": city[:100] or None,
+        "state": state[:2] or None, "zip": zip_code or None,
+        "county": county[:100] or None, "phone": get("phone")[:40] or None,
+        "website": website[:500] or None, "lat": lat, "lon": lon,
+        "geocode_precision": "SOURCE_COORDINATES" if lat is not None and lon is not None else "ZIP_CENTROID_PENDING",
+        "source_id": source_id, "source_url": source_url,
+        "source_as_of": source_as_of,
+        "services": {
+            "library": ["library-access", "digital-access", "literacy", "public-computers", "community-learning"],
+            "health-center": ["primary-care", "preventive-care", "community-health"],
+            "american-job-center": ["job-search", "career-counseling", "workforce-training-referral", "resume-assistance"],
+            "workforce-board": ["workforce-development", "training-provider-referral", "employer-services"],
+        }[category],
+        "service_counties": [],
+        "service_states": [],
+        "record_status": "INCLUDED_IN_SOURCE_DATASET",
+        "verification_status": "SOURCE_DATASET_MATCH",
+        "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
+        "availability_status": "UNKNOWN",
+        "eligibility_status": "NOT_ASSESSED",
+    }
+
+class IndianaCountyListings(HTMLParser):
+    """Parse one county and each individual intake-site paragraph from INCAA's directory."""
+    def __init__(self) -> None:
+        super().__init__()
+        self.heading_tag: str | None = None
+        self.heading_text: list[str] = []
+        self.county: str | None = None
+        self.in_paragraph = False
+        self.paragraph_text: list[str] = []
+        self.paragraph_links: list[dict[str, str]] = []
+        self.current_anchor: dict[str, str] | None = None
+        self.records: list[dict[str, Any]] = []
+
+    def _flush_paragraph(self) -> None:
+        text = "".join(self.paragraph_text).replace("\xa0", " ").strip()
+        if self.county and text.strip():
+            self.records.append({
+                "county": self.county,
+                "text": text,
+                "links": self.paragraph_links,
+            })
+        self.in_paragraph = False
+        self.paragraph_text = []
+        self.paragraph_links = []
+        self.current_anchor = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in {"h2", "h3", "h4"}:
+            self.heading_tag = tag
+            self.heading_text = []
+        elif self.county and tag == "p":
+            self._flush_paragraph()
+            self.in_paragraph = True
+        elif self.county and self.in_paragraph and tag == "br":
+            self.paragraph_text.append("\n")
+        elif self.county and self.in_paragraph and tag == "a":
+            self.current_anchor = {"href": dict(attrs).get("href") or "", "text": ""}
+            self.paragraph_links.append(self.current_anchor)
+
+    def handle_data(self, data: str) -> None:
+        if self.heading_tag:
+            self.heading_text.append(data)
+        elif self.county and self.in_paragraph:
+            self.paragraph_text.append(data)
+            if self.current_anchor is not None:
+                self.current_anchor["text"] += data
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.heading_tag == tag:
+            heading = " ".join(" ".join(self.heading_text).split()).strip()
+            self._flush_paragraph()
+            self.county = INDIANA_COUNTY_LOOKUP.get(heading.casefold())
+            self.heading_tag = None
+            self.heading_text = []
+        elif tag == "a":
+            self.current_anchor = None
+        elif tag == "p" and self.in_paragraph:
+            self._flush_paragraph()
+
+def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str, Any]]:
+    parser = IndianaCountyListings()
+    parser.feed(html.decode("utf-8", errors="replace"))
+    parser._flush_paragraph()
+    providers: dict[str, dict[str, Any]] = {}
+    phone_pattern = re.compile(r"(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}")
+    zip_pattern = re.compile(r"\bIN[ ,]+(\d{5})(?:-\d{4})?\b", re.IGNORECASE)
+    city_pattern = re.compile(r"^(.+?)[, ]+IN[ ,]+\d{5}(?:-\d{4})?$", re.IGNORECASE)
+    service_keywords = tuple(word.casefold() for word in CAA_KEYWORDS)
+
+    for block in parser.records:
+        county = block["county"]
+        links = block["links"]
+        agency_anchor = next(
+            (
+                item for item in links
+                if any(word in item["text"].casefold() for word in service_keywords)
+                and (
+                    "memberclicks.net" in item["href"].casefold()
+                    or "incap.org" in item["href"].casefold()
+                )
+            ),
+            None,
+        )
+        if agency_anchor is None:
+            agency_anchor = next(
+                (
+                    item for item in links
+                    if any(word in item["text"].casefold() for word in service_keywords)
+                ),
+                None,
+            )
+        if agency_anchor is None:
+            continue
+
+        name = " ".join(agency_anchor["text"].split()).strip()
+        lines = [
+            line.strip(" \t\r")
+            for line in re.split(r"[\r\n]+", block["text"])
+            if line.strip()
+        ]
+        if not name:
+            continue
+
+        zip_code = ""
+        city = ""
+        zip_line_index = -1
+        for index, line in enumerate(lines):
+            match = zip_pattern.search(line)
+            if match:
+                zip_code = match.group(1)
+                city_match = city_pattern.match(line.strip())
+                if city_match:
+                    city = city_match.group(1).strip(" ,")
+                zip_line_index = index
+                break
+
+        phone = ""
+        phone_line_index = len(lines)
+        for index, line in enumerate(lines):
+            match = phone_pattern.search(line)
+            if match and not re.search(r"\bfax\b", line, re.IGNORECASE):
+                phone = match.group(0)
+                phone_line_index = index
+                break
+
+        anchor_line = next(
+            (
+                index for index, line in enumerate(lines)
+                if agency_anchor["text"].strip().casefold() in line.casefold()
+            ),
+            -1,
+        )
+        first_address_line = anchor_line + 1 if anchor_line >= 0 else 0
+        stop_index = min(phone_line_index, len(lines))
+        address_lines = []
+        for line in lines[first_address_line:stop_index]:
+            if re.search(r"^(?:fax|appts?|appointment|m[-–]f|mon[-–]fri|hours?|www\.|https?://|e-?mail)", line, re.IGNORECASE):
+                continue
+            if re.search(r"^[^,]+@[^ ]+\.[^ ]+$", line):
+                continue
+            address_lines.append(line)
+        address = ", ".join(address_lines[:4])[:240]
+
+        website = ""
+        for item in links:
+            href = item["href"].strip()
+            if href.lower().startswith(("http://", "https://")) and not any(
+                domain in href.casefold()
+                for domain in ("memberclicks.net", "incap.org")
+            ):
+                website = href
+        if website.lower().startswith("http://"):
+            website = "https://" + website[7:]
+
+        # County remains the coverage key even for offices with no postal ZIP.
+        # Do not mistake a five-digit street number or unrelated number for ZIP.
+        if not address and not phone:
+            continue
+        service_county = county + " County"
+        identity = name + "|" + county + "|" + address + "|" + zip_code
+        record_key = stable_id(
+            "incaa-indiana-eap-directory",
+            identity,
+            name,
+            address,
+            zip_code,
+        )
+        providers[record_key] = {
+            "id": record_key,
+            "name": name[:200],
+            "category": "community-action",
+            "address": address or None,
+            "city": city or None,
+            "state": "IN",
+            "zip": zip_code or None,
+            "county": service_county,
+            "service_counties": [service_county],
+            "county_fips": None,
+            "phone": phone or None,
+            "website": website or None,
+            "lat": None,
+            "lon": None,
+            "geocode_precision": "ZIP_CENTROID_PENDING",
+            "source_id": "incaa-indiana-eap-directory",
+            "source_url": "https://www.incap.org/energy-assistance/",
+            "source_as_of": retrieved_at + "; source page displays 2024-2025 EAP dates; verify current intake and office hours directly",
+            "services": ["community-action", "energy-assistance-referral", "basic-needs-referral"],
+            "record_status": "INCAA_PUBLISHED_LOCAL_INTAKE_LISTING",
+            "verification_status": "SOURCE_DATASET_MATCH",
+            "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
+            "availability_status": "UNKNOWN",
+            "eligibility_status": "NOT_ASSESSED",
+        }
+    return sorted(providers.values(), key=lambda item: (item["county"], item["name"], item["address"] or ""))
+
+
+def read_nascsp_state_contacts(index_html: bytes, retrieved_at: str) -> list[dict[str, Any]]:
+    parser = Links()
+    parser.feed(index_html.decode("utf-8", errors="replace"))
+    state_by_name = {name.casefold(): code for name, code in STATE_CODES.items()}
+    from urllib.parse import urljoin
+    targets: dict[str, tuple[str, str]] = {}
+    index_url = "https://nascsp.org/about/state-contacts/"
+    for label, href in parser.links:
+        state_name = " ".join(label.split()).strip()
+        code = state_by_name.get(state_name.casefold())
+        if code and "/state-contacts/" in href.lower():
+            targets[code] = (state_name, urljoin(index_url, href))
+    records = []
+    for code, (state_name, state_url) in sorted(targets.items()):
+        records.append({
+            "id": "nascsp-csbg:" + code,
+            "name": state_name + " CSBG State Contact Directory",
+            "category": "community-action-state-office",
+            "address": None,
+            "city": None,
+            "state": code,
+            "zip": None,
+            "county": None,
+            "county_fips": None,
+            "service_counties": [],
+            "service_states": [code],
+            "phone": None,
+            "website": state_url,
+            "lat": None,
+            "lon": None,
+            "geocode_precision": "STATEWIDE_REFERRAL",
+            "source_id": "nascsp-state-csbg-contacts",
+            "source_url": index_url,
+            "source_as_of": retrieved_at + "; this is a state-directory link, not an independently verified office phone or local provider",
+            "services": ["csbg-state-office-referral", "community-action-network-referral"],
+            "record_status": "NASCSP_STATE_CONTACT_DIRECTORY_LISTING",
+            "verification_status": "SOURCE_DATASET_MATCH",
+            "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
+            "availability_status": "UNKNOWN",
+            "eligibility_status": "NOT_ASSESSED",
+        })
+    return records
 
 def read_imls_outlets(payload: bytes, source_url: str, source_as_of: str) -> list[dict[str, Any]]:
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
