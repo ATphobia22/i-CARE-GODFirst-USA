@@ -216,4 +216,97 @@ export async function handleCommunityProvidersRequest(request, env = {}, fetcher
   return new Response(request.method === "HEAD" ? null : JSON.stringify(body), { status: result.status, headers });
 }
 
+
+export async function handleCommunityProviderCorrectionsRequest(request, env = {}) {
+  const headers = {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+  };
+  const origin = request.headers.get("Origin") || "";
+  const allowedOrigins = new Set(["https://tri-state-grant-matrix.pages.dev", "https://atphobia22.github.io"]);
+  if (allowedOrigins.has(origin)) {
+    headers["access-control-allow-origin"] = origin;
+    headers.vary = "Origin";
+  }
+  if (request.method !== "POST") {
+    return new Response(JSON.stringify({ detail: "Correction submissions require POST" }), { status: 405, headers });
+  }
+  if (!allowedOrigins.has(origin)) {
+    return new Response(JSON.stringify({ detail: "Origin is not permitted" }), { status: 403, headers });
+  }
+  if (!env.GRANTS_DB || typeof env.GRANTS_DB.prepare !== "function") {
+    return new Response(JSON.stringify({ detail: "Correction intake is not configured" }), { status: 503, headers });
+  }
+  if (!env.COMMUNITY_CORRECTION_LIMITER || typeof env.COMMUNITY_CORRECTION_LIMITER.limit !== "function") {
+    return new Response(JSON.stringify({ detail: "Correction rate limiter is not configured" }), { status: 503, headers });
+  }
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return new Response(JSON.stringify({ detail: "Content-Type must be application/json" }), { status: 415, headers });
+  }
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > 4096) return new Response(JSON.stringify({ detail: "Correction payload exceeds 4 KB" }), { status: 413, headers });
+  let raw = "";
+  if (request.body) {
+    const reader = request.body.getReader();
+    const decoder = new TextDecoder();
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 4096) {
+        await reader.cancel();
+        return new Response(JSON.stringify({ detail: "Correction payload exceeds 4 KB" }), { status: 413, headers });
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
+  }
+  let body;
+  try { body = JSON.parse(raw); }
+  catch { return new Response(JSON.stringify({ detail: "Request body must be valid JSON" }), { status: 400, headers }); }
+  const providerId = String(body.provider_id || "").trim();
+  const sourceId = String(body.source_id || "").trim();
+  const correctionType = String(body.correction_type || "").trim().toUpperCase();
+  const description = String(body.description || "").trim();
+  const evidenceUrl = String(body.evidence_url || "").trim();
+  const allowedTypes = new Set(["NAME", "ADDRESS", "PHONE", "WEBSITE", "SERVICE", "CLOSED", "DUPLICATE", "OTHER"]);
+  if (!/^[A-Za-z0-9:_-]{1,100}$/.test(providerId) || !/^[A-Za-z0-9:_-]{1,100}$/.test(sourceId)) {
+    return new Response(JSON.stringify({ detail: "Provider and source identifiers are invalid" }), { status: 400, headers });
+  }
+  if (!allowedTypes.has(correctionType)) {
+    return new Response(JSON.stringify({ detail: "Unsupported correction type" }), { status: 400, headers });
+  }
+  if (description.length < 5 || description.length > 1000 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(description)) {
+    return new Response(JSON.stringify({ detail: "Description must be 5-1000 printable characters" }), { status: 400, headers });
+  }
+  let evidence;
+  try {
+    evidence = new URL(evidenceUrl);
+    if (evidence.protocol !== "https:" || evidence.username || evidence.password || evidenceUrl.length > 1000) throw new Error("invalid evidence URL");
+  } catch {
+    return new Response(JSON.stringify({ detail: "Evidence URL must be a valid HTTPS link" }), { status: 400, headers });
+  }
+  const clientKey = request.headers.get("CF-Connecting-IP") || "unknown-client";
+  let rate;
+  try { rate = await env.COMMUNITY_CORRECTION_LIMITER.limit({ key: clientKey }); }
+  catch { return new Response(JSON.stringify({ detail: "Correction rate limiter unavailable" }), { status: 503, headers }); }
+  if (!rate.success) return new Response(JSON.stringify({ detail: "Too many correction submissions; try again later" }), { status: 429, headers });
+  const id = crypto.randomUUID();
+  try {
+    await env.GRANTS_DB.prepare(
+      "INSERT INTO community_provider_corrections (id, provider_id, source_id, correction_type, evidence_url, description) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(id, providerId, sourceId, correctionType, evidence.href, description).run();
+  } catch {
+    return new Response(JSON.stringify({ detail: "Correction could not be saved; try again later" }), { status: 503, headers });
+  }
+  return new Response(JSON.stringify({
+    status: "PENDING_HUMAN_REVIEW",
+    message: "Correction received. The public directory will change only after independent review.",
+    reference: id,
+  }), { status: 202, headers });
+}
+
 export function resetCommunityProviderCacheForTests() { snapshotCache.clear(); hudCocCache.clear(); }
