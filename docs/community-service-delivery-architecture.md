@@ -1,0 +1,144 @@
+# National Service-Delivery Architecture
+
+## Product contract
+
+The resident journey is:
+
+ZIP code → geographic resolution → nearby organizations → service pathways → official contact/referral → verified service status.
+
+The platform is a routing and referral layer. It does not determine eligibility, reserve a shelter bed, promise an appointment, or represent a provider as open unless an authoritative source or direct provider confirmation supports that exact claim.
+
+## Current implementation boundary
+
+The published provider snapshot contains public organizations and locations from IMLS, HRSA, HUD PHA, CareerOneStop, Indiana Community Action, NASCSP directory links, and the ACF CSBG state/territory contact table. The API returns source provenance, geography, public contact channels, service-routing taxonomy, and an explicit availability state.
+
+The service tags on IMLS, HRSA, workforce, and housing records currently include category-based routing suggestions. They are not a facility-specific service menu unless a source field explicitly supports that claim. The API marks these as `CATEGORY_BASED_ROUTING` and `confirmed: false`. State CSBG records are statewide escalation contacts, not local direct-service providers.
+
+## 1. ZIP and jurisdiction resolution
+
+1. Preserve ZIP codes as five-character strings, including leading zeros.
+2. Prefer the quarterly HUD–USPS ZIP-to-county/tract crosswalk for postal geography and retain all overlap ratios and release vintage.
+3. Use Census ZCTA centroids only as an explicitly approximate fallback. A ZCTA is a statistical geography, not a USPS delivery boundary.
+4. Preserve every candidate county when a ZIP crosses county boundaries. Rank by residential address ratio where available; never silently equate the largest land-area overlap with a resident's legal service jurisdiction.
+5. Resolve the state, DC, Puerto Rico, or territory from authoritative crosswalk fields. If no defensible geography is available, return an explicit unresolved state and direct official referral links instead of guessing.
+6. Ask for county/municipality only when a provider's service boundary cannot be resolved from the ZIP. Do not require a street address for ordinary discovery.
+
+Reference methods:
+- HUD–USPS ZIP crosswalk: https://www.huduser.gov/portal/datasets/usps_crosswalk.html
+- HUD crosswalk API: https://www.huduser.gov/portal/dataset/uspszip-api.html
+- Census ZCTA definitions: https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html
+- Census Geocoder: https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html
+
+## 2. Provider and service model
+
+Normalize source feeds into these related concepts rather than treating an organization row as a service:
+
+- **Organization:** stable organization identity and official source provenance.
+- **Service location:** physical intake location, public phone, official URL, hours, accessibility and language metadata.
+- **Service offering:** a named service at a specific location, with its own source, evidence, eligibility owner and referral channel.
+- **Service area:** explicit county, municipality, CoC, state/territory, tribal jurisdiction or source-defined polygon. A provider's mailing address is not its catchment.
+- **Referral channel:** phone, official intake URL, email, coordinated-entry access point, appointment line, or authorized warm-transfer endpoint.
+- **Status observation:** time-stamped evidence about whether a particular service is accepting new referrals, its waitlist/appointment status, and the time the evidence expires.
+- **Source observation:** source URL, dataset/version, retrieved time, publisher update date if known, parser version, record ID, and transformation history.
+
+Use stable provider and service IDs across source refreshes. Preserve raw source fields for audit. Deduplicate organizations separately from physical locations; a single agency may have several offices and each may provide different services.
+
+## 3. Service and referral status contract
+
+The public API must not collapse these separate questions:
+
+| Dimension | Allowed states | Evidence required |
+|---|---|---|
+| Source listing | `SOURCE_LISTED`, `SOURCE_STALE`, `SOURCE_REMOVED` | Source row, version and retrieval date |
+| Contact | `PUBLISHED_NOT_CONFIRMED`, `CONTACT_CONFIRMED`, `NO_CONTACT_PUBLISHED` | Source-published phone/email/URL or direct confirmation record |
+| Service | `CATEGORY_BASED_ROUTING`, `SERVICE_CONFIRMED`, `SERVICE_NOT_OFFERED`, `UNKNOWN` | Explicit service field or provider confirmation for that location |
+| Intake | `OPEN`, `WAITLIST`, `PAUSED`, `CLOSED`, `UNKNOWN` | Current provider feed or dated human confirmation |
+| Appointment/capacity | `AVAILABLE`, `LIMITED`, `FULL`, `UNKNOWN` | Provider-controlled live source or direct confirmation |
+| Eligibility | `NOT_ASSESSED`, `PROVIDER_DECISION_REQUIRED`, `OFFICIAL_RESULT_RECORDED` | Administering agency or provider only; never inferred by i-CARE |
+
+Every positive availability state needs `verified_at`, `valid_until`, `verification_method`, `verification_source`, and reviewer/partner identity. A status expires automatically to `UNKNOWN` when its validity window ends. A working website, active federal award, active facility record, or phone that rings does not prove the service is accepting people.
+
+Current implementation deliberately returns availability `UNKNOWN` and eligibility `NOT_ASSESSED` unless future authorized status observations are integrated. Do not change this default to make the directory appear more complete.
+
+## 4. Search ranking and referral flow
+
+Rank in this order:
+1. Exact source-defined service-area match.
+2. County/municipality or CoC boundary match.
+3. Exact ZIP location match.
+4. Straight-line proximity from an explicitly approximate centroid.
+
+Do not use nearest-office distance as a substitute for service-area eligibility. State CSBG contacts are returned as statewide fallback referrals when a ZIP resolves to that state/territory. They should be visually identified as escalation contacts, not as local service offices.
+
+Each result should provide:
+- Why it matched the ZIP and whether distance is approximate.
+- Which service pathways are confirmed versus category-based suggestions.
+- Official phone, email, or intake link from the source.
+- A short call script or next-step instruction (ask about service area, intake hours, current openings, documents, language/accessibility and eligibility).
+- Current availability state and last verification date, with an explicit warning when unknown.
+- A way to report incorrect contact/service-area data without entering beneficiary details.
+
+Warm transfers and referral completion tracking require explicit user consent. Until a partner integration exists, link or click-to-call the provider; do not claim that an application, referral, or appointment was submitted.
+
+## 5. Priority authoritative service sources
+
+| Need | Primary source / integration | What it can establish | What it cannot establish by itself |
+|---|---|---|---|
+| Community Action / CSBG | ACF state and territory grantee contacts: https://acf.gov/ocs/data/map/csbg-map-state-and-territory-grantee-contact-information | Responsible state/territory CSBG network office and published contact | Which local agency has open client intake today |
+| Local community referrals | 211 National Data Platform: https://apiportal.211.org/ | Taxonomy-based services, organizations, locations and contacts through an authorized data agreement | National completeness; live capacity unless the local contributor reports it |
+| LIHEAP | ACF state/territory contacts: https://acf.gov/ocs/data/map/liheap-map-state-and-territory-contact-listing and tribal contacts: https://acf.gov/ocs/data/map/liheap-map-tribal-contact-listing | Responsible program administrators and official referral routes | Current local funds, season, appointments or crisis intake |
+| Homelessness | HUD CoC GIS: https://www.hudexchange.info/programs/coc/gis-tools and HUD regional contacts: https://www.hudexchange.info/programs/coc/hud-regional-teams | CoC geography, code and network contact | Shelter vacancies or confidential shelter locations; ask local coordinated entry |
+| SNAP | USDA state directory: https://www.fns.usda.gov/snap/state-directory | Official state application, local-office and help-line routes | Individual eligibility or case status; Puerto Rico, American Samoa and CNMI use NAP rather than SNAP |
+| WIC | USDA WIC contacts: https://www.fns.usda.gov/fns-contacts?f%5B0%5D=fns_contact_related_programs%3A32 | State/territory/tribal agency and clinic-locator route | Appointment availability without clinic confirmation |
+| Medicaid/CHIP | CMS help directory: https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip | State/territory enrollment agency and official help route | Provider network participation or new-patient capacity; use the relevant plan's provider directory |
+| Community health | HRSA downloads: https://data.hrsa.gov/data/download?titleFilter=Health%20Center and locator: https://findahealthcenter.hrsa.gov/ | National health-center sites and published site attributes; public data refresh daily | Current appointment slots, new-patient acceptance or all services at every site |
+| Workforce | CareerOneStop AJC download: https://www.careeronestop.org/Developers/Data/comprehensive-and-affiliate-american-job-centers.aspx and APIs: https://www.careeronestop.org/Developers/WebAPI/AmericanJobCentersList/list-ajcs-by-location.aspx | AJC locations, contacts and source-listed center types | Current walk-in capacity or training enrollment; source download is the fallback if new API registrations are paused |
+| Behavioral health | SAMHSA FindTreatment.gov: https://findtreatment.gov/ and API request: https://www.findtreatment.gov/api-request-form | Facility locations, reported treatment/service codes and public contact | Current openings, payment acceptance or intake capacity; verify with facility |
+| Libraries/digital access | IMLS Public Libraries Survey: https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls | Outlet locations and annual service/hours fields | Current computers, Wi-Fi, hours, accessibility or device availability; verify with branch |
+| Housing authorities | HUD PHA contacts: https://www.hud.gov/contactus/public-housing-contacts/ | Public housing authority contact | Whether voucher/public housing waitlists are open |
+| Disaster response | FEMA DRC map: https://gis.fema.gov/arcgis/rest/services/FEMA/DRC/MapServer and DRC locator: https://egateway.fema.gov/ESF6/DRCLocator | DRC location and reported operating status | Individual disaster eligibility or case status |
+| Social Security | SSA field office data: https://www.ssa.gov/data/FO-RS-Address-Open-Close-Time-App-Devs.html | Office location, phone and public status dataset | Benefit eligibility or claim status |
+| Tribal services | BIA directory: https://catalog.data.gov/dataset/tribal-leaders-directory and IHS locator: https://www.ihs.gov/findhealthcare/ | Tribal government/health-system contacts and official facility routes | Tribal membership, program catchment, or eligibility; respect tribal data governance |
+
+Source cadence is not interchangeable. HRSA publishes daily data; FEMA DRC operating layers are updated hourly; FEMA disaster declarations are updated more frequently but are not intake status; CareerOneStop reports semiannual survey updates; SAMHSA combines annual survey data with provider updates; IMLS PLS is annual. 211 data freshness varies by local contributor and contract. ACF CSBG contact-page retrieval date is not a service-status date. Store each publisher's stated cadence separately from i-CARE's polling schedule.
+
+For 211, obtain an authorized production data agreement and document redistribution, caching, attribution, local contributor rights, refresh expectations and deletion rules. The public API portal describes v2 as preview; do not scrape or bulk-republish data outside its terms.
+
+## 6. Grants research is a separate layer
+
+Use GAO's federal grants overview (https://www.gao.gov/federal-grants-state-and-local-governments), SAM.gov Assistance Listings (https://sam.gov/assistance-listings), Grants.gov (https://www.grants.gov/applicants/grant-applications/how-to-apply-for-grants), Simpler.Grants.gov (https://simpler.grants.gov/search), USAspending (https://www.usaspending.gov/keyword_search), HHS TAGGS (https://taggs.hhs.gov/), and the relevant agency grant policies to identify programs, awardees, funding and state pass-through structures.
+
+These sources help explain who funds a service and which organization may administer a program. They do not prove a local provider exists, serves a ZIP, has a current intake, or has available capacity. Trace federal award → state/territory recipient → pass-through entity → eligible local organization → service location → intake channel. Keep program listings, grant opportunities, awards, subawards, provider records and service-status observations as distinct entities.
+
+StudentAid.gov grants and USA.gov benefits are beneficiary-facing official guidance and should route to the official FAFSA/benefit application or agency. Grantsights and federalgrants.com can be discovery leads only; verify each claim at the administering agency. Paid-search/ad tracking URLs are not data sources.
+
+## 7. National and territorial coverage policy
+
+The ACF CSBG contact importer includes the 50 states, DC and the five inhabited U.S. territories represented by its source: American Samoa, Guam, Northern Mariana Islands, Puerto Rico and U.S. Virgin Islands. The importer maps a ZIP to its state/territory code and returns the matching statewide contact as a fallback referral.
+
+Do not claim that every federal dataset covers every territory. Record source coverage per jurisdiction and per service network. If a source omits a territory, return the official territorial administrator or a clearly labelled manual referral rather than a mainland provider. Federally recognized tribal governments and tribally operated services need separate, government-to-government source agreements and service-area rules; a tribal headquarters is not a catchment boundary.
+
+## 8. Privacy, safety and reliability
+
+- No beneficiary identity, health details, income, immigration status, faith, case notes or application documents in the public search API.
+- Keep ZIP searches stateless; avoid retaining raw ZIP search history unless there is a documented purpose, notice and retention schedule.
+- Do not infer health, housing or faith status from a ZIP or from clicked services.
+- Do not expose confidential shelter, domestic-violence or protected-location coordinates.
+- Validate every third-party response and HTTPS destination. Render provider-supplied text as text, not HTML.
+- Cache source snapshots with versioned manifests and stale-data labels. A failed refresh must leave the last known-good snapshot published.
+- Add rate limits and idempotency to any future partner status-write API.
+- Test screen-reader, keyboard, language, low-bandwidth and mobile flows; always provide a phone/human alternative.
+
+## 9. Production acceptance gates
+
+A service pathway is not production-ready until:
+1. It has an authoritative source, documented terms, a stable source ID and a reproducible importer.
+2. ZIP-to-jurisdiction resolution is tested for leading zeros, multi-county ZIPs, DC, PR and territory ZIPs.
+3. Service area is explicit or labelled unknown; provider location is not treated as service area.
+4. The user receives a working official phone or intake URL, or a truthful unavailable status and escalation route.
+5. The service-level offering is distinguished from category-based routing suggestions.
+6. Intake availability is time-stamped, evidence-backed and expires to UNKNOWN.
+7. Referral completion is not claimed unless a partner confirms it.
+8. Eligibility remains with the administering agency/provider.
+9. Privacy, accessibility, nondiscrimination and faith-separation reviews pass.
+10. The refresh, regression, dependency, security and deployment gates are green.
