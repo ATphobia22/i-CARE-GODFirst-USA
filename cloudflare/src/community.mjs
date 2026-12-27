@@ -2,7 +2,7 @@
 // The catalog describes official pathways and reference directories, not local providers.
 // It intentionally stores no beneficiary PII and never decides eligibility.
 import { STATE_FIPS, STATE_NAMES, normalizeState } from "./connectors.mjs";
-import { handleCommunityProvidersRequest, handleCommunityProviderCorrectionsRequest } from "./community-providers.mjs";
+import { handleCommunityProvidersRequest, handleCommunityProviderCorrectionsRequest, handleCommunityProviderStatusReviewRequest } from "./community-providers.mjs";
 
 export const COMMUNITY_VERSION = "1.3.0";
 export const COMMUNITY_NETWORKS = Object.freeze([
@@ -144,6 +144,9 @@ export async function handleCommunityRequest(request, env = {}) {
   }
   if (url.pathname === "/api/community/providers/corrections" || url.pathname === "/v1/community/providers/corrections") {
     return handleCommunityProviderCorrectionsRequest(request, env);
+  }
+  if (url.pathname === "/api/community/providers/status-review" || url.pathname === "/v1/community/providers/status-review") {
+    return handleCommunityProviderStatusReviewRequest(request, env);
   }
   if (!["GET", "HEAD"].includes(request.method)) return json({ detail: "Community reference API is read-only except for provider correction submissions" }, 405, origin);
   if (url.pathname === "/api/community/providers" || url.pathname === "/v1/community/providers") {
