@@ -53,6 +53,10 @@ jobs:
           assert manifest["counts"]["indiana_caa_sites"] >= 20
           assert manifest["counts"]["states_covered"] >= 50
           assert manifest["counts"]["state_csbg_contacts"] >= 50
+          assert manifest["shard_count"] >= 50
+          assert len(manifest["provider_shards"]) >= 50
+          assert Path("site/data/community/zip-centroids.json.gz").is_file()
+          assert all(Path("site/" + path).is_file() for path in manifest["provider_shards"].values())
           assert all(row["availability_status"] == "UNKNOWN" for row in payload["providers"])
           assert all(row["eligibility_status"] == "NOT_ASSESSED" for row in payload["providers"])
           print(json.dumps(manifest["counts"], sort_keys=True))
@@ -61,7 +65,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/community/providers.json.gz site/data/community/providers-manifest.json
+          git add site/data/community/providers.json.gz site/data/community/providers-manifest.json site/data/community/zip-centroids.json.gz site/data/community/providers-by-state/
           if ! git diff --cached --quiet; then
             git commit -m "data(community): refresh national provider snapshot"
             git fetch origin main
