@@ -187,6 +187,73 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertIsNone(provider["lon"])
         self.assertIsNone(provider["zip"])
 
+
+    def test_ncap_locator_normalizes_public_contact_and_never_claims_service_availability(self):
+        raw = [{
+            "id": 86320, "store": "Community Action Program of Evansville &#038; Vanderburgh Co., Inc. (CAPE)",
+            "address": "401 S.E. 6th Street", "address2": "Suite 001", "city": "Evansville",
+            "state": "IN", "zip": "47713-1234", "phone": "(812) 492-3952",
+            "email": "info@capeevansville.org", "url": "http://capeevansville.org/",
+            "permalink": "https://communityactionpartnership.com/stores/cape/",
+            "lat": "37.9682", "lng": "-87.566729",
+        }]
+        rows = MODULE.read_ncap_locator_records(raw, "2026-12-27T12:00:00+00:00")
+        self.assertEqual(len(rows), 1)
+        item = rows[0]
+        self.assertEqual(item["id"], "ncap-caa:86320")
+        self.assertIn("&", item["name"])
+        self.assertEqual(item["address"], "401 S.E. 6th Street, Suite 001")
+        self.assertEqual(item["zip"], "47713")
+        self.assertAlmostEqual(item["lat"], 37.9682)
+        self.assertEqual(item["source_id"], "ncap-find-a-cap")
+        self.assertEqual(item["services"], ["community-action-network-referral"])
+        self.assertEqual(item["availability_status"], "UNKNOWN")
+        self.assertEqual(item["eligibility_status"], "NOT_ASSESSED")
+        self.assertEqual(item["contact_status"], "PUBLISHED_BY_NCAP_NOT_INDEPENDENTLY_CONFIRMED")
+        self.assertEqual(item["service_counties"], [])
+        self.assertEqual(item["service_states"], [])
+
+    def test_ncap_locator_discards_records_without_trusted_state_or_coordinates(self):
+        raw = [
+            {"id": 1, "store": "No Coordinates", "state": "IN", "lat": "", "lng": "-87.5"},
+            {"id": 2, "store": "Unknown State", "state": "XX", "lat": "37.9", "lng": "-87.5"},
+        ]
+        self.assertEqual(MODULE.read_ncap_locator_records(raw, "2026-12-27"), [])
+
+    def test_ncap_locator_fetch_deduplicates_grid_results_and_reports_completeness(self):
+        raw = [
+            {"id": 101, "store": "Agency One", "address": "1 Main St", "city": "Evansville",
+             "state": "IN", "zip": "47701", "lat": "37.97", "lng": "-87.57",
+             "permalink": "https://communityactionpartnership.com/stores/agency-one/"},
+            {"id": 102, "store": "Agency Two", "address": "2 Main St", "city": "Henderson",
+             "state": "KY", "zip": "42420", "lat": "37.84", "lng": "-87.59",
+             "permalink": "https://communityactionpartnership.com/stores/agency-two/"},
+        ]
+        calls = []
+        def fake_http_get(url):
+            calls.append(url)
+            if "wp-json/wp/v2/wpsl_stores" in url:
+                return 200, {"X-WP-Total": "2"}, b"[]"
+            return 200, {}, json.dumps(raw).encode("utf-8")
+        records, metadata = MODULE.fetch_ncap_locator_records("2026-12-27T12:00:00+00:00", fake_http_get)
+        self.assertEqual(len(records), 2)
+        self.assertEqual(metadata["status"], "OBSERVED")
+        self.assertEqual(metadata["source_total"], 2)
+        self.assertEqual(metadata["coverage_ratio"], 1.0)
+        self.assertEqual(metadata["query_points"], len(MODULE.NCAP_LOCATOR_GRID))
+        self.assertGreater(len(calls), 100)
+
+    def test_ncap_locator_partial_coverage_is_explicit_not_misreported_as_complete(self):
+        raw = [{"id": 101, "store": "Agency One", "state": "IN", "lat": "37.97", "lng": "-87.57"}]
+        def fake_http_get(url):
+            if "wp-json/wp/v2/wpsl_stores" in url:
+                return 200, {"X-WP-Total": "2"}, b"[]"
+            return 200, {}, json.dumps(raw).encode("utf-8")
+        records, metadata = MODULE.fetch_ncap_locator_records("2026-12-27T12:00:00+00:00", fake_http_get)
+        self.assertEqual(len(records), 1)
+        self.assertEqual(metadata["status"], "PARTIAL")
+        self.assertEqual(metadata["coverage_ratio"], 0.5)
+
     def test_provider_snapshot_policy_never_claims_live_availability(self):
         self.assertIn("UNKNOWN", MODULE.make_provider("x", "https://example.gov/", "library",
             {"LIBNAME": "Test", "ZIP": "47620"}, "FY2024")["availability_status"])

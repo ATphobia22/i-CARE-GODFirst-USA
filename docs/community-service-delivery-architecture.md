@@ -127,6 +127,12 @@ SAMHSA publishes national treatment-facility directories as XLSX/PDF, based on a
 
 References: https://www.samhsa.gov/data/report/2025-national-directory-mental-health-treatment-facilit ; https://www.samhsa.gov/data/report/2025-national-directory-drug-and-alcohol-use-treatment ; https://www.findtreatment.gov/faqs ; https://findtreatment.gov/assets/FindTreatment-Developer-Guide.pdf .
 
+### Nationwide Community Action Agency ingestion
+
+The weekly provider refresh queries the National Community Action Partnership's public [Find a CAP locator](https://communityactionpartnership.com/find-a-cap/) through its public WordPress REST roster and read-only store-search endpoint. The roster's published total is checked against deduplicated locator record IDs. A deterministic overlapping geographic grid spans the lower 48 states, Alaska, Hawaii, Puerto Rico, the U.S. Virgin Islands, Guam, the Northern Mariana Islands and American Samoa. The source currently exposes a bounded nearby-results endpoint, not a bulk export; the pipeline therefore records its observed coverage ratio and publishes `OBSERVED` only at 95% or better, otherwise `PARTIAL`. It refuses to publish when less than half of the source roster is discoverable.
+
+NCAP directory coordinates are retained as source coordinates. A locator entry is evidence that NCAP lists an organization or office; it does not establish that the office serves the searched ZIP, that a particular program is offered, or that intake is open. The platform publishes the official source record link and any listed public contact fields, while leaving availability `UNKNOWN` and eligibility `NOT_ASSESSED`. State CSBG contacts and statewide Community Action associations remain the fallback routing path when a nearby local record is absent.
+
 ### Versioned service-search contract
 
 The public Cloudflare Worker and the FastAPI/PostGIS backend share the `icare.community_providers.v1` response contract. The machine-readable schema is `schemas/community-providers.v1.schema.json`. Both APIs return the resolved Census ZCTA geography, source freshness, dataset counts, ranked provider matches, official referral links, explicit service-offering evidence, and the same `UNKNOWN` availability / `NOT_ASSESSED` eligibility defaults. The `services` array remains the canonical code list; `service_delivery.offerings` supplies evidence-labelled presentation records. A provider's category does not constitute confirmation of an individual service.

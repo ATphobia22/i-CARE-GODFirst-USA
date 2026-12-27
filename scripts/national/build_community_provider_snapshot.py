@@ -9,6 +9,9 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import html
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import io
 import json
@@ -29,6 +32,22 @@ HUD_PHA_CSV = "https://hudgis-hud.opendata.arcgis.com/api/download/v1/items/3d6e
 CENSUS_GAZETTEER_PAGE = "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html"
 CENSUS_ZCTA_COUNTY_CROSSWALK = "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt"
 HRSA_LANDING = "https://data.hrsa.gov/data/download"
+NCAP_LOCATOR_PAGE = "https://communityactionpartnership.com/find-a-cap/"
+NCAP_LOCATOR_REST = "https://communityactionpartnership.com/wp-json/wp/v2/wpsl_stores?per_page=1&page=1&_fields=id"
+NCAP_LOCATOR_AJAX = "https://communityactionpartnership.com/wp-admin/admin-ajax.php"
+NCAP_LOCATOR_MAX_RESULTS = 100
+NCAP_LOCATOR_RADIUS_MILES = 500
+NCAP_LOCATOR_GRID = (
+    [(float(lat), float(lon)) for lat in range(26, 51, 3) for lon in range(-124, -67, 4)]
+    + [(64.0, -152.0), (59.0, -135.0), (62.0, -164.0),
+       (20.8, -156.3), (21.3, -157.8), (18.2, -66.5),
+       (18.3, -64.9), (13.4, 144.8), (15.2, 145.7), (-14.3, -170.7)]
+)
+NCAP_VALID_JURISDICTIONS = frozenset({
+    "AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA",
+    "ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR",
+    "PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","PR","AS","GU","MP","VI",
+})
 MAX_DOWNLOAD = 180 * 1024 * 1024
 STATE_FIPS_TO_CODE = {
     "01":"AL","02":"AK","04":"AZ","05":"AR","06":"CA","08":"CO","09":"CT","10":"DE","11":"DC",
@@ -291,6 +310,191 @@ def download_optional(url: str, timeout: int = 30, downloader=download) -> bytes
     except Exception as error:
         print(f"Optional public directory unavailable; continuing with direct referral links: {url}: {error}", file=sys.stderr, flush=True)
         return b""
+
+def _ncap_http_get(url: str) -> tuple[int, dict[str, str], bytes]:
+    request = urllib.request.Request(url, headers={
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json",
+    })
+    try:
+        with urllib.request.urlopen(request, timeout=45) as response:
+            return response.status, {key.lower(): value for key, value in response.headers.items()}, response.read(8 * 1024 * 1024)
+    except urllib.error.HTTPError as error:
+        return error.code, {key.lower(): value for key, value in error.headers.items()}, error.read(1024 * 1024)
+
+
+def _ncap_request(url: str, http_get) -> tuple[int, dict[str, str], bytes]:
+    transient = {408, 425, 429, 500, 502, 503, 504}
+    last_error: Exception | None = None
+    for attempt in range(4):
+        try:
+            status, headers, payload = http_get(url)
+            normalized_headers = {str(key).lower(): str(value) for key, value in headers.items()}
+            if status == 200:
+                return status, normalized_headers, payload
+            if status not in transient:
+                raise RuntimeError(f"NCAP public locator returned HTTP {status}: {url}")
+            last_error = RuntimeError(f"NCAP public locator returned transient HTTP {status}: {url}")
+        except Exception as error:
+            last_error = error
+        if attempt < 3:
+            time.sleep(0.35 * (2 ** attempt))
+    raise RuntimeError(f"NCAP public locator request failed after retries: {url}: {last_error}") from last_error
+
+
+def read_ncap_locator_records(rows: list[dict[str, Any]], retrieved_at: str) -> list[dict[str, Any]]:
+    """Normalize NCAP's published Find-a-CAP locator rows without claiming intake or eligibility."""
+    from urllib.parse import urlparse
+
+    records: dict[str, dict[str, Any]] = {}
+    for raw in rows:
+        if not isinstance(raw, dict):
+            continue
+        supplied_id = str(raw.get("id") or "").strip()
+        if not re.fullmatch(r"[0-9]{1,12}", supplied_id):
+            continue
+        name = " ".join(html.unescape(str(raw.get("store") or "")).split()).strip()
+        state = str(raw.get("state") or "").strip().upper()
+        lat = coordinate(str(raw.get("lat") or ""), -90, 90)
+        lon = coordinate(str(raw.get("lng") or ""), -180, 180)
+        if not name or state not in NCAP_VALID_JURISDICTIONS or lat is None or lon is None:
+            continue
+        zip_match = re.match(r"^([0-9]{5})", re.sub(r"[^0-9-]", "", str(raw.get("zip") or "")))
+        zip_code = zip_match.group(1) if zip_match else None
+        address_parts = [
+            " ".join(str(raw.get(key) or "").split()).strip()
+            for key in ("address", "address2")
+            if " ".join(str(raw.get(key) or "").split()).strip()
+        ]
+        address = ", ".join(address_parts)[:300] or None
+        website = str(raw.get("url") or "").strip()
+        parsed_website = urlparse(website)
+        if parsed_website.scheme not in {"http", "https"} or not parsed_website.netloc:
+            website = None
+        permalink = str(raw.get("permalink") or "").strip()
+        parsed_permalink = urlparse(permalink)
+        source_url = permalink if (
+            parsed_permalink.scheme == "https"
+            and parsed_permalink.netloc.lower() == "communityactionpartnership.com"
+        ) else NCAP_LOCATOR_PAGE
+        email = str(raw.get("email") or "").strip()
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[A-Za-z]{2,}", email):
+            email = None
+        phone = " ".join(str(raw.get("phone") or "").split()).strip() or None
+        identifier = "ncap-caa:" + supplied_id
+        records[identifier] = {
+            "id": identifier,
+            "name": name[:200],
+            "category": "community-action",
+            "address": address,
+            "city": " ".join(str(raw.get("city") or "").split()).strip()[:100] or None,
+            "state": state,
+            "zip": zip_code,
+            "county": None,
+            "county_fips": None,
+            "service_counties": [],
+            "service_states": [],
+            "phone": phone[:40] if phone else None,
+            "email": email,
+            "website": website[:500] if website else None,
+            "lat": lat,
+            "lon": lon,
+            "geocode_precision": "NCAP_LOCATOR_COORDINATES",
+            "source_id": "ncap-find-a-cap",
+            "source_url": source_url,
+            "source_as_of": retrieved_at + "; NCAP directory retrieval time, not a service-status date",
+            "services": ["community-action-network-referral"],
+            "record_status": "NCAP_PUBLIC_LOCATOR_RECORD",
+            "verification_status": "SOURCE_DATASET_MATCH",
+            "contact_status": "PUBLISHED_BY_NCAP_NOT_INDEPENDENTLY_CONFIRMED",
+            "availability_status": "UNKNOWN",
+            "eligibility_status": "NOT_ASSESSED",
+            "referral_instructions": (
+                "Contact this listed Community Action organization to confirm that it serves your ZIP or county, "
+                "which programs are offered, current intake hours, required documents, eligibility and available capacity. "
+                "The directory listing is not a guarantee of service."
+            ),
+        }
+    return sorted(records.values(), key=lambda item: (item["state"], item["name"].casefold(), item["zip"] or "", item["id"]))
+
+
+def fetch_ncap_locator_records(
+    retrieved_at: str | None = None,
+    http_get=_ncap_http_get,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Fetch the NCAP public roster via bounded geographic searches and fail closed on malformed responses.
+
+    NCAP's REST API exposes the published roster count but not its private locator metadata.
+    The public store-search endpoint returns up to 100 nearby records, so a deterministic
+    overlapping U.S./territory grid is used. Results are deduplicated by NCAP record ID.
+    """
+    from urllib.parse import urlencode
+
+    stamp = retrieved_at or datetime.now(timezone.utc).isoformat()
+    _, rest_headers, rest_body = _ncap_request(NCAP_LOCATOR_REST, http_get)
+    try:
+        published_total = int(rest_headers.get("x-wp-total", "0"))
+        rest_document = json.loads(rest_body.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise RuntimeError("NCAP REST roster count response was invalid") from error
+    if published_total < 100 or not isinstance(rest_document, list):
+        raise RuntimeError(f"NCAP REST roster count is implausible: {published_total}")
+    raw_records: dict[str, dict[str, Any]] = {}
+
+    def query_point(point: tuple[float, float]) -> list[dict[str, Any]]:
+        latitude, longitude = point
+        query = urlencode({
+            "action": "store_search",
+            "lat": f"{latitude:.4f}",
+            "lng": f"{longitude:.4f}",
+            "search_radius": str(NCAP_LOCATOR_RADIUS_MILES),
+            "max_results": str(NCAP_LOCATOR_MAX_RESULTS),
+        })
+        _, _, payload = _ncap_request(NCAP_LOCATOR_AJAX + "?" + query, http_get)
+        text = payload.decode("utf-8", errors="replace").strip()
+        if text in {"", "0", '"0"'}:
+            return []
+        try:
+            rows = json.loads(text)
+        except json.JSONDecodeError as error:
+            raise RuntimeError(f"NCAP locator returned malformed JSON for grid point {point}") from error
+        if rows == 0 or rows == "0":
+            return []
+        if not isinstance(rows, list):
+            raise RuntimeError(f"NCAP locator returned an unexpected response for grid point {point}")
+        return [row for row in rows if isinstance(row, dict)]
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = [executor.submit(query_point, point) for point in NCAP_LOCATOR_GRID]
+        for future in as_completed(futures):
+            for row in future.result():
+                identifier = str(row.get("id") or "").strip()
+                if identifier:
+                    raw_records[identifier] = row
+
+    normalized = read_ncap_locator_records(list(raw_records.values()), stamp)
+    ratio = len(normalized) / published_total if published_total else 0.0
+    if ratio < 0.50:
+        raise RuntimeError(
+            f"NCAP locator coverage is too low to publish safely: {len(normalized)} of {published_total} records ({ratio:.1%})"
+        )
+    metadata = {
+        "status": "OBSERVED" if ratio >= 0.95 else "PARTIAL",
+        "source_url": NCAP_LOCATOR_PAGE,
+        "as_of": stamp,
+        "source_total": published_total,
+        "records": len(normalized),
+        "coverage_ratio": round(ratio, 4),
+        "query_points": len(NCAP_LOCATOR_GRID),
+        "radius_miles": NCAP_LOCATOR_RADIUS_MILES,
+        "max_results_per_query": NCAP_LOCATOR_MAX_RESULTS,
+        "warning": (
+            "NCAP publishes these organization and office records. This does not independently confirm "
+            "contact details, service-area boundaries, program availability, capacity, intake hours or eligibility."
+        ),
+    }
+    return normalized, metadata
+
 
 def discover_link(page_url: str, predicate) -> str:
     parser = Links()
@@ -1094,7 +1298,7 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
     }
 
 
-def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, ajc_bytes: bytes, wdb_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, nascsp_index_html: bytes, acf_csbg_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, ajc_url: str, wdb_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, nascsp_index_url: str, acf_csbg_url: str, generated_at: str | None = None, ncap_associations_pdf: bytes | None = None, ncap_associations_url: str = "https://communityactionpartnership.com/wp-content/uploads/2026/11/State-Associations-Listing_112426.pdf") -> dict[str, Any]:
+def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, ajc_bytes: bytes, wdb_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, nascsp_index_html: bytes, acf_csbg_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, ajc_url: str, wdb_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, nascsp_index_url: str, acf_csbg_url: str, generated_at: str | None = None, ncap_associations_pdf: bytes | None = None, ncap_associations_url: str = "https://communityactionpartnership.com/wp-content/uploads/2026/11/State-Associations-Listing_112426.pdf", ncap_locator_records: list[dict[str, Any]] | None = None, ncap_locator_metadata: dict[str, Any] | None = None) -> dict[str, Any]:
     stamp = generated_at or datetime.now(timezone.utc).isoformat()
     print("Parsing IMLS public-library outlet records", flush=True)
     libraries = read_imls_outlets(imls_bytes, imls_url, "FY2024")
@@ -1128,8 +1332,11 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
     acf_csbg_retrieved_at = next((str(row.get("source_as_of", "")).removeprefix("Retrieved ").split(";")[0] for row in acf_csbg_contacts if row.get("source_as_of")), stamp[:10])
     print(f"Parsed {len(acf_csbg_contacts)} official ACF state/territory CSBG contacts; source snapshot retrieved {acf_csbg_retrieved_at}", flush=True)
     ncap_state_associations = read_ncap_state_associations(ncap_associations_pdf, stamp[:10]) if ncap_associations_pdf else []
+    ncap_local_sites = ncap_locator_records or []
+    ncap_locator_info = ncap_locator_metadata or {"status": "UNAVAILABLE", "source_total": 0, "records": 0, "coverage_ratio": 0.0}
+    print(f"Included {len(ncap_local_sites)} NCAP local Community Action locator records", flush=True)
     print(f"Parsed {len(ncap_state_associations)} NCAP statewide Community Action association referrals", flush=True)
-    providers = libraries + health_centers + housing_authorities + american_job_centers + workforce_boards + indiana_caa_sites + nascsp_state_contacts + acf_csbg_contacts + ncap_state_associations
+    providers = libraries + health_centers + housing_authorities + american_job_centers + workforce_boards + indiana_caa_sites + nascsp_state_contacts + acf_csbg_contacts + ncap_state_associations + ncap_local_sites
     seen: set[str] = set()
     unique = []
     for provider in providers:
@@ -1150,7 +1357,7 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
     return {
         "schema": "icare.community_providers.v1",
         "generated_at": stamp,
-        "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk; multi-county ZCTAs are assigned to the county with the largest land-area overlap. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas.",
+        "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk; multi-county ZCTAs are assigned to the county with the largest land-area overlap. NCAP local Community Action offices retain the published locator coordinates. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas; a nearby office is not proof of service-area eligibility.",
         "provider_status_policy": "SOURCE_DATASET_MATCH confirms source inclusion only. Contact details are not independently confirmed. Availability is UNKNOWN and eligibility is NOT_ASSESSED.",
         "sources": {
             "imls_pls": {"status": "OBSERVED", "source_url": imls_url, "as_of": "FY2024", "records": len(libraries), "dataset": "Public Libraries Survey FY2024 Outlet public-use file"},
@@ -1164,9 +1371,10 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
             "nascsp_state_contacts": {"status": "OBSERVED" if nascsp_state_contacts else "UNAVAILABLE_OR_NO_STATE_LINKS", "source_url": nascsp_index_url, "retrieved_at": stamp, "records": len(nascsp_state_contacts), "dataset": "NASCSP state CSBG/WAP directory links", "warning": "Directory links only; not direct local service providers."},
             "acf_csbg_state_territory_contacts": {"status": "OBSERVED" if acf_csbg_contacts else "UNAVAILABLE", "source_url": acf_csbg_url, "retrieved_at": acf_csbg_retrieved_at, "records": len(acf_csbg_contacts), "dataset": "ACF official state and territory CSBG grantee contact table", "warning": "Program contacts route residents to the responsible state or territory network. They do not establish local intake or current service availability."},
             "ncap_state_associations": {"status": "OBSERVED" if ncap_state_associations else "UNAVAILABLE", "source_url": ncap_associations_url, "as_of": "2026-11-24", "retrieved_at": stamp, "records": len(ncap_state_associations), "dataset": "National Community Action Partnership public state-association listing", "warning": "Statewide network contacts only; not local agencies, direct service locations, or confirmation of current intake."},
+            "ncap_local_community_action_agencies": {"status": ncap_locator_info.get("status", "UNAVAILABLE"), "source_url": NCAP_LOCATOR_PAGE, "as_of": ncap_locator_info.get("as_of", stamp), "records": len(ncap_local_sites), "source_total": ncap_locator_info.get("source_total", 0), "coverage_ratio": ncap_locator_info.get("coverage_ratio", 0.0), "dataset": "NCAP public Find a CAP locator; public WordPress locator API; overlapping geospatial query and record-ID deduplication", "warning": ncap_locator_info.get("warning", "Directory listings do not establish local service area, current intake, capacity, hours or eligibility.")},
         },
         "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "american_job_centers": len(american_job_centers), "workforce_boards": len(workforce_boards), "indiana_caa_sites": len(indiana_caa_sites), "state_csbg_contacts": len(acf_csbg_contacts),
-            "nascsp_state_directory_links": len(nascsp_state_contacts), "state_caa_associations": len(ncap_state_associations), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
+            "nascsp_state_directory_links": len(nascsp_state_contacts), "state_caa_associations": len(ncap_state_associations), "ncap_local_caa_sites": len(ncap_local_sites), "ncap_locator_states": len({item["state"] for item in ncap_local_sites}), "ncap_locator_source_total": int(ncap_locator_info.get("source_total", 0)), "ncap_locator_coverage_ratio": float(ncap_locator_info.get("coverage_ratio", 0.0)), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
         "coverage_by_state": coverage_by_state,
         "states_without_source_records": states_without_source_records,
         "zip_centroids": centroids,
@@ -1247,8 +1455,15 @@ def run_download(output: Path, manifest_path: Path) -> None:
     ncap_associations_url = "https://communityactionpartnership.com/wp-content/uploads/2026/11/State-Associations-Listing_112426.pdf"
     print(f"NCAP statewide Community Action associations: {ncap_associations_url}", flush=True)
     ncap_associations_pdf = download(ncap_associations_url)
+    print("Querying NCAP's nationwide public Find a CAP locator", flush=True)
+    ncap_locator_records, ncap_locator_metadata = fetch_ncap_locator_records()
+    print(
+        f"Retrieved {len(ncap_locator_records)} of {ncap_locator_metadata['source_total']} NCAP locator records "
+        f"({ncap_locator_metadata['coverage_ratio']:.1%} coverage across {ncap_locator_metadata['query_points']} geographic queries)",
+        flush=True,
+    )
     acf_csbg_payload = Path("data/community/acf-csbg-state-territory-contacts.json").read_bytes()
-    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(ajc_url), download(wdb_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download_optional(nascsp_index_url, timeout=30), acf_csbg_payload, imls_url, hrsa_url, HUD_PHA_CSV, ajc_url, wdb_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url, acf_csbg_url, ncap_associations_pdf=ncap_associations_pdf, ncap_associations_url=ncap_associations_url)
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(ajc_url), download(wdb_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download_optional(nascsp_index_url, timeout=30), acf_csbg_payload, imls_url, hrsa_url, HUD_PHA_CSV, ajc_url, wdb_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url, acf_csbg_url, ncap_associations_pdf=ncap_associations_pdf, ncap_associations_url=ncap_associations_url, ncap_locator_records=ncap_locator_records, ncap_locator_metadata=ncap_locator_metadata)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:
