@@ -419,7 +419,62 @@
         "http_status_missing",
         "final_url_missing",
         "not_found_title"
-      ]
+      ],
+      "source_correction": {
+        "program_id": "ct-flood-mitigation-assistance",
+        "decision_status": "pending_human_approval",
+        "original_source_url": "https://Portal.ct.gov/demhs/grants/flood-mitigation-assistance",
+        "proposed_source_url": "https://portal.ct.gov/demhs/emergency-management/planning-and-preparedness-unit/planning-and-preparedness/preparedness-grants/grants/flood-mitigation-assistance",
+        "proposed_apply_url": "https://portal.ct.gov/demhs/emergency-management/planning-and-preparedness-unit/planning-and-preparedness/preparedness-grants/grants/flood-mitigation-assistance/apply",
+        "proposed_fact_sheet_url": "https://portal.ct.gov/demhs/-/media/demhs/_docs/program-and-unit-forms---advisories/grants/bric-pdm/ct-demhs-fma-fy2026-fact-sheet.pdf?hash=84B39E4420DDC3824097D6860DEFD3B7&rev=cd4927602d37440eabe4f7fce7663c39",
+        "program_title": "Flood Mitigation Assistance (FMA)",
+        "program_cycle": "FY2026",
+        "proposed_deadline": "2027-01-29",
+        "deadline_scope": "Connecticut DEMHS state sub-application deadline for FY2026 FMA",
+        "deadline_evidence": "The official Connecticut DEMHS application page says applications or letters of intent for FEMA mitigation grant programs are accepted until 1/29/2027; the FY2026 FMA fact sheet explicitly says sub-applications are due to the State in FEMA GO no later than January 29, 2027.",
+        "eligibility_observations": "The FY2026 fact sheet identifies state and local governments, special districts, and federally recognized tribal nations as eligible sub-applicants; applicants/subapplicants must participate in NFIP and not be withdrawn, suspended, or on probation, and must have a FEMA-approved hazard mitigation plan by the deadline and at award obligation. These observations are source notes only, not an eligibility determination.",
+        "funding_observation": "The FY2026 fact sheet lists $400 million total available across the FMA program. This is not a Connecticut allocation or a guarantee of funds.",
+        "source_verification_change": null,
+        "eligibility_verified": false,
+        "human_review_required": true,
+        "legal_distinction": "The Connecticut General Statutes §25-68k hazard mitigation and floodplain management grant program is a separate DEEP-administered state grant, not the FEMA Flood Mitigation Assistance (FMA) program represented by this record. Do not merge their authorities, deadlines, or cost shares.",
+        "related_distinct_statute": {
+          "citation": "Connecticut General Statutes §25-68k",
+          "url": "https://www.cga.ct.gov/current/pub/chap_476a.htm#sec_25-68k",
+          "administrator": "Commissioner of Energy and Environmental Protection",
+          "statutory_summary": "State-administered hazard mitigation and floodplain management grant; statute describes 90% reimbursement and award authorizations on or before July 31 and December 31 of each fiscal year.",
+          "relation": "Related subject matter only; not the FEMA FMA source above."
+        },
+        "evidence": [
+          {
+            "kind": "official_program_overview",
+            "url": "https://portal.ct.gov/demhs/emergency-management/planning-and-preparedness-unit/planning-and-preparedness/preparedness-grants/grants/flood-mitigation-assistance",
+            "retrieved_on": "2026-12-27",
+            "observations": [
+              "Identifies the annual FMA program and NFIP-insured structures.",
+              "Lists eligible activity categories and FEMA-approved hazard mitigation plan requirement."
+            ]
+          },
+          {
+            "kind": "official_application_page",
+            "url": "https://portal.ct.gov/demhs/emergency-management/planning-and-preparedness-unit/planning-and-preparedness/preparedness-grants/grants/flood-mitigation-assistance/apply",
+            "retrieved_on": "2026-12-27",
+            "observations": [
+              "States the DEMHS mitigation grant application period is open until January 29, 2027.",
+              "Directs FMA submissions through FEMA GO."
+            ]
+          },
+          {
+            "kind": "official_fy2026_fact_sheet",
+            "url": "https://portal.ct.gov/demhs/-/media/demhs/_docs/program-and-unit-forms---advisories/grants/bric-pdm/ct-demhs-fma-fy2026-fact-sheet.pdf?hash=84B39E4420DDC3824097D6860DEFD3B7&rev=cd4927602d37440eabe4f7fce7663c39",
+            "retrieved_on": "2026-12-27",
+            "observations": [
+              "Confirms FY2026 FMA and state sub-application deadline of January 29, 2027.",
+              "Lists applicant classes, NFIP participation, hazard mitigation plan, cost shares, and $400 million program-wide funding."
+            ]
+          }
+        ]
+      }
     },
     {
       "program_id": "de-community-water-quality-improvement",
