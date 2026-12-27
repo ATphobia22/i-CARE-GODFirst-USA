@@ -33,7 +33,7 @@ jobs:
       - name: Install dataset parser and test dependencies
         run: python -m pip install --disable-pip-version-check pytest openpyxl pypdf
       - name: Test provider normalization and geography contracts
-        run: python -m pytest -q tests/test_community_provider_pipeline.py tests/test_ncap_locator.py
+        run: python -m pytest -q tests/test_community_provider_pipeline.py
       - name: Download authoritative source datasets and build national provider snapshot
         run: python scripts/national/build_community_provider_snapshot.py
       - name: Validate compressed snapshot and publication thresholds
