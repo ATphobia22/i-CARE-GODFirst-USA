@@ -33,6 +33,16 @@ test("ZIP and state context returns referral entry points, not invented local pr
   assert.ok(result.body.local_referral_links.some((x) => x.id === "211"));
 });
 
+test("behavioral health, workforce and reentry pathways are represented", () => {
+  const all = searchCommunityResources(new URLSearchParams());
+  const ids = new Set(all.body.items.map((x) => x.id));
+  assert.ok(ids.has("samhsa-find-treatment"));
+  assert.ok(ids.has("careeronestop"));
+  assert.ok(ids.has("bja-reentry"));
+  assert.ok(all.body.items.every((x) => x.eligibility_status === "NOT_ASSESSED"));
+  assert.ok(all.body.items.every((x) => x.verification_status === "REFERENCE_ONLY"));
+});
+
 test("state-scoped resource records appear only for their state", () => {
   const indiana = searchCommunityResources(new URLSearchParams("state=IN&network=basic-needs"));
   assert.ok(indiana.body.items.some((x) => x.id === "indiana-csbg"));
