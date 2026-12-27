@@ -165,7 +165,7 @@ async function createApp() {
 }
 
 test("inline script extraction handles uppercase tags and script attributes", () => {
-  const markup = '<SCRIPT defer>window.uppercase = true;</SCRIPT><script type="text/javascript">window.attributed = true;</script>';
+  const markup = '<SCRIPT defer>window.uppercase = true;</SCRIPT \t\n data-extra="1"><script type="text/javascript">window.attributed = true;</script>';
   assert.deepEqual(extractInlineScripts(markup), [
     "window.uppercase = true;",
     "window.attributed = true;"
