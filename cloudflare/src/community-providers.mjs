@@ -317,6 +317,140 @@ export async function loadCommunityProviderSnapshot(env = {}, fetcher = fetch, n
   };
 }
 
+const VERIFIED_INTAKE_STATUSES = new Set(["OPEN", "WAITLIST", "PAUSED", "CLOSED"]);
+const VERIFIED_CAPACITY_STATUSES = new Set(["AVAILABLE", "LIMITED", "FULL", "UNKNOWN"]);
+const VERIFIED_METHODS = new Set(["DIRECT_PROVIDER_CONTACT", "PROVIDER_API", "OFFICIAL_SOURCE"]);
+
+function constantTimeTokenMatch(actual, expected) {
+  if (typeof actual !== "string" || typeof expected !== "string" || actual.length !== expected.length || expected.length < 32) return false;
+  let difference = 0;
+  for (let index = 0; index < actual.length; index += 1) difference |= actual.charCodeAt(index) ^ expected.charCodeAt(index);
+  return difference === 0;
+}
+
+export function applyVerifiedServiceStatuses(items, rows, now = new Date()) {
+  const currentTime = now.getTime();
+  const byProvider = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const verifiedAt = Date.parse(row.verified_at);
+    const expiresAt = Date.parse(row.expires_at);
+    if (!row.provider_id || !row.service_code || !VERIFIED_INTAKE_STATUSES.has(row.intake_status) ||
+        !VERIFIED_CAPACITY_STATUSES.has(row.capacity_status) || !VERIFIED_METHODS.has(row.verification_method) ||
+        !Number.isFinite(verifiedAt) || !Number.isFinite(expiresAt) || expiresAt <= currentTime || verifiedAt > currentTime) continue;
+    if (!byProvider.has(row.provider_id)) byProvider.set(row.provider_id, new Map());
+    const serviceMap = byProvider.get(row.provider_id);
+    if (!serviceMap.has(row.service_code) || Date.parse(serviceMap.get(row.service_code).verified_at) < verifiedAt) serviceMap.set(row.service_code, row);
+  }
+  for (const item of Array.isArray(items) ? items : []) {
+    const serviceMap = byProvider.get(item.id);
+    if (!serviceMap || !item.service_delivery) continue;
+    let verifiedCount = 0;
+    let latestVerifiedAt = null;
+    let earliestExpiry = null;
+    item.service_delivery.offerings = item.service_delivery.offerings.map((offering) => {
+      const row = serviceMap.get(offering.code);
+      if (!row) return { ...offering, availability: { status: "UNKNOWN", verified_at: null } };
+      verifiedCount += 1;
+      if (!latestVerifiedAt || Date.parse(row.verified_at) > Date.parse(latestVerifiedAt)) latestVerifiedAt = row.verified_at;
+      if (!earliestExpiry || Date.parse(row.expires_at) < Date.parse(earliestExpiry)) earliestExpiry = row.expires_at;
+      return {
+        ...offering,
+        availability: {
+          status: row.intake_status,
+          capacity: row.capacity_status,
+          verified_at: row.verified_at,
+          valid_until: row.expires_at,
+          method: row.verification_method,
+          evidence_url: row.evidence_url,
+          evidence_summary: row.evidence_summary || null,
+        },
+      };
+    });
+    if (verifiedCount) {
+      const total = item.service_delivery.offerings.length;
+      item.service_delivery.availability = {
+        status: verifiedCount === total ? "SERVICE_LEVEL_VERIFIED" : "PARTIALLY_VERIFIED",
+        verified_services: verifiedCount,
+        total_services: total,
+        last_verified_at: latestVerifiedAt,
+        valid_until: earliestExpiry,
+        message: "Verification applies only to the named service and expires automatically. Other services, capacity and eligibility remain unconfirmed.",
+      };
+      item.availability_status = verifiedCount === total ? "SERVICE_LEVEL_VERIFIED" : "PARTIALLY_VERIFIED";
+    }
+  }
+  return items;
+}
+
+async function loadVerifiedServiceStatuses(db, items, now = new Date()) {
+  if (!db || typeof db.prepare !== "function" || !Array.isArray(items) || !items.length) return { status: "NOT_CONFIGURED", rows: [] };
+  const ids = [...new Set(items.map((item) => item.id).filter(Boolean))].slice(0, 100);
+  if (!ids.length) return { status: "NOT_CONFIGURED", rows: [] };
+  const placeholders = ids.map(() => "?").join(",");
+  const sql = "SELECT provider_id, service_code, intake_status, capacity_status, verification_method, evidence_url, evidence_summary, verified_at, expires_at FROM community_provider_service_status WHERE provider_id IN (" + placeholders + ") AND expires_at > ? ORDER BY verified_at DESC";
+  try {
+    const result = await db.prepare(sql).bind(...ids, now.toISOString()).all();
+    return { status: "OBSERVED", rows: Array.isArray(result?.results) ? result.results : [] };
+  } catch {
+    return { status: "UNAVAILABLE", rows: [] };
+  }
+}
+
+export async function handleCommunityProviderStatusReviewRequest(request, env = {}) {
+  const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" };
+  if (request.method !== "POST") return new Response(JSON.stringify({ detail: "Service-status reviews require POST" }), { status: 405, headers });
+  if (request.headers.has("Origin")) return new Response(JSON.stringify({ detail: "Status reviews are server-to-server only" }), { status: 403, headers });
+  if (!env.COMMUNITY_STATUS_REVIEW_TOKEN || !env.GRANTS_DB || typeof env.GRANTS_DB.prepare !== "function") return new Response(JSON.stringify({ detail: "Service-status review is not configured" }), { status: 503, headers });
+  const authorization = request.headers.get("Authorization") || "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!constantTimeTokenMatch(token, env.COMMUNITY_STATUS_REVIEW_TOKEN)) return new Response(JSON.stringify({ detail: "Unauthorized service-status reviewer" }), { status: 401, headers });
+  if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return new Response(JSON.stringify({ detail: "Content-Type must be application/json" }), { status: 415, headers });
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > 4096) return new Response(JSON.stringify({ detail: "Status-review payload exceeds 4 KB" }), { status: 413, headers });
+  let raw = "";
+  if (request.body) {
+    const reader = request.body.getReader();
+    const decoder = new TextDecoder();
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 4096) { await reader.cancel(); return new Response(JSON.stringify({ detail: "Status-review payload exceeds 4 KB" }), { status: 413, headers }); }
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
+  }
+  let body;
+  try { body = JSON.parse(raw); } catch { return new Response(JSON.stringify({ detail: "Request body must be valid JSON" }), { status: 400, headers }); }
+  const providerId = String(body.provider_id || "").trim();
+  const serviceCode = String(body.service_code || "").trim();
+  const intakeStatus = String(body.intake_status || "").trim().toUpperCase();
+  const capacityStatus = String(body.capacity_status || "UNKNOWN").trim().toUpperCase();
+  const verificationMethod = String(body.verification_method || "").trim().toUpperCase();
+  const reviewerId = String(body.reviewer_id || "").trim();
+  const evidenceSummary = String(body.evidence_summary || "").trim();
+  const verifiedAt = Date.parse(body.verified_at);
+  const expiresAt = Date.parse(body.expires_at);
+  const now = Date.now();
+  if (!/^[A-Za-z0-9:_-]{1,100}$/.test(providerId) || !/^[a-z0-9-]{1,80}$/.test(serviceCode)) return new Response(JSON.stringify({ detail: "Provider or service identifier is invalid" }), { status: 400, headers });
+  if (!VERIFIED_INTAKE_STATUSES.has(intakeStatus) || !VERIFIED_CAPACITY_STATUSES.has(capacityStatus) || !VERIFIED_METHODS.has(verificationMethod)) return new Response(JSON.stringify({ detail: "Unsupported intake, capacity or verification state" }), { status: 400, headers });
+  if (!/^[A-Za-z0-9._:-]{2,80}$/.test(reviewerId) || evidenceSummary.length > 500 || evidenceSummary.includes("\\u0000")) return new Response(JSON.stringify({ detail: "Reviewer ID or evidence summary is invalid" }), { status: 400, headers });
+  if (!Number.isFinite(verifiedAt) || !Number.isFinite(expiresAt) || verifiedAt > now || verifiedAt < now - 30 * 86400000 || expiresAt <= now || expiresAt > verifiedAt + 30 * 86400000) return new Response(JSON.stringify({ detail: "Verification must be current and expire within 30 days" }), { status: 400, headers });
+  let evidence;
+  try { evidence = new URL(String(body.evidence_url || "")); if (evidence.protocol !== "https:" || evidence.username || evidence.password || evidence.href.length > 1000) throw new Error("invalid"); }
+  catch { return new Response(JSON.stringify({ detail: "Evidence URL must be a valid HTTPS link" }), { status: 400, headers }); }
+  try {
+    await env.GRANTS_DB.prepare("INSERT INTO community_provider_service_status (id, provider_id, service_code, intake_status, capacity_status, verification_method, evidence_url, evidence_summary, verified_at, expires_at, reviewer_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(
+      crypto.randomUUID(), providerId, serviceCode, intakeStatus, capacityStatus, verificationMethod, evidence.href, evidenceSummary || null,
+      new Date(verifiedAt).toISOString(), new Date(expiresAt).toISOString(), reviewerId
+    ).run();
+  } catch {
+    return new Response(JSON.stringify({ detail: "Status review could not be saved; check the D1 migration and retry" }), { status: 503, headers });
+  }
+  return new Response(JSON.stringify({ status: "VERIFIED_SERVICE_STATUS_RECORDED", provider_id: providerId, service_code: serviceCode, intake_status: intakeStatus, capacity_status: capacityStatus, expires_at: new Date(expiresAt).toISOString() }), { status: 201, headers });
+}
+
 export async function handleCommunityProvidersRequest(request, env = {}, fetcher = fetch) {
   const origin = request.headers.get("Origin") || "";
   const allowed = new Set(["https://tri-state-grant-matrix.pages.dev", "https://atphobia22.github.io"]);
@@ -343,6 +477,11 @@ export async function handleCommunityProvidersRequest(request, env = {}, fetcher
   catch (error) { loadError = error?.message || "Provider snapshot unavailable"; }
   const result = searchCommunityProviders(params, snapshot);
   const body = result.body;
+  if (result.status === 200 && snapshot) {
+    const statusSnapshot = await loadVerifiedServiceStatuses(env.GRANTS_DB, body.items, new Date());
+    applyVerifiedServiceStatuses(body.items, statusSnapshot.rows, new Date());
+    body.service_status_verification = { status: statusSnapshot.status, note: "Only unexpired, authenticated reviewer observations are shown. Unverified services remain UNKNOWN." };
+  }
   if (result.status === 200 && snapshot && body.geography?.status === "OBSERVED") {
     const centroid = snapshot.zip_centroids[params.get("zip")];
     body.housing_service_area = await lookupHudContinuum(centroid.lat, centroid.lon, fetcher);
