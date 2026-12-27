@@ -76,7 +76,7 @@ function renderProviders(data){
  const root=$("provider-results");
  if(data.status==="UNAVAILABLE"){root.innerHTML='<h3>Nearby organizations</h3><p class="muted">The provider dataset is temporarily unavailable. Use the official referral links below.</p>';return;}
  const counts=data.dataset_counts||{};
- const nationalSummary=counts.providers?'<p class="meta">National snapshot: '+esc(counts.providers)+' records · '+esc(counts.states_covered||"")+' states/DC with source records · '+esc(counts.state_csbg_contacts||0)+' state CSBG contacts. Generated '+esc((data.generated_at||"").slice(0,10))+'.</p>':'';
+ const nationalSummary=counts.providers?'<p class="meta">National snapshot: '+esc(counts.providers)+' records · '+esc(counts.states_covered||"")+' states/DC with source records · '+esc(counts.state_csbg_contacts||0)+' state CSBG directory links. Generated '+esc((data.generated_at||"").slice(0,10))+'.</p>':'';
  if(!data.items.length){root.innerHTML='<h3>Nearby organizations</h3>'+nationalSummary+'<p class="muted">No matching organizations were found in the currently published datasets for this ZIP and filter. This does not mean assistance is unavailable. Use 211 and the specialist referral directories below.</p>';return;}
  root.innerHTML='<h3>Nearby organizations</h3>'+nationalSummary+'<p class="muted">'+esc(data.total)+' source-dataset matches · '+esc(data.filters.radius)+'-mile radius · '+esc((data.geography.state||"")+(data.geography.county?", "+data.geography.county:"")+(data.geography.note?" · "+data.geography.note:""))+'</p>'+data.items.map(p=>{
   const url=safeUrl(p.website||p.source_url);

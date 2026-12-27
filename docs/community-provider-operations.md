@@ -18,7 +18,7 @@ The provider endpoint loads the ZIP centroid index and only the requested state 
 | Census 2026 ZCTA Gazetteer | ZIP-area centroids | ZCTAs approximate USPS ZIPs; they are not exact postal delivery boundaries. |
 | Census 2020 ZCTA-to-county relationship | ZIP-area county/state crosswalk | Multi-county ZIP areas are assigned to the county with the largest land overlap. |
 | INCAA county Energy Assistance intake directory | Indiana county-level Community Action intake offices | Source page still displays 2024-2025 EAP dates. It is included as a contact locator only; verify current intake before referral. |
-| NASCSP State Contacts | State CSBG/WAP office referral contacts across states and territories | Statewide network contact only, not a direct service provider; independently confirm the phone and office details. |
+| NASCSP State Contacts | State-specific CSBG/WAP office directory links across states and territories | Link-only statewide referral; phone and office details are not imported or independently confirmed. Not a direct service provider. |
 
 The national Community Action Partnership locator, state CSBG office directory, HUD Find Shelter, HUD CoC, 211, SAMHSA, CareerOneStop, and HRSA locator remain direct referral pathways. No unsupported local providers are synthesized from those directories.
 
