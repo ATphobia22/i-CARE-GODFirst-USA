@@ -7,6 +7,7 @@ records, and never labels an organization as currently available or eligible.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import gzip
 import hashlib
@@ -249,6 +250,84 @@ class CountyBlocks(HTMLParser):
         elif self.county and tag in {"p", "div", "li"}:
             self.text.append("\n")
 
+class StateContactText(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.parts: list[str] = []
+        self.skip_depth = 0
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in {"header", "footer", "nav", "script", "style"}:
+            self.skip_depth += 1
+        elif not self.skip_depth and tag in {"p", "div", "li", "br", "h1", "h2", "h3", "h4"}:
+            self.parts.append("\n")
+    def handle_endtag(self, tag: str) -> None:
+        if tag in {"header", "footer", "nav", "script", "style"} and self.skip_depth:
+            self.skip_depth -= 1
+        elif not self.skip_depth and tag in {"p", "div", "li"}:
+            self.parts.append("\n")
+    def handle_data(self, data: str) -> None:
+        if not self.skip_depth:
+            self.parts.append(data)
+
+def read_nascsp_state_contacts(index_html: bytes, retrieved_at: str, fetch_page=download) -> list[dict[str, Any]]:
+    parser = Links()
+    parser.feed(index_html.decode("utf-8", errors="replace"))
+    state_by_name = {name.title(): code for name, code in STATE_CODES.items()}
+    targets: dict[str, tuple[str, str]] = {}
+    from urllib.parse import urljoin
+    for label, href in parser.links:
+        state_name = " ".join(label.split()).strip()
+        code = state_by_name.get(state_name)
+        if code and "/state-contacts/" in href.lower():
+            targets[code] = (state_name, urljoin("https://nascsp.org/about/state-contacts/", href))
+    phone_pattern = re.compile(r"(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}")
+    def fetch_one(item: tuple[str, tuple[str, str]]) -> dict[str, Any] | None:
+        code, (state_name, url) = item
+        try:
+            page = fetch_page(url)
+        except Exception as error:
+            print(f"NASCSP state contact page unavailable for {code}: {error}", flush=True)
+            return None
+        text_parser = StateContactText()
+        text_parser.feed(page.decode("utf-8", errors="replace"))
+        text = " ".join(" ".join("".join(text_parser.parts).split()).split())
+        phone_match = phone_pattern.search(text)
+        return {
+            "id": "nascsp-csbg:" + code,
+            "name": state_name + " CSBG State Contact",
+            "category": "community-action-state-office",
+            "address": None,
+            "city": None,
+            "state": code,
+            "zip": None,
+            "county": None,
+            "county_fips": None,
+            "service_counties": [],
+            "service_states": [code],
+            "phone": phone_match.group(0) if phone_match else None,
+            "website": url,
+            "lat": None,
+            "lon": None,
+            "geocode_precision": "STATEWIDE_REFERRAL",
+            "source_id": "nascsp-state-csbg-contacts",
+            "source_url": url,
+            "source_as_of": retrieved_at + "; state office contact details require independent confirmation",
+            "services": ["csbg-state-office-referral", "community-action-network-referral"],
+            "record_status": "NASCSP_PUBLISHED_STATE_CONTACT",
+            "verification_status": "SOURCE_DATASET_MATCH",
+            "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
+            "availability_status": "UNKNOWN",
+            "eligibility_status": "NOT_ASSESSED",
+        }
+    results: list[dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        futures = [executor.submit(fetch_one, item) for item in sorted(targets.items())]
+        for future in as_completed(futures):
+            record = future.result()
+            if record:
+                results.append(record)
+    return sorted(results, key=lambda item: item["state"])
+
 def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str, Any]]:
     parser = CountyBlocks()
     parser.feed(html.decode("utf-8", errors="replace"))
@@ -471,7 +550,7 @@ def summarize_state_coverage(providers: list[dict[str, Any]]) -> tuple[dict[str,
             row[key] += 1
     return dict(sorted(coverage.items())), sorted(states - set(coverage))
 
-def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, generated_at: str | None = None) -> dict[str, Any]:
+def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, nascsp_index_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, nascsp_index_url: str, generated_at: str | None = None) -> dict[str, Any]:
     stamp = generated_at or datetime.now(timezone.utc).isoformat()
     print("Parsing IMLS public-library outlet records", flush=True)
     libraries = read_imls_outlets(imls_bytes, imls_url, "FY2024")
@@ -495,7 +574,9 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, z
     print(f"Parsed {len(county_crosswalk)} ZCTA-to-county relationships", flush=True)
     indiana_caa_sites = read_indiana_caa_directory(indiana_caa_html, stamp[:10])
     print(f"Parsed {len(indiana_caa_sites)} INCAA local CAA intake listings", flush=True)
-    providers = libraries + health_centers + housing_authorities + indiana_caa_sites
+    nascsp_state_contacts = read_nascsp_state_contacts(nascsp_index_html, stamp[:10])
+    print(f"Parsed {len(nascsp_state_contacts)} NASCSP state CSBG contact records", flush=True)
+    providers = libraries + health_centers + housing_authorities + indiana_caa_sites + nascsp_state_contacts
     seen: set[str] = set()
     unique = []
     for provider in providers:
@@ -525,8 +606,9 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, z
             "census_zcta": {"status": "OBSERVED", "source_url": zcta_url, "as_of": "2026 Gazetteer", "records": len(centroids), "dataset": "ZIP Code Tabulation Areas Gazetteer File"},
             "census_zcta_county": {"status": "OBSERVED", "source_url": crosswalk_url, "as_of": "2020 Census", "records": len(county_crosswalk), "dataset": "2020 ZCTA to County Relationship File"},
             "incaa_indiana": {"status": "OBSERVED_WITH_STALENESS_WARNING", "source_url": indiana_caa_url, "as_of": stamp[:10], "records": len(indiana_caa_sites), "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory", "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."},
+            "nascsp_state_contacts": {"status": "OBSERVED", "source_url": nascsp_index_url, "as_of": stamp[:10], "records": len(nascsp_state_contacts), "dataset": "NASCSP state CSBG/WAP contact directory", "warning": "State office contacts are referral pathways, not local service providers; contact details are not independently confirmed."},
         },
-        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "indiana_caa_sites": len(indiana_caa_sites), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
+        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "indiana_caa_sites": len(indiana_caa_sites), "state_csbg_contacts": len(nascsp_state_contacts), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
         "coverage_by_state": coverage_by_state,
         "states_without_source_records": states_without_source_records,
         "zip_centroids": centroids,
@@ -546,9 +628,11 @@ def run_download(output: Path, manifest_path: Path) -> None:
     print("Downloading authoritative source datasets", flush=True)
     print(f"Census ZCTA-to-county crosswalk: {CENSUS_ZCTA_COUNTY_CROSSWALK}", flush=True)
     incaa_url = "https://www.incap.org/energy-assistance/"
+    nascsp_index_url = "https://nascsp.org/about/state-contacts/"
     print(f"INCAA Indiana CAA intake directory: {incaa_url}", flush=True)
+    print(f"NASCSP state CSBG contacts: {nascsp_index_url}", flush=True)
     print(f"HUD Public Housing Authority dataset: {HUD_PHA_CSV}", flush=True)
-    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), imls_url, hrsa_url, HUD_PHA_CSV, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url)
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download(nascsp_index_url), imls_url, hrsa_url, HUD_PHA_CSV, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:
