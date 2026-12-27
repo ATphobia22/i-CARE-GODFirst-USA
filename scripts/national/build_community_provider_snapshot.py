@@ -260,7 +260,7 @@ def read_acf_csbg_contacts(payload: bytes, retrieved_at: str) -> list[dict[str, 
             "referral_instructions": "Ask this state or territory CSBG office which eligible local Community Action agency serves your county or municipality and which local program is currently accepting applications. The state office is a routing contact, not a guarantee of direct assistance.",
             "record_status": "ACF_STATE_TERRITORY_CSGB_PROGRAM_CONTACT",
             "verification_status": "SOURCE_DATASET_MATCH",
-            "contact_status": "PUBLISHED_BY_ACF_NOT_INDEPENDENTLY_CONFIRMED",
+            "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
             "availability_status": "UNKNOWN",
             "eligibility_status": "NOT_ASSESSED",
         }
