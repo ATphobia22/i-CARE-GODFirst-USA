@@ -96,3 +96,26 @@ def test_matrix_includes_state_programs():
         for r in sp:
             assert r["funding_type"] in FUNDING
             assert r["eligibility_verified"] is False
+
+def test_ct_fma_uses_reopened_official_demhs_source_without_promoting_eligibility():
+    source = json.loads((ROOT / "data/registry/state-funding-source.json").read_text())
+    record = next(p for p in source["programs"] if p["id"] == "ct-flood-mitigation-assistance")
+    assert record["url"] == "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply"
+    assert record["deadline"] == "2027-01-29"
+    assert record["verification"] == "listed"
+    assert record["eligible_applicants"] == ["UNAVAILABLE"]
+    assert "source reopened 2026-12-27" in record["evidence_note"]
+
+    shard = json.loads((SF / "CT.json").read_text())
+    generated = next(p for p in shard["programs"] if p["id"] == record["id"])
+    assert generated["url"] == record["url"]
+    assert generated["deadline"] == record["deadline"]
+    assert generated["deadline_label"] == "2027-01-29"
+    assert generated["verification"] == "listed"
+    assert generated["eligibility_verified"] is False
+
+    combined = json.loads((ROOT / "data/registry/state-funding.json").read_text())
+    mirrored = next(p for p in combined["programs"] if p["id"] == record["id"])
+    assert mirrored["url"] == record["url"]
+    assert mirrored["deadline"] == record["deadline"]
+    assert mirrored["verification"] == "listed"
