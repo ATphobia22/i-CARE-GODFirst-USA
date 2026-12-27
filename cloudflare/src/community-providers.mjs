@@ -1,6 +1,6 @@
 import { LOCAL_REFERRAL_LINKS } from "./community-provider-constants.mjs";
 
-export const PROVIDER_SNAPSHOT_PATH = "data/community/providers.json.gz";
+export const PROVIDER_SNAPSHOT_PATH = "data/community/providers-manifest.json";
 const MAX_COMPRESSED_BYTES = 12 * 1024 * 1024;
 const MAX_UNCOMPRESSED_BYTES = 48 * 1024 * 1024;
 const CACHE_TTL_MS = 15 * 60 * 1000;
@@ -214,7 +214,7 @@ async function loadGzipJson(url, fetcher, now) {
 
 export async function loadCommunityProviderSnapshot(env = {}, fetcher = fetch, now = Date.now(), params = new URLSearchParams()) {
   const base = String(env.PUBLIC_SITE_URL || "https://tri-state-grant-matrix.pages.dev/").replace(/\/?$/, "/");
-  const manifestUrl = new URL("data/community/providers-manifest.json", base).href;
+  const manifestUrl = new URL(PROVIDER_SNAPSHOT_PATH, base).href;
   let manifestEntry = snapshotCache.get(manifestUrl);
   let manifest;
   if (manifestEntry && now - manifestEntry.at < CACHE_TTL_MS) manifest = manifestEntry.data;
@@ -262,7 +262,7 @@ export async function handleCommunityProvidersRequest(request, env = {}, fetcher
     "content-type": "application/json; charset=utf-8",
     "cache-control": "public, max-age=300, stale-while-revalidate=900",
     "x-content-type-options": "nosniff",
-    "x-icare-community-version": "1.1.0",
+    "x-icare-community-version": "1.3.0",
     "referrer-policy": "strict-origin-when-cross-origin",
   };
   if (allowed.has(origin)) { headers["access-control-allow-origin"] = origin; headers.vary = "Origin"; }

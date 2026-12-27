@@ -4,7 +4,7 @@
 import { STATE_FIPS, STATE_NAMES, normalizeState } from "./connectors.mjs";
 import { handleCommunityProvidersRequest, handleCommunityProviderCorrectionsRequest } from "./community-providers.mjs";
 
-export const COMMUNITY_VERSION = "1.2.0";
+export const COMMUNITY_VERSION = "1.3.0";
 export const COMMUNITY_NETWORKS = Object.freeze([
   { id: "basic-needs", name: "Compassion & Basic Needs", description: "Food, utilities, emergency assistance, poverty-relief navigation and Community Action referrals.", services: ["food", "utilities", "emergency-assistance", "poverty-relief"], lead_agencies: ["HHS", "Community Action Agencies", "United Way 211"] },
   { id: "housing-stability", name: "Housing & Stability", description: "Homelessness response, shelter navigation, housing counseling and community development.", services: ["shelter", "homelessness-prevention", "rental-assistance", "housing-counseling"], lead_agencies: ["HUD", "Continuums of Care", "Public Housing Agencies"] },
