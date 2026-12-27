@@ -232,7 +232,7 @@ class IndianaCountyListings(HTMLParser):
         self.records: list[dict[str, Any]] = []
 
     def _flush_paragraph(self) -> None:
-        text = " ".join("".join(self.paragraph_text).replace("\xa0", " ").split())
+        text = "".join(self.paragraph_text).replace("\xa0", " ").strip()
         if self.county and text.strip():
             self.records.append({
                 "county": self.county,
