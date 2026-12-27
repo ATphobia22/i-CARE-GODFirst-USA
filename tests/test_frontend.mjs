@@ -21,7 +21,10 @@ const jurisdictionsData = JSON.parse(readFileSync(resolve(root, "site/data/juris
 new vm.Script(jurisdictionSource, { filename: "site/jurisdictions.js" });
 new vm.Script(recordSource, { filename: "site/public-records.js" });
 new vm.Script(commandSource, { filename: "site/command-center.js" });
-const inlineScripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+function extractInlineScripts(markup) {
+  return [...markup.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
+}
+const inlineScripts = extractInlineScripts(page);
 const catalogAppSource = inlineScripts.find(script => script.includes("let catalog=null"));
 const nationalAppSource = inlineScripts.find(script => script.includes("All-state catalog tools"));
 assert.equal(inlineScripts.length, 2, "Catalog page must load both catalog and national application scripts");
@@ -158,6 +161,14 @@ async function createApp() {
   await new Promise(done => setImmediate(done));
   return { elements, tabs, requests, downloads, alerts, blobs, errors, context, stored, windowListeners };
 }
+
+test("inline script extraction handles uppercase tags and script attributes", () => {
+  const markup = '<SCRIPT defer>window.uppercase = true;</SCRIPT><script type="text/javascript">window.attributed = true;</script>';
+  assert.deepEqual(extractInlineScripts(markup), [
+    "window.uppercase = true;",
+    "window.attributed = true;"
+  ]);
+});
 
 test("dashboard and grant catalog remain distinct application entry points", () => {
   const catalogTabs = [...page.matchAll(/<button\b[^>]*class="tab[^"]*"[^>]*data-tab="([^"]+)"/g)];
