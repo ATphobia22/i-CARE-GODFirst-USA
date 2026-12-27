@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { searchCommunityProviders, haversineMiles } from "../src/community-providers.mjs";
+
+const snapshot = {
+  schema: "icare.community_providers.v1",
+  generated_at: "2026-12-27T00:00:00.000Z",
+  sources: { imls_pls: { status: "OBSERVED", as_of: "FY2024" }, hrsa_health_centers: { status: "OBSERVED", as_of: "2026-09-02" } },
+  zip_centroids: { "47620": { lat: 37.932, lon: -87.895, state: "IN", precision: "CENSUS_ZCTA_CENTROID" } },
+  providers: [
+    { id: "imls:IN001", name: "Posey County Public Library", category: "library", state: "IN", zip: "47620", lat: 37.932, lon: -87.895, address: "100 Main St", city: "Mount Vernon", phone: "8125550100", source_url: "https://www.imls.gov/", source_id: "imls-pls-fy2024", verification_status: "SOURCE_DATASET_MATCH", contact_status: "NOT_INDEPENDENTLY_CONFIRMED", availability_status: "UNKNOWN", services: ["library-access", "digital-access"] },
+    { id: "hrsa:IN002", name: "Community Health Center", category: "health-center", state: "IN", zip: "47620", lat: 38.0, lon: -87.9, address: "200 Oak St", city: "Mount Vernon", phone: "8125550101", source_url: "https://data.hrsa.gov/", source_id: "hrsa-health-centers", verification_status: "SOURCE_DATASET_MATCH", contact_status: "NOT_INDEPENDENTLY_CONFIRMED", availability_status: "UNKNOWN", services: ["primary-care"] },
+    { id: "imls:IL001", name: "Far Library", category: "library", state: "IL", zip: "62901", lat: 37.0, lon: -89.0, address: "1 Far Rd", city: "Far City", phone: "", source_url: "https://www.imls.gov/", source_id: "imls-pls-fy2024", verification_status: "SOURCE_DATASET_MATCH", contact_status: "NOT_INDEPENDENTLY_CONFIRMED", availability_status: "UNKNOWN", services: ["library-access"] }
+  ]
+};
+
+test("ZIP search returns nearby providers ordered by distance and service category", () => {
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620&radius=25"), snapshot);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.total, 2);
+  assert.equal(result.body.items[0].id, "imls:IN001");
+  assert.equal(result.body.filters.zip, "47620");
+  assert.equal(result.body.items[0].availability_status, "UNKNOWN");
+  assert.equal(result.body.provider_availability_verified, false);
+});
+
+test("service network filters map to provider service categories", () => {
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620&network=health-family"), snapshot);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.total, 1);
+  assert.equal(result.body.items[0].category, "health-center");
+});
+
+test("invalid ZIP, radius and query are rejected", () => {
+  assert.equal(searchCommunityProviders(new URLSearchParams("zip=123"), snapshot).status, 400);
+  assert.equal(searchCommunityProviders(new URLSearchParams("zip=47620&radius=999"), snapshot).status, 400);
+  assert.equal(searchCommunityProviders(new URLSearchParams("zip=47620&q=" + "x".repeat(121)), snapshot).status, 400);
+});
+
+test("unknown ZIP returns referral pathways and an explicit unavailable geocode", () => {
+  const result = searchCommunityProviders(new URLSearchParams("zip=99999"), snapshot);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.total, 0);
+  assert.equal(result.body.geography.status, "UNAVAILABLE");
+  assert.ok(result.body.local_referral_links.some((x) => x.id === "211"));
+});
+
+test("distance calculation uses great-circle distance in miles", () => {
+  assert.ok(Math.abs(haversineMiles(0, 0, 0, 1) - 69.093) < 0.2);
+});
