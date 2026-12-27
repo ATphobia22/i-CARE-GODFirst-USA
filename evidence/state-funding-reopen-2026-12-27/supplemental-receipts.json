@@ -1,0 +1,19 @@
+{
+  "schema": "icare.state_funding_supplemental_source_receipts.v1",
+  "as_of": "2026-12-27",
+  "purpose": "Independent official-page observation supplementing, not rewriting, the original 73-row scrape exports.",
+  "records": [
+    {
+      "program_id": "ct-flood-mitigation-assistance",
+      "source_url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
+      "supersedes_url": "https://Portal.ct.gov/demhs/grants/flood-mitigation-assistance",
+      "title": "Apply",
+      "http_status": 200,
+      "final_url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
+      "retrieved_on": "2026-12-27",
+      "retrieval_method": "independent_browser_reopen",
+      "evidence_url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
+      "evidence_note": "The official Connecticut DEMHS page renders the Flood Mitigation Assistance Apply page and states the FEMA mitigation application/letter-of-intent deadline of January 29, 2027. This is source-access evidence only; eligibility remains unverified."
+    }
+  ]
+}
