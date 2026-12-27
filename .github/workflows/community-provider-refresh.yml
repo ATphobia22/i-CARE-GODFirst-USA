@@ -64,5 +64,7 @@ jobs:
           git add site/data/community/providers.json.gz site/data/community/providers-manifest.json
           if ! git diff --cached --quiet; then
             git commit -m "data(community): refresh national provider snapshot"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
