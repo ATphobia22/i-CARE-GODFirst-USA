@@ -409,7 +409,7 @@ def discover_careeronestop_downloads(page_html: bytes) -> tuple[str, str]:
     wdb_url = ""
     for row in parser.rows:
         text = row["text"].casefold()
-        links = [link["href"] for link in row["links"] if re.search(r"\\.(?:xlsx|xlsm|xls|csv|zip)(?:[?#]|$)", link["href"], re.I)]
+        links = [link["href"] for link in row["links"] if re.search(r"\.(?:xlsx|xlsm|csv|zip)(?:[?#]|$)", link["href"], re.I)]
         if not links:
             continue
         if "comprehensive and affiliate american job centers" in text:
@@ -424,11 +424,13 @@ def read_careeronestop_dataset(payload: bytes, source_id: str, source_url: str, 
     candidates: list[tuple[str, bytes]] = []
     if zipfile.is_zipfile(io.BytesIO(payload)):
         with zipfile.ZipFile(io.BytesIO(payload)) as archive:
-            for name in archive.namelist():
-                if name.lower().endswith((".xlsx", ".xlsm", ".csv")) and not name.startswith("__MACOSX/"):
-                    candidates.append((name.lower(), archive.read(name)))
-    elif payload.startswith(b"PK"):
-        candidates.append(("workbook.xlsx", payload))
+            names = archive.namelist()
+            if "xl/workbook.xml" in names:
+                candidates.append(("workbook.xlsx", payload))
+            else:
+                for name in names:
+                    if name.lower().endswith((".xlsx", ".xlsm", ".csv")) and not name.startswith("__MACOSX/"):
+                        candidates.append((name.lower(), archive.read(name)))
     else:
         candidates.append(("dataset.csv", payload))
     providers: dict[str, dict[str, Any]] = {}
