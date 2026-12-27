@@ -176,8 +176,14 @@ def make_provider(source_id: str, source_url: str, category: str, row_values: di
         supplied_id = supplied_id + "-" + get("sequence")
     record_id = stable_id(source_id, supplied_id, name, address, zip_code)
     website = get("website")
-    if website and not website.lower().startswith("https://"):
-        website = ""
+    if website:
+        website = website.strip()
+        if website.lower().startswith("http://"):
+            website = "https://" + website[7:]
+        elif not website.lower().startswith("https://"):
+            website = "https://" + website
+        if not re.match(r"^https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:/|$)", website):
+            website = ""
     county = get("county")
     return {
         "id": record_id, "name": name[:200], "category": category,
