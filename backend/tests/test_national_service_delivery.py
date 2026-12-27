@@ -60,6 +60,8 @@ def test_postgis_gist_indexes_and_audit_immutability_are_active():
           (event_id,actor_id,actor_role,action,subject_type,subject_id,payload,event_sha256)
           VALUES('ci-audit-immutable','ci-reviewer','admin','TEST','test','subject','{}'::jsonb,%s)""", ("a"*64,))
         with pytest.raises(RaiseException):
-            db.execute("UPDATE national_audit_events SET action='CHANGED' WHERE event_id='ci-audit-immutable'")
+            with db.transaction():
+                db.execute("UPDATE national_audit_events SET action='CHANGED' WHERE event_id='ci-audit-immutable'")
         with pytest.raises(RaiseException):
-            db.execute("DELETE FROM national_audit_events WHERE event_id='ci-audit-immutable'")
+            with db.transaction():
+                db.execute("DELETE FROM national_audit_events WHERE event_id='ci-audit-immutable'")
