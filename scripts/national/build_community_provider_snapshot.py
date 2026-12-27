@@ -243,9 +243,12 @@ def download(url: str, timeout: int = 60) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            if response.status != 200:
-                raise RuntimeError(f"Source download failed: {url} HTTP {response.status}")
+            status = response.status
             payload = response.read(MAX_DOWNLOAD + 1)
+            if status == 202 and b"State CSBG Program Contact" in payload and b"CSBG Map State and Territory" in payload:
+                pass
+            elif status != 200:
+                raise RuntimeError(f"Source download failed: {url} HTTP {status}")
     except Exception as error:
         raise RuntimeError(f"Source download failed for {url}: {error}") from error
     if len(payload) > MAX_DOWNLOAD:
