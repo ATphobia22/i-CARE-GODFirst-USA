@@ -47,6 +47,13 @@ class ProviderBuilderTests(unittest.TestCase):
         second = MODULE.make_provider("imls-pls-fy2024", "https://www.imls.gov/", "library", {**base, "FSCS_SEQ": "002"}, "FY2024")
         self.assertNotEqual(first["id"], second["id"])
 
+    def test_zcta_county_crosswalk_uses_largest_land_overlap_and_fips_state(self):
+        data = "GEOID_ZCTA5_20|GEOID_COUNTY_20|NAMELSAD_COUNTY_20|AREALAND_PART\n47620|18129|Posey County|100\n47620|18163|Warrick County|250\n"
+        result = MODULE.read_zcta_county_crosswalk(data.encode("utf-8"))
+        self.assertEqual(result["47620"]["state"], "IN")
+        self.assertEqual(result["47620"]["county_fips"], "18163")
+        self.assertEqual(result["47620"]["county"], "Warrick County")
+
     def test_rejects_invalid_coordinate_and_zip(self):
         row = {"LIBNAME": "Example Library", "STABR": "IN", "ZIP": "12", "LATITUDE": "999", "LONGITUD": "-87"}
         provider = MODULE.make_provider("imls-pls-fy2024", "https://www.imls.gov/", "library", row, "FY2024")

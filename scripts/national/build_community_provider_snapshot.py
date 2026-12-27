@@ -26,8 +26,18 @@ IMLS_PAGE = "https://www.imls.gov/research-evaluation/surveys/public-libraries-s
 IMLS_SOURCE = "https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls"
 HRSA_WORKBOOK = "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Service_Delivery_and_LookAlike_Sites.xlsx"
 CENSUS_GAZETTEER_PAGE = "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html"
+CENSUS_ZCTA_COUNTY_CROSSWALK = "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt"
 HRSA_LANDING = "https://data.hrsa.gov/data/download"
 MAX_DOWNLOAD = 180 * 1024 * 1024
+STATE_FIPS_TO_CODE = {
+    "01":"AL","02":"AK","04":"AZ","05":"AR","06":"CA","08":"CO","09":"CT","10":"DE","11":"DC",
+    "12":"FL","13":"GA","15":"HI","16":"ID","17":"IL","18":"IN","19":"IA","20":"KS","21":"KY",
+    "22":"LA","23":"ME","24":"MD","25":"MA","26":"MI","27":"MN","28":"MS","29":"MO","30":"MT",
+    "31":"NE","32":"NV","33":"NH","34":"NJ","35":"NM","36":"NY","37":"NC","38":"ND","39":"OH",
+    "40":"OK","41":"OR","42":"PA","44":"RI","45":"SC","46":"SD","47":"TN","48":"TX","49":"UT",
+    "50":"VT","51":"VA","53":"WA","54":"WV","55":"WI","56":"WY","60":"AS","66":"GU","69":"MP","72":"PR","78":"VI",
+}
+
 STATE_CODES = {
     "ALABAMA":"AL","ALASKA":"AK","ARIZONA":"AZ","ARKANSAS":"AR","CALIFORNIA":"CA",
     "COLORADO":"CO","CONNECTICUT":"CT","DELAWARE":"DE","DISTRICT OF COLUMBIA":"DC",
@@ -223,6 +233,27 @@ def read_hrsa_workbook(payload: bytes, source_url: str, source_as_of: str) -> li
         raise RuntimeError("HRSA workbook had no rows matching the expected health-center schema")
     return providers
 
+def read_zcta_county_crosswalk(payload: bytes) -> dict[str, dict[str, str]]:
+    raw = payload.decode("utf-8-sig", errors="replace")
+    reader = csv.DictReader(io.StringIO(raw), delimiter="|")
+    selected: dict[str, tuple[float, dict[str, str]]] = {}
+    for row in reader:
+        zip_code = re.sub(r"[^0-9]", "", str(row.get("GEOID_ZCTA5_20", "")))
+        county_fips = re.sub(r"[^0-9]", "", str(row.get("GEOID_COUNTY_20", "")))
+        if len(zip_code) != 5 or len(county_fips) != 5:
+            continue
+        state = STATE_FIPS_TO_CODE.get(county_fips[:2])
+        if not state:
+            continue
+        try:
+            overlap = float(row.get("AREALAND_PART") or 0)
+        except (TypeError, ValueError):
+            overlap = 0.0
+        value = {"state": state, "county_fips": county_fips, "county": str(row.get("NAMELSAD_COUNTY_20") or "").strip()}
+        if zip_code not in selected or overlap > selected[zip_code][0]:
+            selected[zip_code] = (overlap, value)
+    return {zip_code: value for zip_code, (_, value) in selected.items()}
+
 def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         candidates = [name for name in archive.namelist() if name.lower().endswith((".txt", ".tsv", ".csv")) and ("zcta" in name.lower() or "gaz" in name.lower())]
@@ -247,7 +278,7 @@ def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
         raise RuntimeError("Census ZCTA Gazetteer produced no valid centroids")
     return result
 
-def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, imls_url: str, hrsa_url: str, zcta_url: str, generated_at: str | None = None) -> dict[str, Any]:
+def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, imls_url: str, hrsa_url: str, zcta_url: str, crosswalk_url: str, generated_at: str | None = None) -> dict[str, Any]:
     stamp = generated_at or datetime.now(timezone.utc).isoformat()
     print("Parsing IMLS public-library outlet records", flush=True)
     libraries = read_imls_outlets(imls_bytes, imls_url, "FY2024")
@@ -269,19 +300,24 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, imls
         if (provider["lat"] is None or provider["lon"] is None) and centroid:
             provider["lat"], provider["lon"] = centroid["lat"], centroid["lon"]
             provider["geocode_precision"] = "ZIP_CENTROID"
+        if centroid:
+            provider["state"] = provider["state"] or centroid.get("state")
+            provider["county"] = provider["county"] or centroid.get("county")
+            provider["county_fips"] = centroid.get("county_fips")
         unique.append(provider)
     unique.sort(key=lambda item: (item["state"] or "", item["zip"] or "", item["name"].lower(), item["id"]))
     return {
         "schema": "icare.community_providers.v1",
         "generated_at": stamp,
-        "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP; ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas.",
+        "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk; multi-county ZCTAs are assigned to the county with the largest land-area overlap. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas.",
         "provider_status_policy": "SOURCE_DATASET_MATCH confirms source inclusion only. Contact details are not independently confirmed. Availability is UNKNOWN and eligibility is NOT_ASSESSED.",
         "sources": {
             "imls_pls": {"status": "OBSERVED", "source_url": imls_url, "as_of": "FY2024", "records": len(libraries), "dataset": "Public Libraries Survey FY2024 Outlet public-use file"},
             "hrsa_health_centers": {"status": "OBSERVED", "source_url": hrsa_url, "as_of": "2026-09-02", "records": len(health_centers), "dataset": "Health Center Service Delivery and Look-Alike Sites"},
             "census_zcta": {"status": "OBSERVED", "source_url": zcta_url, "as_of": "2026 Gazetteer", "records": len(centroids), "dataset": "ZIP Code Tabulation Areas Gazetteer File"},
+            "census_zcta_county": {"status": "OBSERVED", "source_url": crosswalk_url, "as_of": "2020 Census", "records": len(county_crosswalk), "dataset": "2020 ZCTA to County Relationship File"},
         },
-        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "zip_centroids": len(centroids)},
+        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk)},
         "zip_centroids": centroids,
         "providers": unique,
     }
@@ -297,7 +333,8 @@ def run_download(output: Path, manifest_path: Path) -> None:
     print(f"HRSA source: {hrsa_url}", flush=True)
     print(f"Census source: {census_url}", flush=True)
     print("Downloading authoritative source datasets", flush=True)
-    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(census_url), imls_url, hrsa_url, census_url)
+    print(f"Census ZCTA-to-county crosswalk: {CENSUS_ZCTA_COUNTY_CROSSWALK}", flush=True)
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), imls_url, hrsa_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:
