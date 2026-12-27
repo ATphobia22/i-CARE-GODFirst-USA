@@ -420,7 +420,7 @@ test("grant and county archive links navigate same-tab with visible source addre
         "show archive URL for copying when embedded browser blocks a source");
     }
   }
-  assert.match(serviceWorker, /icare-godfirst-usa-v12/);
+  assert.match(serviceWorker, /const CACHE="icare-godfirst-usa-v\\d+"/, "service-worker cache name must be versioned");
 });
 
 test("backend integration preserves public offline fallback without browser Grants.gov POST", () => {
