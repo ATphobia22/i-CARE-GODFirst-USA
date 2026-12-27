@@ -71,6 +71,10 @@
         "states_without_source_records": {
           "type": "integer",
           "minimum": 0
+        },
+        "state_csbg_contacts": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false
@@ -131,7 +135,8 @@
               "library",
               "health-center",
               "community-action",
-              "housing-authority"
+              "housing-authority",
+              "community-action-state-office"
             ]
           },
           "zip": {
@@ -181,6 +186,10 @@
             "minimum": 0
           },
           "community_action_sites": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "community_action_state_offices": {
             "type": "integer",
             "minimum": 0
           }

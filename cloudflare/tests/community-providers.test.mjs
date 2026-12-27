@@ -173,6 +173,17 @@ test("provider correction intake rejects untrusted origins and missing infrastru
   assert.equal((await handleCommunityProviderCorrectionsRequest(noDatabase, { COMMUNITY_CORRECTION_LIMITER: { async limit() { return { success: true }; } } })).status, 503);
 });
 
+test("statewide CSBG office referral is returned for a ZIP in its state", () => {
+  const copy = { ...snapshot, providers: [...snapshot.providers, {
+    id: "nascsp-csbg:IN", name: "Indiana CSBG State Contact", category: "community-action-state-office",
+    state: "IN", service_states: ["IN"], zip: null, lat: null, lon: null,
+    source_url: "https://nascsp.org/state-contacts/indiana/", source_id: "nascsp-state-csbg-contacts",
+    services: ["csbg-state-office-referral"]
+  }]};
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620&network=basic-needs"), copy);
+  assert.ok(result.body.items.some((x) => x.id === "nascsp-csbg:IN" && x.match_type === "STATEWIDE_REFERRAL"));
+});
+
 test("distance calculation uses great-circle distance in miles", () => {
   assert.ok(Math.abs(haversineMiles(0, 0, 0, 1) - 69.093) < 0.2);
 });

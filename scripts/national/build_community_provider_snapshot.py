@@ -272,12 +272,12 @@ class StateContactText(HTMLParser):
 def read_nascsp_state_contacts(index_html: bytes, retrieved_at: str, fetch_page=download) -> list[dict[str, Any]]:
     parser = Links()
     parser.feed(index_html.decode("utf-8", errors="replace"))
-    state_by_name = {name.title(): code for name, code in STATE_CODES.items()}
+    state_by_name = {name.casefold(): code for name, code in STATE_CODES.items()}
     targets: dict[str, tuple[str, str]] = {}
     from urllib.parse import urljoin
     for label, href in parser.links:
         state_name = " ".join(label.split()).strip()
-        code = state_by_name.get(state_name)
+        code = state_by_name.get(state_name.casefold())
         if code and "/state-contacts/" in href.lower():
             targets[code] = (state_name, urljoin("https://nascsp.org/about/state-contacts/", href))
     phone_pattern = re.compile(r"(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}")
@@ -543,7 +543,7 @@ def summarize_state_coverage(providers: list[dict[str, Any]]) -> tuple[dict[str,
         state = str(provider.get("state") or "").upper()
         if state not in states:
             continue
-        row = coverage.setdefault(state, {"providers": 0, "libraries": 0, "health_centers": 0, "housing_authorities": 0, "community_action_sites": 0})
+        row = coverage.setdefault(state, {"providers": 0, "libraries": 0, "health_centers": 0, "housing_authorities": 0, "community_action_sites": 0, "community_action_state_offices": 0})
         row["providers"] += 1
         key = category_keys.get(provider.get("category"))
         if key:

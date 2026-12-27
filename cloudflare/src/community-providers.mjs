@@ -18,7 +18,7 @@ export function haversineMiles(lat1, lon1, lat2, lon2) {
 }
 
 const NETWORK_CATEGORIES = Object.freeze({
-  "basic-needs": new Set(["community-action", "social-service"]),
+  "basic-needs": new Set(["community-action", "community-action-state-office", "social-service"]),
   "housing-stability": new Set(["housing-provider", "continuum-of-care", "housing-authority"]),
   "education-digital": new Set(["library"]),
   "employment-restoration": new Set(["workforce-provider", "reentry-provider"]),
@@ -50,6 +50,7 @@ function normalizeProvider(provider) {
     county: provider.county || null,
     county_fips: provider.county_fips || null,
     service_counties: Array.isArray(provider.service_counties) ? provider.service_counties : [],
+    service_states: Array.isArray(provider.service_states) ? provider.service_states : [],
     phone: provider.phone || null,
     website: provider.website && /^https:\/\//i.test(provider.website) ? provider.website : null,
     lat: validCoordinate(lat, -90, 90) ? lat : null,
@@ -144,9 +145,10 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     if (hasCentroid && provider.lat !== null && provider.lon !== null) distance = haversineMiles(centroid.lat, centroid.lon, provider.lat, provider.lon);
     else if (provider.zip === zip) distance = 0;
     const countyMatch = Boolean(centroid?.county && provider.service_counties.includes(centroid.county));
-    if ((distance !== null && distance <= radius) || countyMatch) providers.push({ ...provider, distance_miles: hasCentroid && distance !== null ? Math.round(distance * 10) / 10 : null, match_type: countyMatch ? "COUNTY_SERVICE_AREA" : (provider.zip === zip ? "EXACT_ZIP" : "RADIUS") });
+    const stateMatch = Boolean(centroid?.state && provider.service_states.includes(centroid.state));
+    if ((distance !== null && distance <= radius) || countyMatch || stateMatch) providers.push({ ...provider, distance_miles: hasCentroid && distance !== null ? Math.round(distance * 10) / 10 : null, match_type: stateMatch ? "STATEWIDE_REFERRAL" : (countyMatch ? "COUNTY_SERVICE_AREA" : (provider.zip === zip ? "EXACT_ZIP" : "RADIUS")) });
   }
-  providers.sort((a, b) => a.distance_miles - b.distance_miles || a.name.localeCompare(b.name));
+  providers.sort((a, b) => (a.distance_miles ?? Number.POSITIVE_INFINITY) - (b.distance_miles ?? Number.POSITIVE_INFINITY) || a.name.localeCompare(b.name));
   return { status: 200, body: {
     schema: "icare.community_providers.v1",
     status: "OBSERVED",
