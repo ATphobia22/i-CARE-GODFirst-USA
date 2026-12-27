@@ -101,6 +101,19 @@ test("county service-area providers are returned even when the office is outside
   assert.equal(result.body.items[0].match_type, "COUNTY_SERVICE_AREA");
 });
 
+test("housing-stability filter returns HUD public housing authorities", () => {
+  const copy = { ...snapshot, providers: [...snapshot.providers, {
+    id: "hud-pha:IN001", name: "Local Public Housing Authority", category: "housing-authority",
+    state: "IN", zip: "47620", lat: 37.932, lon: -87.895, address: "10 Housing Way",
+    city: "Mount Vernon", county: "Posey County", phone: "8125550102",
+    source_url: "https://www.hud.gov/contactus/public-housing-contacts/",
+    source_id: "hud-public-housing-authorities", services: ["public-housing-referral"]
+  }]};
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620&network=housing-stability"), copy);
+  assert.equal(result.body.total, 1);
+  assert.equal(result.body.items[0].category, "housing-authority");
+});
+
 test("distance calculation uses great-circle distance in miles", () => {
   assert.ok(Math.abs(haversineMiles(0, 0, 0, 1) - 69.093) < 0.2);
 });
