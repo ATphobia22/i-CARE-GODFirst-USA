@@ -49,6 +49,7 @@ jobs:
           assert len(payload["zip_centroids"]) >= 10000
           assert manifest["counts"]["libraries"] >= 10000
           assert manifest["counts"]["health_centers"] >= 1000
+          assert manifest["counts"]["indiana_caa_sites"] >= 20
           assert all(row["availability_status"] == "UNKNOWN" for row in payload["providers"])
           assert all(row["eligibility_status"] == "NOT_ASSESSED" for row in payload["providers"])
           print(json.dumps(manifest["counts"], sort_keys=True))

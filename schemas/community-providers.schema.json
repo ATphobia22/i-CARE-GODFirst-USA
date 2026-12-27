@@ -53,6 +53,10 @@
         "zip_county_crosswalk": {
           "type": "integer",
           "minimum": 0
+        },
+        "indiana_caa_sites": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false
@@ -111,7 +115,8 @@
           "category": {
             "enum": [
               "library",
-              "health-center"
+              "health-center",
+              "community-action"
             ]
           },
           "zip": {

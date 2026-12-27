@@ -87,6 +87,20 @@ test("HUD geography service failures remain unavailable rather than inventing a 
   assert.equal(result.coc_number, undefined);
 });
 
+test("county service-area providers are returned even when the office is outside the selected radius", () => {
+  const copy = { ...snapshot, providers: [...snapshot.providers, {
+    id: "caa:IN:POSEY", name: "Posey County Community Action", category: "community-action",
+    state: "IN", zip: "47591", lat: 37.9, lon: -87.1, address: "111 Main St", city: "Posey",
+    county: "Posey County", service_counties: ["Posey County"], phone: "8125550111",
+    source_url: "https://www.incap.org/energy-assistance/", source_id: "incaa-indiana-eap-directory",
+    services: ["community-action", "energy-assistance-referral"]
+  }]};
+  copy.zip_centroids["47620"].county = "Posey County";
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620&radius=5&network=basic-needs"), copy);
+  assert.equal(result.body.total, 1);
+  assert.equal(result.body.items[0].match_type, "COUNTY_SERVICE_AREA");
+});
+
 test("distance calculation uses great-circle distance in miles", () => {
   assert.ok(Math.abs(haversineMiles(0, 0, 0, 1) - 69.093) < 0.2);
 });

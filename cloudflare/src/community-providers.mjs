@@ -49,6 +49,7 @@ function normalizeProvider(provider) {
     zip: /^\d{5}$/.test(String(provider.zip || "")) ? String(provider.zip) : null,
     county: provider.county || null,
     county_fips: provider.county_fips || null,
+    service_counties: Array.isArray(provider.service_counties) ? provider.service_counties : [],
     phone: provider.phone || null,
     website: provider.website && /^https:\/\//i.test(provider.website) ? provider.website : null,
     lat: validCoordinate(lat, -90, 90) ? lat : null,
@@ -142,7 +143,8 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     let distance = null;
     if (hasCentroid && provider.lat !== null && provider.lon !== null) distance = haversineMiles(centroid.lat, centroid.lon, provider.lat, provider.lon);
     else if (provider.zip === zip) distance = 0;
-    if (distance !== null && distance <= radius) providers.push({ ...provider, distance_miles: hasCentroid ? Math.round(distance * 10) / 10 : null });
+    const countyMatch = Boolean(centroid?.county && provider.service_counties.includes(centroid.county));
+    if ((distance !== null && distance <= radius) || countyMatch) providers.push({ ...provider, distance_miles: hasCentroid && distance !== null ? Math.round(distance * 10) / 10 : null, match_type: countyMatch ? "COUNTY_SERVICE_AREA" : (provider.zip === zip ? "EXACT_ZIP" : "RADIUS") });
   }
   providers.sort((a, b) => a.distance_miles - b.distance_miles || a.name.localeCompare(b.name));
   return { status: 200, body: {
