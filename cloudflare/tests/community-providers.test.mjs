@@ -174,6 +174,28 @@ test("provider correction intake rejects untrusted origins and missing infrastru
   assert.equal((await handleCommunityProviderCorrectionsRequest(noDatabase, { COMMUNITY_CORRECTION_LIMITER: { async limit() { return { success: true }; } } })).status, 503);
 });
 
+
+test("provider result includes source-backed service offerings, contact channels and an explicit live-availability state", () => {
+  const copy = { ...snapshot, providers: [...snapshot.providers, {
+    id: "acf-csbg:IN", name: "Indiana CSBG State Program Office",
+    category: "community-action-state-office", state: "IN", service_states: ["IN"],
+    phone: "317-234-7143", email: "csbg@ihcda.in.gov",
+    website: "https://www.in.gov/ihcda/", source_url: "https://acf.gov/ocs/data/map/csbg-map-state-and-territory-grantee-contact-information",
+    source_id: "acf-csbg-state-territory-contacts",
+    services: ["csbg-state-office-referral", "community-action-network-referral"],
+    referral_instructions: "Ask which eligible local agency serves your county."
+  }]};
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620&network=basic-needs"), copy);
+  const office = result.body.items.find((item) => item.id === "acf-csbg:IN");
+  assert.ok(office);
+  assert.equal(office.service_delivery.contact.phone, "317-234-7143");
+  assert.equal(office.service_delivery.contact.email, "csbg@ihcda.in.gov");
+  assert.equal(office.service_delivery.availability.status, "UNKNOWN");
+  assert.equal(office.service_delivery.availability.last_verified_at, null);
+  assert.equal(office.service_delivery.eligibility.status, "NOT_ASSESSED");
+  assert.equal(office.service_delivery.offerings[0].label, "State or territory CSBG program routing");
+  assert.equal(office.service_delivery.referral_instructions, "Ask which eligible local agency serves your county.");
+});
 test("statewide CSBG office referral is returned for a ZIP in its state", () => {
   const copy = { ...snapshot, providers: [...snapshot.providers, {
     id: "nascsp-csbg:IN", name: "Indiana CSBG State Contact", category: "community-action-state-office",

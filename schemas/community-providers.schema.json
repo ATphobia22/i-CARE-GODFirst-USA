@@ -84,6 +84,10 @@
           "type": "integer",
           "minimum": 0
         },
+        "nascsp_state_directory_links": {
+          "type": "integer",
+          "minimum": 0
+        },
         "american_job_centers": {
           "type": "integer",
           "minimum": 0
@@ -171,6 +175,13 @@
             "type": "string",
             "format": "uri",
             "pattern": "^https://"
+          },
+          "email": {
+            "type": ["string", "null"],
+            "format": "email"
+          },
+          "referral_instructions": {
+            "type": ["string", "null"]
           },
           "availability_status": {
             "const": "UNKNOWN"

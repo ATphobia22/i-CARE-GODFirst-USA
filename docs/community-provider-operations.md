@@ -21,8 +21,9 @@ The provider endpoint loads the ZIP centroid index and only the requested state 
 | Census 2020 ZCTA-to-county relationship | ZIP-area county/state crosswalk | Multi-county ZIP areas are assigned to the county with the largest land overlap. |
 | INCAA county Energy Assistance intake directory | Indiana county-level Community Action intake offices | Source page still displays 2024-2025 EAP dates. It is included as a contact locator only; verify current intake before referral. |
 | NASCSP State Contacts | State-specific CSBG/WAP office directory links across states and territories | Link-only statewide referral; phone and office details are not imported or independently confirmed. Not a direct service provider. |
+| ACF CSBG State and Territory Grantee Contacts | Federal state/territory program contact table including DC and five inhabited U.S. territories | Program-contact phone/email/address/website imported where published; source retrieval timestamp recorded; contact is not independently confirmed and availability remains UNKNOWN. This is a state network escalation route, not local intake. |
 
-The national Community Action Partnership locator, state CSBG office directory, HUD Find Shelter, HUD CoC, 211, SAMHSA, CareerOneStop, and HRSA locator remain direct referral pathways. No unsupported local providers are synthesized from those directories.
+The national Community Action Partnership locator, HUD Find Shelter, HUD CoC, 211, SAMHSA, CareerOneStop, and HRSA locator remain direct referral pathways. ACF state and territory CSBG contacts are now included in the ZIP-matched statewide escalation path; they identify the responsible network office but do not claim local intake or current capacity. No unsupported local providers are synthesized from those directories.
 
 ## Status semantics
 
