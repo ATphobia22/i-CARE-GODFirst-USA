@@ -457,61 +457,6 @@ def read_nascsp_state_contacts(index_html: bytes, retrieved_at: str) -> list[dic
         })
     return records
 
-def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str, Any]]:
-    parser = IndianaCountyListings()
-    parser.feed(html.decode("utf-8", errors="replace"))
-    parser._flush()
-    providers: dict[str, dict[str, Any]] = {}
-    phone_pattern = re.compile(r"(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}")
-    zip_pattern = re.compile(r"\b(\d{5})(?:-\d{4})?\b")
-    for block in parser.blocks:
-        county = block["county"]
-        anchors = block["anchors"]
-        agency_anchor = next((item for item in anchors if any(word in item["text"].lower() for word in CAA_KEYWORDS) and ("memberclicks.net" in item["href"].lower() or "incap.org" in item["href"].lower())), None)
-        if not agency_anchor:
-            agency_anchor = next((item for item in anchors if any(word in item["text"].lower() for word in CAA_KEYWORDS)), None)
-        if not agency_anchor:
-            continue
-        name = " ".join(agency_anchor["text"].split()).strip()
-        if not name:
-            continue
-        raw_text = block["text"].replace("\xa0", " ")
-        phone_match = phone_pattern.search(raw_text)
-        zip_match = zip_pattern.search(raw_text)
-        if not zip_match:
-            continue
-        zip_code = zip_match.group(1)
-        phone = phone_match.group(0) if phone_match else ""
-        website = ""
-        for item in anchors:
-            href = item["href"].strip()
-            if href.startswith("https://") and "memberclicks.net" not in href.lower() and "incap.org" not in href.lower():
-                website = href
-        lines = [line.strip(" \t\r") for line in re.split(r"[\r\n]+", raw_text) if line.strip()]
-        anchor_line = next((index for index, line in enumerate(lines) if name.lower() in line.lower()), -1)
-        address_lines = lines[anchor_line + 1:] if anchor_line >= 0 else lines
-        phone_line = next((index for index, line in enumerate(address_lines) if phone and phone in line), len(address_lines))
-        address_lines = address_lines[:phone_line + 1]
-        address_lines = [line for line in address_lines if not phone or phone not in line]
-        address = ", ".join(address_lines[:4])[:240]
-        record_key = stable_id("incaa-indiana-eap-directory", name + "|" + county + "|" + zip_code, name, address, zip_code)
-        providers[record_key] = {
-            "id": record_key, "name": name[:200], "category": "community-action",
-            "address": address or None, "city": None, "state": "IN", "zip": zip_code,
-            "county": county + " County", "service_counties": [county + " County"],
-            "county_fips": None, "phone": phone or None, "website": website or None,
-            "lat": None, "lon": None, "geocode_precision": "ZIP_CENTROID_PENDING",
-            "source_id": "incaa-indiana-eap-directory", "source_url": "https://www.incap.org/energy-assistance/",
-            "source_as_of": retrieved_at + "; source page displays 2024-2025 EAP season dates; current intake and office hours must be confirmed",
-            "services": ["community-action", "energy-assistance-referral", "basic-needs-referral"],
-            "record_status": "INCAA_PUBLISHED_LOCAL_INTAKE_LISTING",
-            "verification_status": "SOURCE_DATASET_MATCH",
-            "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
-            "availability_status": "UNKNOWN",
-            "eligibility_status": "NOT_ASSESSED",
-        }
-    return sorted(providers.values(), key=lambda item: (item["county"], item["name"], item["zip"]))
-
 def read_imls_outlets(payload: bytes, source_url: str, source_as_of: str) -> list[dict[str, Any]]:
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         names = [name for name in archive.namelist() if name.lower().endswith(".csv") and "outlet" in name.lower()]
