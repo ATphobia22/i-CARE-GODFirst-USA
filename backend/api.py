@@ -272,7 +272,7 @@ def national_providers(
             WHERE z.zip_code=%s
               AND (%s='' OR EXISTS (SELECT 1 FROM community_provider_services ps WHERE ps.provider_id=p.provider_id AND ps.service_code=%s))
               AND (%s::text[] IS NULL OR p.category=ANY(%s::text[]))
-              AND (%s='' OR (p.name||' '||coalesce(p.city,'')||' '||p.category||' '||p.services::text) ILIKE ('%'||%s||'%'))
+              AND (%s='' OR (p.name||' '||coalesce(p.city,'')||' '||p.category||' '||p.services::text) ILIKE ('%%'||%s||'%%'))
               AND (%s='' OR p.state_code=%s)
             ORDER BY CASE WHEN p.service_states @> jsonb_build_array(z.state_code) THEN 0
                           WHEN p.service_counties @> jsonb_build_array(z.county_name) THEN 1
