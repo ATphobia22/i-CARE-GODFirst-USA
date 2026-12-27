@@ -36,6 +36,15 @@ class PublishedCommunitySnapshotTests(unittest.TestCase):
         self.assertTrue(all(item["contact_status"] == "NOT_INDEPENDENTLY_CONFIRMED" for item in providers))
         self.assertTrue(all(item["verification_status"] == "SOURCE_DATASET_MATCH" for item in providers))
 
+    def test_acf_state_territory_csbg_fallback_is_published_for_56_jurisdictions(self):
+        contacts = [item for item in self.snapshot["providers"] if item.get("source_id") == "acf-csbg-state-territory-contacts"]
+        self.assertEqual(len(contacts), 56)
+        self.assertEqual({item["state"] for item in contacts}, set(self.manifest["coverage_by_state"]))
+        self.assertTrue(all(item["category"] == "community-action-state-office" for item in contacts))
+        self.assertTrue(all(item["service_states"] == [item["state"]] for item in contacts))
+        self.assertTrue(all(item["availability_status"] == "UNKNOWN" for item in contacts))
+        self.assertTrue(all(item["contact_status"] == "NOT_INDEPENDENTLY_CONFIRMED" for item in contacts))
+
     def test_zip_centroid_artifact_contains_only_valid_five_digit_keys(self):
         self.assertEqual(self.centroids["schema"], "icare.community_zip_centroids.v1")
         values = self.centroids["zip_centroids"]
