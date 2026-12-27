@@ -56,5 +56,14 @@ jobs:
         run: |
           python scripts/national/build_state_funding.py --root .
           git diff --exit-code -- data/registry/state-funding.json site/data/state-funding
+      - name: Rebuild deterministic state-funding review queue
+        run: python scripts/national/build_state_funding_review_queue.py
       - name: Run repository and national builder tests
         run: python -m pytest -q tests scripts/national
+      - name: Publish generated state-funding review queue for inspection
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: state-funding-review-queue
+          path: evidence/state-funding-reopen-2026-12-27/review-queue.json
+          if-no-files-found: error
