@@ -38,7 +38,7 @@ const NETWORK_CATEGORIES = Object.freeze({
   "basic-needs": new Set(["community-action", "community-action-state-office", "social-service"]),
   "housing-stability": new Set(["housing-provider", "continuum-of-care", "housing-authority"]),
   "education-digital": new Set(["library"]),
-  "employment-restoration": new Set(["workforce-provider", "reentry-provider"]),
+  "employment-restoration": new Set(["workforce-provider", "reentry-provider", "american-job-center", "workforce-board"]),
   "health-family": new Set(["health-center", "behavioral-health"]),
 });
 

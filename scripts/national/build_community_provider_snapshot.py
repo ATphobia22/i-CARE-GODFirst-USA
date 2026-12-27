@@ -57,7 +57,7 @@ STATE_CODES = {
 }
 USER_AGENT = "i-CARE-GODFirst-USA-CommunityProviderIndex/1.0 (+https://github.com/ATphobia22/i-CARE-GODFirst-USA)"
 ALIASES = {
-    "name": ("LIBNAME", "SITE NAME", "HEALTH CENTER NAME", "HEALTH CENTER SITE NAME", "ORGANIZATION NAME", "NAME", "AJC NAME", "CENTER NAME", "BOARD NAME", "LOCAL WORKFORCE DEVELOPMENT BOARD", "WORKFORCE DEVELOPMENT BOARD"),
+    "name": ("LIBNAME", "SITE NAME", "HEALTH CENTER NAME", "HEALTH CENTER SITE NAME", "ORGANIZATION NAME", "NAME", "AJC NAME", "AMERICAN JOB CENTER NAME", "CENTER NAME", "LOCATION NAME", "BOARD NAME", "LOCAL WORKFORCE DEVELOPMENT BOARD", "LOCAL WORKFORCE DEVELOPMENT BOARD NAME", "WORKFORCE DEVELOPMENT BOARD", "WORKFORCE DEVELOPMENT BOARD NAME"),
     "address": ("ADDRESS", "SITE ADDRESS", "SITE ADDRESS 1", "STREET ADDRESS", "ADDRESS LINE 1", "ADDRESS 1", "PHYSICAL ADDRESS", "MAILING ADDRESS"),
     "city": ("CITY", "SITE CITY"),
     "state": ("STABR", "STATE", "SITE STATE ABBREVIATION", "SITE STATE", "STATE ABBREVIATION", "STATE CODE", "STATE NAME"),
@@ -443,7 +443,7 @@ def read_careeronestop_dataset(payload: bytes, source_id: str, source_url: str, 
                 headers: list[str] = []
                 for row_number, values in enumerate(sheet.iter_rows(min_row=1, max_row=min(sheet.max_row or 1, 30), values_only=True), start=1):
                     normalized = set(normalized_headers(values))
-                    if len(normalized.intersection({"NAME","AJCNAME","CENTERNAME","BOARDNAME","LOCALWORKFORCEDEVELOPMENTBOARD"})) >= 1 and len(normalized.intersection({"ADDRESS","ADDRESS1","STREETADDRESS","PHYSICALADDRESS"})) >= 1 and len(normalized.intersection({"STATE","STATEABBREVIATION","STABR"})) >= 1:
+                    if len(normalized.intersection({"NAME","AJCNAME","AMERICANJOBCENTERNAME","CENTERNAME","LOCATIONNAME","BOARDNAME","LOCALWORKFORCEDEVELOPMENTBOARD","LOCALWORKFORCEDEVELOPMENTBOARDNAME","WORKFORCEDEVELOPMENTBOARDNAME"})) >= 1 and len(normalized.intersection({"ADDRESS","ADDRESS1","STREETADDRESS","PHYSICALADDRESS"})) >= 1 and len(normalized.intersection({"STATE","STATEABBREVIATION","STABR"})) >= 1:
                         header_row = row_number
                         headers = [str(value or "").strip() for value in values]
                         break

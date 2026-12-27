@@ -75,6 +75,14 @@
         "state_csbg_contacts": {
           "type": "integer",
           "minimum": 0
+        },
+        "american_job_centers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workforce_boards": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false
@@ -136,7 +144,9 @@
               "health-center",
               "community-action",
               "housing-authority",
-              "community-action-state-office"
+              "community-action-state-office",
+              "american-job-center",
+              "workforce-board"
             ]
           },
           "zip": {
@@ -190,6 +200,14 @@
             "minimum": 0
           },
           "community_action_state_offices": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "american_job_centers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "workforce_boards": {
             "type": "integer",
             "minimum": 0
           }

@@ -50,6 +50,8 @@ jobs:
           assert manifest["counts"]["libraries"] >= 10000
           assert manifest["counts"]["health_centers"] >= 1000
           assert manifest["counts"]["housing_authorities"] >= 2500
+          assert manifest["counts"]["american_job_centers"] >= 1000
+          assert manifest["counts"]["workforce_boards"] >= 400
           assert manifest["counts"]["indiana_caa_sites"] >= 20
           assert manifest["counts"]["states_covered"] >= 50
           assert manifest["counts"]["state_csbg_contacts"] >= 50
