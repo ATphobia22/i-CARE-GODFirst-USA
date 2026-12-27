@@ -1,6 +1,6 @@
 {
   "schema": "icare.community_providers.v1",
-  "generated_at": "2026-12-27T05:46:03.252803+00:00",
+  "generated_at": "2026-12-27T05:55:00.281687+00:00",
   "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk; multi-county ZCTAs are assigned to the county with the largest land-area overlap. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas.",
   "provider_status_policy": "SOURCE_DATASET_MATCH confirms source inclusion only. Contact details are not independently confirmed. Availability is UNKNOWN and eligibility is NOT_ASSESSED.",
   "sources": {
@@ -64,7 +64,7 @@
     "nascsp_state_contacts": {
       "status": "OBSERVED",
       "source_url": "https://nascsp.org/about/state-contacts/",
-      "retrieved_at": "2026-12-27T05:46:03.252803+00:00",
+      "retrieved_at": "2026-12-27T05:55:00.281687+00:00",
       "records": 56,
       "dataset": "NASCSP state CSBG/WAP directory links",
       "warning": "Directory links only; not direct local service providers."
@@ -720,7 +720,7 @@
     "WY": "data/community/providers-by-state/WY.json.gz"
   },
   "shard_count": 59,
-  "compressed_bytes": 3499936,
-  "uncompressed_bytes": 41992092,
-  "zip_centroid_compressed_bytes": 505239
+  "compressed_bytes": 3499154,
+  "uncompressed_bytes": 41991140,
+  "zip_centroid_compressed_bytes": 505238
 }
