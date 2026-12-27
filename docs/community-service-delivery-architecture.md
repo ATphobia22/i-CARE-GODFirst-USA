@@ -12,6 +12,8 @@ The platform is a routing and referral layer. It does not determine eligibility,
 
 The published provider snapshot contains public organizations and locations from IMLS, HRSA, HUD PHA, CareerOneStop, Indiana Community Action, NASCSP directory links, and the ACF CSBG state/territory contact table. The API returns source provenance, geography, public contact channels, service-routing taxonomy, and an explicit availability state.
 
+The ACF contact table is versioned in `data/community/acf-csbg-state-territory-contacts.json` (56 jurisdiction records, retrieved 2026-12-26). The public ACF page returned HTTP 202 to the scheduled GitHub runner, so this artifact is refreshed through a reviewed extraction rather than falsely represented as an automated live feed. Its source retrieval date is not a contact-confirmation date. The national snapshot builder validates its schema, provenance, jurisdiction uniqueness and UNKNOWN availability before publication.
+
 The service tags on IMLS, HRSA, workforce, and housing records currently include category-based routing suggestions. They are not a facility-specific service menu unless a source field explicitly supports that claim. The API marks these as `CATEGORY_BASED_ROUTING` and `confirmed: false`. State CSBG records are statewide escalation contacts, not local direct-service providers.
 
 ## 1. ZIP and jurisdiction resolution
