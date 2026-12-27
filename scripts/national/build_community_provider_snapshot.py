@@ -17,6 +17,7 @@ import sys
 import traceback
 import urllib.request
 import zipfile
+import zipfile
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -59,15 +60,15 @@ ALIASES = {
     "name": ("LIBNAME", "SITE NAME", "HEALTH CENTER NAME", "HEALTH CENTER SITE NAME", "ORGANIZATION NAME", "NAME"),
     "address": ("ADDRESS", "SITE ADDRESS", "SITE ADDRESS 1", "STREET ADDRESS", "ADDRESS LINE 1"),
     "city": ("CITY", "SITE CITY"),
-    "state": ("STABR", "STATE", "SITE STATE ABBREVIATION", "SITE STATE", "STATE CODE", "STATE NAME"),
-    "zip": ("ZIP", "ZIP CODE", "SITE ZIP", "SITE ZIP CODE", "SITE POSTAL CODE", "POSTAL CODE"),
+    "state": ("STABR", "STATE", "SITE STATE ABBREVIATION", "SITE STATE", "STATE ABBREVIATION", "STATE CODE", "STATE NAME"),
+    "zip": ("ZIP", "ZIP CODE", "SITE ZIP", "SITE ZIP CODE", "SITE POSTAL CODE", "POSTAL CODE", "POSTAL ZIP"),
     "county": ("CNTY", "COUNTY", "COUNTY NAME", "SITE COUNTY", "COMPLETE COUNTY NAME", "COUNTY EQUIVALENT NAME", "COUNTY DESCRIPTION"),
-    "phone": ("PHONE", "TELEPHONE", "SITE PHONE", "PHONE NUMBER", "SITE PHONE NUMBER", "SITE TELEPHONE NUMBER"),
-    "website": ("WEBADDR", "WEBSITE", "SITE WEBSITE", "SITE WEB ADDRESS", "URL"),
+    "phone": ("PHONE", "TELEPHONE", "SITE PHONE", "PHONE NUMBER", "SITE PHONE NUMBER", "SITE TELEPHONE NUMBER", "CONTACT PHONE", "MAIN PHONE"),
+    "website": ("WEBADDR", "WEBSITE", "SITE WEBSITE", "SITE WEB ADDRESS", "WEB ADDRESS", "URL"),
     "lat": ("LATITUDE", "SITE LATITUDE", "LAT", "GEOCODING ARTIFACT ADDRESS PRIMARY Y COORDINATE"),
     "lon": ("LONGITUD", "LONGITUDE", "SITE LONGITUDE", "LON", "LONG", "GEOCODING ARTIFACT ADDRESS PRIMARY X COORDINATE"),
     "status": ("STATSTRU", "STATUS", "SITE STATUS", "SITE STATUS DESCRIPTION", "OPERATIONAL STATUS"),
-    "id": ("FSCSKEY", "SITE ID", "EHB SITE ID", "LOCATION ID", "HEALTH CENTER SITE ID", "BPHC ASSIGNED NUMBER", "HEALTH CENTER NUMBER"),
+    "id": ("FSCSKEY", "SITE ID", "EHB SITE ID", "LOCATION ID", "HEALTH CENTER SITE ID", "BPHC ASSIGNED NUMBER", "HEALTH CENTER NUMBER", "AJC ID", "CENTER ID", "BOARD ID", "WDB ID"),
     "sequence": ("FSCS_SEQ", "SITE SEQUENCE", "OUTLET SEQUENCE"),
 }
 
@@ -197,7 +198,11 @@ def make_provider(source_id: str, source_url: str, category: str, row_values: di
         "services": {
             "library": ["library-access", "digital-access", "literacy", "public-computers", "community-learning"],
             "health-center": ["primary-care", "preventive-care", "community-health"],
+            "american-job-center": ["job-search", "career-counseling", "workforce-training-referral", "resume-assistance"],
+            "workforce-board": ["workforce-development", "training-provider-referral", "employer-services"],
         }[category],
+        "service_counties": [],
+        "service_states": [],
         "record_status": "INCLUDED_IN_SOURCE_DATASET",
         "verification_status": "SOURCE_DATASET_MATCH",
         "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
@@ -363,6 +368,117 @@ def read_imls_outlets(payload: bytes, source_url: str, source_as_of: str) -> lis
             providers.append(provider)
     return providers
 
+class TableRows(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.in_row = False
+        self.in_anchor = False
+        self.row_text: list[str] = []
+        self.row_links: list[dict[str, str]] = []
+        self.anchor: dict[str, str] | None = None
+        self.rows: list[dict[str, Any]] = []
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "tr":
+            self.in_row = True
+            self.row_text = []
+            self.row_links = []
+        elif self.in_row and tag == "a":
+            self.in_anchor = True
+            self.anchor = {"href": dict(attrs).get("href") or "", "text": ""}
+            self.row_links.append(self.anchor)
+    def handle_data(self, data: str) -> None:
+        if self.in_row:
+            self.row_text.append(data)
+            if self.in_anchor and self.anchor is not None:
+                self.anchor["text"] += data
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a":
+            self.in_anchor = False
+            self.anchor = None
+        elif tag == "tr" and self.in_row:
+            self.rows.append({"text": " ".join(" ".join(self.row_text).split()), "links": self.row_links})
+            self.in_row = False
+
+def discover_careeronestop_downloads(page_html: bytes) -> tuple[str, str]:
+    parser = TableRows()
+    parser.feed(page_html.decode("utf-8", errors="replace"))
+    from urllib.parse import urljoin
+    base = "https://cloudfront.careeronestop.org/Developers/Data/data-downloads.aspx"
+    ajc_url = ""
+    wdb_url = ""
+    for row in parser.rows:
+        text = row["text"].casefold()
+        links = [link["href"] for link in row["links"] if re.search(r"\\.(?:xlsx|xlsm|xls|csv|zip)(?:[?#]|$)", link["href"], re.I)]
+        if not links:
+            continue
+        if "comprehensive and affiliate american job centers" in text:
+            ajc_url = urljoin(base, links[0])
+        elif "local workforce development boards" in text:
+            wdb_url = urljoin(base, links[0])
+    if not ajc_url or not wdb_url:
+        raise RuntimeError("CareerOneStop download page did not expose both AJC and local WDB files")
+    return ajc_url, wdb_url
+
+def read_careeronestop_dataset(payload: bytes, source_id: str, source_url: str, category: str, source_as_of: str) -> list[dict[str, Any]]:
+    candidates: list[tuple[str, bytes]] = []
+    if zipfile.is_zipfile(io.BytesIO(payload)):
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            for name in archive.namelist():
+                if name.lower().endswith((".xlsx", ".xlsm", ".csv")) and not name.startswith("__MACOSX/"):
+                    candidates.append((name.lower(), archive.read(name)))
+    elif payload.startswith(b"PK"):
+        candidates.append(("workbook.xlsx", payload))
+    else:
+        candidates.append(("dataset.csv", payload))
+    providers: dict[str, dict[str, Any]] = {}
+    for filename, content in candidates:
+        rows: list[dict[str, Any]] = []
+        if filename.endswith((".xlsx", ".xlsm", ".xls")):
+            workbook = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+            for sheet in workbook.worksheets:
+                header_row = None
+                headers: list[str] = []
+                for row_number, values in enumerate(sheet.iter_rows(min_row=1, max_row=min(sheet.max_row or 1, 30), values_only=True), start=1):
+                    normalized = set(normalized_headers(values))
+                    if len(normalized.intersection({"NAME","AJCNAME","CENTERNAME","BOARDNAME","LOCALWORKFORCEDEVELOPMENTBOARD"})) >= 1 and len(normalized.intersection({"ADDRESS","ADDRESS1","STREETADDRESS","PHYSICALADDRESS"})) >= 1 and len(normalized.intersection({"STATE","STATEABBREVIATION","STABR"})) >= 1:
+                        header_row = row_number
+                        headers = [str(value or "").strip() for value in values]
+                        break
+                if header_row is None:
+                    continue
+                for values in sheet.iter_rows(min_row=header_row + 1, values_only=True):
+                    row = {headers[index]: value for index, value in enumerate(values) if index < len(headers) and headers[index]}
+                    if row:
+                        rows.append(row)
+        else:
+            text = content.decode("utf-8-sig", errors="replace")
+            try:
+                dialect = csv.Sniffer().sniff(text[:8192], delimiters=",|\\t")
+            except csv.Error:
+                dialect = csv.excel
+            rows.extend(dict(row) for row in csv.DictReader(io.StringIO(text), dialect=dialect))
+        for row in rows:
+            provider = make_provider(source_id, source_url, category, row, source_as_of)
+            if not provider:
+                continue
+            if category == "american-job-center" and not (provider["zip"] or (provider["lat"] is not None and provider["lon"] is not None)):
+                continue
+            normalized_row = {key: row[original] for key, original in normalized_headers(row.keys()).items()}
+            service_area = pick(normalized_row, "service_counties")
+            counties = []
+            if category == "workforce-board" and service_area:
+                for county_name in re.split(r"[,;|/]+", service_area):
+                    county_name = county_name.strip()
+                    if county_name and len(county_name) <= 60 and county_name.casefold() not in {"all counties", "statewide", "state wide"}:
+                        counties.append(county_name if county_name.casefold().endswith("county") else county_name + " County")
+            provider["service_counties"] = sorted(set(counties))
+            provider["service_states"] = [provider["state"]] if category == "workforce-board" and not counties and provider["state"] else []
+            provider["record_status"] = "INCLUDED_IN_CAREERONESTOP_DATASET"
+            providers[provider["id"]] = provider
+    if not providers:
+        raise RuntimeError("CareerOneStop dataset contained no rows matching the expected provider schema: " + source_id)
+    return sorted(providers.values(), key=lambda item: (item["state"] or "", item["zip"] or "", item["name"].lower(), item["id"]))
+
 def read_hud_phas(payload: bytes, source_url: str, source_as_of: str) -> list[dict[str, Any]]:
     raw = payload.decode("utf-8-sig", errors="replace")
     sample = raw[:8192]
@@ -502,19 +618,19 @@ def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
 def summarize_state_coverage(providers: list[dict[str, Any]]) -> tuple[dict[str, dict[str, int]], list[str]]:
     states = {code for fips, code in STATE_FIPS_TO_CODE.items() if fips not in {"60", "66", "69", "72", "78"}}
     coverage: dict[str, dict[str, int]] = {}
-    category_keys = {"library": "libraries", "health-center": "health_centers", "housing-authority": "housing_authorities", "community-action": "community_action_sites", "community-action-state-office": "community_action_state_offices"}
+    category_keys = {"library": "libraries", "health-center": "health_centers", "housing-authority": "housing_authorities", "community-action": "community_action_sites", "community-action-state-office": "community_action_state_offices", "american-job-center": "american_job_centers", "workforce-board": "workforce_boards"}
     for provider in providers:
         state = str(provider.get("state") or "").upper()
         if state not in states:
             continue
-        row = coverage.setdefault(state, {"providers": 0, "libraries": 0, "health_centers": 0, "housing_authorities": 0, "community_action_sites": 0, "community_action_state_offices": 0})
+        row = coverage.setdefault(state, {"providers": 0, "libraries": 0, "health_centers": 0, "housing_authorities": 0, "american_job_centers": 0, "workforce_boards": 0, "community_action_sites": 0, "community_action_state_offices": 0})
         row["providers"] += 1
         key = category_keys.get(provider.get("category"))
         if key:
             row[key] += 1
     return dict(sorted(coverage.items())), sorted(states - set(coverage))
 
-def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, nascsp_index_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, nascsp_index_url: str, generated_at: str | None = None) -> dict[str, Any]:
+def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, ajc_bytes: bytes, wdb_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, nascsp_index_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, ajc_url: str, wdb_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, nascsp_index_url: str, generated_at: str | None = None) -> dict[str, Any]:
     stamp = generated_at or datetime.now(timezone.utc).isoformat()
     print("Parsing IMLS public-library outlet records", flush=True)
     libraries = read_imls_outlets(imls_bytes, imls_url, "FY2024")
@@ -525,6 +641,10 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, z
     print("Parsing HUD public housing authority records", flush=True)
     housing_authorities = read_hud_phas(hud_pha_bytes, hud_pha_url, "2026-10-25")
     print(f"Parsed {len(housing_authorities)} HUD PHA records", flush=True)
+    print("Parsing CareerOneStop American Job Center and local WDB datasets", flush=True)
+    american_job_centers = read_careeronestop_dataset(ajc_bytes, "dol-american-job-centers", ajc_url, "american-job-center", "2026-09")
+    workforce_boards = read_careeronestop_dataset(wdb_bytes, "dol-local-workforce-boards", wdb_url, "workforce-board", "2026-09")
+    print(f"Parsed {len(american_job_centers)} American Job Centers and {len(workforce_boards)} workforce boards", flush=True)
     print("Parsing Census ZIP Code Tabulation Area centroids", flush=True)
     centroids = read_zcta_centroids(zcta_bytes)
     print(f"Parsed {len(centroids)} Census ZCTA centroids", flush=True)
@@ -540,7 +660,7 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, z
     print(f"Parsed {len(indiana_caa_sites)} INCAA local CAA intake listings", flush=True)
     nascsp_state_contacts = read_nascsp_state_contacts(nascsp_index_html, stamp[:10])
     print(f"Parsed {len(nascsp_state_contacts)} NASCSP state CSBG contact records", flush=True)
-    providers = libraries + health_centers + housing_authorities + indiana_caa_sites + nascsp_state_contacts
+    providers = libraries + health_centers + housing_authorities + american_job_centers + workforce_boards + indiana_caa_sites + nascsp_state_contacts
     seen: set[str] = set()
     unique = []
     for provider in providers:
@@ -567,12 +687,14 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, z
             "imls_pls": {"status": "OBSERVED", "source_url": imls_url, "as_of": "FY2024", "records": len(libraries), "dataset": "Public Libraries Survey FY2024 Outlet public-use file"},
             "hrsa_health_centers": {"status": "OBSERVED", "source_url": hrsa_url, "as_of": "2026-09-02", "records": len(health_centers), "dataset": "Health Center Service Delivery and Look-Alike Sites"},
             "hud_public_housing_authorities": {"status": "OBSERVED", "source_url": hud_pha_url, "as_of": "2026-10-25", "records": len(housing_authorities), "dataset": "HUD Public Housing Authorities; quarterly refresh; only LVL2KX R/4 coordinates used"},
+            "dol_american_job_centers": {"status": "OBSERVED", "source_url": ajc_url, "as_of": "2026-09", "records": len(american_job_centers), "dataset": "CareerOneStop Comprehensive and Affiliate American Job Centers"},
+            "dol_local_workforce_boards": {"status": "OBSERVED", "source_url": wdb_url, "as_of": "2026-09", "records": len(workforce_boards), "dataset": "CareerOneStop Local Workforce Development Boards"},
             "census_zcta": {"status": "OBSERVED", "source_url": zcta_url, "as_of": "2026 Gazetteer", "records": len(centroids), "dataset": "ZIP Code Tabulation Areas Gazetteer File"},
             "census_zcta_county": {"status": "OBSERVED", "source_url": crosswalk_url, "as_of": "2020 Census", "records": len(county_crosswalk), "dataset": "2020 ZCTA to County Relationship File"},
             "incaa_indiana": {"status": "OBSERVED_WITH_STALENESS_WARNING", "source_url": indiana_caa_url, "as_of": stamp[:10], "records": len(indiana_caa_sites), "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory", "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."},
             "nascsp_state_contacts": {"status": "OBSERVED", "source_url": nascsp_index_url, "as_of": stamp[:10], "records": len(nascsp_state_contacts), "dataset": "NASCSP state CSBG/WAP contact directory", "warning": "State office contacts are referral pathways, not local service providers; contact details are not independently confirmed."},
         },
-        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "indiana_caa_sites": len(indiana_caa_sites), "state_csbg_contacts": len(nascsp_state_contacts), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
+        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "american_job_centers": len(american_job_centers), "workforce_boards": len(workforce_boards), "indiana_caa_sites": len(indiana_caa_sites), "state_csbg_contacts": len(nascsp_state_contacts), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
         "coverage_by_state": coverage_by_state,
         "states_without_source_records": states_without_source_records,
         "zip_centroids": centroids,
@@ -640,10 +762,15 @@ def run_download(output: Path, manifest_path: Path) -> None:
     print(f"Census ZCTA-to-county crosswalk: {CENSUS_ZCTA_COUNTY_CROSSWALK}", flush=True)
     incaa_url = "https://www.incap.org/energy-assistance/"
     nascsp_index_url = "https://nascsp.org/about/state-contacts/"
+    career_download_page = "https://cloudfront.careeronestop.org/Developers/Data/data-downloads.aspx"
     print(f"INCAA Indiana CAA intake directory: {incaa_url}", flush=True)
     print(f"NASCSP state CSBG contacts: {nascsp_index_url}", flush=True)
     print(f"HUD Public Housing Authority dataset: {HUD_PHA_CSV}", flush=True)
-    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download(nascsp_index_url, timeout=120), imls_url, hrsa_url, HUD_PHA_CSV, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url)
+    print(f"Discovering CareerOneStop employment datasets: {career_download_page}", flush=True)
+    ajc_url, wdb_url = discover_careeronestop_downloads(download(career_download_page))
+    print(f"American Job Center dataset: {ajc_url}", flush=True)
+    print(f"Local Workforce Development Board dataset: {wdb_url}", flush=True)
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(ajc_url), download(wdb_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download(nascsp_index_url, timeout=120), imls_url, hrsa_url, HUD_PHA_CSV, ajc_url, wdb_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:

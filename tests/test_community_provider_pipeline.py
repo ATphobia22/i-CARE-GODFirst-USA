@@ -62,6 +62,25 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(rows[1]["geocode_precision"], "ZIP_CENTROID_PENDING")
         self.assertEqual(rows[1]["availability_status"], "UNKNOWN")
 
+    def test_careeronestop_download_discovery_finds_ajc_and_wdb_files(self):
+        page = b"""
+        <table>
+        <tr><td>Comprehensive and Affiliate American Job Centers</td><td><a href="/files/AJC_2026.xlsx">Download</a></td></tr>
+        <tr><td>Local Workforce Development Boards</td><td><a href="/files/WDB_2026.csv">Download</a></td></tr>
+        </table>
+        """
+        ajc, wdb = MODULE.discover_careeronestop_downloads(page)
+        self.assertTrue(ajc.endswith("/files/AJC_2026.xlsx"))
+        self.assertTrue(wdb.endswith("/files/WDB_2026.csv"))
+
+    def test_careeronestop_parser_creates_a_zip_searchable_american_job_center(self):
+        csv_data = "AJC ID,AJC Name,Address 1,City,State,ZIP Code,Phone,Website\nIN001,Mount Vernon American Job Center,123 Main St,Mount Vernon,IN,47620,8125550100,www.example.gov\n"
+        rows = MODULE.read_careeronestop_dataset(csv_data.encode("utf-8"), "dol-american-job-centers", "https://example.gov/ajc.csv", "american-job-center", "2026-09")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["category"], "american-job-center")
+        self.assertEqual(rows[0]["zip"], "47620")
+        self.assertEqual(rows[0]["services"][0], "job-search")
+
     def test_nascsp_state_contacts_build_statewide_referral_records(self):
         index = b'<a href="/state-contacts/indiana/">Indiana</a><a href="/state-contacts/ohio/">Ohio</a><a href="/state-contacts/district-of-columbia/">District of Columbia</a>'
         records = MODULE.read_nascsp_state_contacts(index, "2026-12-27")
