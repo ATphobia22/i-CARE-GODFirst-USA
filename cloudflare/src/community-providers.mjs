@@ -477,7 +477,7 @@ export async function handleCommunityProvidersRequest(request, env = {}, fetcher
   const allowed = new Set(["https://tri-state-grant-matrix.pages.dev", "https://atphobia22.github.io"]);
   const headers = {
     "content-type": "application/json; charset=utf-8",
-    "cache-control": "public, max-age=300, stale-while-revalidate=900",
+    "cache-control": "public, max-age=60, stale-while-revalidate=60",
     "x-content-type-options": "nosniff",
     "x-icare-community-version": "1.3.0",
     "referrer-policy": "strict-origin-when-cross-origin",

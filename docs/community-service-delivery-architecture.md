@@ -106,6 +106,19 @@ Source cadence is not interchangeable. HRSA publishes daily data; FEMA DRC opera
 
 For 211, obtain an authorized production data agreement and document redistribution, caching, attribution, local contributor rights, refresh expectations and deletion rules. The public API portal describes v2 as preview; do not scrape or bulk-republish data outside its terms.
 
+
+### Authorized 211 resource integration
+
+The 211 National Data Platform documents Search, Query and Export APIs over contributed resource records. Its resource model is aligned with Open Referral concepts and can expose services, organizations, locations and contacts. API access is permissioned: data access keys are provisioned with authorization from participating 211 organizations. The NDP describes its V2 APIs as preview; therefore this platform must not assume universal API access, scrape restricted contributor data, or redistribute records without written authorization. Production onboarding requires (a) participating 211 organization approval, (b) API key and allowed data scope, (c) contributor-specific terms and attribution, (d) refresh/deletion obligations, (e) service-area and language/accessibility fields, and (f) direct status verification expectations. Until those gates are met, the public 211.org locator remains the safe national referral path and the platform labels its records as source-only.
+
+References: https://apiportal.211.org/ ; https://register.211.org/Home/LogIntoApiPortal ; https://register.211.org/Home/IntegrationsOverview .
+
+### SAMHSA behavioral-health source access
+
+SAMHSA publishes national treatment-facility directories as XLSX/PDF, based on annual N-SUMHSS survey collection. The 2025 directories were published March 6, 2026 from 2024 collection data; the directory publisher explicitly advises users to verify details because services may change. FindTreatment.gov's API developer guide is for approved users and API access is requested through its registration process. The public directory/locator is the immediate referral path; do not treat annual survey rows as current openings, intake status or a live appointment feed. If API access is approved, ingest only permitted fields, preserve facility service codes, use current location coordinates, and keep availability UNKNOWN until a dated facility-level status is confirmed.
+
+References: https://www.samhsa.gov/data/report/2025-national-directory-mental-health-treatment-facilit ; https://www.samhsa.gov/data/report/2025-national-directory-drug-and-alcohol-use-treatment ; https://www.findtreatment.gov/faqs ; https://findtreatment.gov/assets/FindTreatment-Developer-Guide.pdf .
+
 ## 6. Grants research is a separate layer
 
 Use GAO's federal grants overview (https://www.gao.gov/federal-grants-state-and-local-governments), SAM.gov Assistance Listings (https://sam.gov/assistance-listings), Grants.gov (https://www.grants.gov/applicants/grant-applications/how-to-apply-for-grants), Simpler.Grants.gov (https://simpler.grants.gov/search), USAspending (https://www.usaspending.gov/keyword_search), HHS TAGGS (https://taggs.hhs.gov/), and the relevant agency grant policies to identify programs, awardees, funding and state pass-through structures.
