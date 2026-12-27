@@ -71,7 +71,7 @@ test("statewide Community Action association is included as a non-local referral
   assert.ok(association);
   assert.equal(association.match_type, "STATEWIDE_REFERRAL");
   assert.equal(association.availability_status, "UNKNOWN");
-  assert.match(association.referral_instructions, /statewide Community Action association/i);
+  assert.match(association.service_delivery.referral_instructions, /statewide Community Action association/i);
 });
 
 test("invalid ZIP, radius and query are rejected", () => {
