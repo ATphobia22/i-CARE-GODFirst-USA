@@ -646,7 +646,7 @@ def write_snapshot_artifacts(snapshot: dict[str, Any], output: Path, manifest_pa
         shard_path.write_bytes(gzip.compress(shard_payload, compresslevel=9, mtime=0))
         provider_shards[state] = "data/community/providers-by-state/" + state + ".json.gz"
     for stale in shard_dir.glob("*.json.gz"):
-        if stale.stem not in grouped:
+        if stale.name.removesuffix(".json.gz") not in grouped:
             stale.unlink()
     manifest = {key: value for key, value in snapshot.items() if key not in {"providers", "zip_centroids"}}
     manifest.update({
