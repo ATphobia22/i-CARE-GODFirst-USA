@@ -45,6 +45,19 @@ test("unknown service filters are rejected instead of silently broadening the se
   assert.equal(result.status, 400);
 });
 
+test("selected state must agree with the ZIP geography and constrains provider results", () => {
+  const matching = searchCommunityProviders(new URLSearchParams("zip=47620&state=IN"), snapshot);
+  assert.equal(matching.status, 200);
+  assert.equal(matching.body.total, 2);
+  assert.equal(matching.body.filters.state, "IN");
+  const mismatch = searchCommunityProviders(new URLSearchParams("zip=47620&state=IL"), snapshot);
+  assert.equal(mismatch.status, 400);
+});
+
+test("malformed state filters are rejected", () => {
+  assert.equal(searchCommunityProviders(new URLSearchParams("zip=47620&state=Indiana"), snapshot).status, 400);
+});
+
 test("invalid ZIP, radius and query are rejected", () => {
   assert.equal(searchCommunityProviders(new URLSearchParams("zip=123"), snapshot).status, 400);
   assert.equal(searchCommunityProviders(new URLSearchParams("zip=47620&radius=999"), snapshot).status, 400);
