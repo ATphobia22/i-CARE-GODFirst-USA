@@ -70,6 +70,11 @@ ALIASES = {
     "sequence": ("FSCS_SEQ", "SITE SEQUENCE", "OUTLET SEQUENCE"),
 }
 
+INDIANA_COUNTIES = {
+    "Adams","Allen","Bartholomew","Benton","Blackford","Boone","Brown","Carroll","Cass","Clark","Clay","Clinton","Crawford","Daviess","Dearborn","Decatur","DeKalb","Delaware","Dubois","Elkhart","Fayette","Floyd","Fountain","Franklin","Fulton","Gibson","Grant","Greene","Hamilton","Hancock","Harrison","Hendricks","Henry","Howard","Huntington","Jackson","Jasper","Jay","Jefferson","Jennings","Johnson","Knox","Kosciusko","LaGrange","Lake","LaPorte","Lawrence","Madison","Marion","Marshall","Martin","Miami","Monroe","Montgomery","Morgan","Newton","Noble","Ohio","Orange","Owen","Parke","Perry","Pike","Porter","Posey","Pulaski","Putnam","Randolph","Ripley","Rush","St. Joseph","Scott","Shelby","Spencer","Starke","Steuben","Sullivan","Switzerland","Tippecanoe","Tipton","Union","Vanderburgh","Vermillion","Vigo","Wabash","Warren","Warrick","Washington","Wayne","Wells","White","Whitley"
+}
+CAA_KEYWORDS = ("community action","brightpoint","cape","tri-cap","area five","area iv","real services","lincoln hills","hoosier uplands","southeastern indiana","ohio valley opportunities","north central community","northwest indiana community","human services","interlocal","pace community","south central community","western indiana community","community and family services")
+
 class Links(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
@@ -193,6 +198,105 @@ def make_provider(source_id: str, source_url: str, category: str, row_values: di
         "eligibility_status": "NOT_ASSESSED",
     }
 
+class CountyBlocks(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.heading_tag: str | None = None
+        self.heading_text: list[str] = []
+        self.county: str | None = None
+        self.text: list[str] = []
+        self.anchors: list[dict[str, str]] = []
+        self.current_anchor: dict[str, str] | None = None
+        self.blocks: list[dict[str, Any]] = []
+    def _flush(self) -> None:
+        if self.county:
+            self.blocks.append({"county": self.county, "text": "".join(self.text), "anchors": self.anchors})
+        self.county = None
+        self.text = []
+        self.anchors = []
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in {"h2", "h3", "h4"}:
+            self.heading_tag = tag
+            self.heading_text = []
+        elif self.county and tag == "a":
+            self.current_anchor = {"href": dict(attrs).get("href") or "", "text": ""}
+            self.anchors.append(self.current_anchor)
+        elif self.county and tag == "br":
+            self.text.append("\n")
+    def handle_data(self, data: str) -> None:
+        if self.heading_tag:
+            self.heading_text.append(data)
+        elif self.county:
+            self.text.append(data)
+            if self.current_anchor is not None:
+                self.current_anchor["text"] += data
+    def handle_endtag(self, tag: str) -> None:
+        if self.heading_tag == tag:
+            heading = " ".join(" ".join(self.heading_text).split()).strip()
+            self._flush()
+            self.county = heading if heading in INDIANA_COUNTIES else None
+            self.heading_tag = None
+            self.heading_text = []
+        elif tag == "a":
+            self.current_anchor = None
+        elif self.county and tag in {"p", "div", "li"}:
+            self.text.append("\n")
+
+def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str, Any]]:
+    parser = CountyBlocks()
+    parser.feed(html.decode("utf-8", errors="replace"))
+    parser._flush()
+    providers: dict[str, dict[str, Any]] = {}
+    phone_pattern = re.compile(r"(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}")
+    zip_pattern = re.compile(r"\b(\d{5})(?:-\d{4})?\b")
+    for block in parser.blocks:
+        county = block["county"]
+        anchors = block["anchors"]
+        agency_anchor = next((item for item in anchors if any(word in item["text"].lower() for word in CAA_KEYWORDS) and ("memberclicks.net" in item["href"].lower() or "incap.org" in item["href"].lower())), None)
+        if not agency_anchor:
+            agency_anchor = next((item for item in anchors if any(word in item["text"].lower() for word in CAA_KEYWORDS)), None)
+        if not agency_anchor:
+            continue
+        name = " ".join(agency_anchor["text"].split()).strip()
+        if not name:
+            continue
+        raw_text = block["text"].replace("\xa0", " ")
+        phone_match = phone_pattern.search(raw_text)
+        zip_match = zip_pattern.search(raw_text)
+        if not zip_match:
+            continue
+        zip_code = zip_match.group(1)
+        phone = phone_match.group(0) if phone_match else ""
+        website = ""
+        for item in anchors:
+            href = item["href"].strip()
+            if href.startswith("https://") and "memberclicks.net" not in href.lower() and "incap.org" not in href.lower():
+                website = href
+        lines = [line.strip(" \t\r") for line in re.split(r"[\r\n]+", raw_text) if line.strip()]
+        anchor_line = next((index for index, line in enumerate(lines) if name.lower() in line.lower()), -1)
+        address_lines = lines[anchor_line + 1:] if anchor_line >= 0 else lines
+        phone_line = next((index for index, line in enumerate(address_lines) if phone and phone in line), len(address_lines))
+        address_lines = address_lines[:phone_line + 1]
+        address_lines = [line for line in address_lines if not phone or phone not in line]
+        address = ", ".join(address_lines[:4])[:240]
+        record_key = stable_id("incaa-indiana-eap-directory", name + "|" + county + "|" + zip_code, name, address, zip_code)
+        providers[record_key] = {
+            "id": record_key, "name": name[:200], "category": "community-action",
+            "address": address or None, "city": None, "state": "IN", "zip": zip_code,
+            "county": county + " County", "service_counties": [county + " County"],
+            "county_fips": None, "phone": phone or None, "website": website or None,
+            "lat": None, "lon": None, "geocode_precision": "ZIP_CENTROID_PENDING",
+            "source_id": "incaa-indiana-eap-directory", "source_url": IMLS_SOURCE.replace(IMLS_SOURCE, "https://www.incap.org/energy-assistance/"),
+            "source_as_of": retrieved_at + "; source page displays 2024-2025 EAP season dates; current intake and office hours must be confirmed",
+            "services": ["community-action", "energy-assistance-referral", "basic-needs-referral"],
+            "record_status": "INCAA_PUBLISHED_LOCAL_INTAKE_LISTING",
+            "verification_status": "SOURCE_DATASET_MATCH",
+            "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
+            "availability_status": "UNKNOWN",
+            "eligibility_status": "NOT_ASSESSED",
+        }
+    return sorted(providers.values(), key=lambda item: (item["county"], item["name"], item["zip"]))
+
 def read_imls_outlets(payload: bytes, source_url: str, source_as_of: str) -> list[dict[str, Any]]:
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         names = [name for name in archive.namelist() if name.lower().endswith(".csv") and "outlet" in name.lower()]
@@ -287,7 +391,7 @@ def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
         raise RuntimeError("Census ZCTA Gazetteer produced no valid centroids")
     return result
 
-def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, imls_url: str, hrsa_url: str, zcta_url: str, crosswalk_url: str, generated_at: str | None = None) -> dict[str, Any]:
+def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, imls_url: str, hrsa_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, generated_at: str | None = None) -> dict[str, Any]:
     stamp = generated_at or datetime.now(timezone.utc).isoformat()
     print("Parsing IMLS public-library outlet records", flush=True)
     libraries = read_imls_outlets(imls_bytes, imls_url, "FY2024")
@@ -298,7 +402,7 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, cros
     print("Parsing Census ZIP Code Tabulation Area centroids", flush=True)
     centroids = read_zcta_centroids(zcta_bytes)
     print(f"Parsed {len(centroids)} Census ZCTA centroids", flush=True)
-    providers = libraries + health_centers
+    providers = libraries + health_centers + indiana_ca_as
     seen: set[str] = set()
     unique = []
     for provider in providers:
@@ -325,8 +429,9 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, cros
             "hrsa_health_centers": {"status": "OBSERVED", "source_url": hrsa_url, "as_of": "2026-09-02", "records": len(health_centers), "dataset": "Health Center Service Delivery and Look-Alike Sites"},
             "census_zcta": {"status": "OBSERVED", "source_url": zcta_url, "as_of": "2026 Gazetteer", "records": len(centroids), "dataset": "ZIP Code Tabulation Areas Gazetteer File"},
             "census_zcta_county": {"status": "OBSERVED", "source_url": crosswalk_url, "as_of": "2020 Census", "records": len(county_crosswalk), "dataset": "2020 ZCTA to County Relationship File"},
+            "incaa_indiana": {"status": "OBSERVED_WITH_STALENESS_WARNING", "source_url": indiana_caa_url, "as_of": stamp[:10], "records": len(indiana_ca_as), "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory", "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."},
         },
-        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk)},
+        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "indiana_caa_sites": len(indiana_ca_as), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk)},
         "zip_centroids": centroids,
         "providers": unique,
     }
@@ -343,7 +448,9 @@ def run_download(output: Path, manifest_path: Path) -> None:
     print(f"Census source: {census_url}", flush=True)
     print("Downloading authoritative source datasets", flush=True)
     print(f"Census ZCTA-to-county crosswalk: {CENSUS_ZCTA_COUNTY_CROSSWALK}", flush=True)
-    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), imls_url, hrsa_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK)
+    incaa_url = "https://www.incap.org/energy-assistance/"
+    print(f"INCAA Indiana CAA intake directory: {incaa_url}", flush=True)
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), imls_url, hrsa_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:

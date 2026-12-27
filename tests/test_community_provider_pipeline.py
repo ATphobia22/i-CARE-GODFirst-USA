@@ -16,6 +16,22 @@ class ProviderBuilderTests(unittest.TestCase):
         result = MODULE.normalized_headers(["LIBNAME", "", "  ", "---", "ZIP"])
         self.assertEqual(result, {"LIBNAME": "LIBNAME", "ZIP": "ZIP"})
 
+    def test_indiana_caa_directory_parser_extracts_county_scoped_referral(self):
+        html = b"""
+        <html><body><h3>Posey</h3>
+        <a href="https://incaa.memberclicks.net/cape">Community Action Program of Evansville and Vanderburgh County, Inc.</a>
+        <br>1113 Main St.<br>Mt. Vernon, IN 47620<br>(812) 838-4839<br>
+        <a href="https://www.capeevansville.org">www.capeevansville.org</a>
+        <h3>Other</h3><p>Ignore this section.</p></body></html>
+        """
+        rows = MODULE.read_indiana_caa_directory(html, "2026-12-27")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["county"], "Posey County")
+        self.assertEqual(rows[0]["zip"], "47620")
+        self.assertEqual(rows[0]["phone"], "(812) 838-4839")
+        self.assertEqual(rows[0]["availability_status"], "UNKNOWN")
+        self.assertIn("2024-2025", rows[0]["source_as_of"])
+
     def test_normalizes_imls_outlet_row_and_stable_id(self):
         row = {"LIBNAME": "Posey County Public Library", "ADDRESS": "100 Main St", "CITY": "Mount Vernon",
                "STABR": "IN", "ZIP": "47620", "PHONE": "8125550100", "LATITUDE": "37.932",
