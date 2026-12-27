@@ -48,6 +48,7 @@ def test_review_queue_flags_missing_transport_evidence_and_known_title_triage() 
     assert connecticut["http_status"] == 200
     assert connecticut["receipt_title"] == "Apply"
     assert connecticut["final_url"] == connecticut["source_url"]
+    assert connecticut["receipt_source_url"] == "https://Portal.ct.gov/demhs/grants/flood-mitigation-assistance"
     assert "not_found_title" not in connecticut["review_flags"]
     pennsylvania = [
         row for row in queue["records"]
@@ -80,3 +81,15 @@ def test_known_official_source_replacement_is_proposed_without_auto_verification
     assert correction["source_verification_change"] is None
     assert correction["eligibility_verified"] is False
     assert "not the separate DEEP state grant" in correction["legal_distinction"]
+
+
+def test_supplemental_source_receipt_preserves_original_scrape_export() -> None:
+    supplement = json.loads(
+        (ROOT / "evidence" / "state-funding-reopen-2026-12-27" / "supplemental-receipts.json").read_text(encoding="utf-8")
+    )
+    receipt = next(item for item in supplement["records"] if item["program_id"] == "ct-flood-mitigation-assistance")
+    assert receipt["http_status"] == 200
+    assert receipt["source_url"].endswith("/flood-mitigation-assistance/apply")
+    assert receipt["supersedes_url"] == "https://Portal.ct.gov/demhs/grants/flood-mitigation-assistance"
+    batch = (ROOT / "evidence" / "state-funding-reopen-2026-12-27" / "batch-1-al-through-la.csv").read_text(encoding="utf-8-sig")
+    assert "https://Portal.ct.gov/demhs/grants/flood-mitigation-assistance,404 error,," in batch
