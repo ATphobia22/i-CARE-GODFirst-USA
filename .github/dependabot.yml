@@ -1,14 +1,17 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/cloudflare"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
-  - package-ecosystem: "pip"
-    directory: "/backend"
+      interval: weekly
+    open-pull-requests-limit: 10
+  - package-ecosystem: npm
+    directory: /cloudflare
     schedule:
-      interval: "weekly"
-  - package-ecosystem: "github-actions"
-    directory: "/"
+      interval: weekly
+    open-pull-requests-limit: 10
+  - package-ecosystem: pip
+    directory: /backend
     schedule:
-      interval: "weekly"
+      interval: weekly
+    open-pull-requests-limit: 10
