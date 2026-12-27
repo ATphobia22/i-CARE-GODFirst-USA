@@ -5,6 +5,23 @@ const MAX_COMPRESSED_BYTES = 12 * 1024 * 1024;
 const MAX_UNCOMPRESSED_BYTES = 48 * 1024 * 1024;
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const snapshotCache = new Map();
+const STATE_NEIGHBORS = Object.freeze({
+  AL:["FL","GA","MS","TN"], AK:[], AZ:["CA","NV","UT","CO","NM"], AR:["MO","TN","MS","LA","TX","OK"],
+  CA:["OR","NV","AZ"], CO:["WY","NE","KS","OK","NM","UT"], CT:["NY","MA","RI"], DE:["MD","PA","NJ"],
+  DC:["MD","VA"], FL:["AL","GA"], GA:["FL","AL","TN","NC","SC"], HI:[], ID:["WA","OR","NV","UT","WY","MT"],
+  IL:["WI","IA","MO","KY","IN"], IN:["IL","MI","OH","KY"], IA:["MN","WI","IL","MO","NE","SD"],
+  KS:["NE","MO","OK","CO"], KY:["IL","IN","OH","WV","VA","TN","MO"], LA:["TX","AR","MS"],
+  ME:["NH"], MD:["VA","WV","PA","DE","DC"], MA:["NY","VT","NH","CT","RI"], MI:["WI","IN","OH"],
+  MN:["ND","SD","IA","WI"], MS:["LA","AR","TN","AL"], MO:["IA","IL","KY","TN","AR","OK","KS","NE"],
+  MT:["ID","WY","SD","ND"], NE:["SD","IA","MO","KS","CO","WY"], NV:["OR","ID","UT","AZ","CA"],
+  NH:["ME","MA","VT"], NJ:["NY","PA","DE"], NM:["AZ","CO","OK","TX"], NY:["PA","NJ","CT","MA","VT"],
+  NC:["VA","TN","GA","SC"], ND:["MT","SD","MN"], OH:["MI","PA","WV","KY","IN"], OK:["CO","KS","MO","AR","TX","NM"],
+  OR:["WA","ID","NV","CA"], PA:["NY","NJ","DE","MD","WV","OH"], RI:["CT","MA"], SC:["NC","GA"],
+  SD:["ND","MN","IA","NE","WY","MT"], TN:["KY","VA","NC","GA","AL","MS","AR","MO"], TX:["NM","OK","AR","LA"],
+  UT:["ID","WY","CO","NM","AZ","NV"], VT:["NY","NH","MA"], VA:["NC","TN","KY","WV","MD","DC"],
+  WA:["OR","ID"], WV:["OH","PA","MD","VA","KY"], WI:["MN","MI","IA","IL"], WY:["MT","SD","NE","CO","UT","ID"],
+});
+
 const hudCocCache = new Map();
 const HUD_COC_LAYER = "https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/CoC_Geo_Type/FeatureServer/0/query";
 
@@ -165,25 +182,77 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
   } };
 }
 
-export async function loadCommunityProviderSnapshot(env = {}, fetcher = fetch, now = Date.now()) {
-  const base = String(env.PUBLIC_SITE_URL || "https://tri-state-grant-matrix.pages.dev/").replace(/\/?$/, "/");
-  const url = new URL(PROVIDER_SNAPSHOT_PATH, base).href;
+export function selectProviderShardStates(state, radius = 25) {
+  const origin = String(state || "").toUpperCase();
+  if (!/^[A-Z]{2}$/.test(origin)) return [];
+  const selected = new Set([origin]);
+  const firstHop = STATE_NEIGHBORS[origin] || [];
+  for (const neighbor of firstHop) selected.add(neighbor);
+  if (radius >= 100) {
+    for (const neighbor of firstHop) {
+      for (const second of STATE_NEIGHBORS[neighbor] || []) selected.add(second);
+    }
+  }
+  return [...selected].sort();
+}
+
+async function loadGzipJson(url, fetcher, now) {
   const cached = snapshotCache.get(url);
   if (cached && now - cached.at < CACHE_TTL_MS) return cached.data;
   const response = await fetcher(url, { headers: { Accept: "application/gzip" } });
-  if (!response.ok) throw new Error("Provider snapshot unavailable (HTTP " + response.status + ")");
+  if (!response.ok) throw new Error("Provider data shard unavailable (HTTP " + response.status + ")");
   const compressed = await response.arrayBuffer();
-  if (compressed.byteLength > MAX_COMPRESSED_BYTES) throw new Error("Provider snapshot exceeds compressed byte limit");
+  if (compressed.byteLength > MAX_COMPRESSED_BYTES) throw new Error("Provider data shard exceeds compressed byte limit");
   if (typeof DecompressionStream !== "function") throw new Error("Gzip decompression is unavailable in this runtime");
   const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
   const bytes = await new Response(stream).arrayBuffer();
-  if (bytes.byteLength > MAX_UNCOMPRESSED_BYTES) throw new Error("Provider snapshot exceeds uncompressed byte limit");
+  if (bytes.byteLength > MAX_UNCOMPRESSED_BYTES) throw new Error("Provider data shard exceeds uncompressed byte limit");
   const data = JSON.parse(new TextDecoder().decode(bytes));
-  if (data.schema !== "icare.community_providers.v1" || !Array.isArray(data.providers) || !data.zip_centroids) {
-    throw new Error("Provider snapshot schema validation failed");
-  }
   snapshotCache.set(url, { at: now, data });
   return data;
+}
+
+export async function loadCommunityProviderSnapshot(env = {}, fetcher = fetch, now = Date.now(), params = new URLSearchParams()) {
+  const base = String(env.PUBLIC_SITE_URL || "https://tri-state-grant-matrix.pages.dev/").replace(/\/?$/, "/");
+  const manifestUrl = new URL("data/community/providers-manifest.json", base).href;
+  let manifestEntry = snapshotCache.get(manifestUrl);
+  let manifest;
+  if (manifestEntry && now - manifestEntry.at < CACHE_TTL_MS) manifest = manifestEntry.data;
+  else {
+    const response = await fetcher(manifestUrl, { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("Provider manifest unavailable (HTTP " + response.status + ")");
+    manifest = await response.json();
+    if (manifest.schema !== "icare.community_providers.v1" || !manifest.provider_shards || !manifest.zip_centroids_artifact) {
+      throw new Error("Provider manifest schema validation failed");
+    }
+    snapshotCache.set(manifestUrl, { at: now, data: manifest });
+  }
+  const centroidUrl = new URL(manifest.zip_centroids_artifact, base).href;
+  const centroidData = await loadGzipJson(centroidUrl, fetcher, now);
+  if (centroidData.schema !== "icare.community_zip_centroids.v1" || !centroidData.zip_centroids) {
+    throw new Error("ZIP centroid artifact schema validation failed");
+  }
+  const zip = String(params.get("zip") || "");
+  const centroid = centroidData.zip_centroids[zip] || null;
+  const radius = Number(params.get("radius") || 25);
+  const states = centroid?.state ? selectProviderShardStates(centroid.state, radius) : [];
+  const shardEntries = await Promise.all(states.map(async (state) => {
+    const path = manifest.provider_shards[state];
+    if (!path) return null;
+    const url = new URL(path, base).href;
+    const shard = await loadGzipJson(url, fetcher, now);
+    if (shard.schema !== "icare.community_provider_shard.v1" || shard.state !== state || !Array.isArray(shard.providers)) {
+      throw new Error("Provider shard schema validation failed for " + state);
+    }
+    return shard;
+  }));
+  const providers = shardEntries.filter(Boolean).flatMap((shard) => shard.providers);
+  return {
+    ...manifest,
+    zip_centroids: centroidData.zip_centroids,
+    providers,
+    loaded_provider_states: shardEntries.filter(Boolean).map((shard) => shard.state),
+  };
 }
 
 export async function handleCommunityProvidersRequest(request, env = {}, fetcher = fetch) {
@@ -205,9 +274,11 @@ export async function handleCommunityProvidersRequest(request, env = {}, fetcher
   if (!["GET", "HEAD"].includes(request.method)) return new Response(JSON.stringify({ detail: "Provider directory is read-only" }), { status: 405, headers });
   let snapshot = null;
   let loadError = null;
-  try { snapshot = await loadCommunityProviderSnapshot(env, fetcher); }
-  catch (error) { loadError = error?.message || "Provider snapshot unavailable"; }
   const params = new URL(request.url).searchParams;
+  const validation = searchCommunityProviders(params, null);
+  if (validation.status === 400) return new Response(JSON.stringify(validation.body), { status: 400, headers });
+  try { snapshot = await loadCommunityProviderSnapshot(env, fetcher, Date.now(), params); }
+  catch (error) { loadError = error?.message || "Provider snapshot unavailable"; }
   const result = searchCommunityProviders(params, snapshot);
   const body = result.body;
   if (result.status === 200 && snapshot && body.geography?.status === "OBSERVED") {
