@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""Build the public i-CARE provider snapshot from authoritative open datasets.
+
+The pipeline never scrapes private intake systems, never fabricates provider
+records, and never labels an organization as currently available or eligible.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import hashlib
+import io
+import json
+import re
+import sys
+import urllib.request
+import zipfile
+from datetime import datetime, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any, Iterable
+
+IMLS_PAGE = "https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls"
+IMLS_SOURCE = "https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls"
+HRSA_DATA_GOV = "https://catalog.data.gov/api/3/action/package_show?id=health-center-service-delivery-and-lookalike-sites"
+CENSUS_GAZETTEER_PAGE = "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html"
+HRSA_LANDING = "https://data.hrsa.gov/data/download"
+MAX_DOWNLOAD = 180 * 1024 * 1024
+USER_AGENT = "i-CARE-GODFirst-USA-CommunityProviderIndex/1.0 (+https://github.com/ATphobia22/i-CARE-GODFirst-USA)"
+ALIASES = {
+    "name": ("LIBNAME", "SITE NAME", "HEALTH CENTER NAME", "HEALTH CENTER SITE NAME", "ORGANIZATION NAME", "NAME"),
+    "address": ("ADDRESS", "SITE ADDRESS", "SITE ADDRESS 1", "STREET ADDRESS", "ADDRESS LINE 1"),
+    "city": ("CITY", "SITE CITY"),
+    "state": ("STABR", "STATE", "SITE STATE", "STATE CODE"),
+    "zip": ("ZIP", "ZIP CODE", "SITE ZIP", "SITE ZIP CODE", "POSTAL CODE"),
+    "county": ("CNTY", "COUNTY", "COUNTY NAME", "SITE COUNTY"),
+    "phone": ("PHONE", "TELEPHONE", "SITE PHONE", "PHONE NUMBER", "SITE PHONE NUMBER"),
+    "website": ("WEBADDR", "WEBSITE", "SITE WEBSITE", "URL"),
+    "lat": ("LATITUDE", "SITE LATITUDE", "LAT"),
+    "lon": ("LONGITUD", "LONGITUDE", "SITE LONGITUDE", "LON", "LONG"),
+    "status": ("STATSTRU", "STATUS", "SITE STATUS", "OPERATIONAL STATUS"),
+    "id": ("FSCSKEY", "SITE ID", "EHB SITE ID", "LOCATION ID", "HEALTH CENTER SITE ID"),
+}
+
+class Links(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.links: list[tuple[str, str]] = []
+        self.current_href: str | None = None
+        self.current_text: list[str] = []
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "a":
+            self.current_href = dict(attrs).get("href")
+            self.current_text = []
+    def handle_data(self, data: str) -> None:
+        if self.current_href is not None:
+            self.current_text.append(data)
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a" and self.current_href is not None:
+            self.links.append((" ".join(self.current_text).strip(), self.current_href))
+            self.current_href = None
+            self.current_text = []
+
+def download(url: str) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        if response.status != 200:
+            raise RuntimeError(f"Source download failed: {url} HTTP {response.status}")
+        payload = response.read(MAX_DOWNLOAD + 1)
+    if len(payload) > MAX_DOWNLOAD:
+        raise RuntimeError(f"Source exceeds download limit: {url}")
+    if not payload:
+        raise RuntimeError(f"Empty source response: {url}")
+    return payload
+
+def discover_link(page_url: str, predicate) -> str:
+    parser = Links()
+    parser.feed(download(page_url).decode("utf-8", errors="replace"))
+    from urllib.parse import urljoin
+    for label, href in parser.links:
+        if predicate(label, href):
+            return urljoin(page_url, href)
+    raise RuntimeError(f"No authoritative download link found on {page_url}")
+
+def discover_hrsa_workbook() -> str:
+    metadata = json.loads(download(HRSA_DATA_GOV))
+    if not metadata.get("success"):
+        raise RuntimeError("Data.gov did not return HRSA dataset metadata")
+    resources = metadata["result"].get("resources", [])
+    for resource in resources:
+        url = resource.get("downloadURL") or resource.get("url") or ""
+        title = (resource.get("name") or resource.get("title") or "").lower()
+        if url.lower().endswith((".xlsx", ".xls")) and ("health center" in title or "health_center" in url.lower()):
+            return url
+    raise RuntimeError("Official Data.gov HRSA workbook URL was not found")
+
+def normalized_headers(headers: Iterable[Any]) -> dict[str, str]:
+    return {re.sub(r"[^A-Z0-9]", "", str(value or "").upper()): str(value or "") for value in headers}
+
+def pick(row: dict[str, Any], field: str) -> str:
+    for alias in ALIASES[field]:
+        key = re.sub(r"[^A-Z0-9]", "", alias.upper())
+        if key in row and row[key] is not None:
+            value = str(row[key]).strip()
+            if value and value not in {"-1", "-3", "-4", "M", "N/A", "NA"}:
+                return value
+    return ""
+
+def coordinate(value: str, minimum: float, maximum: float) -> float | None:
+    try:
+        number = float(value)
+        return number if minimum <= number <= maximum else None
+    except (TypeError, ValueError):
+        return None
+
+def stable_id(source: str, supplied_id: str, name: str, address: str, zip_code: str) -> str:
+    key = supplied_id or "|".join((name.lower(), address.lower(), zip_code))
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:20]
+    return f"{source}:{digest}"
+
+def make_provider(source_id: str, source_url: str, category: str, row_values: dict[str, Any], source_as_of: str) -> dict[str, Any] | None:
+    row = normalized_headers(row_values.keys())
+    name = pick({key: row_values[original] for key, original in row.items()}, "name")
+    if not name:
+        return None
+    get = lambda field: pick({key: row_values[original] for key, original in row.items()}, field)
+    address, city, state = get("address"), get("city"), get("state").upper()
+    zip_code = re.sub(r"[^0-9]", "", get("zip"))[:5]
+    if len(zip_code) != 5:
+        zip_code = ""
+    lat, lon = coordinate(get("lat"), -90, 90), coordinate(get("lon"), -180, 180)
+    status = get("status")
+    if status == "23" or status.lower() in {"temporarily closed", "closed", "inactive"}:
+        return None
+    supplied_id = get("id")
+    record_id = stable_id(source_id, supplied_id, name, address, zip_code)
+    website = get("website")
+    if website and not website.lower().startswith("https://"):
+        website = ""
+    county = get("county")
+    return {
+        "id": record_id, "name": name[:200], "category": category,
+        "address": address[:200] or None, "city": city[:100] or None,
+        "state": state[:2] or None, "zip": zip_code or None,
+        "county": county[:100] or None, "phone": get("phone")[:40] or None,
+        "website": website[:500] or None, "lat": lat, "lon": lon,
+        "geocode_precision": "SOURCE_COORDINATES" if lat is not None and lon is not None else "ZIP_CENTROID_PENDING",
+        "source_id": source_id, "source_url": source_url,
+        "source_as_of": source_as_of,
+        "services": {
+            "library": ["library-access", "digital-access", "literacy", "public-computers", "community-learning"],
+            "health-center": ["primary-care", "preventive-care", "community-health"],
+        }[category],
+        "record_status": "INCLUDED_IN_SOURCE_DATASET",
+        "verification_status": "SOURCE_DATASET_MATCH",
+        "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
+        "availability_status": "UNKNOWN",
+        "eligibility_status": "NOT_ASSESSED",
+    }
+
+def read_imls_outlets(payload: bytes, source_url: str, source_as_of: str) -> list[dict[str, Any]]:
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        names = [name for name in archive.namelist() if name.lower().endswith(".csv") and "outlet" in name.lower()]
+        if not names:
+            raise RuntimeError("IMLS CSV archive did not contain the FY2024 outlet file")
+        raw = archive.read(names[0]).decode("utf-8-sig", errors="replace")
+    sample = raw[:8192]
+    dialect = csv.Sniffer().sniff(sample, delimiters=",\t;")
+    reader = csv.DictReader(io.StringIO(raw), dialect=dialect)
+    providers = []
+    for record in reader:
+        provider = make_provider("imls-pls-fy2024", source_url, "library", record, source_as_of)
+        if provider and provider.get("zip"):
+            providers.append(provider)
+    return providers
+
+def read_hrsa_workbook(payload: bytes, source_url: str, source_as_of: str) -> list[dict[str, Any]]:
+    try:
+        from openpyxl import load_workbook
+    except ImportError as error:
+        raise RuntimeError("openpyxl is required to process the official HRSA XLSX") from error
+    workbook = load_workbook(io.BytesIO(payload), read_only=True, data_only=True)
+    providers: list[dict[str, Any]] = []
+    header_aliases = {re.sub(r"[^A-Z0-9]", "", alias.upper()) for alias in ALIASES["name"] + ALIASES["address"] + ALIASES["state"]}
+    for sheet in workbook.worksheets:
+        header_row = None
+        for row_number, values in enumerate(sheet.iter_rows(min_row=1, max_row=30, values_only=True), start=1):
+            normalized = {re.sub(r"[^A-Z0-9]", "", str(value or "").upper()) for value in values}
+            if len(normalized & header_aliases) >= 3:
+                header_row = row_number
+                headers = [str(value or "") for value in values]
+                break
+        if header_row is None:
+            continue
+        for values in sheet.iter_rows(min_row=header_row + 1, values_only=True):
+            record = {headers[index]: value for index, value in enumerate(values) if index < len(headers) and headers[index]}
+            provider = make_provider("hrsa-health-centers", source_url, "health-center", record, source_as_of)
+            if provider and provider.get("zip"):
+                providers.append(provider)
+        if providers:
+            break
+    workbook.close()
+    if not providers:
+        raise RuntimeError("HRSA workbook had no rows matching the expected health-center schema")
+    return providers
+
+def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        candidates = [name for name in archive.namelist() if name.lower().endswith((".txt", ".tsv", ".csv")) and ("zcta" in name.lower() or "gaz" in name.lower())]
+        if not candidates:
+            candidates = [name for name in archive.namelist() if name.lower().endswith((".txt", ".tsv", ".csv"))]
+        if not candidates:
+            raise RuntimeError("Census ZCTA Gazetteer archive contains no delimited data file")
+        raw = archive.read(candidates[0]).decode("utf-8-sig", errors="replace")
+    first = raw.splitlines()[0]
+    delimiter = "|" if first.count("|") > first.count("\t") else "\t"
+    reader = csv.DictReader(io.StringIO(raw), delimiter=delimiter)
+    result: dict[str, dict[str, float | str]] = {}
+    for row in reader:
+        normalized = normalized_headers(row.keys())
+        mapped = {key: row[value] for key, value in normalized.items()}
+        zip_code = re.sub(r"[^0-9]", "", str(mapped.get("GEOID", "")))
+        lat = coordinate(str(mapped.get("INTPTLAT", "")), -90, 90)
+        lon = coordinate(str(mapped.get("INTPTLONG", "")), -180, 180)
+        if len(zip_code) == 5 and lat is not None and lon is not None:
+            result[zip_code] = {"lat": lat, "lon": lon, "precision": "CENSUS_ZCTA_CENTROID"}
+    if not result:
+        raise RuntimeError("Census ZCTA Gazetteer produced no valid centroids")
+    return result
+
+def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, imls_url: str, hrsa_url: str, zcta_url: str, generated_at: str | None = None) -> dict[str, Any]:
+    stamp = generated_at or datetime.now(timezone.utc).isoformat()
+    libraries = read_imls_outlets(imls_bytes, imls_url, "FY2024")
+    health_centers = read_hrsa_workbook(hrsa_bytes, hrsa_url, "2026-09-02")
+    centroids = read_zcta_centroids(zcta_bytes)
+    providers = libraries + health_centers
+    seen: set[str] = set()
+    unique = []
+    for provider in providers:
+        if provider["id"] in seen:
+            continue
+        seen.add(provider["id"])
+        centroid = centroids.get(provider["zip"] or "")
+        if (provider["lat"] is None or provider["lon"] is None) and centroid:
+            provider["lat"], provider["lon"] = centroid["lat"], centroid["lon"]
+            provider["geocode_precision"] = "ZIP_CENTROID"
+        unique.append(provider)
+    unique.sort(key=lambda item: (item["state"] or "", item["zip"] or "", item["name"].lower(), item["id"]))
+    return {
+        "schema": "icare.community_providers.v1",
+        "generated_at": stamp,
+        "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP; ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas.",
+        "provider_status_policy": "SOURCE_DATASET_MATCH confirms source inclusion only. Contact details are not independently confirmed. Availability is UNKNOWN and eligibility is NOT_ASSESSED.",
+        "sources": {
+            "imls_pls": {"status": "OBSERVED", "source_url": imls_url, "as_of": "FY2024", "records": len(libraries), "dataset": "Public Libraries Survey FY2024 Outlet public-use file"},
+            "hrsa_health_centers": {"status": "OBSERVED", "source_url": hrsa_url, "as_of": "2026-09-02", "records": len(health_centers), "dataset": "Health Center Service Delivery and Look-Alike Sites"},
+            "census_zcta": {"status": "OBSERVED", "source_url": zcta_url, "as_of": "2026 Gazetteer", "records": len(centroids), "dataset": "ZIP Code Tabulation Areas Gazetteer File"},
+        },
+        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "zip_centroids": len(centroids)},
+        "zip_centroids": centroids,
+        "providers": unique,
+    }
+
+def run_download(output: Path, manifest_path: Path) -> None:
+    imls_url = discover_link(IMLS_PAGE, lambda label, href: ".zip" in href.lower() and "csv" in label.lower())
+    census_url = discover_link(CENSUS_GAZETTEER_PAGE, lambda label, href: "zip code tabulation areas gazetteer" in label.lower() and ".zip" in href.lower())
+    hrsa_url = discover_hrsa_workbook()
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(census_url), imls_url, hrsa_url, census_url)
+    if snapshot["counts"]["libraries"] < 10000:
+        raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
+    if snapshot["counts"]["health_centers"] < 1000:
+        raise RuntimeError(f"HRSA health-center import unexpectedly small: {snapshot['counts']['health_centers']}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    output.write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
+    manifest = {key: value for key, value in snapshot.items() if key not in {"providers", "zip_centroids"}}
+    manifest["artifact"] = str(output.as_posix())
+    manifest["compressed_bytes"] = output.stat().st_size
+    manifest["uncompressed_bytes"] = len(payload)
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, default=Path("site/data/community/providers.json.gz"))
+    parser.add_argument("--manifest", type=Path, default=Path("site/data/community/providers-manifest.json"))
+    args = parser.parse_args()
+    try:
+        run_download(args.output, args.manifest)
+    except Exception as error:
+        print(f"provider snapshot build failed: {error}", file=sys.stderr)
+        return 1
+    print(json.dumps(json.loads(args.manifest.read_text(encoding="utf-8"))["counts"], sort_keys=True))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

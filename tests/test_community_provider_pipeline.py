@@ -1,0 +1,52 @@
+import importlib.util
+import io
+import json
+import unittest
+import zipfile
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "national" / "build_community_provider_snapshot.py"
+SPEC = importlib.util.spec_from_file_location("provider_builder", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(MODULE)
+
+class ProviderBuilderTests(unittest.TestCase):
+    def test_normalizes_imls_outlet_row_and_stable_id(self):
+        row = {"LIBNAME": "Posey County Public Library", "ADDRESS": "100 Main St", "CITY": "Mount Vernon",
+               "STABR": "IN", "ZIP": "47620", "PHONE": "8125550100", "LATITUDE": "37.932",
+               "LONGITUD": "-87.895", "FSCSKEY": "IN0001", "FSCS_SEQ": "001", "STATSTRU": "00"}
+        first = MODULE.make_provider("imls-pls-fy2024", "https://www.imls.gov/", "library", row, "FY2024")
+        second = MODULE.make_provider("imls-pls-fy2024", "https://www.imls.gov/", "library", row, "FY2024")
+        self.assertIsNotNone(first)
+        self.assertEqual(first["id"], second["id"])
+        self.assertEqual(first["zip"], "47620")
+        self.assertEqual(first["geocode_precision"], "SOURCE_COORDINATES")
+        self.assertEqual(first["availability_status"], "UNKNOWN")
+
+    def test_does_not_publish_temporarily_closed_library(self):
+        row = {"LIBNAME": "Closed Library", "STABR": "IN", "ZIP": "47620", "STATSTRU": "23"}
+        self.assertIsNone(MODULE.make_provider("imls-pls-fy2024", "https://www.imls.gov/", "library", row, "FY2024"))
+
+    def test_reads_census_zcta_centroid_file(self):
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, "w") as archive:
+            archive.writestr("2026_Gaz_zcta_national.txt", "GEOID|ALAND|AWATER|ALAND_SQMI|AWATER_SQMI|INTPTLAT|INTPTLONG\n47620|1|0|1|0|37.932|-87.895\n")
+        result = MODULE.read_zcta_centroids(output.getvalue())
+        self.assertEqual(result["47620"]["precision"], "CENSUS_ZCTA_CENTROID")
+        self.assertAlmostEqual(result["47620"]["lat"], 37.932)
+
+    def test_rejects_invalid_coordinate_and_zip(self):
+        row = {"LIBNAME": "Example Library", "STABR": "IN", "ZIP": "12", "LATITUDE": "999", "LONGITUD": "-87"}
+        provider = MODULE.make_provider("imls-pls-fy2024", "https://www.imls.gov/", "library", row, "FY2024")
+        self.assertIsNotNone(provider)
+        self.assertIsNone(provider["lat"])
+        self.assertIsNone(provider["lon"])
+        self.assertIsNone(provider["zip"])
+
+    def test_provider_snapshot_policy_never_claims_live_availability(self):
+        self.assertIn("UNKNOWN", MODULE.make_provider("x", "https://example.gov/", "library",
+            {"LIBNAME": "Test", "ZIP": "47620"}, "FY2024")["availability_status"])
+
+if __name__ == "__main__":
+    unittest.main()
