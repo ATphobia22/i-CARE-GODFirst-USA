@@ -23,7 +23,7 @@ from typing import Any, Iterable
 
 IMLS_PAGE = "https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls"
 IMLS_SOURCE = "https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls"
-HRSA_DATA_GOV = "https://catalog.data.gov/api/3/action/package_show?id=health-center-service-delivery-and-lookalike-sites"
+HRSA_WORKBOOK = "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Service_Delivery_and_LookAlike_Sites.xlsx"
 CENSUS_GAZETTEER_PAGE = "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html"
 HRSA_LANDING = "https://data.hrsa.gov/data/download"
 MAX_DOWNLOAD = 180 * 1024 * 1024
@@ -88,16 +88,9 @@ def discover_link(page_url: str, predicate) -> str:
     raise RuntimeError(f"No authoritative download link found on {page_url}")
 
 def discover_hrsa_workbook() -> str:
-    metadata = json.loads(download(HRSA_DATA_GOV))
-    if not metadata.get("success"):
-        raise RuntimeError("Data.gov did not return HRSA dataset metadata")
-    resources = metadata["result"].get("resources", [])
-    for resource in resources:
-        url = resource.get("downloadURL") or resource.get("url") or ""
-        title = (resource.get("name") or resource.get("title") or "").lower()
-        if url.lower().endswith((".xlsx", ".xls")) and ("health center" in title or "health_center" in url.lower()):
-            return url
-    raise RuntimeError("Official Data.gov HRSA workbook URL was not found")
+    # Exact public-domain workbook URL published as the downloadURL in the
+    # official Data.gov HRSA dataset record (HRSA-BPHC-71).
+    return HRSA_WORKBOOK
 
 def normalized_headers(headers: Iterable[Any]) -> dict[str, str]:
     return {re.sub(r"[^A-Z0-9]", "", str(value or "").upper()): str(value or "") for value in headers}
@@ -277,6 +270,9 @@ def run_download(output: Path, manifest_path: Path) -> None:
     census_url = discover_link(CENSUS_GAZETTEER_PAGE, lambda label, href: "zip code tabulation areas gazetteer" in label.lower() and ".zip" in href.lower())
     print("Discovering HRSA public health-center workbook", flush=True)
     hrsa_url = discover_hrsa_workbook()
+    print(f"IMLS source: {imls_url}", flush=True)
+    print(f"HRSA source: {hrsa_url}", flush=True)
+    print(f"Census source: {census_url}", flush=True)
     print("Downloading authoritative source datasets", flush=True)
     snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(census_url), imls_url, hrsa_url, census_url)
     if snapshot["counts"]["libraries"] < 10000:
