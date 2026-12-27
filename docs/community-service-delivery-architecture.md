@@ -127,6 +127,10 @@ SAMHSA publishes national treatment-facility directories as XLSX/PDF, based on a
 
 References: https://www.samhsa.gov/data/report/2025-national-directory-mental-health-treatment-facilit ; https://www.samhsa.gov/data/report/2025-national-directory-drug-and-alcohol-use-treatment ; https://www.findtreatment.gov/faqs ; https://findtreatment.gov/assets/FindTreatment-Developer-Guide.pdf .
 
+### Versioned service-search contract
+
+The public Cloudflare Worker and the FastAPI/PostGIS backend share the `icare.community_providers.v1` response contract. The machine-readable schema is `schemas/community-providers.v1.schema.json`. Both APIs return the resolved Census ZCTA geography, source freshness, dataset counts, ranked provider matches, official referral links, explicit service-offering evidence, and the same `UNKNOWN` availability / `NOT_ASSESSED` eligibility defaults. The `services` array remains the canonical code list; `service_delivery.offerings` supplies evidence-labelled presentation records. A provider's category does not constitute confirmation of an individual service.
+
 ## 6. Grants research is a separate layer
 
 Use GAO's federal grants overview (https://www.gao.gov/federal-grants-state-and-local-governments), SAM.gov Assistance Listings (https://sam.gov/assistance-listings), Grants.gov (https://www.grants.gov/applicants/grant-applications/how-to-apply-for-grants), Simpler.Grants.gov (https://simpler.grants.gov/search), USAspending (https://www.usaspending.gov/keyword_search), HHS TAGGS (https://taggs.hhs.gov/), and the relevant agency grant policies to identify programs, awardees, funding and state pass-through structures.

@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tri-state-grant-matrix.pages.dev/schemas/community-providers.v1.schema.json",
+  "title": "i-CARE GODFirst Community Provider Search v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "status",
+    "generated_at",
+    "source_freshness",
+    "dataset_counts",
+    "filters",
+    "geography",
+    "total",
+    "limit",
+    "offset",
+    "items",
+    "local_referral_links",
+    "provider_availability_verified",
+    "eligibility_verified",
+    "notice"
+  ],
+  "properties": {
+    "schema": {
+      "const": "icare.community_providers.v1"
+    },
+    "status": {
+      "enum": [
+        "OBSERVED",
+        "UNAVAILABLE"
+      ]
+    },
+    "generated_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_freshness": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "as_of",
+          "records",
+          "status"
+        ],
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "OBSERVED",
+              "DERIVED",
+              "SCENARIO",
+              "UNAVAILABLE"
+            ]
+          }
+        }
+      }
+    },
+    "dataset_counts": {
+      "type": "object",
+      "required": [
+        "jurisdictions",
+        "counties",
+        "zip_geographies",
+        "providers",
+        "sources"
+      ],
+      "properties": {
+        "jurisdictions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "counties": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "zip_geographies": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "providers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "filters": {
+      "type": "object",
+      "required": [
+        "zip",
+        "radius",
+        "state",
+        "network",
+        "service",
+        "q"
+      ],
+      "properties": {
+        "zip": {
+          "type": "string",
+          "pattern": "^[0-9]{5}$"
+        },
+        "radius": {
+          "type": "integer",
+          "enum": [
+            5,
+            10,
+            25,
+            50,
+            100
+          ]
+        },
+        "state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{2}$"
+        },
+        "network": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "service": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "q": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "geography": {
+      "type": "object",
+      "required": [
+        "status",
+        "method",
+        "state",
+        "county",
+        "county_fips",
+        "precision",
+        "note"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "OBSERVED",
+            "PARTIAL",
+            "UNAVAILABLE"
+          ]
+        },
+        "method": {
+          "const": "CENSUS_ZCTA_CENTROID"
+        },
+        "state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "county": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "county_fips": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "precision": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "state",
+          "source_id",
+          "source_url",
+          "services",
+          "service_delivery",
+          "contact_status",
+          "availability_status",
+          "eligibility_status",
+          "match_type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "source_as_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "geocode_precision": {
+            "type": "string"
+          },
+          "distance_miles": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "match_type": {
+            "enum": [
+              "STATEWIDE_REFERRAL",
+              "COUNTY_SERVICE_AREA",
+              "EXACT_ZIP",
+              "RADIUS"
+            ]
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "service_delivery": {
+            "type": "object",
+            "required": [
+              "offerings",
+              "contact",
+              "availability",
+              "eligibility",
+              "referral_instructions"
+            ],
+            "properties": {
+              "offerings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "label",
+                    "evidence",
+                    "confirmed"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "evidence": {
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              "contact": {
+                "type": "object"
+              },
+              "availability": {
+                "type": "object"
+              },
+              "eligibility": {
+                "type": "object"
+              },
+              "referral_instructions": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "local_referral_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "provider_availability_verified": {
+      "const": false
+    },
+    "eligibility_verified": {
+      "const": false
+    },
+    "notice": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

@@ -51,6 +51,18 @@ def test_unknown_zip_is_unavailable_and_preserves_national_referrals():
     assert {"211","find-your-caa"} <= {item["id"] for item in body["local_referral_links"]}
 
 
+def test_provider_search_response_uses_the_shared_versioned_contract():
+    import json
+    from pathlib import Path
+    schema = json.loads((Path(__file__).resolve().parents[2] / "schemas" / "community-providers.v1.schema.json").read_text())
+    response = client.get("/v1/national/providers", params={"zip": "47620", "radius": 25, "service": "primary-care"})
+    body = response.json()
+    assert body["schema"] == schema["properties"]["schema"]["const"]
+    assert set(schema["required"]) <= set(body)
+    assert {"service_delivery", "services", "source_url", "availability_status"} <= set(body["items"][0])
+    assert set(schema["properties"]["filters"]["required"]) <= set(body["filters"])
+
+
 def test_postgis_gist_indexes_and_audit_immutability_are_active():
     with connect() as db:
         indexes = db.execute("SELECT indexdef FROM pg_indexes WHERE schemaname='public' AND indexdef ILIKE '%USING gist%'").fetchall()
