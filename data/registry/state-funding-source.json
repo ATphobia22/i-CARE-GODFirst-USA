@@ -1235,12 +1235,12 @@
    "eligible_applicants": [
     "UNAVAILABLE"
    ],
-   "deadline": null,
+   "deadline": "2027-01-29",
    "cadence": "annual Hazard Mitigation grant cycle",
    "amount": "Cost share: severe repetitive loss 100/0, repetitive loss 90/10, planning 75/25; local plan maximum $25,000 (per snippet)",
-   "url": "https://Portal.ct.gov/demhs/grants/flood-mitigation-assistance",
+   "url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
    "category": "flood_mitigation",
-   "evidence_note": "Listed from official search results: NFIP-insured buildings; municipalities must participate in NFIP with FEMA-approved hazard mitigation plan; no official current deadline confirmed.",
+   "evidence_note": "Official DEMHS source reopened 2026-12-27 (HTTP 200, page title 'Apply'): the current Hazard Mitigation intake page states applications or letters of intent for all FEMA mitigation grant programs are accepted through 2027-01-29 and provides FMA-specific FEMA GO instructions and a link to the FY2026 FMA fact sheet. The DEMHS hazard-mitigation overview describes FMA funding for States, Territories, federally recognized tribes and local communities for projects or planning that reduce long-term flood risk to NFIP-insured structures; management costs are referenced. The intake page is shared across FEMA mitigation programs, so the FMA-specific NOFO and subapplicant conditions must still be confirmed. Keep verification listed and applicant eligibility UNAVAILABLE.",
    "verification": "listed"
   },
   {
