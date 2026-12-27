@@ -65,10 +65,13 @@ class Links(HTMLParser):
 
 def download(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        if response.status != 200:
-            raise RuntimeError(f"Source download failed: {url} HTTP {response.status}")
-        payload = response.read(MAX_DOWNLOAD + 1)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            if response.status != 200:
+                raise RuntimeError(f"Source download failed: {url} HTTP {response.status}")
+            payload = response.read(MAX_DOWNLOAD + 1)
+    except Exception as error:
+        raise RuntimeError(f"Source download failed for {url}: {error}") from error
     if len(payload) > MAX_DOWNLOAD:
         raise RuntimeError(f"Source exceeds download limit: {url}")
     if not payload:
@@ -268,9 +271,13 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, imls
     }
 
 def run_download(output: Path, manifest_path: Path) -> None:
+    print("Discovering IMLS public-use CSV archive", flush=True)
     imls_url = discover_link(IMLS_PAGE, lambda label, href: ".zip" in href.lower() and "csv" in label.lower())
+    print("Discovering Census ZCTA Gazetteer archive", flush=True)
     census_url = discover_link(CENSUS_GAZETTEER_PAGE, lambda label, href: "zip code tabulation areas gazetteer" in label.lower() and ".zip" in href.lower())
+    print("Discovering HRSA public health-center workbook", flush=True)
     hrsa_url = discover_hrsa_workbook()
+    print("Downloading authoritative source datasets", flush=True)
     snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(census_url), imls_url, hrsa_url, census_url)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
