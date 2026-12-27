@@ -80,7 +80,7 @@ test("provider search publishes normalized national counts and source freshness"
   assert.deepEqual(Object.keys(result.body.dataset_counts).sort(), ["counties", "jurisdictions", "providers", "sources", "zip_geographies"]);
   assert.equal(result.body.dataset_counts.providers, snapshot.providers.length);
   assert.ok(result.body.dataset_counts.jurisdictions >= 1);
-  assert.equal(result.body.dataset_counts.counties, new Set(Object.values(snapshot.zip_centroids).map(item => String(item.county_fips || "")).filter(value => /^\\d{5}$/.test(value))).size);
+  assert.equal(result.body.dataset_counts.counties, new Set(Object.values(snapshot.zip_centroids).map(item => String(item.county_fips || "")).filter(value => /^\d{5}$/.test(value))).size);
   for (const source of Object.values(result.body.source_freshness)) {
     assert.equal(typeof source.status, "string");
     assert.ok(Object.hasOwn(source, "as_of"));

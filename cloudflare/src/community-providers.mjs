@@ -246,7 +246,7 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     as_of: source.as_of || source.retrieved_at || null,
     records: Number.isInteger(source.records) ? source.records : 0,
   }]));
-  const countyCodes = new Set(Object.values(snapshot.zip_centroids).map((item) => String(item.county_fips || "")).filter((value) => /^\\d{5}$/.test(value)));
+  const countyCodes = new Set(Object.values(snapshot.zip_centroids).map((item) => String(item.county_fips || "")).filter((value) => /^\d{5}$/.test(value)));
   const jurisdictionCodes = new Set([
     ...Object.values(snapshot.zip_centroids).map((item) => String(item.state || "")),
     ...snapshot.providers.map((item) => String(item.state || "")),
