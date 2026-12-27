@@ -1,8 +1,6 @@
 name: Register a Community Beacon
 description: Suggest a church, ministry, nonprofit, or community organization for public-source review and map inclusion.
 title: "[Beacon review] "
-labels:
-  - community-beacon-review
 body:
   - type: markdown
     attributes:

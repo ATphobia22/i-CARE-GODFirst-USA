@@ -114,8 +114,8 @@ class NationalCommunityExpansionTests(unittest.TestCase):
         church = next(item for item in result["items"] if item["id"] == "church-in-1")
         self.assertEqual(church["state"], "IN")
         self.assertEqual(church["verification_level"], "human_verified")
-        self.assertNotIn("lat", church)
-        self.assertNotIn("lon", church)
+        self.assertIsNone(church["lat"])
+        self.assertIsNone(church["lon"])
         self.assertFalse(church["map_eligible"])
         self.assertEqual(church["location_precision"], "STATE_CENTROID_ONLY")
         self.assertEqual(result["map_location_policy"], "SOURCE_COORDINATES_WITH_PUBLIC_STREET_ADDRESS_ONLY; OTHERWISE_STATE_CENTROID_SUMMARY")
@@ -173,7 +173,7 @@ class NationalCommunityExpansionTests(unittest.TestCase):
             (care / "positive-beacons.json").write_text('{"items":[]}', encoding="utf-8")
             result = MODULE.build_faith_beacon_index(root)
         self.assertEqual(result["counts"]["map_eligible"], 0)
-        self.assertTrue(all(not item["map_eligible"] and "lat" not in item for item in result["items"]))
+        self.assertTrue(all(not item["map_eligible"] and item["lat"] is None and item["lon"] is None for item in result["items"]))
 
     def test_faith_beacon_index_rejects_records_without_valid_state_or_https_source(self):
         with tempfile.TemporaryDirectory() as directory:
