@@ -411,7 +411,8 @@ def read_ncap_locator_records(rows: list[dict[str, Any]], retrieved_at: str) -> 
             "services": ["community-action-network-referral"],
             "record_status": "NCAP_PUBLIC_LOCATOR_RECORD",
             "verification_status": "SOURCE_DATASET_MATCH",
-            "contact_status": "PUBLISHED_BY_NCAP_NOT_INDEPENDENTLY_CONFIRMED",
+            "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
+            "contact_evidence_status": "PUBLISHED_BY_NCAP_LOCATOR",
             "availability_status": "UNKNOWN",
             "eligibility_status": "NOT_ASSESSED",
             "referral_instructions": (
