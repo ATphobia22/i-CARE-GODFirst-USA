@@ -1,6 +1,6 @@
 {
   "schema": "icare.community_providers.v1",
-  "generated_at": "2026-12-27T05:03:06.212834+00:00",
+  "generated_at": "2026-12-27T05:12:21.069163+00:00",
   "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk; multi-county ZCTAs are assigned to the county with the largest land-area overlap. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas.",
   "provider_status_policy": "SOURCE_DATASET_MATCH confirms source inclusion only. Contact details are not independently confirmed. Availability is UNKNOWN and eligibility is NOT_ASSESSED.",
   "sources": {
@@ -57,7 +57,7 @@
       "status": "OBSERVED_WITH_STALENESS_WARNING",
       "source_url": "https://www.incap.org/energy-assistance/",
       "as_of": "2026-12-27",
-      "records": 88,
+      "records": 103,
       "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory",
       "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."
     },
@@ -71,13 +71,13 @@
     }
   },
   "counts": {
-    "providers": 42272,
+    "providers": 42287,
     "libraries": 17533,
     "health_centers": 18229,
     "housing_authorities": 3774,
     "american_job_centers": 2130,
     "workforce_boards": 518,
-    "indiana_caa_sites": 88,
+    "indiana_caa_sites": 103,
     "state_csbg_contacts": 0,
     "zip_centroids": 33791,
     "zip_county_crosswalk": 33791,
@@ -236,13 +236,13 @@
       "community_action_state_offices": 0
     },
     "IN": {
-      "providers": 1180,
+      "providers": 1195,
       "libraries": 453,
       "health_centers": 504,
       "housing_authorities": 54,
       "american_job_centers": 69,
       "workforce_boards": 12,
-      "community_action_sites": 88,
+      "community_action_sites": 103,
       "community_action_state_offices": 0
     },
     "KS": {
@@ -661,7 +661,7 @@
     "WY": "data/community/providers-by-state/WY.json.gz"
   },
   "shard_count": 59,
-  "compressed_bytes": 3453763,
-  "uncompressed_bytes": 41846922,
-  "zip_centroid_compressed_bytes": 505239
+  "compressed_bytes": 3454563,
+  "uncompressed_bytes": 41862408,
+  "zip_centroid_compressed_bytes": 505238
 }
