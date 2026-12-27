@@ -32,6 +32,24 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(rows[0]["availability_status"], "UNKNOWN")
         self.assertIn("2024-2025", rows[0]["source_as_of"])
 
+    def test_hrsa_site_data_dictionary_field_names_are_mapped(self):
+        row = {
+            "Site Name": "Family Health Center", "Site Address": "1 Fordham Plz",
+            "Site City": "Bronx", "Site State Abbreviation": "NY", "Site Postal Code": "10458-5871",
+            "Site Telephone Number": "718-933-2400", "Site Web Address": "https://www.montefiore.org",
+            "Geocoding Artifact Address Primary X Coordinate": "-73.89",
+            "Geocoding Artifact Address Primary Y Coordinate": "40.86",
+            "Complete County Name": "Bronx County", "BPHC Assigned Number": "BPS-H80-015078",
+            "Site Status Description": "Active"
+        }
+        provider = MODULE.make_provider("hrsa-health-centers", "https://data.hrsa.gov/", "health-center", row, "2026-09-02")
+        self.assertEqual(provider["zip"], "10458")
+        self.assertEqual(provider["state"], "NY")
+        self.assertEqual(provider["phone"], "718-933-2400")
+        self.assertEqual(provider["lat"], 40.86)
+        self.assertEqual(provider["lon"], -73.89)
+        self.assertEqual(provider["county"], "Bronx County")
+
     def test_hud_pha_parser_only_uses_high_precision_source_coordinates(self):
         csv_data = "PARTICIPANT_CODE,FORMAL_PARTICIPANT_NAME,HA_PHN_NUM,STD_ADDR,STD_CITY,STD_ST,STD_ZIP5,CURCNTY_NM,STATE2KX,CURCNTY,LAT,LON,LVL2KX\nIN001,Example Housing Authority,8125550100,100 Main St,Mount Vernon,IN,47620,Posey County,18,129,37.932,-87.895,R\nIN002,ZIP Centroid Housing Authority,8125550101,200 Main St,Evansville,IN,47708,Vanderburgh County,18,163,37.9,-87.5,Z\n"
         rows = MODULE.read_hud_phas(csv_data.encode("utf-8"), "https://data.hud.gov/pha.csv", "2026-10-25")
