@@ -470,7 +470,17 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, z
     print("Parsing Census ZIP Code Tabulation Area centroids", flush=True)
     centroids = read_zcta_centroids(zcta_bytes)
     print(f"Parsed {len(centroids)} Census ZCTA centroids", flush=True)
-    providers = libraries + health_centers + housing_authorities + indiana_ca_as
+    print("Parsing Census ZCTA-to-county relationship file", flush=True)
+    county_crosswalk = read_zcta_county_crosswalk(crosswalk_bytes)
+    for zip_code, centroid in centroids.items():
+        geography = county_crosswalk.get(zip_code)
+        if geography:
+            centroid.update(geography)
+            centroid["county_assignment"] = "LARGEST_LAND_OVERLAP"
+    print(f"Parsed {len(county_crosswalk)} ZCTA-to-county relationships", flush=True)
+    indiana_caa_sites = read_indiana_caa_directory(indiana_caa_html, stamp[:10])
+    print(f"Parsed {len(indiana_caa_sites)} INCAA local CAA intake listings", flush=True)
+    providers = libraries + health_centers + housing_authorities + indiana_caa_sites
     seen: set[str] = set()
     unique = []
     for provider in providers:
@@ -498,7 +508,7 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, z
             "hud_public_housing_authorities": {"status": "OBSERVED", "source_url": hud_pha_url, "as_of": "2026-10-25", "records": len(housing_authorities), "dataset": "HUD Public Housing Authorities; quarterly refresh; only LVL2KX R/4 coordinates used"},
             "census_zcta": {"status": "OBSERVED", "source_url": zcta_url, "as_of": "2026 Gazetteer", "records": len(centroids), "dataset": "ZIP Code Tabulation Areas Gazetteer File"},
             "census_zcta_county": {"status": "OBSERVED", "source_url": crosswalk_url, "as_of": "2020 Census", "records": len(county_crosswalk), "dataset": "2020 ZCTA to County Relationship File"},
-            "incaa_indiana": {"status": "OBSERVED_WITH_STALENESS_WARNING", "source_url": indiana_caa_url, "as_of": stamp[:10], "records": len(indiana_ca_as), "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory", "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."},
+            "incaa_indiana": {"status": "OBSERVED_WITH_STALENESS_WARNING", "source_url": indiana_caa_url, "as_of": stamp[:10], "records": len(indiana_caa_sites), "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory", "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."},
         },
         "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "indiana_caa_sites": len(indiana_ca_as), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk)},
         "zip_centroids": centroids,
