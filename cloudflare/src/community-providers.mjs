@@ -104,7 +104,7 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     generated_at: snapshot.generated_at || null,
     source_freshness: snapshot.sources || {},
     filters: { zip, radius, network: network || null, q: q || null },
-    geography: { status: hasCentroid ? "OBSERVED" : "PARTIAL", method: "CENSUS_ZCTA_CENTROID", state: centroid?.state || null, precision: centroid?.precision || "EXACT_ZIP_MATCH_ONLY", note: hasCentroid ? "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions." : "No Census ZCTA centroid exists for this ZIP; only exact ZIP matches are returned and no distance is inferred." },
+    geography: { status: hasCentroid ? "OBSERVED" : (providers.length ? "PARTIAL" : "UNAVAILABLE"), method: "CENSUS_ZCTA_CENTROID", state: centroid?.state || null, precision: centroid?.precision || "EXACT_ZIP_MATCH_ONLY", note: hasCentroid ? "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions." : "No Census ZCTA centroid exists for this ZIP; only exact ZIP matches are returned and no distance is inferred." },
     total: providers.length, limit, offset,
     items: providers.slice(offset, offset + limit),
     local_referral_links: LOCAL_REFERRAL_LINKS,
