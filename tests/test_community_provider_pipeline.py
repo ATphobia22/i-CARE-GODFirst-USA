@@ -58,7 +58,7 @@ class ProviderBuilderTests(unittest.TestCase):
         providers = [{"state": code, "category": "community-action-state-office"} for code in ["IN", "DC", "PR", "AS", "GU", "MP", "VI"]]
         coverage, missing = MODULE.summarize_state_coverage(providers)
         self.assertEqual(set(coverage), {"IN", "DC", "PR", "AS", "GU", "MP", "VI"})
-        self.assertEqual(missing, [code for code in MODULE.STATE_FIPS_TO_CODE.values() if code not in coverage])
+        self.assertEqual(missing, sorted(code for code in MODULE.STATE_FIPS_TO_CODE.values() if code not in coverage))
 
     def test_header_normalization_ignores_blank_and_punctuation_only_columns(self):
         result = MODULE.normalized_headers(["LIBNAME", "", "  ", "---", "ZIP"])

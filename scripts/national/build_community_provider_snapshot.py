@@ -1056,6 +1056,8 @@ def run_download(output: Path, manifest_path: Path) -> None:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:
         raise RuntimeError(f"HRSA health-center import unexpectedly small: {snapshot['counts']['health_centers']}")
+    if snapshot["counts"]["state_csbg_contacts"] < 50:
+        raise RuntimeError(f"ACF state/territory CSBG contact import unexpectedly small: {snapshot['counts']['state_csbg_contacts']}")
     manifest = write_snapshot_artifacts(snapshot, output, manifest_path)
 
 def main() -> int:
