@@ -50,26 +50,29 @@
     "metadata.finalUrl"
   ],
   "limitations": {
-    "http_status": "The scrape export returned an empty metadata.statusCode field for 72 rows. One Connecticut DEMHS FMA application page was independently reopened and returned HTTP 200 on 2026-12-27.",
-    "final_url": "The scrape export returned an empty metadata.finalUrl field for 72 rows. The Connecticut DEMHS FMA application page resolved to its canonical URL on 2026-12-27.",
+    "http_status": "The original scrape exports returned an empty metadata.statusCode field for all 73 rows. One Connecticut DEMHS FMA application page was independently reopened and returned HTTP 200 on 2026-12-27; see supplemental-receipts.json.",
+    "final_url": "The original scrape exports returned an empty metadata.finalUrl field for all 73 rows. The Connecticut DEMHS FMA application page resolved to its canonical URL during the independent reopen; see supplemental-receipts.json.",
     "titles": "Some PDF sources returned empty titles. Titles such as '404 error' or generic 'Grant Details' are triage flags, not a complete page-content adjudication.",
     "verification": "No program verification or eligibility field was changed by these scrape operations. All 73 programs must remain listed pending independent human review.",
     "eligibility": "No eligibility inference, award amount inference, active-cycle inference, or grant-versus-loan correction is authorized by a page-reopen receipt alone."
   },
   "human_review_flags": [
+    "The archived Connecticut Flood Mitigation Assistance URL returned the page title '404 error'. The current state registry now points to a separate current official DEMHS application page; the old receipt remains preserved.",
     "Two Pennsylvania grant-detail pages returned the generic title 'Grant Details'; confirm that each resolves to a complete official program record.",
-    "Some PDF documents returned empty page titles and require document-level review.",
-    "Connecticut DEMHS FMA is now linked to its current official application page; HTTP 200 and page title 'Apply' were observed on 2026-12-27. This is source-access evidence only; program eligibility remains unverified."
+    "Some PDF documents returned empty page titles and require document-level review."
   ],
   "verification_policy": "listed != verified; scrape success != eligibility verified; humans retain final authority",
   "verified_receipts": [
     {
       "program_id": "ct-flood-mitigation-assistance",
       "url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
+      "supersedes_url": "https://Portal.ct.gov/demhs/grants/flood-mitigation-assistance",
       "http_status": 200,
       "final_url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
       "title": "Apply",
       "retrieved_on": "2026-12-27",
+      "retrieval_method": "independent_browser_reopen",
+      "evidence_url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
       "source": "Official Connecticut DEMHS application page"
     }
   ]
