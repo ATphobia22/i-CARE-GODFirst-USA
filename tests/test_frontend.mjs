@@ -22,9 +22,43 @@ new vm.Script(jurisdictionSource, { filename: "site/jurisdictions.js" });
 new vm.Script(recordSource, { filename: "site/public-records.js" });
 new vm.Script(commandSource, { filename: "site/command-center.js" });
 function extractInlineScripts(markup) {
-  return [...markup.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)]
-    .map(match => match[1])
-    .filter(script => script.trim().length > 0);
+  const source = String(markup);
+  const lower = source.toLowerCase();
+  const scripts = [];
+  const openToken = "<script";
+  const closeToken = "</script";
+  const isTagBoundary = character =>
+    character === ">" || character === " " || character === "\t" ||
+    character === "\n" || character === "\r" || character === "\f";
+  let cursor = 0;
+
+  while (cursor < source.length) {
+    const openStart = lower.indexOf(openToken, cursor);
+    if (openStart < 0) break;
+    const openNameEnd = openStart + openToken.length;
+    if (!isTagBoundary(lower.charAt(openNameEnd))) {
+      cursor = openNameEnd;
+      continue;
+    }
+
+    const openEnd = source.indexOf(">", openNameEnd);
+    if (openEnd < 0) break;
+    const closeStart = lower.indexOf(closeToken, openEnd + 1);
+    if (closeStart < 0) break;
+    const closeNameEnd = closeStart + closeToken.length;
+    if (!isTagBoundary(lower.charAt(closeNameEnd))) {
+      cursor = closeNameEnd;
+      continue;
+    }
+
+    const closeEnd = source.indexOf(">", closeNameEnd);
+    if (closeEnd < 0) break;
+    const script = source.slice(openEnd + 1, closeStart);
+    if (script.trim().length > 0) scripts.push(script);
+    cursor = closeEnd + 1;
+  }
+
+  return scripts;
 }
 const inlineScripts = extractInlineScripts(page);
 const catalogAppSource = inlineScripts.find(script => script.includes("let catalog=null"));
