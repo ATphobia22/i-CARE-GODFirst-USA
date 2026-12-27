@@ -437,7 +437,7 @@ def fetch_ncap_locator_records(
         rest_document = json.loads(rest_body.decode("utf-8"))
     except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise RuntimeError("NCAP REST roster count response was invalid") from error
-    if published_total < 100 or not isinstance(rest_document, list):
+    if published_total < 1 or not isinstance(rest_document, list):
         raise RuntimeError(f"NCAP REST roster count is implausible: {published_total}")
     raw_records: dict[str, dict[str, Any]] = {}
 
