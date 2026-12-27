@@ -12,6 +12,10 @@ assert SPEC and SPEC.loader
 SPEC.loader.exec_module(MODULE)
 
 class ProviderBuilderTests(unittest.TestCase):
+    def test_header_normalization_ignores_blank_and_punctuation_only_columns(self):
+        result = MODULE.normalized_headers(["LIBNAME", "", "  ", "---", "ZIP"])
+        self.assertEqual(result, {"LIBNAME": "LIBNAME", "ZIP": "ZIP"})
+
     def test_normalizes_imls_outlet_row_and_stable_id(self):
         row = {"LIBNAME": "Posey County Public Library", "ADDRESS": "100 Main St", "CITY": "Mount Vernon",
                "STABR": "IN", "ZIP": "47620", "PHONE": "8125550100", "LATITUDE": "37.932",

@@ -119,7 +119,13 @@ def discover_hrsa_workbook() -> str:
     return HRSA_WORKBOOK
 
 def normalized_headers(headers: Iterable[Any]) -> dict[str, str]:
-    return {re.sub(r"[^A-Z0-9]", "", str(value or "").upper()): str(value or "") for value in headers}
+    normalized: dict[str, str] = {}
+    for value in headers:
+        original = str(value or "").strip()
+        key = re.sub(r"[^A-Z0-9]", "", original.upper())
+        if key:
+            normalized[key] = original
+    return normalized
 
 def pick(row: dict[str, Any], field: str) -> str:
     for alias in ALIASES[field]:
