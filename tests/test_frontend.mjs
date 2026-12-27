@@ -21,9 +21,14 @@ const jurisdictionsData = JSON.parse(readFileSync(resolve(root, "site/data/juris
 new vm.Script(jurisdictionSource, { filename: "site/jurisdictions.js" });
 new vm.Script(recordSource, { filename: "site/public-records.js" });
 new vm.Script(commandSource, { filename: "site/command-center.js" });
-const source = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0];
-assert.ok(source, "Expected inline application script");
-new vm.Script(source, { filename: "site/catalog.html" });
+const inlineScripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const catalogAppSource = inlineScripts.find(script => script.includes("let catalog=null"));
+const nationalAppSource = inlineScripts.find(script => script.includes("All-state catalog tools"));
+assert.equal(inlineScripts.length, 2, "Catalog page must load both catalog and national application scripts");
+assert.ok(catalogAppSource, "Expected grant catalog application script");
+assert.ok(nationalAppSource, "Expected national state-package application script");
+new vm.Script(catalogAppSource, { filename: "site/catalog.html#grant-catalog" });
+new vm.Script(nationalAppSource, { filename: "site/catalog.html#national-state-tools" });
 
 class Element {
   constructor(tag = "div", id = "") {
@@ -147,7 +152,8 @@ async function createApp() {
   vm.runInContext(commandSource, context, { timeout: 5000 });
   vm.runInContext(recordSource, context, { timeout: 5000 });
   vm.runInContext(jurisdictionSource, context, { timeout: 5000 });
-  vm.runInContext(source, context, { timeout: 5000 });
+  vm.runInContext(catalogAppSource, context, { timeout: 5000 });
+  vm.runInContext(nationalAppSource, context, { timeout: 5000 });
   await new Promise(done => setImmediate(done));
   await new Promise(done => setImmediate(done));
   return { elements, tabs, requests, downloads, alerts, blobs, errors, context, stored, windowListeners };
