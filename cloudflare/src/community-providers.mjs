@@ -197,12 +197,14 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
   const radius = params.has("radius") ? Number(params.get("radius")) : 25;
   const q = String(params.get("q") || "").trim().toLowerCase();
   const network = String(params.get("network") || "").trim();
+  const service = String(params.get("service") || "").trim().toLowerCase();
   const limit = params.has("limit") ? Number(params.get("limit")) : 50;
   const offset = params.has("offset") ? Number(params.get("offset")) : 0;
   if (!/^\d{5}$/.test(zip)) return { status: 400, body: { detail: "ZIP must contain exactly five digits" } };
   if (!Number.isFinite(radius) || ![5, 10, 25, 50, 100].includes(radius)) return { status: 400, body: { detail: "Radius must be 5, 10, 25, 50 or 100 miles" } };
   if (q.length > 120) return { status: 400, body: { detail: "Search query exceeds 120 characters" } };
   if (network && !NETWORK_CATEGORIES[network]) return { status: 400, body: { detail: "Unknown service network" } };
+  if (service && !Object.hasOwn(SERVICE_LABELS, service)) return { status: 400, body: { detail: "Unknown service code" } };
   if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(offset) || offset < 0 || offset > 10000) {
     return { status: 400, body: { detail: "Invalid pagination (limit 1-100, offset 0-10000)" } };
   }
@@ -221,7 +223,9 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     const provider = normalizeProvider(raw);
     if (!provider) continue;
     if (network && !NETWORK_CATEGORIES[network].has(provider.category)) continue;
-    if (q && !(provider.name + " " + (provider.city || "") + " " + (provider.county || "") + " " + provider.services.join(" ")).toLowerCase().includes(q)) continue;
+    if (service && !provider.services.includes(service)) continue;
+    const serviceText = provider.services.map((code) => SERVICE_LABELS[code] || code).join(" ");
+    if (q && !(provider.name + " " + (provider.city || "") + " " + (provider.county || "") + " " + provider.services.join(" ") + " " + serviceText).toLowerCase().includes(q)) continue;
     let distance = null;
     if (hasCentroid && provider.lat !== null && provider.lon !== null) distance = haversineMiles(centroid.lat, centroid.lon, provider.lat, provider.lon);
     else if (provider.zip === zip) distance = 0;
@@ -236,7 +240,7 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     generated_at: snapshot.generated_at || null,
     source_freshness: snapshot.sources || {},
     dataset_counts: snapshot.counts || {},
-    filters: { zip, radius, network: network || null, q: q || null },
+    filters: { zip, radius, network: network || null, service: service || null, q: q || null },
     geography: { status: hasCentroid ? "OBSERVED" : (providers.length ? "PARTIAL" : "UNAVAILABLE"), method: "CENSUS_ZCTA_CENTROID", state: centroid?.state || null, county: centroid?.county || null, county_fips: centroid?.county_fips || null, precision: centroid?.precision || "EXACT_ZIP_MATCH_ONLY", note: hasCentroid ? "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions." : "No Census ZCTA centroid exists for this ZIP; only exact ZIP matches are returned and no distance is inferred." },
     total: providers.length, limit, offset,
     items: providers.slice(offset, offset + limit),
