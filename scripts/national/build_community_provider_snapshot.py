@@ -217,49 +217,201 @@ def make_provider(source_id: str, source_url: str, category: str, row_values: di
         "eligibility_status": "NOT_ASSESSED",
     }
 
-class CountyBlocks(HTMLParser):
+class IndianaCountyListings(HTMLParser):
+    """Parse one county and each individual intake-site paragraph from INCAA's directory."""
     def __init__(self) -> None:
         super().__init__()
         self.heading_tag: str | None = None
         self.heading_text: list[str] = []
         self.county: str | None = None
-        self.text: list[str] = []
-        self.anchors: list[dict[str, str]] = []
+        self.in_paragraph = False
+        self.paragraph_text: list[str] = []
+        self.paragraph_links: list[dict[str, str]] = []
         self.current_anchor: dict[str, str] | None = None
-        self.blocks: list[dict[str, Any]] = []
-    def _flush(self) -> None:
-        if self.county:
-            self.blocks.append({"county": self.county, "text": "".join(self.text), "anchors": self.anchors})
-        self.county = None
-        self.text = []
-        self.anchors = []
+        self.records: list[dict[str, Any]] = []
+
+    def _flush_paragraph(self) -> None:
+        text = " ".join("".join(self.paragraph_text).replace("\\xa0", " ").split())
+        if self.county and text.strip():
+            self.records.append({
+                "county": self.county,
+                "text": text,
+                "links": self.paragraph_links,
+            })
+        self.in_paragraph = False
+        self.paragraph_text = []
+        self.paragraph_links = []
+        self.current_anchor = None
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in {"h2", "h3", "h4"}:
             self.heading_tag = tag
             self.heading_text = []
-        elif self.county and tag == "a":
+        elif self.county and tag == "p":
+            self._flush_paragraph()
+            self.in_paragraph = True
+        elif self.county and self.in_paragraph and tag == "br":
+            self.paragraph_text.append("\\n")
+        elif self.county and self.in_paragraph and tag == "a":
             self.current_anchor = {"href": dict(attrs).get("href") or "", "text": ""}
-            self.anchors.append(self.current_anchor)
-        elif self.county and tag == "br":
-            self.text.append("\n")
+            self.paragraph_links.append(self.current_anchor)
+
     def handle_data(self, data: str) -> None:
         if self.heading_tag:
             self.heading_text.append(data)
-        elif self.county:
-            self.text.append(data)
+        elif self.county and self.in_paragraph:
+            self.paragraph_text.append(data)
             if self.current_anchor is not None:
                 self.current_anchor["text"] += data
+
     def handle_endtag(self, tag: str) -> None:
         if self.heading_tag == tag:
             heading = " ".join(" ".join(self.heading_text).split()).strip()
-            self._flush()
+            self._flush_paragraph()
             self.county = heading if heading in INDIANA_COUNTIES else None
             self.heading_tag = None
             self.heading_text = []
         elif tag == "a":
             self.current_anchor = None
-        elif self.county and tag in {"p", "div", "li"}:
-            self.text.append("\n")
+        elif tag == "p" and self.in_paragraph:
+            self._flush_paragraph()
+
+def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str, Any]]:
+    parser = IndianaCountyListings()
+    parser.feed(html.decode("utf-8", errors="replace"))
+    parser._flush_paragraph()
+    providers: dict[str, dict[str, Any]] = {}
+    phone_pattern = re.compile(r"(?:\\+?1[ .-]?)?\\(?\\d{3}\\)?[ .-]\\d{3}[ .-]\\d{4}")
+    zip_pattern = re.compile(r"\\bIN[ ,]+(\\d{5})(?:-\\d{4})?\\b", re.IGNORECASE)
+    city_pattern = re.compile(r"^(.+?)[, ]+IN[ ,]+\\d{5}(?:-\\d{4})?$", re.IGNORECASE)
+    service_keywords = tuple(word.casefold() for word in CAA_KEYWORDS)
+
+    for block in parser.records:
+        county = block["county"]
+        links = block["links"]
+        agency_anchor = next(
+            (
+                item for item in links
+                if any(word in item["text"].casefold() for word in service_keywords)
+                and (
+                    "memberclicks.net" in item["href"].casefold()
+                    or "incap.org" in item["href"].casefold()
+                )
+            ),
+            None,
+        )
+        if agency_anchor is None:
+            agency_anchor = next(
+                (
+                    item for item in links
+                    if any(word in item["text"].casefold() for word in service_keywords)
+                ),
+                None,
+            )
+        if agency_anchor is None:
+            continue
+
+        name = " ".join(agency_anchor["text"].split()).strip()
+        lines = [
+            line.strip(" \\t\\r")
+            for line in re.split(r"[\\r\\n]+", block["text"])
+            if line.strip()
+        ]
+        if not name:
+            continue
+
+        zip_code = ""
+        city = ""
+        zip_line_index = -1
+        for index, line in enumerate(lines):
+            match = zip_pattern.search(line)
+            if match:
+                zip_code = match.group(1)
+                city_match = city_pattern.match(line.strip())
+                if city_match:
+                    city = city_match.group(1).strip(" ,")
+                zip_line_index = index
+                break
+
+        phone = ""
+        phone_line_index = len(lines)
+        for index, line in enumerate(lines):
+            match = phone_pattern.search(line)
+            if match and not re.search(r"\\bfax\\b", line, re.IGNORECASE):
+                phone = match.group(0)
+                phone_line_index = index
+                break
+
+        anchor_line = next(
+            (
+                index for index, line in enumerate(lines)
+                if agency_anchor["text"].strip().casefold() in line.casefold()
+            ),
+            -1,
+        )
+        first_address_line = anchor_line + 1 if anchor_line >= 0 else 0
+        stop_index = min(phone_line_index, len(lines))
+        address_lines = []
+        for line in lines[first_address_line:stop_index]:
+            if re.search(r"^(?:fax|appts?|appointment|m[-–]f|mon[-–]fri|hours?|www\\.|https?://|e-?mail)", line, re.IGNORECASE):
+                continue
+            if re.search(r"^[^,]+@[^ ]+\\.[^ ]+$", line):
+                continue
+            address_lines.append(line)
+        address = ", ".join(address_lines[:4])[:240]
+
+        website = ""
+        for item in links:
+            href = item["href"].strip()
+            if href.lower().startswith(("http://", "https://")) and not any(
+                domain in href.casefold()
+                for domain in ("memberclicks.net", "incap.org")
+            ):
+                website = href
+        if website.lower().startswith("http://"):
+            website = "https://" + website[7:]
+
+        # County remains the coverage key even for offices with no postal ZIP.
+        # Do not mistake a five-digit street number or unrelated number for ZIP.
+        if not address and not phone:
+            continue
+        service_county = county + " County"
+        identity = name + "|" + county + "|" + address + "|" + zip_code
+        record_key = stable_id(
+            "incaa-indiana-eap-directory",
+            identity,
+            name,
+            address,
+            zip_code,
+        )
+        providers[record_key] = {
+            "id": record_key,
+            "name": name[:200],
+            "category": "community-action",
+            "address": address or None,
+            "city": city or None,
+            "state": "IN",
+            "zip": zip_code or None,
+            "county": service_county,
+            "service_counties": [service_county],
+            "county_fips": None,
+            "phone": phone or None,
+            "website": website or None,
+            "lat": None,
+            "lon": None,
+            "geocode_precision": "ZIP_CENTROID_PENDING",
+            "source_id": "incaa-indiana-eap-directory",
+            "source_url": "https://www.incap.org/energy-assistance/",
+            "source_as_of": retrieved_at + "; source page displays 2024-2025 EAP dates; verify current intake and office hours directly",
+            "services": ["community-action", "energy-assistance-referral", "basic-needs-referral"],
+            "record_status": "INCAA_PUBLISHED_LOCAL_INTAKE_LISTING",
+            "verification_status": "SOURCE_DATASET_MATCH",
+            "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
+            "availability_status": "UNKNOWN",
+            "eligibility_status": "NOT_ASSESSED",
+        }
+    return sorted(providers.values(), key=lambda item: (item["county"], item["name"], item["address"] or ""))
+
 
 def read_nascsp_state_contacts(index_html: bytes, retrieved_at: str) -> list[dict[str, Any]]:
     parser = Links()
