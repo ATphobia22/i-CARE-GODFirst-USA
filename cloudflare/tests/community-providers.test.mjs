@@ -58,6 +58,14 @@ test("source records never become independently verified or available by inferen
   assert.ok(result.body.items.every((x) => x.eligibility_status === "NOT_ASSESSED"));
 });
 
+test("ZIP without a Census centroid still returns exact ZIP provider matches without invented distance", () => {
+  const copy = { ...snapshot, zip_centroids: {} };
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620"), copy);
+  assert.equal(result.body.geography.status, "PARTIAL");
+  assert.equal(result.body.total, 2);
+  assert.equal(result.body.items[0].distance_miles, null);
+});
+
 test("distance calculation uses great-circle distance in miles", () => {
   assert.ok(Math.abs(haversineMiles(0, 0, 0, 1) - 69.093) < 0.2);
 });
