@@ -56,6 +56,9 @@ const SERVICE_LABELS = Object.freeze({
   "energy-assistance-referral":"Energy assistance referral",
   "public-housing-referral":"Public housing program information",
   "housing-choice-voucher-referral":"Housing Choice Voucher program information",
+  "housing-choice-voucher":"Housing Choice Voucher program information",
+  "housing-assistance":"Housing assistance information",
+  "basic-needs-referral":"Basic-needs referral",
 });
 function referralInstructions(category) {
   const instructions = {
@@ -447,7 +450,7 @@ export async function handleCommunityProviderStatusReviewRequest(request, env = 
   const verifiedAt = Date.parse(body.verified_at);
   const expiresAt = Date.parse(body.expires_at);
   const now = Date.now();
-  if (!/^[A-Za-z0-9:_-]{1,100}$/.test(providerId) || !/^[a-z0-9-]{1,80}$/.test(serviceCode)) return new Response(JSON.stringify({ detail: "Provider or service identifier is invalid" }), { status: 400, headers });
+  if (!/^[A-Za-z0-9:_-]{1,100}$/.test(providerId) || !Object.hasOwn(SERVICE_LABELS, serviceCode)) return new Response(JSON.stringify({ detail: "Provider or service identifier is invalid or not in the service taxonomy" }), { status: 400, headers });
   if (!VERIFIED_INTAKE_STATUSES.has(intakeStatus) || !VERIFIED_CAPACITY_STATUSES.has(capacityStatus) || !VERIFIED_METHODS.has(verificationMethod)) return new Response(JSON.stringify({ detail: "Unsupported intake, capacity or verification state" }), { status: 400, headers });
   if (!/^[A-Za-z0-9._:-]{2,80}$/.test(reviewerId) || evidenceSummary.length > 500 || Array.from(evidenceSummary).some((character) => character.charCodeAt(0) < 32)) return new Response(JSON.stringify({ detail: "Reviewer ID or evidence summary is invalid" }), { status: 400, headers });
   if (!Number.isFinite(verifiedAt) || !Number.isFinite(expiresAt) || verifiedAt > now || verifiedAt < now - 30 * 86400000 || expiresAt <= now || expiresAt > verifiedAt + 30 * 86400000) return new Response(JSON.stringify({ detail: "Verification must be current and expire within 30 days" }), { status: 400, headers });
