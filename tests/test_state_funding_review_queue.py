@@ -63,3 +63,18 @@ def test_review_queue_contains_exact_source_and_receipt_identity() -> None:
     assert all(row["program_id"] and row["state"] and row["program_name"] for row in queue["records"])
     assert all(row["source_url"].startswith(("https://", "http://")) for row in queue["records"])
     assert all(row["receipt_title"] is None or isinstance(row["receipt_title"], str) for row in queue["records"])
+
+
+def test_known_official_source_replacement_is_proposed_without_auto_verification() -> None:
+    queue = json.loads(QUEUE.read_text(encoding="utf-8"))
+    row = next(item for item in queue["records"] if item["program_id"] == "ct-flood-mitigation-assistance")
+    correction = row["source_correction"]
+    assert correction["decision_status"] == "pending_human_approval"
+    assert correction["original_source_url"] == row["source_url"]
+    assert correction["proposed_source_url"].startswith("https://portal.ct.gov/")
+    assert correction["proposed_apply_url"].endswith("/flood-mitigation-assistance/apply")
+    assert correction["proposed_deadline"] == "2027-01-29"
+    assert correction["deadline_scope"] == "Connecticut DEMHS state sub-application deadline for FY2026 FMA"
+    assert correction["source_verification_change"] is None
+    assert correction["eligibility_verified"] is False
+    assert "not the separate DEEP state grant" in correction["legal_distinction"]
