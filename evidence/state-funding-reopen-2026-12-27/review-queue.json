@@ -13,7 +13,7 @@
   },
   "review_flag_counts": {
     "final_url_missing": 73,
-    "generic_title": 3,
+    "generic_title": 5,
     "http_status_missing": 73,
     "not_found_title": 1,
     "pdf_title_missing": 9,
@@ -1128,7 +1128,8 @@
       "eligibility_verified": false,
       "review_flags": [
         "http_status_missing",
-        "final_url_missing"
+        "final_url_missing",
+        "generic_title"
       ]
     },
     {
@@ -1148,7 +1149,8 @@
       "eligibility_verified": false,
       "review_flags": [
         "http_status_missing",
-        "final_url_missing"
+        "final_url_missing",
+        "generic_title"
       ]
     },
     {
