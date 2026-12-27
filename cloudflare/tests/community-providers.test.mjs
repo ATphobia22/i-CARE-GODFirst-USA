@@ -1,7 +1,7 @@
 import test from "node:test";
 import { gzipSync } from "node:zlib";
 import assert from "node:assert/strict";
-import { searchCommunityProviders, haversineMiles, lookupHudContinuum, resetCommunityProviderCacheForTests, handleCommunityProviderCorrectionsRequest, selectProviderShardStates, loadCommunityProviderSnapshot } from "../src/community-providers.mjs";
+import { searchCommunityProviders, haversineMiles, lookupHudContinuum, resetCommunityProviderCacheForTests, handleCommunityProviderCorrectionsRequest, handleCommunityProviderStatusReviewRequest, applyVerifiedServiceStatuses, selectProviderShardStates, loadCommunityProviderSnapshot } from "../src/community-providers.mjs";
 
 const snapshot = {
   schema: "icare.community_providers.v1",
@@ -113,6 +113,81 @@ test("housing-stability filter returns HUD public housing authorities", () => {
   const result = searchCommunityProviders(new URLSearchParams("zip=47620&network=housing-stability"), copy);
   assert.equal(result.body.total, 1);
   assert.equal(result.body.items[0].category, "housing-authority");
+});
+
+test("verified service status applies only to its named offering and expires to unknown", () => {
+  const items = [{
+    id: "acf-csbg:IN",
+    availability_status: "UNKNOWN",
+    service_delivery: {
+      offerings: [{ code: "csbg-state-office-referral" }, { code: "community-action-network-referral" }],
+      availability: { status: "UNKNOWN" }
+    }
+  }];
+  const now = new Date("2026-12-27T12:00:00.000Z");
+  const rows = [{
+    provider_id: "acf-csbg:IN", service_code: "csbg-state-office-referral",
+    intake_status: "OPEN", capacity_status: "LIMITED", verification_method: "DIRECT_PROVIDER_CONTACT",
+    evidence_url: "https://www.in.gov/ihcda/", evidence_summary: "State office confirmed current routing contact.",
+    verified_at: "2026-12-27T10:00:00.000Z", expires_at: "2027-01-10T10:00:00.000Z"
+  }];
+  applyVerifiedServiceStatuses(items, rows, now);
+  assert.equal(items[0].availability_status, "PARTIALLY_VERIFIED");
+  assert.equal(items[0].service_delivery.offerings[0].availability.status, "OPEN");
+  assert.equal(items[0].service_delivery.offerings[1].availability.status, "UNKNOWN");
+  assert.equal(items[0].service_delivery.availability.status, "PARTIALLY_VERIFIED");
+  applyVerifiedServiceStatuses(items, rows, new Date("2027-01-11T10:00:00.000Z"));
+  assert.equal(items[0].service_delivery.offerings[0].availability.status, "UNKNOWN");
+  assert.equal(items[0].availability_status, "UNKNOWN");
+});
+
+test("status review endpoint requires a server token and persists a bounded verified observation", async () => {
+  const inserts = [];
+  const token = "test-review-token-with-at-least-32-characters";
+  const env = { COMMUNITY_STATUS_REVIEW_TOKEN: token, GRANTS_DB: { prepare(sql) { return { bind(...args) { return { async run() { inserts.push({ sql, args }); } }; } }; } } };
+  const verifiedAt = new Date(Date.now() - 60_000);
+  const expiresAt = new Date(Date.now() + 7 * 86400000);
+  const body = {
+    provider_id: "acf-csbg:IN", service_code: "csbg-state-office-referral",
+    intake_status: "OPEN", capacity_status: "LIMITED", verification_method: "DIRECT_PROVIDER_CONTACT",
+    evidence_url: "https://www.in.gov/ihcda/", evidence_summary: "State office confirmed the current routing contact.",
+    verified_at: verifiedAt.toISOString(), expires_at: expiresAt.toISOString(), reviewer_id: "review-team-01"
+  };
+  const unauthorized = await handleCommunityProviderStatusReviewRequest(new Request("https://api.example/api/community/providers/status-review", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer wrong-token" }, body: JSON.stringify(body)
+  }), env);
+  assert.equal(unauthorized.status, 401);
+  const request = new Request("https://api.example/api/community/providers/status-review", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(body)
+  });
+  const response = await handleCommunityProviderStatusReviewRequest(request, env);
+  const result = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(result.status, "VERIFIED_SERVICE_STATUS_RECORDED");
+  assert.equal(inserts.length, 1);
+  assert.match(inserts[0].sql, /INSERT INTO community_provider_service_status/);
+  assert.equal(inserts[0].args[1], "acf-csbg:IN");
+});
+
+test("status review endpoint rejects browser origins, expired evidence and insecure evidence URLs", async () => {
+  const token = "test-review-token-with-at-least-32-characters";
+  const env = { COMMUNITY_STATUS_REVIEW_TOKEN: token, GRANTS_DB: { prepare() { throw new Error("must not write"); } } };
+  const verifiedAt = new Date(Date.now() - 60_000);
+  const expiresAt = new Date(Date.now() + 86400000);
+  const body = {
+    provider_id: "acf-csbg:IN", service_code: "csbg-state-office-referral",
+    intake_status: "OPEN", capacity_status: "UNKNOWN", verification_method: "DIRECT_PROVIDER_CONTACT",
+    evidence_url: "https://www.in.gov/ihcda/", verified_at: verifiedAt.toISOString(),
+    expires_at: expiresAt.toISOString(), reviewer_id: "review-team-01"
+  };
+  const origin = await handleCommunityProviderStatusReviewRequest(new Request("https://api.example/status", {
+    method: "POST", headers: { Origin: "https://tri-state-grant-matrix.pages.dev", "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(body)
+  }), env);
+  assert.equal(origin.status, 403);
+  const badUrl = await handleCommunityProviderStatusReviewRequest(new Request("https://api.example/status", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ ...body, evidence_url: "http://example.com" })
+  }), env);
+  assert.equal(badUrl.status, 400);
 });
 
 test("provider correction intake persists a minimal record for human review", async () => {
