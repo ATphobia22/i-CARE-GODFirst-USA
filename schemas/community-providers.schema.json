@@ -33,7 +33,15 @@
         "providers",
         "libraries",
         "health_centers",
-        "zip_centroids"
+        "zip_centroids",
+        "housing_authorities",
+        "indiana_caa_sites",
+        "zip_county_crosswalk",
+        "states_covered",
+        "states_without_source_records",
+        "state_csbg_contacts",
+        "american_job_centers",
+        "workforce_boards"
       ],
       "properties": {
         "providers": {
@@ -125,7 +133,6 @@
           "id",
           "name",
           "category",
-          "zip",
           "source_id",
           "source_url",
           "availability_status",
@@ -150,8 +157,15 @@
             ]
           },
           "zip": {
-            "type": "string",
-            "pattern": "^[0-9]{5}$"
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{5}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "source_url": {
             "type": "string",
@@ -176,7 +190,10 @@
           "libraries",
           "health_centers",
           "housing_authorities",
-          "community_action_sites"
+          "community_action_sites",
+          "community_action_state_offices",
+          "american_job_centers",
+          "workforce_boards"
         ],
         "properties": {
           "providers": {
