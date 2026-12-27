@@ -390,7 +390,10 @@ def read_hrsa_workbook(payload: bytes, source_url: str, source_as_of: str) -> li
             preview = list(sheet.iter_rows(min_row=1, max_row=min(sheet.max_row or 1, 8), max_col=min(sheet.max_column or 1, 40), values_only=True))
             print(f"HRSA header scan did not match; worksheet preview: {preview!r}", flush=True)
             continue
-        for values in sheet.iter_rows(min_row=header_row + 1, values_only=True):
+        print(f"HRSA selected header row {header_row}: {headers!r}", flush=True)
+        for row_index, values in enumerate(sheet.iter_rows(min_row=header_row + 1, values_only=True), start=header_row + 1):
+            if row_index <= header_row + 3:
+                print(f"HRSA sample data row {row_index}: {values[:20]!r}", flush=True)
             record = {headers[index]: value for index, value in enumerate(values) if index < len(headers) and headers[index]}
             provider = make_provider("hrsa-health-centers", source_url, "health-center", record, source_as_of)
             if provider and provider.get("zip"):
