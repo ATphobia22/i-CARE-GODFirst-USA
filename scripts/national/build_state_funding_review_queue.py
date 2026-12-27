@@ -97,6 +97,25 @@ def build_queue(index_path: Path, evidence_dir: Path) -> dict[str, Any]:
     if not isinstance(states, list):
         raise ValueError("State funding index must contain a states array")
     receipts = read_receipts(evidence_dir)
+    supplemental_doc = read_json(evidence_dir / "supplemental-receipts.json")
+    if supplemental_doc.get("schema") != "icare.state_funding_supplemental_source_receipts.v1":
+        raise ValueError("Unexpected supplemental source-receipt schema")
+    supplements: dict[str, dict[str, Any]] = {}
+    for supplemental in supplemental_doc.get("records", []):
+        program_id = str(supplemental.get("program_id") or "")
+        if not program_id or program_id in supplements:
+            raise ValueError(f"Missing or duplicate supplemental receipt program id: {program_id!r}")
+        if not str(supplemental.get("source_url") or "").startswith("https://"):
+            raise ValueError(f"Supplemental source receipt requires an HTTPS URL: {program_id}")
+        if not str(supplemental.get("supersedes_url") or "").startswith(("https://", "http://")):
+            raise ValueError(f"Supplemental receipt requires an archived source URL: {program_id}")
+        if not isinstance(supplemental.get("http_status"), int) or not 200 <= supplemental["http_status"] < 400:
+            raise ValueError(f"Supplemental receipt requires a successful observed HTTP status: {program_id}")
+        if not supplemental.get("title") or not supplemental.get("final_url"):
+            raise ValueError(f"Supplemental receipt requires title and final URL: {program_id}")
+        supplements[program_id] = supplemental
+    used_supplements: set[str] = set()
+    consumed_receipts: set[str] = set()
     correction_doc = read_json(evidence_dir / "source-corrections.json")
     if correction_doc.get("schema") != "icare.state_funding_source_correction_proposals.v1":
         raise ValueError("Unexpected source-correction proposal schema")
@@ -137,8 +156,21 @@ def build_queue(index_path: Path, evidence_dir: Path) -> dict[str, Any]:
             program_id = str(program.get("id") or "")
             seen_program_ids.add(program_id)
             receipt = receipts.get(url)
+            receipt_source_url = url
             if receipt is None:
-                raise ValueError(f"No reopen receipt for listed source URL: {url}")
+                supplement = supplements.get(program_id)
+                if supplement is None or supplement["source_url"] != url:
+                    raise ValueError(f"No reopen receipt or exact supplemental receipt for listed source URL: {url}")
+                receipt_source_url = supplement["supersedes_url"]
+                if receipt_source_url not in receipts:
+                    raise ValueError(f"Supplemental receipt does not supersede an archived receipt: {program_id}")
+                receipt = {
+                    "title": supplement["title"],
+                    "status_code": str(supplement["http_status"]),
+                    "final_url": supplement["final_url"],
+                }
+                used_supplements.add(program_id)
+            consumed_receipts.add(receipt_source_url)
             title = receipt["title"]
             flags = review_flags(url, title, receipt["status_code"], receipt["final_url"])
             record = {
@@ -149,6 +181,7 @@ def build_queue(index_path: Path, evidence_dir: Path) -> dict[str, Any]:
                     "agency": str(program.get("agency") or ""),
                     "funding_type": str(program.get("funding_type") or ""),
                     "source_url": url,
+                    "receipt_source_url": receipt_source_url,
                     "receipt_title": title or None,
                     "http_status": int(receipt["status_code"]) if receipt["status_code"].isdigit() else None,
                     "final_url": receipt["final_url"] or None,
@@ -167,9 +200,12 @@ def build_queue(index_path: Path, evidence_dir: Path) -> dict[str, Any]:
 
     if set(corrections) - seen_program_ids:
         raise ValueError(f"Source corrections reference unknown listed programs: {sorted(set(corrections) - seen_program_ids)}")
-    if seen_program_urls != set(receipts):
-        missing = sorted(set(receipts) - seen_program_urls)
+    if consumed_receipts != set(receipts):
+        missing = sorted(set(receipts) - consumed_receipts)
         raise ValueError(f"Receipts do not map one-to-one to listed programs: {missing[:5]}")
+    if used_supplements != set(supplements):
+        unused = sorted(set(supplements) - used_supplements)
+        raise ValueError(f"Supplemental receipts do not map one-to-one to listed programs: {unused[:5]}")
     records.sort(key=lambda row: (row["state"], row["program_id"]))
     flag_counts: Counter[str] = Counter(
         flag for record in records for flag in record["review_flags"]
