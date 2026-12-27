@@ -75,6 +75,7 @@ ALIASES = {
 INDIANA_COUNTIES = {
     "Adams","Allen","Bartholomew","Benton","Blackford","Boone","Brown","Carroll","Cass","Clark","Clay","Clinton","Crawford","Daviess","Dearborn","Decatur","DeKalb","Delaware","Dubois","Elkhart","Fayette","Floyd","Fountain","Franklin","Fulton","Gibson","Grant","Greene","Hamilton","Hancock","Harrison","Hendricks","Henry","Howard","Huntington","Jackson","Jasper","Jay","Jefferson","Jennings","Johnson","Knox","Kosciusko","LaGrange","Lake","LaPorte","Lawrence","Madison","Marion","Marshall","Martin","Miami","Monroe","Montgomery","Morgan","Newton","Noble","Ohio","Orange","Owen","Parke","Perry","Pike","Porter","Posey","Pulaski","Putnam","Randolph","Ripley","Rush","St. Joseph","Scott","Shelby","Spencer","Starke","Steuben","Sullivan","Switzerland","Tippecanoe","Tipton","Union","Vanderburgh","Vermillion","Vigo","Wabash","Warren","Warrick","Washington","Wayne","Wells","White","Whitley"
 }
+INDIANA_COUNTY_LOOKUP = {name.casefold(): name for name in INDIANA_COUNTIES}
 CAA_KEYWORDS = ("community action","brightpoint","cape","tri-cap","area five","area iv","real services","lincoln hills","hoosier uplands","southeastern indiana","ohio valley opportunities","north central community","northwest indiana community","human services","interlocal","pace community","south central community","western indiana community","community and family services")
 
 class Links(HTMLParser):
@@ -268,7 +269,7 @@ class IndianaCountyListings(HTMLParser):
         if self.heading_tag == tag:
             heading = " ".join(" ".join(self.heading_text).split()).strip()
             self._flush_paragraph()
-            self.county = heading if heading in INDIANA_COUNTIES else None
+            self.county = INDIANA_COUNTY_LOOKUP.get(heading.casefold())
             self.heading_tag = None
             self.heading_text = []
         elif tag == "a":

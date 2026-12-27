@@ -53,6 +53,18 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual({row["county"] for row in rows}, {"Posey County"})
         self.assertEqual(len({row["id"] for row in rows}), 2)
 
+    def test_indiana_county_heading_matching_is_case_insensitive(self):
+        html = b"""
+        <h3>Laporte</h3><div class="et_pb_toggle_content">
+          <p><a href="https://incaa.memberclicks.net/north-central-community-action-agencies">North Central Community Action Agencies, Inc.</a><br>
+          301 E. 8th Street, Suite 107<br>Michigan City, IN 46360<br>(219) 872-1201</p>
+        </div>
+        """
+        rows = MODULE.read_indiana_caa_directory(html, "2026-12-27")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["county"], "LaPorte County")
+        self.assertEqual(rows[0]["zip"], "46360")
+
     def test_indiana_caa_directory_does_not_promote_five_digit_street_number_to_zip(self):
         html = b"""
         <h3>Hamilton</h3><div class="et_pb_toggle_content">
