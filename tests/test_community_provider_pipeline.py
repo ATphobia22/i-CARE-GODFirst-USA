@@ -32,6 +32,17 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(rows[0]["availability_status"], "UNKNOWN")
         self.assertIn("2024-2025", rows[0]["source_as_of"])
 
+    def test_hud_pha_parser_only_uses_high_precision_source_coordinates(self):
+        csv_data = "PARTICIPANT_CODE,FORMAL_PARTICIPANT_NAME,HA_PHN_NUM,STD_ADDR,STD_CITY,STD_ST,STD_ZIP5,CURCNTY_NM,STATE2KX,CURCNTY,LAT,LON,LVL2KX\nIN001,Example Housing Authority,8125550100,100 Main St,Mount Vernon,IN,47620,Posey County,18,129,37.932,-87.895,R\nIN002,ZIP Centroid Housing Authority,8125550101,200 Main St,Evansville,IN,47708,Vanderburgh County,18,163,37.9,-87.5,Z\n"
+        rows = MODULE.read_hud_phas(csv_data.encode("utf-8"), "https://data.hud.gov/pha.csv", "2026-10-25")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["category"], "housing-authority")
+        self.assertEqual(rows[0]["county_fips"], "18129")
+        self.assertEqual(rows[0]["geocode_precision"], "HUD_ROOFTOP_OR_ZIP4")
+        self.assertIsNone(rows[1]["lat"])
+        self.assertEqual(rows[1]["geocode_precision"], "ZIP_CENTROID_PENDING")
+        self.assertEqual(rows[1]["availability_status"], "UNKNOWN")
+
     def test_normalizes_imls_outlet_row_and_stable_id(self):
         row = {"LIBNAME": "Posey County Public Library", "ADDRESS": "100 Main St", "CITY": "Mount Vernon",
                "STABR": "IN", "ZIP": "47620", "PHONE": "8125550100", "LATITUDE": "37.932",

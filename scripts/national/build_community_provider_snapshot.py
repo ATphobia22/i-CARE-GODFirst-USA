@@ -25,6 +25,7 @@ from typing import Any, Iterable
 IMLS_PAGE = "https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls"
 IMLS_SOURCE = "https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls"
 HRSA_WORKBOOK = "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Service_Delivery_and_LookAlike_Sites.xlsx"
+HUD_PHA_CSV = "https://hudgis-hud.opendata.arcgis.com/api/download/v1/items/3d6ef39026b94eb59ddb7ce28eb0b692/csv?layers=0"
 CENSUS_GAZETTEER_PAGE = "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html"
 CENSUS_ZCTA_COUNTY_CROSSWALK = "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt"
 HRSA_LANDING = "https://data.hrsa.gov/data/download"
@@ -313,6 +314,61 @@ def read_imls_outlets(payload: bytes, source_url: str, source_as_of: str) -> lis
             providers.append(provider)
     return providers
 
+def read_hud_phas(payload: bytes, source_url: str, source_as_of: str) -> list[dict[str, Any]]:
+    raw = payload.decode("utf-8-sig", errors="replace")
+    sample = raw[:8192]
+    dialect = csv.Sniffer().sniff(sample, delimiters=",|\\t")
+    reader = csv.DictReader(io.StringIO(raw), dialect=dialect)
+    providers = []
+    for row in reader:
+        code = str(row.get("PARTICIPANT_CODE") or "").strip()
+        name = str(row.get("FORMAL_PARTICIPANT_NAME") or "").strip()
+        zip_code = re.sub(r"[^0-9]", "", str(row.get("STD_ZIP5") or ""))[:5]
+        if not code or not name or len(zip_code) != 5:
+            continue
+        state = str(row.get("STD_ST") or "").strip().upper()
+        county = str(row.get("CURCNTY_NM") or row.get("CNTY_NM2KX") or "").strip()
+        county_code = re.sub(r"[^0-9]", "", str(row.get("CURCNTY") or row.get("CNTY2KX") or ""))
+        state_fips = re.sub(r"[^0-9]", "", str(row.get("STATE2KX") or ""))
+        county_fips = (state_fips.zfill(2) + county_code.zfill(3)) if len(county_code) <= 3 and state_fips else None
+        geocode_level = str(row.get("LVL2KX") or "").strip().upper()
+        lat = coordinate(str(row.get("LAT") or ""), -90, 90) if geocode_level in {"R", "4"} else None
+        lon = coordinate(str(row.get("LON") or ""), -180, 180) if geocode_level in {"R", "4"} else None
+        if lat is None or lon is None:
+            lat, lon = None, None
+        address = str(row.get("STD_ADDR") or "").strip()
+        city = str(row.get("STD_CITY") or "").strip()
+        phone = str(row.get("HA_PHN_NUM") or "").strip()
+        providers.append({
+            "id": "hud-pha:" + code,
+            "name": name[:200],
+            "category": "housing-authority",
+            "address": address[:200] or None,
+            "city": city[:100] or None,
+            "state": state or None,
+            "zip": zip_code,
+            "county": county[:100] or None,
+            "county_fips": county_fips,
+            "service_counties": [],
+            "phone": phone[:40] or None,
+            "website": None,
+            "lat": lat,
+            "lon": lon,
+            "geocode_precision": "HUD_ROOFTOP_OR_ZIP4" if lat is not None and lon is not None else "ZIP_CENTROID_PENDING",
+            "source_id": "hud-public-housing-authorities",
+            "source_url": source_url,
+            "source_as_of": source_as_of,
+            "services": ["public-housing-referral", "housing-choice-voucher", "housing-assistance"],
+            "record_status": "INCLUDED_IN_HUD_PUBLIC_DATASET",
+            "verification_status": "SOURCE_DATASET_MATCH",
+            "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
+            "availability_status": "UNKNOWN",
+            "eligibility_status": "NOT_ASSESSED",
+        })
+    if not providers:
+        raise RuntimeError("HUD PHA CSV had no records matching the published schema")
+    return providers
+
 def read_hrsa_workbook(payload: bytes, source_url: str, source_as_of: str) -> list[dict[str, Any]]:
     try:
         from openpyxl import load_workbook
@@ -391,7 +447,7 @@ def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
         raise RuntimeError("Census ZCTA Gazetteer produced no valid centroids")
     return result
 
-def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, imls_url: str, hrsa_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, generated_at: str | None = None) -> dict[str, Any]:
+def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, generated_at: str | None = None) -> dict[str, Any]:
     stamp = generated_at or datetime.now(timezone.utc).isoformat()
     print("Parsing IMLS public-library outlet records", flush=True)
     libraries = read_imls_outlets(imls_bytes, imls_url, "FY2024")
@@ -399,10 +455,13 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, cros
     print("Parsing HRSA health-center records", flush=True)
     health_centers = read_hrsa_workbook(hrsa_bytes, hrsa_url, "2026-09-02")
     print(f"Parsed {len(health_centers)} HRSA site records", flush=True)
+    print("Parsing HUD public housing authority records", flush=True)
+    housing_authorities = read_hud_phas(hud_pha_bytes, hud_pha_url, "2026-10-25")
+    print(f"Parsed {len(housing_authorities)} HUD PHA records", flush=True)
     print("Parsing Census ZIP Code Tabulation Area centroids", flush=True)
     centroids = read_zcta_centroids(zcta_bytes)
     print(f"Parsed {len(centroids)} Census ZCTA centroids", flush=True)
-    providers = libraries + health_centers + indiana_ca_as
+    providers = libraries + health_centers + housing_authorities + indiana_ca_as
     seen: set[str] = set()
     unique = []
     for provider in providers:
@@ -427,11 +486,12 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, cros
         "sources": {
             "imls_pls": {"status": "OBSERVED", "source_url": imls_url, "as_of": "FY2024", "records": len(libraries), "dataset": "Public Libraries Survey FY2024 Outlet public-use file"},
             "hrsa_health_centers": {"status": "OBSERVED", "source_url": hrsa_url, "as_of": "2026-09-02", "records": len(health_centers), "dataset": "Health Center Service Delivery and Look-Alike Sites"},
+            "hud_public_housing_authorities": {"status": "OBSERVED", "source_url": hud_pha_url, "as_of": "2026-10-25", "records": len(housing_authorities), "dataset": "HUD Public Housing Authorities; quarterly refresh; only LVL2KX R/4 coordinates used"},
             "census_zcta": {"status": "OBSERVED", "source_url": zcta_url, "as_of": "2026 Gazetteer", "records": len(centroids), "dataset": "ZIP Code Tabulation Areas Gazetteer File"},
             "census_zcta_county": {"status": "OBSERVED", "source_url": crosswalk_url, "as_of": "2020 Census", "records": len(county_crosswalk), "dataset": "2020 ZCTA to County Relationship File"},
             "incaa_indiana": {"status": "OBSERVED_WITH_STALENESS_WARNING", "source_url": indiana_caa_url, "as_of": stamp[:10], "records": len(indiana_ca_as), "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory", "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."},
         },
-        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "indiana_caa_sites": len(indiana_ca_as), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk)},
+        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "indiana_caa_sites": len(indiana_ca_as), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk)},
         "zip_centroids": centroids,
         "providers": unique,
     }
@@ -450,7 +510,8 @@ def run_download(output: Path, manifest_path: Path) -> None:
     print(f"Census ZCTA-to-county crosswalk: {CENSUS_ZCTA_COUNTY_CROSSWALK}", flush=True)
     incaa_url = "https://www.incap.org/energy-assistance/"
     print(f"INCAA Indiana CAA intake directory: {incaa_url}", flush=True)
-    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), imls_url, hrsa_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url)
+    print(f"HUD Public Housing Authority dataset: {HUD_PHA_CSV}", flush=True)
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), imls_url, hrsa_url, HUD_PHA_CSV, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:
