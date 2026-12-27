@@ -14,6 +14,7 @@ import io
 import json
 import re
 import sys
+import traceback
 import urllib.request
 import zipfile
 from datetime import datetime, timezone
@@ -248,9 +249,15 @@ def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
 
 def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, zcta_bytes: bytes, imls_url: str, hrsa_url: str, zcta_url: str, generated_at: str | None = None) -> dict[str, Any]:
     stamp = generated_at or datetime.now(timezone.utc).isoformat()
+    print("Parsing IMLS public-library outlet records", flush=True)
     libraries = read_imls_outlets(imls_bytes, imls_url, "FY2024")
+    print(f"Parsed {len(libraries)} IMLS outlet records", flush=True)
+    print("Parsing HRSA health-center records", flush=True)
     health_centers = read_hrsa_workbook(hrsa_bytes, hrsa_url, "2026-09-02")
+    print(f"Parsed {len(health_centers)} HRSA site records", flush=True)
+    print("Parsing Census ZIP Code Tabulation Area centroids", flush=True)
     centroids = read_zcta_centroids(zcta_bytes)
+    print(f"Parsed {len(centroids)} Census ZCTA centroids", flush=True)
     providers = libraries + health_centers
     seen: set[str] = set()
     unique = []
@@ -313,7 +320,8 @@ def main() -> int:
     try:
         run_download(args.output, args.manifest)
     except Exception as error:
-        print(f"provider snapshot build failed: {error}", file=sys.stderr)
+        traceback.print_exc()
+        print(f"provider snapshot build failed: {error!r}", file=sys.stderr)
         return 1
     print(json.dumps(json.loads(args.manifest.read_text(encoding="utf-8"))["counts"], sort_keys=True))
     return 0
