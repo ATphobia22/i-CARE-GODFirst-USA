@@ -13,8 +13,8 @@
    "mixed": 40,
    "credit": 5
   },
-  "dated_deadlines": 28,
-  "deadline_unavailable": 339,
+  "dated_deadlines": 29,
+  "deadline_unavailable": 338,
   "collisions_with_existing": 13,
   "already_in_matrix": 5,
   "geography": {
@@ -235,8 +235,8 @@
    "bytes": 7552
   },
   "index.json": {
-   "sha256": "918fda9208716ab59333723bdfe996b9e2b5343d14ecd8e9ee4620a3aec20d94",
-   "bytes": 29496
+   "sha256": "1ad5d62b1ee45012fff763a991214f87b74951419fa37e5ec823237a7c1bc891",
+   "bytes": 29497
   }
  }
 }
