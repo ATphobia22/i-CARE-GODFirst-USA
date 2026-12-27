@@ -45,6 +45,19 @@ test("unknown ZIP returns referral pathways and an explicit unavailable geocode"
   assert.ok(result.body.local_referral_links.some((x) => x.id === "211"));
 });
 
+test("all-results ZIP lookup preserves both source classes when no network filter is selected", () => {
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620"), snapshot);
+  assert.deepEqual(new Set(result.body.items.map((x) => x.category)), new Set(["library", "health-center"]));
+});
+
+test("source records never become independently verified or available by inference", () => {
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620"), snapshot);
+  assert.ok(result.body.items.every((x) => x.verification_status === "SOURCE_DATASET_MATCH"));
+  assert.ok(result.body.items.every((x) => x.contact_status === "NOT_INDEPENDENTLY_CONFIRMED"));
+  assert.ok(result.body.items.every((x) => x.availability_status === "UNKNOWN"));
+  assert.ok(result.body.items.every((x) => x.eligibility_status === "NOT_ASSESSED"));
+});
+
 test("distance calculation uses great-circle distance in miles", () => {
   assert.ok(Math.abs(haversineMiles(0, 0, 0, 1) - 69.093) < 0.2);
 });

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tri-state-grant-matrix.pages.dev/schemas/community-providers.schema.json",
+  "title": "i-CARE national community provider snapshot",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated_at",
+    "sources",
+    "counts",
+    "zip_centroids",
+    "providers"
+  ],
+  "properties": {
+    "schema": {
+      "const": "icare.community_providers.v1"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "geography_method": {
+      "type": "string"
+    },
+    "provider_status_policy": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "providers",
+        "libraries",
+        "health_centers",
+        "zip_centroids"
+      ],
+      "properties": {
+        "providers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "libraries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "health_centers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "zip_centroids": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 3
+    },
+    "zip_centroids": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "lat",
+          "lon",
+          "precision"
+        ],
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "precision": {
+            "const": "CENSUS_ZCTA_CENTROID"
+          }
+        }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "zip",
+          "source_id",
+          "source_url",
+          "availability_status",
+          "eligibility_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "library",
+              "health-center"
+            ]
+          },
+          "zip": {
+            "type": "string",
+            "pattern": "^[0-9]{5}$"
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "availability_status": {
+            "const": "UNKNOWN"
+          },
+          "eligibility_status": {
+            "const": "NOT_ASSESSED"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

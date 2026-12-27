@@ -1,0 +1,64 @@
+name: Refresh national community provider snapshot
+
+on:
+  schedule:
+    - cron: "23 8 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/national/build_community_provider_snapshot.py"
+      - "tests/test_community_provider_pipeline.py"
+      - ".github/workflows/community-provider-refresh.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: community-provider-refresh
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dataset parser and test dependencies
+        run: python -m pip install --disable-pip-version-check pytest openpyxl
+      - name: Test provider normalization and geography contracts
+        run: python -m pytest -q tests/test_community_provider_pipeline.py
+      - name: Download authoritative source datasets and build national provider snapshot
+        run: python scripts/national/build_community_provider_snapshot.py
+      - name: Validate compressed snapshot and publication thresholds
+        run: |
+          python - <<'PY'
+          import gzip, json
+          from pathlib import Path
+          artifact = Path("site/data/community/providers.json.gz")
+          manifest = json.loads(Path("site/data/community/providers-manifest.json").read_text())
+          payload = json.loads(gzip.decompress(artifact.read_bytes()))
+          assert payload["schema"] == "icare.community_providers.v1"
+          assert len(payload["providers"]) >= 10000
+          assert len(payload["zip_centroids"]) >= 10000
+          assert manifest["counts"]["libraries"] >= 10000
+          assert manifest["counts"]["health_centers"] >= 1000
+          assert all(row["availability_status"] == "UNKNOWN" for row in payload["providers"])
+          assert all(row["eligibility_status"] == "NOT_ASSESSED" for row in payload["providers"])
+          print(json.dumps(manifest["counts"], sort_keys=True))
+          PY
+      - name: Commit refreshed public snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/community/providers.json.gz site/data/community/providers-manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data(community): refresh national provider snapshot"
+            git push origin HEAD:main
+          fi
