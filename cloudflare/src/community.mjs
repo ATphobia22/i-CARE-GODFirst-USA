@@ -2,8 +2,9 @@
 // The catalog describes official pathways and reference directories, not local providers.
 // It intentionally stores no beneficiary PII and never decides eligibility.
 import { STATE_FIPS, STATE_NAMES, normalizeState } from "./connectors.mjs";
+import { handleCommunityProvidersRequest } from "./community-providers.mjs";
 
-export const COMMUNITY_VERSION = "1.0.0";
+export const COMMUNITY_VERSION = "1.1.0";
 export const COMMUNITY_NETWORKS = Object.freeze([
   { id: "basic-needs", name: "Compassion & Basic Needs", description: "Food, utilities, emergency assistance, poverty-relief navigation and Community Action referrals.", services: ["food", "utilities", "emergency-assistance", "poverty-relief"], lead_agencies: ["HHS", "Community Action Agencies", "United Way 211"] },
   { id: "housing-stability", name: "Housing & Stability", description: "Homelessness response, shelter navigation, housing counseling and community development.", services: ["shelter", "homelessness-prevention", "rental-assistance", "housing-counseling"], lead_agencies: ["HUD", "Continuums of Care", "Public Housing Agencies"] },
@@ -133,7 +134,7 @@ export function searchCommunityResources(params = new URLSearchParams()) {
   }};
 }
 
-export async function handleCommunityRequest(request) {
+export async function handleCommunityRequest(request, env = {}) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin") || "";
   if (request.method === "OPTIONS") {
@@ -142,6 +143,9 @@ export async function handleCommunityRequest(request) {
     return new Response(null, { status: 204, headers });
   }
   if (!["GET", "HEAD"].includes(request.method)) return json({ detail: "Community reference API is read-only" }, 405, origin);
+  if (url.pathname === "/api/community/providers" || url.pathname === "/v1/community/providers") {
+    return handleCommunityProvidersRequest(request, env);
+  }
   if (url.pathname === "/api/community/networks" || url.pathname === "/v1/community/networks") {
     return json({ ...base("/api/community/networks"), total: COMMUNITY_NETWORKS.length, items: COMMUNITY_NETWORKS }, 200, origin);
   }

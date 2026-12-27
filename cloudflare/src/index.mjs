@@ -10,7 +10,7 @@ const handler = createHandler({ catalog, archive, jurisdictions });
 async function dispatch(request, env, ctx) {
   const pathname = new URL(request.url).pathname;
   if (/^\/(?:api|v1)\/community(?:\/|$)/.test(pathname)) {
-    const community = await handleCommunityRequest(request);
+    const community = await handleCommunityRequest(request, env);
     if (community) {
       if (request.method === "HEAD") return new Response(null, { status: community.status, headers: community.headers });
       return community;
