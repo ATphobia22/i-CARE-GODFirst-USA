@@ -1,193 +1,253 @@
 #!/usr/bin/env python3
-"""Normalize regional state packages + build complete-11 packages into unified stage.
-Newly written 2026-12-25. Reads only local staged/registry files."""
-import json, hashlib, re, shutil
-from pathlib import Path
+"""Validate committed jurisdiction packages and rebuild their public mirrors.
+
+The canonical input is data/states/<USPS> in this repository. The public
+site/data/state-packages tree is generated from that input. No private
+workstation paths, external staged directories, network calls, or inferred
+source evidence are used.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
 from collections import Counter
-
-BASE = Path.home()/"workspace/projects/state-packages-2026-12-25"
-STAGE = BASE/"stage"
-REGIONS = ["southeast","northeast","midwest-plains","southcentral-mountain","west-pacific"]
-COMPLETE11 = {"DE":"10","HI":"15","IA":"19","IL":"17","IN":"18","KY":"21","MI":"26","MN":"27","OH":"39","RI":"44","WI":"55"}
-NAMES = {"DE":"Delaware","HI":"Hawaii","IA":"Iowa","IL":"Illinois","IN":"Indiana","KY":"Kentucky","MI":"Michigan","MN":"Minnesota","OH":"Ohio","RI":"Rhode Island","WI":"Wisconsin"}
-ROLLOUT = Path.home()/"workspace/projects/grant-matrix-rollout-2026-12-25/integrate/stage/site/data/national/sources"
-GEO = Path.home()/"workspace/projects/grant-matrix-enterprise-2026-12-25/stage/site/data/national"
-HONESTY = ("Listed/connected/human_verified describe source identity/category evidence only — "
-           "never proof of facilities, coverage, program eligibility, deadlines, or amounts. "
-           "Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.")
-
-def load(p): return json.loads(Path(p).read_text())
-def dump(p,obj):
-    p.parent.mkdir(parents=True,exist_ok=True)
-    p.write_text(json.dumps(obj,indent=1,ensure_ascii=False)+"\n")
-
-def slug(s): return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')[:80]
-
-def norm_sources(raw, code, fips):
-    if isinstance(raw, dict):
-        entries = raw.get("sources") or raw.get("entries") or []
-    else:
-        entries = raw
-    out=[]; seen=set()
-    for e in entries:
-        if not isinstance(e,dict): continue
-        url=e.get("url"); name=e.get("name") or e.get("title") or "UNAVAILABLE"
-        sid=e.get("id") or f"pkg-{code.lower()}-{slug(name)}"
-        key=(sid,url)
-        if key in seen: continue
-        seen.add(key)
-        lvl=e.get("verification_level") or e.get("level") or ("unavailable" if not url else "listed")
-        out.append({**e,"id":sid,"name":name,"url":url,
-                    "purpose":e.get("purpose") or e.get("notes") or e.get("category") or "",
-                    "category":e.get("category") or "general","verification_level":lvl,
-                    "as_of":e.get("as_of") or "2026-12-25"})
-    counts=dict(Counter(e["verification_level"] for e in out))
-    return {"schema":"icare.state_package.sources.v1","state_code":code,"state_fips":fips,
-            "as_of":"2026-12-25","honesty":HONESTY,"count":len(out),
-            "verification_counts":counts,"sources":out}
-
-def norm_counties(raw, code, fips):
-    if isinstance(raw,dict):
-        recs=raw.get("counties") or raw.get("records") or []
-        source=raw.get("source") or "U.S. Census Bureau 2024 Gazetteer (geography registry)"
-    else:
-        recs=raw; source="U.S. Census Bureau BAS27 / 2024 Gazetteer cross-checked"
-    counties=[]
-    for r in recs:
-        if isinstance(r,dict):
-            geoid=str(r.get("geoid") or r.get("GEOID") or "")
-            counties.append({**r,"geoid":geoid,"name":r.get("name") or r.get("NAME") or ""})
-    return {"schema":"icare.state_package.counties.v1","state_code":code,"state_fips":fips,
-            "as_of":"2026-12-25","source":source,"count":len(counties),
-            "disclaimer":"Geography/routing only; county type match is never grant eligibility.",
-            "counties":counties}
-
-def make_state(code,name,fips,county_count,source_count,counts,origin):
-    return {"schema":"icare.state_package.v1","state_code":code,"state_fips":fips,"name":name,
-            "vintage":"BAS27/Gazetteer-2024","as_of":"2026-12-25","county_count":county_count,
-            "source_url":f"https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_{code.lower()}.html",
-            "data_status":"complete","scope":"Four-file state package: README.md, state.json, counties.json, sources.json",
-            "package_status":"complete","source_count":source_count,"verification_counts":counts,
-            "files":["README.md","state.json","counties.json","sources.json"],
-            "origin":origin,"honesty":HONESTY,
-            "one_front_door":{"emergency":"911","suicide_crisis":"988","community_services":"211"}}
-
-packages={}
-# regional 41
-for region in REGIONS:
-    for d in sorted((BASE/region/"data/states").iterdir()):
-        code=d.name; st=load(d/"state.json")
-        fips=str(st.get("state_fips") or st.get("fips") or "")
-        name=st.get("name") or st.get("state_name") or code
-        counties=norm_counties(load(d/"counties.json"),code,fips)
-        sources=norm_sources(load(d/"sources.json"),code,fips)
-        state=make_state(code,name,fips,counties["count"],sources["count"],sources["verification_counts"],f"regional builder {region} 2026-12-25")
-        readme=(d/"README.md").read_text()
-        if "Integration note" not in readme:
-            readme+=f"\n\n## Integration note (2026-12-25)\nNormalized to `icare.state_package.v1` and wired for dashboard routing via `site/data/state-packages/{code}/`. {HONESTY}\n"
-        packages[code]=(state,counties,sources,readme)
-# complete 11 from local registry+geography
-for code,fips in COMPLETE11.items():
-    shard=load(ROLLOUT/f"{fips}.json"); entries=list(shard.get("entries",[]))
-    np_path=ROLLOUT/"nonprofit-edu"/f"{fips}.json"
-    if np_path.exists():
-        npd=load(np_path); entries+=npd.get("entries",[]) if isinstance(npd,dict) else npd
-    geo=load(GEO/fips/"counties.json")
-    counties=norm_counties(geo,code,fips)
-    sources=norm_sources(entries,code,fips)
-    state=make_state(code,NAMES[code],fips,counties["count"],sources["count"],sources["verification_counts"],
-                     "complete package in source repo; enriched copy generated from live registry+geography 2026-12-25")
-    readme=(f"# {NAMES[code]} ({code}) — State Package\n\nComplete four-file package (README.md, state.json, counties.json, sources.json), "
-            f"as of 2026-12-25. Counties/county-equivalents: {counties['count']} (Census 2024 Gazetteer). "
-            f"Sources: {sources['count']} — {sources['verification_counts']}.\n\n{HONESTY}\n\n"
-            "One Front Door: 911 emergency · 988 suicide/crisis · 211 community services.\n"
-            f"Dashboard: https://tri-state-grant-matrix.pages.dev/dashboard#{code}\n")
-    packages[code]=(state,counties,sources,readme)
-
-assert len(packages)==52, sorted(packages)
-if STAGE.exists(): shutil.rmtree(STAGE)
-index_entries=[]; manifest={}
-for code in sorted(packages):
-    state,counties,sources,readme=packages[code]
-    for root in [STAGE/"data/states"/code]:
-        dump(root/"state.json",state); dump(root/"counties.json",counties); dump(root/"sources.json",sources)
-        (root/"README.md").write_text(readme)
-    web=STAGE/"site/data/state-packages"/code
-    for fn,obj in [("state.json",state),("counties.json",counties),("sources.json",sources)]:
-        dump(web/fn,obj)
-        manifest[f"site/data/state-packages/{code}/{fn}"]=hashlib.sha256((web/fn).read_bytes()).hexdigest()
-    index_entries.append({"code":code,"name":state["name"],"fips":state["state_fips"],"status":"complete",
-        "county_count":state["county_count"],"source_count":state["source_count"],
-        "verification_counts":state["verification_counts"],
-        "package_path":f"data/state-packages/{code}/","dashboard":f"/dashboard#{code}"})
-dump(STAGE/"site/data/state-packages/index.json",
-     {"schema":"icare.state_packages.index.v1","as_of":"2026-12-25","count":52,
-      "baseline_correction":"Research-ledger rows are not published packages. Corrected 2026-12-25 baseline: 11 complete, 9 partial/stub (AK AZ CT MA ME NH NV VT WY), 30 states + DC + PR missing in source repo; all 52 completed in this package set.",
-      "honesty":HONESTY,"packages":index_entries})
-dump(STAGE/"site/data/state-packages/manifest.json",{"as_of":"2026-12-25","sha256":manifest})
-# docs + schema + test + builder copy
-docs=STAGE/"docs/enterprise/STATE-PACKAGES.md"; docs.parent.mkdir(parents=True,exist_ok=True)
-rows="\n".join(f"| {e['code']} | {e['name']} | complete | {e['county_count']} | {e['source_count']} | {e['verification_counts']} |" for e in index_entries)
-docs.write_text(f"""# State Packages — corrected baseline and completion (2026-12-25)
-
-## Corrected baseline (Anthony audit, verified file-by-file)
-Anthony's audit was directionally right and is corrected on counts by tree evidence:
-source repo `ATphobia22/I-CARE-GODFirst` main held 20 state directories at
-`data/states/<USPS>/{{README.md,counties.json,sources.json,state.json}}`, each with all four files.
-**11 complete:** DE HI IA IL IN KY MI MN OH RI WI. **9 partial/stub** (not 3):
-AK AZ CT MA ME NH NV VT WY. **30 states + DC + PR missing** (not 36 states):
-AL AR CA CO FL GA ID KS LA MD MO MS MT NC ND NE NJ NM NY OK OR PA SC SD TN TX UT VA WA WV + DC PR.
-The research ledger (`data/registry/source-ledger.json`, 50-state matrix) is a research
-ledger — **ledger rows are not published packages**. Any save-state completion claim
-contradicting these counts is superseded by this document; outdated commit references
-must not be republished (exact save-state body was UNAVAILABLE under GitHub 429 at audit time).
-
-## Completion
-All **52 jurisdictions (50 states + DC + PR)** now have complete four-file packages in
-`data/states/<USPS>/`, published for the dashboard at `site/data/state-packages/<USPS>/`
-with `index.json` + SHA-256 `manifest.json`. Dashboard state view routes `#XX` to its package.
-No state branches existed in the target repo (14 branches, none state); packages land on
-main in batches per Anthony's rule, state branch only for future state-specific updates merged back.
-
-{HONESTY}
-
-| Code | Name | Status | Counties | Sources | Verification counts |
-|---|---|---|---:|---:|---|
-{rows}
-""")
-schema={"$schema":"https://json-schema.org/draft/2020-12/schema","title":"i-CARE state package state.json",
- "type":"object","required":["schema","state_code","state_fips","name","as_of","county_count","data_status","files","honesty"],
- "properties":{"schema":{"const":"icare.state_package.v1"},"state_code":{"type":"string","pattern":"^[A-Z]{2}$"},
- "state_fips":{"type":"string","pattern":"^[0-9]{2}$"},"county_count":{"type":"integer","minimum":1},
- "source_count":{"type":"integer","minimum":1},"files":{"type":"array","minItems":4}}}
-dump(STAGE/"schemas/state-package.schema.json",schema)
-test=STAGE/"tests/test_state_packages.py"; test.parent.mkdir(parents=True,exist_ok=True)
-test.write_text('''import json, hashlib
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
-def test_52_complete_packages():
-    idx=json.loads((ROOT/"site/data/state-packages/index.json").read_text())
-    assert idx["count"]==52 and len(idx["packages"])==52
-    codes=[p["code"] for p in idx["packages"]]; assert len(set(codes))==52
-    for p in idx["packages"]:
-        d=ROOT/"data/states"/p["code"]
-        assert sorted(x.name for x in d.iterdir())==["README.md","counties.json","sources.json","state.json"]
-        st=json.loads((d/"state.json").read_text()); co=json.loads((d/"counties.json").read_text()); so=json.loads((d/"sources.json").read_text())
-        assert st["schema"]=="icare.state_package.v1" and st["county_count"]==co["count"]==len(co["counties"])
-        assert st["source_count"]==so["count"]==len(so["sources"])
-        assert len({c["geoid"] for c in co["counties"]})==co["count"]
-        assert all(c["geoid"].startswith(st["state_fips"]) for c in co["counties"])
-        assert len({s["id"] for s in so["sources"]})==so["count"]
-        for fn in ["state.json","counties.json","sources.json"]:
-            assert (ROOT/"site/data/state-packages"/p["code"]/fn).exists()
-def test_manifest_hashes():
-    m=json.loads((ROOT/"site/data/state-packages/manifest.json").read_text())["sha256"]
-    assert len(m)==156
-    for rel,h in m.items():
-        assert hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()==h
-''')
-builder=STAGE/"scripts/national/build_state_packages.py"; builder.parent.mkdir(parents=True,exist_ok=True)
-builder.write_text(Path(__file__).read_text())
-print("packages",len(packages),"sources",sum(p[2]['count'] for p in packages.values()),
-      "counties",sum(p[1]['count'] for p in packages.values()))
-print(Counter(lvl for p in packages.values() for lvl,n in p[2]['verification_counts'].items() for _ in range(n)))
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_SOURCE_DIR = ROOT / "data" / "states"
+DEFAULT_OUTPUT_DIR = ROOT / "site" / "data" / "state-packages"
+DEFAULT_INDEX_TEMPLATE = DEFAULT_OUTPUT_DIR / "index.json"
+PACKAGE_FILES = ("state.json", "counties.json", "sources.json")
+EXPECTED_CODES = frozenset(
+    "AK AL AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN "
+    "MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA "
+    "WA WV WI WY DC PR".split()
+)
+VALID_VERIFICATION_LEVELS = frozenset(
+    {"human_verified", "connected", "listed", "unavailable"}
+)
+
+
+def read_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise ValueError(f"Cannot read {path}: {exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid JSON in {path}: {exc}") from exc
+
+
+def json_bytes(value: Any) -> bytes:
+    return (json.dumps(value, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+
+
+def atomic_write(path: Path, content: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = path.with_name(path.name + ".tmp")
+    try:
+        temp_path.write_bytes(content)
+        os.replace(temp_path, path)
+    finally:
+        if temp_path.exists():
+            temp_path.unlink()
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def validate_package(code: str, source_dir: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, bytes]]:
+    package_dir = source_dir / code
+    for filename in ("README.md", *PACKAGE_FILES):
+        require((package_dir / filename).is_file(), f"{code}: missing {filename}")
+
+    state = read_json(package_dir / "state.json")
+    counties = read_json(package_dir / "counties.json")
+    sources = read_json(package_dir / "sources.json")
+
+    require(state.get("schema") == "icare.state_package.v1", f"{code}: unexpected state schema")
+    require(state.get("state_code") == code, f"{code}: state_code mismatch")
+    fips = str(state.get("state_fips") or "")
+    require(re.fullmatch(r"\d{2}", fips) is not None, f"{code}: state_fips must be two digits")
+    require(state.get("data_status") == "complete", f"{code}: state data is not complete")
+    require(state.get("package_status") == "complete", f"{code}: package status is not complete")
+
+    require(counties.get("schema") == "icare.state_package.counties.v2", f"{code}: county schema is not v2")
+    require(counties.get("state_code") == code, f"{code}: county state_code mismatch")
+    require(str(counties.get("state_fips") or "") == fips, f"{code}: county state_fips mismatch")
+    county_rows = counties.get("counties")
+    require(isinstance(county_rows, list) and county_rows, f"{code}: county records are missing")
+    require(counties.get("count") == len(county_rows), f"{code}: county count does not match rows")
+    require(state.get("county_count") == len(county_rows), f"{code}: state county_count does not match rows")
+
+    county_geoids: set[str] = set()
+    for row in county_rows:
+        geoid = str(row.get("geoid") or "")
+        require(re.fullmatch(r"\d{5}", geoid) is not None, f"{code}: invalid county GEOID {geoid!r}")
+        require(geoid.startswith(fips), f"{code}: county GEOID {geoid} is outside state FIPS {fips}")
+        require(str(row.get("state_fips") or "") == fips, f"{code}: county row state_fips mismatch for {geoid}")
+        require(str(row.get("usps") or "") == code, f"{code}: county row USPS mismatch for {geoid}")
+        require(geoid not in county_geoids, f"{code}: duplicate county GEOID {geoid}")
+        county_geoids.add(geoid)
+
+    require(sources.get("schema") == "icare.state_package.sources.v1", f"{code}: unexpected sources schema")
+    require(sources.get("state_code") == code, f"{code}: sources state_code mismatch")
+    require(str(sources.get("state_fips") or "") == fips, f"{code}: sources state_fips mismatch")
+    source_rows = sources.get("sources")
+    require(isinstance(source_rows, list), f"{code}: sources must be an array")
+    require(sources.get("count") == len(source_rows), f"{code}: source count does not match rows")
+    require(state.get("source_count") == len(source_rows), f"{code}: state source_count does not match rows")
+
+    source_ids: set[str] = set()
+    verification_counts: Counter[str] = Counter()
+    for row in source_rows:
+        source_id = str(row.get("id") or "").strip()
+        require(source_id, f"{code}: source has no id")
+        require(source_id not in source_ids, f"{code}: duplicate source id {source_id}")
+        source_ids.add(source_id)
+        level = str(row.get("verification_level") or "")
+        require(level in VALID_VERIFICATION_LEVELS, f"{code}: invalid verification level {level!r}")
+        verification_counts[level] += 1
+    expected_counts = dict(sorted(verification_counts.items()))
+    require(
+        dict(sorted((sources.get("verification_counts") or {}).items())) == expected_counts,
+        f"{code}: sources verification_counts do not match source rows",
+    )
+    require(
+        dict(sorted((state.get("verification_counts") or {}).items())) == expected_counts,
+        f"{code}: state verification_counts do not match source rows",
+    )
+
+    payloads = {name: (package_dir / name).read_bytes() for name in PACKAGE_FILES}
+    return state, counties, sources, payloads
+
+
+def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, bytes], dict[str, int]]:
+    require(source_dir.is_dir(), f"Source directory does not exist: {source_dir}")
+    index = read_json(index_template)
+    entries = index.get("packages")
+    require(isinstance(entries, list), f"Index template has no packages array: {index_template}")
+
+    indexed_codes = [str(entry.get("code") or "") for entry in entries]
+    require(len(indexed_codes) == len(set(indexed_codes)), "Index contains duplicate jurisdiction codes")
+    require(set(indexed_codes) == EXPECTED_CODES, "Index must contain exactly the 50 states, DC, and Puerto Rico")
+    source_codes = {path.name for path in source_dir.iterdir() if path.is_dir()}
+    require(source_codes == EXPECTED_CODES, "Source directory does not contain exactly the 52 expected jurisdiction packages")
+
+    normalized_index = json.loads(json.dumps(index))
+    entry_by_code = {entry["code"]: entry for entry in normalized_index["packages"]}
+    manifest_hashes: dict[str, str] = {}
+    totals: Counter[str] = Counter()
+    county_total = 0
+    source_total = 0
+    global_source_ids: set[str] = set()
+    payload_by_code: dict[str, dict[str, bytes]] = {}
+
+    for code in sorted(EXPECTED_CODES):
+        state, counties, sources, payloads = validate_package(code, source_dir)
+        payload_by_code[code] = payloads
+        package_entry = entry_by_code[code]
+        package_entry["name"] = str(state["name"])
+        package_entry["fips"] = str(state["state_fips"])
+        package_entry["status"] = "complete"
+        package_entry["county_count"] = len(counties["counties"])
+        package_entry["source_count"] = len(sources["sources"])
+        package_entry["verification_counts"] = dict(sorted(sources["verification_counts"].items()))
+
+        for source in sources["sources"]:
+            source_id = str(source["id"])
+            require(source_id not in global_source_ids, f"Duplicate source id across jurisdictions: {source_id}")
+            global_source_ids.add(source_id)
+        totals.update(sources["verification_counts"])
+        county_total += len(counties["counties"])
+        source_total += len(sources["sources"])
+
+        for filename, content in payloads.items():
+            relative = f"{code}/{filename}"
+            mirror_relative = f"site/data/state-packages/{relative}"
+            manifest_hashes[mirror_relative] = hashlib.sha256(content).hexdigest()
+
+    normalized_index["count"] = len(EXPECTED_CODES)
+    summary = normalized_index.setdefault("totals", {})
+    summary["sources"] = source_total
+    for level in sorted(VALID_VERIFICATION_LEVELS):
+        summary[level] = totals[level]
+
+    manifest = {
+        "as_of": normalized_index.get("as_of"),
+        "sha256": dict(sorted(manifest_hashes.items())),
+    }
+    metrics = {
+        "jurisdictions": len(EXPECTED_CODES),
+        "counties": county_total,
+        "sources": source_total,
+        "human_verified": totals["human_verified"],
+        "connected": totals["connected"],
+        "listed": totals["listed"],
+        "unavailable": totals["unavailable"],
+        "manifest_entries": len(manifest_hashes),
+    }
+    return normalized_index, manifest, payload_by_code, metrics
+
+
+def build(source_dir: Path, output_dir: Path, index_template: Path, check: bool) -> dict[str, int]:
+    index, manifest, payloads, metrics = prepare_build(source_dir, output_dir, index_template)
+    expected_index = json_bytes(index)
+    expected_manifest = json_bytes(manifest)
+
+    if check:
+        actual_codes = {path.name for path in output_dir.iterdir() if path.is_dir()} if output_dir.exists() else set()
+        require(actual_codes == EXPECTED_CODES, "Published mirror does not contain exactly 52 jurisdiction directories")
+        for code, files in payloads.items():
+            for filename, expected in files.items():
+                destination = output_dir / code / filename
+                require(destination.is_file(), f"Published mirror is missing {destination}")
+                require(destination.read_bytes() == expected, f"Published mirror differs from canonical data: {destination}")
+        actual_index = read_json(output_dir / "index.json")
+        actual_manifest = read_json(output_dir / "manifest.json")
+        require(actual_index == index, "Published state-package index is stale; run the builder without --check")
+        require(actual_manifest == manifest, "Published SHA-256 manifest is stale; run the builder without --check")
+    else:
+        for code, files in payloads.items():
+            for filename, content in files.items():
+                atomic_write(output_dir / code / filename, content)
+        atomic_write(output_dir / "index.json", expected_index)
+        atomic_write(output_dir / "manifest.json", expected_manifest)
+
+    return metrics
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-dir", type=Path, default=DEFAULT_SOURCE_DIR)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
+    parser.add_argument("--index-template", type=Path, default=DEFAULT_INDEX_TEMPLATE)
+    parser.add_argument("--check", action="store_true", help="validate the existing public mirror without writing files")
+    args = parser.parse_args(argv)
+    try:
+        metrics = build(
+            args.source_dir.resolve(),
+            args.output_dir.resolve(),
+            args.index_template.resolve(),
+            args.check,
+        )
+    except (OSError, ValueError) as exc:
+        print(f"state package build failed: {exc}", file=sys.stderr)
+        return 1
+    mode = "validated" if args.check else "built"
+    print(
+        f"{mode} {metrics['jurisdictions']} jurisdiction packages, "
+        f"{metrics['counties']} counties, {metrics['sources']} sources, "
+        f"{metrics['manifest_entries']} SHA-256 entries"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

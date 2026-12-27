@@ -1,0 +1,33 @@
+"""Regression tests for the repository-relative state-package builder."""
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILDER = ROOT / "scripts" / "national" / "build_state_packages.py"
+
+
+def test_state_package_builder_uses_repository_data_by_default() -> None:
+    source = BUILDER.read_text(encoding="utf-8")
+    assert "Path.home()" not in source
+    assert "workspace/projects/" not in source
+    assert 'ROOT / "data" / "states"' in source
+    assert 'ROOT / "site" / "data" / "state-packages"' in source
+
+
+def test_state_package_builder_check_mode_validates_all_public_mirrors() -> None:
+    result = subprocess.run(
+        [sys.executable, str(BUILDER), "--check"],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "validated 52 jurisdiction packages" in result.stdout
+    assert "3222 counties" in result.stdout
+    assert "2112 sources" in result.stdout
+    assert "156 SHA-256 entries" in result.stdout
