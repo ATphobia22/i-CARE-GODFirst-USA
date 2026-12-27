@@ -174,20 +174,20 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
           VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(code) DO UPDATE SET fips=EXCLUDED.fips,name=EXCLUDED.name,
           jurisdiction_type=EXCLUDED.jurisdiction_type,source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,
           import_sha256=EXCLUDED.import_sha256""", jurisdictions)
-        db.executemany("""INSERT INTO national_counties(geoid,state_code,name,county_type,latitude,longitude,centroid,land_area_sqmi,water_area_sqmi,source_url,source_as_of,import_sha256)
+        execute_many(db, """INSERT INTO national_counties(geoid,state_code,name,county_type,latitude,longitude,centroid,land_area_sqmi,water_area_sqmi,source_url,source_as_of,import_sha256)
           VALUES(%s,%s,%s,%s,%s,%s,ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography,%s,%s,%s,%s,%s)
           ON CONFLICT(geoid) DO UPDATE SET state_code=EXCLUDED.state_code,name=EXCLUDED.name,county_type=EXCLUDED.county_type,
           latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,centroid=EXCLUDED.centroid,land_area_sqmi=EXCLUDED.land_area_sqmi,
           water_area_sqmi=EXCLUDED.water_area_sqmi,source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,
           import_sha256=EXCLUDED.import_sha256""", counties)
-        db.executemany("""INSERT INTO national_zip_geographies(zip_code,state_code,county_geoid,county_name,county_fips,latitude,longitude,centroid,precision,source_url,source_as_of,import_sha256)
+        execute_many(db, """INSERT INTO national_zip_geographies(zip_code,state_code,county_geoid,county_name,county_fips,latitude,longitude,centroid,precision,source_url,source_as_of,import_sha256)
           VALUES(%s,%s,%s,%s,%s,%s,%s,ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography,%s,%s,%s,%s)
           ON CONFLICT(zip_code) DO UPDATE SET state_code=EXCLUDED.state_code,county_geoid=EXCLUDED.county_geoid,
           county_name=EXCLUDED.county_name,county_fips=EXCLUDED.county_fips,latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,
           centroid=EXCLUDED.centroid,precision=EXCLUDED.precision,source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,
           import_sha256=EXCLUDED.import_sha256""", zips)
         db.execute("DELETE FROM community_provider_services")
-        db.executemany("""INSERT INTO community_providers(provider_id,name,category,state_code,county_geoid,zip_code,address,city,phone,website,
+        execute_many(db, """INSERT INTO community_providers(provider_id,name,category,state_code,county_geoid,zip_code,address,city,phone,website,
           source_id,source_url,source_as_of,location_precision,latitude,longitude,location,service_counties,service_states,services,
           contact_status,availability_status,eligibility_status,record_json,import_sha256,is_published)
           VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography,
@@ -200,9 +200,9 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
           service_states=EXCLUDED.service_states,services=EXCLUDED.services,contact_status=EXCLUDED.contact_status,
           availability_status=EXCLUDED.availability_status,eligibility_status=EXCLUDED.eligibility_status,
           record_json=EXCLUDED.record_json,import_sha256=EXCLUDED.import_sha256,is_published=TRUE,updated_at=now()""", providers)
-        db.executemany("""INSERT INTO community_provider_services(provider_id,service_code) VALUES(%s,%s)
+        execute_many(db, """INSERT INTO community_provider_services(provider_id,service_code) VALUES(%s,%s)
           ON CONFLICT(provider_id,service_code) DO NOTHING""", services)
-        db.executemany("""INSERT INTO national_sources(source_id,name,source_url,source_as_of,record_count,evidence_status,import_sha256)
+        execute_many(db, """INSERT INTO national_sources(source_id,name,source_url,source_as_of,record_count,evidence_status,import_sha256)
           VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(source_id) DO UPDATE SET name=EXCLUDED.name,
           source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,record_count=EXCLUDED.record_count,
           evidence_status=EXCLUDED.evidence_status,import_sha256=EXCLUDED.import_sha256,updated_at=now()""", source_rows)
