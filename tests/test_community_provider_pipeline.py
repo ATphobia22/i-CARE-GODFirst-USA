@@ -60,6 +60,18 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(set(coverage), {"IN", "DC", "PR", "AS", "GU", "MP", "VI"})
         self.assertEqual(missing, sorted(code for code in MODULE.STATE_FIPS_TO_CODE.values() if code not in coverage))
 
+
+    def test_acf_csbg_checked_in_snapshot_has_all_56_authoritative_jurisdictions(self):
+        artifact = Path(__file__).resolve().parents[1] / "data" / "community" / "acf-csbg-state-territory-contacts.json"
+        records = MODULE.read_acf_csbg_contacts(artifact.read_bytes(), "2026-12-27")
+        by_state = {row["state"]: row for row in records}
+        self.assertEqual(len(records), 56)
+        self.assertTrue({"AL", "AK", "CA", "DC", "PR", "AS", "GU", "MP", "VI"}.issubset(by_state))
+        self.assertEqual(by_state["IN"]["source_id"], "acf-csbg-state-territory-contacts")
+        self.assertEqual(by_state["PR"]["service_states"], ["PR"])
+        self.assertTrue(all(row["availability_status"] == "UNKNOWN" for row in records))
+        self.assertTrue(all(row["eligibility_status"] == "NOT_ASSESSED" for row in records))
+
     def test_header_normalization_ignores_blank_and_punctuation_only_columns(self):
         result = MODULE.normalized_headers(["LIBNAME", "", "  ", "---", "ZIP"])
         self.assertEqual(result, {"LIBNAME": "LIBNAME", "ZIP": "ZIP"})
