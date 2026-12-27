@@ -74,6 +74,20 @@ test("statewide Community Action association is included as a non-local referral
   assert.match(association.service_delivery.referral_instructions, /statewide Community Action association/i);
 });
 
+test("provider search publishes normalized national counts and source freshness", () => {
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620"), snapshot);
+  assert.equal(result.body.schema, "icare.community_providers.v1");
+  assert.deepEqual(Object.keys(result.body.dataset_counts).sort(), ["counties", "jurisdictions", "providers", "sources", "zip_geographies"]);
+  assert.equal(result.body.dataset_counts.providers, snapshot.providers.length);
+  assert.ok(result.body.dataset_counts.jurisdictions >= 1);
+  assert.ok(result.body.dataset_counts.counties >= 1);
+  for (const source of Object.values(result.body.source_freshness)) {
+    assert.equal(typeof source.status, "string");
+    assert.ok(Object.hasOwn(source, "as_of"));
+    assert.ok(Number.isInteger(source.records));
+  }
+});
+
 test("invalid ZIP, radius and query are rejected", () => {
   assert.equal(searchCommunityProviders(new URLSearchParams("zip=123"), snapshot).status, 400);
   assert.equal(searchCommunityProviders(new URLSearchParams("zip=47620&radius=999"), snapshot).status, 400);
