@@ -58,6 +58,22 @@ test("malformed state filters are rejected", () => {
   assert.equal(searchCommunityProviders(new URLSearchParams("zip=47620&state=Indiana"), snapshot).status, 400);
 });
 
+test("statewide Community Action association is included as a non-local referral fallback", () => {
+  const copy = { ...snapshot, providers: [...snapshot.providers, {
+    id: "ncap-state-association:IN", name: "Indiana Community Action Association",
+    category: "community-action-state-association", state: "IN", service_states: ["IN"],
+    source_url: "https://communityactionpartnership.com/wp-content/uploads/2026/11/State-Associations-Listing_112426.pdf",
+    website: "https://www.incap.org", phone: "317-638-7947",
+    services: ["community-action-network-referral", "csbg-state-office-referral"]
+  }] };
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620&network=basic-needs"), copy);
+  const association = result.body.items.find(item => item.id === "ncap-state-association:IN");
+  assert.ok(association);
+  assert.equal(association.match_type, "STATEWIDE_REFERRAL");
+  assert.equal(association.availability_status, "UNKNOWN");
+  assert.match(association.referral_instructions, /statewide Community Action association/i);
+});
+
 test("invalid ZIP, radius and query are rejected", () => {
   assert.equal(searchCommunityProviders(new URLSearchParams("zip=123"), snapshot).status, 400);
   assert.equal(searchCommunityProviders(new URLSearchParams("zip=47620&radius=999"), snapshot).status, 400);

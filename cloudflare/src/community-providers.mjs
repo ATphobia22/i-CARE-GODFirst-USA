@@ -69,12 +69,13 @@ function referralInstructions(category) {
     "workforce-board":"Ask the board which local American Job Center or training provider serves your ZIP or county.",
     "community-action":"Ask the local agency which programs serve your county, what documents are needed and whether intake is currently open.",
     "community-action-state-office":"Ask the state CSBG office which eligible local Community Action agency serves your county or municipality and which local program currently accepts applications.",
+    "community-action-state-association":"Ask the statewide Community Action association to identify the member agency assigned to your county and provide its official local intake contact.",
   };
   return instructions[category] || "Use the official source contact to ask which services are currently offered at this location and how to begin intake.";
 }
 
 const NETWORK_CATEGORIES = Object.freeze({
-  "basic-needs": new Set(["community-action", "community-action-state-office", "social-service"]),
+  "basic-needs": new Set(["community-action", "community-action-state-office", "community-action-state-association", "social-service"]),
   "housing-stability": new Set(["housing-provider", "continuum-of-care", "housing-authority"]),
   "education-digital": new Set(["library"]),
   "employment-restoration": new Set(["workforce-provider", "reentry-provider", "american-job-center", "workforce-board"]),
