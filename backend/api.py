@@ -145,11 +145,36 @@ COMMUNITY_NETWORK_CATEGORIES = {
     "employment-restoration": ["workforce-provider", "reentry-provider", "american-job-center", "workforce-board"],
     "health-family": ["health-center", "behavioral-health"],
 }
+SERVICE_LABELS = {
+    "library-access": "Public library access", "digital-access": "Digital access and online resources",
+    "literacy": "Literacy and learning", "public-computers": "Public computers",
+    "community-learning": "Community learning", "primary-care": "Primary care",
+    "preventive-care": "Preventive care", "community-health": "Community health services",
+    "job-search": "Job search assistance", "career-counseling": "Career counseling",
+    "workforce-training-referral": "Workforce training referrals", "resume-assistance": "Resume assistance",
+    "workforce-development": "Workforce development", "training-provider-referral": "Training provider referrals",
+    "employer-services": "Employer services", "csbg-state-office-referral": "State or territory CSBG program routing",
+    "community-action-network-referral": "Community Action Agency network referral",
+    "community-action": "Community Action intake", "energy-assistance-referral": "Energy assistance referral",
+    "public-housing-referral": "Public housing program information",
+    "housing-choice-voucher-referral": "Housing Choice Voucher program information",
+    "housing-assistance": "Housing assistance information", "basic-needs-referral": "Basic-needs referral",
+}
 NATIONAL_REFERRALS = [
     {"id": "211", "label": "211 local assistance", "url": "https://www.211.org/"},
     {"id": "find-your-caa", "label": "Find your Community Action Agency", "url": "https://communityactionpartnership.com/find-a-cap/"},
     {"id": "find-treatment", "label": "SAMHSA FindTreatment.gov", "url": "https://findtreatment.gov/"},
 ]
+REFERRAL_INSTRUCTIONS = {
+    "library": "Ask the branch to confirm current public hours, computer or Wi-Fi access, device lending, language support and accessibility.",
+    "health-center": "Call the site to confirm the specific service, new-patient intake, appointment availability, accepted insurance and any sliding-fee process.",
+    "housing-authority": "Contact the housing authority for its current application process, waitlist status, eligibility rules and accessible alternatives. A listing does not mean a waitlist is open.",
+    "american-job-center": "Contact the center to confirm current walk-in or appointment intake, career services, training referrals and any eligibility requirements.",
+    "workforce-board": "Ask the board which local American Job Center or training provider serves your ZIP or county.",
+    "community-action": "Ask the local agency which programs serve your county, what documents are needed and whether intake is currently open.",
+    "community-action-state-office": "Ask the state CSBG office which eligible local Community Action agency serves your county or municipality and which local program currently accepts applications.",
+    "community-action-state-association": "Ask the statewide Community Action association to identify the member agency assigned to your county and provide its official local intake contact.",
+}
 
 
 @app.get("/v1/national/jurisdictions")
@@ -159,110 +184,154 @@ def national_jurisdictions():
     return {"schema": "icare.national_jurisdictions.v1", "count": len(rows), "items": list(rows)}
 
 
+def national_dataset_metadata(db):
+    counts = db.execute("""SELECT
+        (SELECT count(*) FROM national_jurisdictions) AS jurisdictions,
+        (SELECT count(*) FROM national_counties) AS counties,
+        (SELECT count(*) FROM national_zip_geographies) AS zip_geographies,
+        (SELECT count(*) FROM community_providers WHERE is_published) AS providers,
+        (SELECT count(*) FROM national_sources) AS sources""").fetchone()
+    latest = db.execute("""SELECT import_sha256,status,started_at,completed_at
+        FROM national_data_imports ORDER BY started_at DESC LIMIT 1""").fetchone()
+    sources = db.execute("SELECT source_id,source_as_of,record_count,evidence_status FROM national_sources ORDER BY source_id").fetchall()
+    freshness = {row["source_id"]: {"as_of": row["source_as_of"], "records": row["record_count"], "status": row["evidence_status"]} for row in sources}
+    return dict(counts), latest, freshness
+
+
 @app.get("/v1/national/coverage")
 def national_coverage():
     with connect() as db:
-        counts = db.execute("""SELECT
-            (SELECT count(*) FROM national_jurisdictions) AS jurisdictions,
-            (SELECT count(*) FROM national_counties) AS counties,
-            (SELECT count(*) FROM national_zip_geographies) AS zip_geographies,
-            (SELECT count(*) FROM community_providers WHERE is_published) AS providers,
-            (SELECT count(*) FROM national_sources) AS sources""").fetchone()
-        latest = db.execute("""SELECT import_sha256,status,started_at,completed_at
-            FROM national_data_imports ORDER BY started_at DESC LIMIT 1""").fetchone()
-    return {"schema": "icare.national_coverage.v1", "counts": dict(counts),
-            "latest_import": dict(latest) if latest else None,
+        counts, latest, freshness = national_dataset_metadata(db)
+    return {"schema": "icare.national_coverage.v1", "counts": counts,
+            "latest_import": dict(latest) if latest else None, "source_freshness": freshness,
             "eligibility_verified": False, "availability_verified": False}
 
 
 @app.get("/v1/national/providers")
 def national_providers(
     zip_code: str = Query(..., alias="zip", pattern=r"^[0-9]{5}$"),
-    radius_miles: int = Query(25, ge=1, le=100, alias="radius"),
+    radius_miles: int = Query(25, ge=5, le=100, alias="radius"),
     service: str = Query("", max_length=80),
     network: str = Query("", max_length=40),
     state: str = Query("", pattern=r"^$|^[A-Za-z]{2}$"),
+    q: str = Query("", max_length=120),
     limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0, le=10000),
 ):
-    service = service.strip().lower()
-    network = network.strip().lower()
-    state = state.strip().upper()
+    service, network, state, q = service.strip().lower(), network.strip().lower(), state.strip().upper(), q.strip()
+    if radius_miles not in {5, 10, 25, 50, 100}:
+        raise HTTPException(400, "Radius must be 5, 10, 25, 50 or 100 miles")
     if network and network not in COMMUNITY_NETWORK_CATEGORIES:
         raise HTTPException(400, "Unknown service network")
     categories = COMMUNITY_NETWORK_CATEGORIES.get(network, [])
     category_filter = categories if categories else None
     with connect() as db:
+        counts, latest, freshness = national_dataset_metadata(db)
         geography = db.execute("""SELECT zip_code,state_code,county_geoid,county_name,latitude,longitude,
             precision,source_as_of FROM national_zip_geographies WHERE zip_code=%s""", (zip_code,)).fetchone()
         if not geography:
-            return {"schema": "icare.community_provider_search.v1", "status": "UNAVAILABLE",
-                    "filters": {"zip": zip_code, "radius": radius_miles, "service": service or None, "network": network or None},
-                    "geography": {"status": "UNAVAILABLE", "state": None, "county": None},
-                    "total": 0, "items": [], "local_referral_links": NATIONAL_REFERRALS,
-                    "provider_availability_verified": False, "eligibility_verified": False}
+            return {"schema": "icare.community_providers.v1", "status": "UNAVAILABLE",
+                "generated_at": latest["completed_at"] if latest else None, "source_freshness": freshness,
+                "dataset_counts": counts,
+                "filters": {"zip": zip_code, "radius": radius_miles, "state": state or None,
+                            "network": network or None, "service": service or None, "q": q or None},
+                "geography": {"status": "UNAVAILABLE", "method": "CENSUS_ZCTA_CENTROID",
+                    "state": None, "county": None, "county_fips": None, "precision": "UNAVAILABLE",
+                    "note": "No Census ZCTA centroid exists for this ZIP; no distance or location is inferred."},
+                "total": 0, "limit": limit, "offset": offset, "items": [],
+                "local_referral_links": NATIONAL_REFERRALS, "provider_availability_verified": False,
+                "eligibility_verified": False,
+                "notice": "No local provider match is available for this ZIP. Use the official referral links to reach a local navigator."}
         if state and state != geography["state_code"]:
             raise HTTPException(400, "Selected state does not match the ZIP geography")
         if service and not db.execute("SELECT 1 FROM community_provider_services WHERE service_code=%s LIMIT 1", (service,)).fetchone():
             raise HTTPException(400, "Unknown service code")
         rows = db.execute("""SELECT p.provider_id AS id,p.name,p.category,p.state_code AS state,
-            p.address,p.city,p.zip_code AS zip,p.phone,p.website,p.source_id,p.source_url,p.source_as_of,
-            p.location_precision,p.contact_status,p.availability_status,p.eligibility_status,p.services,
+            p.address,p.city,p.zip_code AS zip,p.county_geoid AS county_fips,p.phone,p.email,p.website,
+            p.service_counties,p.service_states,p.latitude AS lat,p.longitude AS lon,p.location_precision AS geocode_precision,
+            p.source_id,p.source_url,p.source_as_of,p.services,p.contact_status,p.availability_status,p.eligibility_status,
             CASE WHEN p.location IS NULL THEN NULL ELSE round((ST_Distance(p.location,z.centroid)/1609.344)::numeric,2)::float8 END AS distance_miles,
             CASE WHEN p.service_states @> jsonb_build_array(z.state_code) THEN 'STATEWIDE_REFERRAL'
                  WHEN p.service_counties @> jsonb_build_array(z.county_name) THEN 'COUNTY_SERVICE_AREA'
                  WHEN p.zip_code=z.zip_code THEN 'EXACT_ZIP' ELSE 'RADIUS' END AS match_type,
             s.intake_status AS verified_intake_status,s.capacity_status AS verified_capacity_status,
-            s.verified_at AS service_verified_at,s.expires_at AS service_status_expires_at,
-            s.evidence_url AS service_status_evidence_url,s.reviewer_id AS service_status_reviewer
+            s.verification_method AS service_verification_method,s.verified_at AS service_verified_at,
+            s.expires_at AS service_status_expires_at,s.evidence_url AS service_status_evidence_url,
+            s.reviewer_id AS service_status_reviewer,COUNT(*) OVER() AS total_count
             FROM national_zip_geographies z
             JOIN community_providers p ON p.is_published AND (
-              p.zip_code=z.zip_code OR
-              (p.location IS NOT NULL AND ST_DWithin(p.location,z.centroid,%s)) OR
+              p.zip_code=z.zip_code OR (p.location IS NOT NULL AND ST_DWithin(p.location,z.centroid,%s)) OR
               (z.county_name IS NOT NULL AND p.service_counties @> jsonb_build_array(z.county_name)) OR
-              p.service_states @> jsonb_build_array(z.state_code)
-            )
+              p.service_states @> jsonb_build_array(z.state_code))
             LEFT JOIN LATERAL (
-              SELECT intake_status,capacity_status,verified_at,expires_at,evidence_url,reviewer_id
-              FROM community_provider_service_status x
-              WHERE x.provider_id=p.provider_id AND x.expires_at>now()
-                AND (%s='' OR x.service_code=%s)
-              ORDER BY x.verified_at DESC LIMIT 1
+              SELECT intake_status,capacity_status,verification_method,verified_at,expires_at,evidence_url,reviewer_id
+              FROM community_provider_service_status x WHERE x.provider_id=p.provider_id AND x.expires_at>now()
+                AND (%s='' OR x.service_code=%s) ORDER BY x.verified_at DESC LIMIT 1
             ) s ON TRUE
             WHERE z.zip_code=%s
               AND (%s='' OR EXISTS (SELECT 1 FROM community_provider_services ps WHERE ps.provider_id=p.provider_id AND ps.service_code=%s))
               AND (%s::text[] IS NULL OR p.category=ANY(%s::text[]))
+              AND (%s='' OR (p.name||' '||coalesce(p.city,'')||' '||p.category||' '||p.services::text) ILIKE ('%'||%s||'%'))
+              AND (%s='' OR p.state_code=%s)
             ORDER BY CASE WHEN p.service_states @> jsonb_build_array(z.state_code) THEN 0
                           WHEN p.service_counties @> jsonb_build_array(z.county_name) THEN 1
                           WHEN p.zip_code=z.zip_code THEN 2 ELSE 3 END,
                      distance_miles NULLS LAST,p.name
-            LIMIT %s""",
-            (radius_miles * 1609.344, service, service, zip_code, service, service,
-             category_filter, category_filter, limit)).fetchall()
+            LIMIT %s OFFSET %s""",
+            (radius_miles*1609.344,service,service,zip_code,service,service,category_filter,category_filter,
+             q,q,state,state,limit,offset)).fetchall()
+    total = int(rows[0]["total_count"]) if rows else 0
     items = []
     for row in rows:
         item = dict(row)
-        item["service_offerings"] = item.pop("services")
-        if item.get("verified_intake_status"):
+        item.pop("total_count", None)
+        services = list(item.get("services") or [])
+        item["service_offerings"] = services
+        item["verification_status"] = "SOURCE_DATASET_MATCH"
+        item["referral_instructions"] = REFERRAL_INSTRUCTIONS.get(item["category"],
+            "Use the official source contact to ask which services are currently offered and how to begin intake.")
+        verified = bool(item.get("verified_intake_status"))
+        if verified:
             item["availability_status"] = item.pop("verified_intake_status")
             item["availability_evidence"] = {
                 "capacity_status": item.pop("verified_capacity_status"),
+                "verification_method": item.pop("service_verification_method"),
                 "verified_at": item.pop("service_verified_at"),
                 "expires_at": item.pop("service_status_expires_at"),
                 "evidence_url": item.pop("service_status_evidence_url"),
                 "reviewer_id": item.pop("service_status_reviewer"),
             }
         else:
-            for key in ("verified_intake_status","verified_capacity_status","service_verified_at",
-                        "service_status_expires_at","service_status_evidence_url","service_status_reviewer"):
+            for key in ("verified_intake_status","verified_capacity_status","service_verification_method",
+                        "service_verified_at","service_status_expires_at","service_status_evidence_url","service_status_reviewer"):
                 item.pop(key, None)
-        items.append(item)
-    return {"schema": "icare.community_provider_search.v1", "status": "OBSERVED",
-            "filters": {"zip": zip_code, "radius": radius_miles, "state": geography["state_code"],
-                        "service": service or None, "network": network or None},
-            "geography": {"status": "OBSERVED", "state": geography["state_code"], "county": geography["county_name"],
-                          "precision": geography["precision"], "source_as_of": geography["source_as_of"]},
-            "total": len(items), "items": items, "local_referral_links": NATIONAL_REFERRALS,
-            "provider_availability_verified": False, "eligibility_verified": False}
+        offerings = [{"code": code, "label": SERVICE_LABELS.get(code, code.replace("-", " ")),
+                      "evidence": "CATEGORY_BASED_ROUTING", "confirmed": False} for code in services]
+        item["service_delivery"] = {
+            "offerings": offerings,
+            "contact": {"status": "PUBLISHED_BY_SOURCE_NOT_INDEPENDENTLY_CONFIRMED" if any(item.get(k) for k in ("phone","email","website")) else "NO_DIRECT_CONTACT_PUBLISHED",
+                        "phone": item.get("phone"), "email": item.get("email"), "website": item.get("website"),
+                        "official_source": item["source_url"]},
+            "availability": {"status": item["availability_status"],
+                "last_verified_at": item.get("availability_evidence", {}).get("verified_at"),
+                "method": item.get("availability_evidence", {}).get("verification_method") or "NO_DIRECT_PROVIDER_CONFIRMATION",
+                "message": "Current intake, capacity, appointment availability and service hours have not been confirmed. Contact the organization before travelling or relying on a referral."},
+            "eligibility": {"status": item["eligibility_status"], "decision_owner": "SERVICE_PROVIDER_OR_ADMINISTERING_AGENCY"},
+            "referral_instructions": item["referral_instructions"],
+        }
+    return {"schema": "icare.community_providers.v1", "status": "OBSERVED",
+        "generated_at": latest["completed_at"] if latest else None, "source_freshness": freshness,
+        "dataset_counts": counts,
+        "filters": {"zip": zip_code, "radius": radius_miles, "state": geography["state_code"],
+                    "network": network or None, "service": service or None, "q": q or None},
+        "geography": {"status": "OBSERVED", "method": "CENSUS_ZCTA_CENTROID",
+            "state": geography["state_code"], "county": geography["county_name"], "county_fips": geography["county_geoid"],
+            "precision": geography["precision"],
+            "note": "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions."},
+        "total": total, "limit": limit, "offset": offset, "items": items,
+        "local_referral_links": NATIONAL_REFERRALS, "provider_availability_verified": False,
+        "eligibility_verified": False,
+        "notice": "Source-dataset match confirms inclusion in the cited public dataset only. Contact details and current services have not been independently confirmed. Availability and eligibility are unknown; call before travelling."}
 
 
 class ProposedClaim(BaseModel):

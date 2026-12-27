@@ -199,7 +199,7 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
           %s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s::jsonb,%s,TRUE)
           ON CONFLICT(provider_id) DO UPDATE SET name=EXCLUDED.name,category=EXCLUDED.category,state_code=EXCLUDED.state_code,
           county_geoid=EXCLUDED.county_geoid,zip_code=EXCLUDED.zip_code,address=EXCLUDED.address,city=EXCLUDED.city,
-          phone=EXCLUDED.phone,website=EXCLUDED.website,source_id=EXCLUDED.source_id,source_url=EXCLUDED.source_url,
+          phone=EXCLUDED.phone,email=EXCLUDED.email,website=EXCLUDED.website,source_id=EXCLUDED.source_id,source_url=EXCLUDED.source_url,
           source_as_of=EXCLUDED.source_as_of,location_precision=EXCLUDED.location_precision,latitude=EXCLUDED.latitude,
           longitude=EXCLUDED.longitude,location=EXCLUDED.location,service_counties=EXCLUDED.service_counties,
           service_states=EXCLUDED.service_states,services=EXCLUDED.services,contact_status=EXCLUDED.contact_status,
