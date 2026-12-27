@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { searchCommunityProviders, haversineMiles } from "../src/community-providers.mjs";
+import { searchCommunityProviders, haversineMiles, lookupHudContinuum, resetCommunityProviderCacheForTests } from "../src/community-providers.mjs";
 
 const snapshot = {
   schema: "icare.community_providers.v1",
@@ -64,6 +64,27 @@ test("ZIP without a Census centroid still returns exact ZIP provider matches wit
   assert.equal(result.body.geography.status, "PARTIAL");
   assert.equal(result.body.total, 2);
   assert.equal(result.body.items[0].distance_miles, null);
+});
+
+test("HUD geography lookup returns the official CoC polygon match for a ZIP centroid", async () => {
+  resetCommunityProviderCacheForTests();
+  let requested = "";
+  const result = await lookupHudContinuum(37.932, -87.895, async (url) => {
+    requested = url;
+    return new Response(JSON.stringify({ features: [{ attributes: { COCNUM: "IN-502", COCNAME: "Indiana Balance of State", ST_1: "IN", STATE_NAME: "Indiana", Geo_Type: "Balance of State" } }] }), { status: 200 });
+  });
+  assert.equal(result.status, "OBSERVED");
+  assert.equal(result.coc_number, "IN-502");
+  assert.equal(result.as_of, "FY2024");
+  assert.match(requested, /geometryType=esriGeometryPoint/);
+  assert.match(requested, /returnGeometry=false/);
+});
+
+test("HUD geography service failures remain unavailable rather than inventing a CoC", async () => {
+  resetCommunityProviderCacheForTests();
+  const result = await lookupHudContinuum(37.932, -87.895, async () => new Response("unavailable", { status: 503 }));
+  assert.equal(result.status, "UNAVAILABLE");
+  assert.equal(result.coc_number, undefined);
 });
 
 test("distance calculation uses great-circle distance in miles", () => {
