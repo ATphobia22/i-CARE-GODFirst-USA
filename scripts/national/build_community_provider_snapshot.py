@@ -456,6 +456,21 @@ def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
         raise RuntimeError("Census ZCTA Gazetteer produced no valid centroids")
     return result
 
+def summarize_state_coverage(providers: list[dict[str, Any]]) -> tuple[dict[str, dict[str, int]], list[str]]:
+    states = {code for fips, code in STATE_FIPS_TO_CODE.items() if fips not in {"60", "66", "69", "72", "78"}}
+    coverage: dict[str, dict[str, int]] = {}
+    category_keys = {"library": "libraries", "health-center": "health_centers", "housing-authority": "housing_authorities", "community-action": "community_action_sites"}
+    for provider in providers:
+        state = str(provider.get("state") or "").upper()
+        if state not in states:
+            continue
+        row = coverage.setdefault(state, {"providers": 0, "libraries": 0, "health_centers": 0, "housing_authorities": 0, "community_action_sites": 0})
+        row["providers"] += 1
+        key = category_keys.get(provider.get("category"))
+        if key:
+            row[key] += 1
+    return dict(sorted(coverage.items())), sorted(states - set(coverage))
+
 def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, generated_at: str | None = None) -> dict[str, Any]:
     stamp = generated_at or datetime.now(timezone.utc).isoformat()
     print("Parsing IMLS public-library outlet records", flush=True)
@@ -497,6 +512,7 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, z
             provider["county_fips"] = centroid.get("county_fips")
         unique.append(provider)
     unique.sort(key=lambda item: (item["state"] or "", item["zip"] or "", item["name"].lower(), item["id"]))
+    coverage_by_state, states_without_source_records = summarize_state_coverage(unique)
     return {
         "schema": "icare.community_providers.v1",
         "generated_at": stamp,
@@ -510,7 +526,9 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, z
             "census_zcta_county": {"status": "OBSERVED", "source_url": crosswalk_url, "as_of": "2020 Census", "records": len(county_crosswalk), "dataset": "2020 ZCTA to County Relationship File"},
             "incaa_indiana": {"status": "OBSERVED_WITH_STALENESS_WARNING", "source_url": indiana_caa_url, "as_of": stamp[:10], "records": len(indiana_caa_sites), "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory", "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."},
         },
-        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "indiana_caa_sites": len(indiana_caa_sites), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk)},
+        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "indiana_caa_sites": len(indiana_caa_sites), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
+        "coverage_by_state": coverage_by_state,
+        "states_without_source_records": states_without_source_records,
         "zip_centroids": centroids,
         "providers": unique,
     }

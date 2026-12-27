@@ -61,6 +61,19 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(rows[1]["geocode_precision"], "ZIP_CENTROID_PENDING")
         self.assertEqual(rows[1]["availability_status"], "UNKNOWN")
 
+    def test_state_coverage_counts_source_classes_and_reports_gaps(self):
+        coverage, missing = MODULE.summarize_state_coverage([
+            {"state": "IN", "category": "library"},
+            {"state": "IN", "category": "community-action"},
+            {"state": "IN", "category": "housing-authority"},
+            {"state": "NY", "category": "health-center"},
+        ])
+        self.assertEqual(coverage["IN"]["providers"], 3)
+        self.assertEqual(coverage["IN"]["community_action_sites"], 1)
+        self.assertEqual(coverage["NY"]["health_centers"], 1)
+        self.assertIn("CA", missing)
+        self.assertNotIn("IN", missing)
+
     def test_normalizes_imls_outlet_row_and_stable_id(self):
         row = {"LIBNAME": "Posey County Public Library", "ADDRESS": "100 Main St", "CITY": "Mount Vernon",
                "STABR": "IN", "ZIP": "47620", "PHONE": "8125550100", "LATITUDE": "37.932",
