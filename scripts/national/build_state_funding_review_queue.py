@@ -84,7 +84,7 @@ def review_flags(url: str, title: str, status_code: str, final_url: str) -> list
     normalized = re.sub(r"\s+", " ", title).strip().casefold()
     if normalized and re.search(r"\b404\b|page not found|not found|access denied|forbidden", normalized):
         flags.append("not_found_title")
-    if normalized in {"grant details", "grant detail", "funding sources", "grants"}:
+    if normalized in {"grant details", "grant detail", "funding sources", "grants"} or normalized.startswith("grant details |"):
         flags.append("generic_title")
     if url.casefold().split("?", 1)[0].endswith(".pdf") and not title:
         flags.append("pdf_title_missing")
