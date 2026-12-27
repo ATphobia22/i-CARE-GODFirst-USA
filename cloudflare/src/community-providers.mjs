@@ -5,6 +5,8 @@ const MAX_COMPRESSED_BYTES = 12 * 1024 * 1024;
 const MAX_UNCOMPRESSED_BYTES = 48 * 1024 * 1024;
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const snapshotCache = new Map();
+const hudCocCache = new Map();
+const HUD_COC_LAYER = "https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/CoC_Geo_Type/FeatureServer/0/query";
 
 export function haversineMiles(lat1, lon1, lat2, lon2) {
   const radians = (degrees) => degrees * Math.PI / 180;
@@ -60,6 +62,50 @@ function normalizeProvider(provider) {
     availability_status: "UNKNOWN",
     eligibility_status: "NOT_ASSESSED",
   };
+}
+
+export async function lookupHudContinuum(lat, lon, fetcher = fetch, now = Date.now()) {
+  if (!validCoordinate(Number(lat), -90, 90) || !validCoordinate(Number(lon), -180, 180)) {
+    return { status: "UNAVAILABLE", source: HUD_COC_LAYER, as_of: "FY2024", reason: "ZIP centroid unavailable" };
+  }
+  const cacheKey = Number(lat).toFixed(3) + "," + Number(lon).toFixed(3);
+  const cached = hudCocCache.get(cacheKey);
+  if (cached && now - cached.at < 6 * 60 * 60 * 1000) return cached.value;
+  const url = new URL(HUD_COC_LAYER);
+  url.searchParams.set("where", "1=1");
+  url.searchParams.set("geometry", JSON.stringify({ x: Number(lon), y: Number(lat), spatialReference: { wkid: 4326 } }));
+  url.searchParams.set("geometryType", "esriGeometryPoint");
+  url.searchParams.set("inSR", "4326");
+  url.searchParams.set("spatialRel", "esriSpatialRelIntersects");
+  url.searchParams.set("outFields", "ST_1,STATE_NAME,COCNUM,COCNAME,Geo_Type");
+  url.searchParams.set("returnGeometry", "false");
+  url.searchParams.set("f", "json");
+  try {
+    const response = await fetcher(url.href, { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("HUD CoC geography service returned HTTP " + response.status);
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message || "HUD CoC geography service error");
+    const attributes = data.features?.[0]?.attributes;
+    const value = attributes ? {
+      status: "OBSERVED",
+      coc_number: attributes.COCNUM || null,
+      name: attributes.COCNAME || null,
+      state: attributes.ST_1 || null,
+      state_name: attributes.STATE_NAME || null,
+      geography_type: attributes.Geo_Type || null,
+      dataset: "HUD Continuum of Care Geographic Boundaries",
+      as_of: "FY2024",
+      source: "https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/CoC_Geo_Type/FeatureServer",
+      access_note: "This identifies the HUD CoC geographic area containing the Census ZIP-area centroid. It does not identify a shelter, provider, coordinated-entry phone number, or current service availability.",
+    } : {
+      status: "UNAVAILABLE", source: HUD_COC_LAYER, as_of: "FY2024",
+      reason: "No HUD Continuum of Care polygon matched this ZIP-area centroid.",
+    };
+    hudCocCache.set(cacheKey, { at: now, value });
+    return value;
+  } catch (error) {
+    return { status: "UNAVAILABLE", source: HUD_COC_LAYER, as_of: "FY2024", reason: error?.message || "HUD CoC geography lookup failed" };
+  }
 }
 
 export function searchCommunityProviders(params = new URLSearchParams(), snapshot, now = new Date()) {
@@ -156,10 +202,15 @@ export async function handleCommunityProvidersRequest(request, env = {}, fetcher
   let loadError = null;
   try { snapshot = await loadCommunityProviderSnapshot(env, fetcher); }
   catch (error) { loadError = error?.message || "Provider snapshot unavailable"; }
-  const result = searchCommunityProviders(new URL(request.url).searchParams, snapshot);
+  const params = new URL(request.url).searchParams;
+  const result = searchCommunityProviders(params, snapshot);
   const body = result.body;
+  if (result.status === 200 && snapshot && body.geography?.status === "OBSERVED") {
+    const centroid = snapshot.zip_centroids[params.get("zip")];
+    body.housing_service_area = await lookupHudContinuum(centroid.lat, centroid.lon, fetcher);
+  }
   if (loadError && result.status === 503) body.snapshot_error = loadError;
   return new Response(request.method === "HEAD" ? null : JSON.stringify(body), { status: result.status, headers });
 }
 
-export function resetCommunityProviderCacheForTests() { snapshotCache.clear(); }
+export function resetCommunityProviderCacheForTests() { snapshotCache.clear(); hudCocCache.clear(); }
