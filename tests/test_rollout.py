@@ -11,14 +11,37 @@ def test_sources():
             assert e["id"] not in ids; ids.add(e["id"])
             if e["verification_level"]=="human_verified":
                 assert e["verification"]["evidence"] and e["verified_live_date"]=="2026-12-25"
-    assert len(ids)==762
+    assert len(ids)==t['all_registered_sources']==t['entries']+t['federal_entries']+t['supplemental_entries']
 def test_nonprofit():
     idx=load("site/data/national/sources/nonprofit-edu/index.json")
     assert idx["total"]==201 and len(idx["gaps"])==69
 def test_criteria_math():
     assert round(200000*0.25/0.75)==66667 and round(215000*0.15)==32250
-    c=load("site/data/criteria.json"); assert len(c["sections"])==12 and len(c["templates"])==4
+    c=load("site/data/criteria.json"); assert len(c["sections"])==13 and len(c["templates"])==4
+    assert c["sections"][-1]["id"]=="faith-based-equal-treatment"
     for s in c["sections"]:
         for i in s["items"]: assert i["source_url"].startswith("http")
 if __name__=="__main__":
     test_sources(); test_nonprofit(); test_criteria_math(); print("rollout tests pass")
+
+def test_source_index_scopes_are_distinct_and_labeled():
+    ledger=load("site/data/national/sources/index.json")["totals"]
+    packages=load("site/data/state-packages/index.json")
+    package_totals=packages["totals"]
+    assert ledger["entries"]==728
+    assert ledger["federal_entries"]==34
+    assert ledger["supplemental_entries"]==46
+    assert ledger["all_registered_sources"]==808
+    assert ledger["human_verified"]+ledger["federal_human_verified"]==620
+    assert ledger["entries"]+ledger["federal_entries"]==762
+    assert packages["count"]==52
+    assert package_totals["sources"]==2112
+    assert package_totals["human_verified"]==1661
+    care=open(os.path.join(STAGE,"site/care.html"),encoding="utf-8").read()
+    assert "808 entries" in care and "620 human-verified" in care
+    assert "762 state/federal rows" in care and "46 supplemental ledger entries" in care
+    assert "2,112 source rows" in care and "1,661 human-verified" in care
+    about=open(os.path.join(STAGE,"docs/enterprise/ABOUT.md"),encoding="utf-8").read()
+    assert "State-package source layer: 2,112" in about
+    assert "National source ledger: 808" in about
+    assert "Lighthouses searchable view: 762" in about

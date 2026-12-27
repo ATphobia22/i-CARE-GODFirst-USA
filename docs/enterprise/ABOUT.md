@@ -3,7 +3,7 @@
 > This platform is for the entire United States — all states, all communities, all families. Every family is home, because all are God's creations and all His children. All are welcome; faith is our charter, never a gate on who is served.
 
 Canonical About text for the site, README, and GitHub repository About.
-Counts verified from live data indexes on 2026-12-25; re-verify before reuse.
+Counts reconciled against committed data indexes on 2026-12-26; re-verify before reuse.
 
 ## What it is
 
@@ -20,15 +20,19 @@ are welcome; there is no belief test to use it.
 - Repository: https://github.com/ATphobia22/i-CARE-GODFirst-USA
   (former Tri-State-Grant-Matrix URL redirects here)
 
-## Current verified counts (live indexes, 2026-12-25)
+## Current verified counts (committed indexes, 2026-12-26)
 
-52 states/DC/Puerto Rico, 3,222 counties, 32,333 places, 36,421
-townships/subdivisions, 808 registered source entries (728 state
-pathways, 34 federal, 46 supplemental), 620 human-verified beacons
-(591 state + 29 federal), 201 nonprofit/.edu resources, and 1,306
-United States Grant Matrix records.
+- Geography: 52 states/DC/Puerto Rico, 3,222 counties, 32,333 places, and 36,421 townships/subdivisions.
+- State-package source layer: 2,112 source rows across all 52 jurisdictions, including 1,661 human-verified rows.
+- National source ledger: 808 records (728 state, 34 federal, 46 supplemental), including 620 human-verified records (591 state and 29 federal).
+- Lighthouses searchable view: 762 state/federal rows (728 state + 34 federal); the 46 supplemental ledger records are not lighthouse rows.
+- Nonprofit/.edu resource index: 201 resources.
+- United States Grant Matrix: 1,306 records.
 
-Sources: `site/data/national/manifest.json`,
+These are separate index scopes and must not be added together as though every row were a unique, non-overlapping source. Verification labels describe evidence about the source record, not facility operation, service coverage, grant eligibility, or an award.
+
+Sources: `site/data/state-packages/index.json`,
+`site/data/national/manifest.json`,
 `site/data/national/sources/index.json`,
 `site/data/national/sources/nonprofit-edu/index.json`,
 `site/data/us-grant-matrix/index.json`.

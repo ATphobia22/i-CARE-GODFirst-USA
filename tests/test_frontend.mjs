@@ -6,7 +6,8 @@ import { dirname, resolve } from "node:path";
 import vm from "node:vm";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const page = readFileSync(resolve(root, "site/index.html"), "utf8");
+const page = readFileSync(resolve(root, "site/catalog.html"), "utf8");
+const dashboardPage = readFileSync(resolve(root, "site/index.html"), "utf8");
 const catalog = JSON.parse(readFileSync(resolve(root, "site/data/catalog.json"), "utf8"));
 const audit = JSON.parse(readFileSync(resolve(root, "site/data/audit.json"), "utf8"));
 const serviceWorker = readFileSync(resolve(root, "site/service-worker.js"), "utf8");
@@ -20,9 +21,53 @@ const jurisdictionsData = JSON.parse(readFileSync(resolve(root, "site/data/juris
 new vm.Script(jurisdictionSource, { filename: "site/jurisdictions.js" });
 new vm.Script(recordSource, { filename: "site/public-records.js" });
 new vm.Script(commandSource, { filename: "site/command-center.js" });
-const source = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0];
-assert.ok(source, "Expected inline application script");
-new vm.Script(source, { filename: "site/index.html" });
+function extractInlineScripts(markup) {
+  const source = String(markup);
+  const lower = source.toLowerCase();
+  const scripts = [];
+  const openToken = "<script";
+  const closeToken = "</script";
+  const isTagBoundary = character =>
+    character === ">" || character === " " || character === "\t" ||
+    character === "\n" || character === "\r" || character === "\f";
+  let cursor = 0;
+
+  while (cursor < source.length) {
+    const openStart = lower.indexOf(openToken, cursor);
+    if (openStart < 0) break;
+    const openNameEnd = openStart + openToken.length;
+    if (!isTagBoundary(lower.charAt(openNameEnd))) {
+      cursor = openNameEnd;
+      continue;
+    }
+
+    const openEnd = source.indexOf(">", openNameEnd);
+    if (openEnd < 0) break;
+    const closeStart = lower.indexOf(closeToken, openEnd + 1);
+    if (closeStart < 0) break;
+    const closeNameEnd = closeStart + closeToken.length;
+    if (!isTagBoundary(lower.charAt(closeNameEnd))) {
+      cursor = closeNameEnd;
+      continue;
+    }
+
+    const closeEnd = source.indexOf(">", closeNameEnd);
+    if (closeEnd < 0) break;
+    const script = source.slice(openEnd + 1, closeStart);
+    if (script.trim().length > 0) scripts.push(script);
+    cursor = closeEnd + 1;
+  }
+
+  return scripts;
+}
+const inlineScripts = extractInlineScripts(page);
+const catalogAppSource = inlineScripts.find(script => script.includes("let catalog=null"));
+const nationalAppSource = inlineScripts.find(script => script.includes("All-state catalog tools"));
+assert.equal(inlineScripts.length, 2, "Catalog page must load both catalog and national application scripts");
+assert.ok(catalogAppSource, "Expected grant catalog application script");
+assert.ok(nationalAppSource, "Expected national state-package application script");
+new vm.Script(catalogAppSource, { filename: "site/catalog.html#grant-catalog" });
+new vm.Script(nationalAppSource, { filename: "site/catalog.html#national-state-tools" });
 
 class Element {
   constructor(tag = "div", id = "") {
@@ -66,7 +111,7 @@ class Element {
 async function createApp() {
   const elements = new Map();
   const tags = new Map();
-  for (const match of page.matchAll(/<(button|input|select|textarea|section|div|b|span|p)\b[^>]*?\bid="([^"]+)"[^>]*>/g)) {
+  for (const match of page.matchAll(/<([a-z][a-z0-9-]*)\b[^>]*?\bid="([^"]+)"[^>]*>/gi)) {
     const [, tag, id] = match;
     const el = new Element(tag, id);
     const value = match[0].match(/\bvalue="([^"]*)"/);
@@ -106,7 +151,22 @@ async function createApp() {
     setItem: (key, value) => stored.set(key, value),
     getItem: key => stored.get(key) || null
   };
-  const window = { print: () => { window.printed = true; }, confirm: () => true, localStorage, document };
+  const windowListeners = new Map();
+  const window = {
+    print: () => { window.printed = true; },
+    confirm: () => true,
+    localStorage,
+    document,
+    addEventListener: (name, callback) => {
+      const listeners = windowListeners.get(name) || [];
+      listeners.push(callback);
+      windowListeners.set(name, listeners);
+    },
+    dispatchEvent: event => {
+      for (const callback of windowListeners.get(event.type) || []) callback(event);
+      return true;
+    }
+  };
   const fetch = async url => {
     requests.push(url);
     if (url === "./data/catalog.json") return { ok: true, json: async () => catalog };
@@ -117,8 +177,8 @@ async function createApp() {
     return { ok: false, json: async () => ({}) };
   };
   const context = vm.createContext({
-    document, window, navigator: {}, location: { protocol: "http:" },
-    fetch, URL: DocumentURL, Blob, Option: function (text, value) {
+    document, window, navigator: {}, location: { protocol: "http:", search: "", hash: "", href: "http://localhost/" },
+    fetch, URL: DocumentURL, URLSearchParams, Blob, Option: function (text, value) {
       const option = new Element("option");
       option.textContent = text;
       option.value = value;
@@ -131,11 +191,28 @@ async function createApp() {
   vm.runInContext(commandSource, context, { timeout: 5000 });
   vm.runInContext(recordSource, context, { timeout: 5000 });
   vm.runInContext(jurisdictionSource, context, { timeout: 5000 });
-  vm.runInContext(source, context, { timeout: 5000 });
+  vm.runInContext(catalogAppSource, context, { timeout: 5000 });
+  vm.runInContext(nationalAppSource, context, { timeout: 5000 });
   await new Promise(done => setImmediate(done));
   await new Promise(done => setImmediate(done));
-  return { elements, tabs, requests, downloads, alerts, blobs, errors, context, stored };
+  return { elements, tabs, requests, downloads, alerts, blobs, errors, context, stored, windowListeners };
 }
+
+test("inline script extraction handles uppercase tags and script attributes", () => {
+  const markup = '<SCRIPT defer>window.uppercase = true;</SCRIPT \t\n data-extra="1"><script type="text/javascript">window.attributed = true;</script>';
+  assert.deepEqual(extractInlineScripts(markup), [
+    "window.uppercase = true;",
+    "window.attributed = true;"
+  ]);
+});
+
+test("dashboard and grant catalog remain distinct application entry points", () => {
+  const catalogTabs = [...page.matchAll(/<button\b[^>]*class="tab[^"]*"[^>]*data-tab="([^"]+)"/g)];
+  const dashboardTabs = [...dashboardPage.matchAll(/<button\b[^>]*class="tab[^"]*"[^>]*data-tab="([^"]+)"/g)];
+  assert.equal(catalogTabs.length, 8, "grant catalog owns the eight-tab interaction suite");
+  assert.equal(dashboardTabs.length, 0, "national dashboard is a separate entry point");
+  assert.match(dashboardPage, /catalog\.html/, "dashboard must retain a route to the grant catalog");
+});
 
 test("catalog, static links and scripts have safe basic structure", () => {
   assert.equal(catalog.counties.length, 9);
@@ -159,6 +236,7 @@ test("catalog, static links and scripts have safe basic structure", () => {
 test("all visible application controls are bound to working handlers", async () => {
   const app = await createApp();
   assert.deepEqual(app.errors, []);
+  assert.equal(app.windowListeners.get("hashchange")?.length, 1);
   assert.equal(app.elements.get("pcount").textContent, 101);
   assert.equal(app.elements.get("county-list").children.length, 9);
   assert.equal(app.elements.get("card-list").children.length, 24);
@@ -389,7 +467,7 @@ test("grant and county archive links navigate same-tab with visible source addre
         "show archive URL for copying when embedded browser blocks a source");
     }
   }
-  assert.match(serviceWorker, /icare-godfirst-usa-v12/);
+  assert.match(serviceWorker, /const CACHE="icare-godfirst-usa-v[0-9]+"/, "service-worker cache name must be versioned");
 });
 
 test("backend integration preserves public offline fallback without browser Grants.gov POST", () => {

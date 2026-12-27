@@ -45,9 +45,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - name: Install Worker tooling
+      - name: Resolve and audit Worker dependencies
         working-directory: cloudflare
-        run: npm install --no-audit --no-fund
+        run: |
+          # The repository does not yet contain a reviewed lockfile. Create a per-run
+          # lock, audit that exact dependency graph, then install from that lock.
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=high
+          npm ci --ignore-scripts --no-audit --no-fund
       - name: Syntax check and unit tests
         working-directory: cloudflare
         run: |
@@ -106,9 +111,14 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing repository secret CLOUDFLARE_API_TOKEN"; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing repository secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
-      - name: Install Worker tooling
+      - name: Resolve and audit Worker dependencies
         working-directory: cloudflare
-        run: npm install --no-audit --no-fund
+        run: |
+          # The repository does not yet contain a reviewed lockfile. Create a per-run
+          # lock, audit that exact dependency graph, then install from that lock.
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=high
+          npm ci --ignore-scripts --no-audit --no-fund
       - name: Migrate, seed, and deploy Worker
         working-directory: cloudflare
         run: npm run deploy

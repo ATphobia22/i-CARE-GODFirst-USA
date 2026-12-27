@@ -1,0 +1,65 @@
+{
+  "schema": "icare.state_funding_source_reopen_evidence.v1",
+  "as_of": "2026-12-27",
+  "source_index_as_of": "2026-12-26",
+  "repository": "ATphobia22/i-CARE-GODFirst-USA",
+  "review_branch": "codex/p0-national-ci-repair-20261226",
+  "purpose": "Machine-readable receipts from reopening official URLs for state funding programs still marked listed. This is source-access triage evidence, not an independent funding or eligibility verification.",
+  "totals": {
+    "jurisdictions_in_registry": 52,
+    "programs_researched_in_index": 367,
+    "human_verified_before_reopen": 294,
+    "listed_before_reopen": 73,
+    "listed_source_urls_submitted": 73,
+    "scrape_operations_completed": 73,
+    "scrape_operations_failed": 0,
+    "batches": 3,
+    "batch_source_counts": [
+      30,
+      23,
+      20
+    ]
+  },
+  "batches": [
+    {
+      "job_id": "job_dc8d56eaad5d525154b403b2",
+      "export_filename": "batch-1-al-through-la.csv",
+      "export_rows": 30,
+      "completion_state": "completed",
+      "failed_operations": 0
+    },
+    {
+      "job_id": "job_673807f210d22796dfcec3e4",
+      "export_filename": "batch-2-ma-through-nj.csv",
+      "export_rows": 23,
+      "completion_state": "completed",
+      "failed_operations": 0
+    },
+    {
+      "job_id": "job_7a7a4a350d170caad6893dae",
+      "export_filename": "batch-3-nv-through-wy.csv",
+      "export_rows": 20,
+      "completion_state": "completed",
+      "failed_operations": 0
+    }
+  ],
+  "exported_fields": [
+    "url",
+    "title",
+    "metadata.statusCode",
+    "metadata.finalUrl"
+  ],
+  "limitations": {
+    "http_status": "The scrape export returned an empty metadata.statusCode field for all 73 rows; no HTTP status is asserted.",
+    "final_url": "The scrape export returned an empty metadata.finalUrl field for all 73 rows; redirects are not asserted.",
+    "titles": "Some PDF sources returned empty titles. Titles such as '404 error' or generic 'Grant Details' are triage flags, not a complete page-content adjudication.",
+    "verification": "No program verification or eligibility field was changed by these scrape operations. All 73 programs must remain listed pending independent human review.",
+    "eligibility": "No eligibility inference, award amount inference, active-cycle inference, or grant-versus-loan correction is authorized by a page-reopen receipt alone."
+  },
+  "human_review_flags": [
+    "The Connecticut Flood Mitigation Assistance source returned the page title '404 error'.",
+    "Two Pennsylvania grant-detail pages returned the generic title 'Grant Details'; confirm that each resolves to a complete official program record.",
+    "Some PDF documents returned empty page titles and require document-level review."
+  ],
+  "verification_policy": "listed != verified; scrape success != eligibility verified; humans retain final authority"
+}

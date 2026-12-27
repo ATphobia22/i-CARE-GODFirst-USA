@@ -1,22 +1,54 @@
-name: Verify grant portal controls
+name: Verify i-CARE frontend and Python contracts
+
 on:
   push:
     branches: [main]
-    paths: ['site/**','tests/**','.github/workflows/site-smoke.yml','README.md']
+    paths:
+      - 'site/**'
+      - 'tests/**'
+      - 'scripts/national/**'
+      - '.github/workflows/site-smoke.yml'
+      - 'README.md'
   pull_request:
+    paths:
+      - 'site/**'
+      - 'tests/**'
+      - 'scripts/national/**'
+      - '.github/workflows/site-smoke.yml'
+      - 'README.md'
   workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: site-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  verify:
+  frontend:
+    name: Node frontend regression tests
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Run all Node regression suites
+        run: node --test tests/*.mjs
+
+  python:
+    name: Python repository and national-data tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - run: node --test tests/test_frontend.mjs
-      - run: python -m unittest discover -s tests -v
+          cache: pip
+      - name: Install test runner
+        run: python -m pip install --disable-pip-version-check pytest
+      - name: Run repository and national builder tests
+        run: python -m pytest -q tests scripts/national
