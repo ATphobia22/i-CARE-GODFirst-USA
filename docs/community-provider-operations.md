@@ -6,7 +6,7 @@ The public interface calls:
 - `GET /api/community/providers?zip=NNNNN&radius=25&network=...`
 - `POST /api/community/providers/corrections`
 
-The provider endpoint returns public organization contacts only. It never collects beneficiary identity, eligibility details, health data, or case notes.
+The provider endpoint loads the ZIP centroid index and only the requested state plus geographically adjacent state shards. The full national export is retained separately for audit/download; the Worker does not parse the entire 38 MB uncompressed national file on each request.\n\nThe provider endpoint returns public organization contacts only. It never collects beneficiary identity, eligibility details, health data, or case notes.
 
 ## Source coverage and limitations
 

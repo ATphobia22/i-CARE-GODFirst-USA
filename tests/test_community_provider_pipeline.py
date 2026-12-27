@@ -78,11 +78,13 @@ class ProviderBuilderTests(unittest.TestCase):
         coverage, missing = MODULE.summarize_state_coverage([
             {"state": "IN", "category": "library"},
             {"state": "IN", "category": "community-action"},
+            {"state": "IN", "category": "community-action-state-office"},
             {"state": "IN", "category": "housing-authority"},
             {"state": "NY", "category": "health-center"},
         ])
         self.assertEqual(coverage["IN"]["providers"], 3)
         self.assertEqual(coverage["IN"]["community_action_sites"], 1)
+        self.assertEqual(coverage["IN"]["community_action_state_offices"], 1)
         self.assertEqual(coverage["NY"]["health_centers"], 1)
         self.assertIn("CA", missing)
         self.assertNotIn("IN", missing)
