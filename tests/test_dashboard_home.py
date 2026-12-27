@@ -1,4 +1,4 @@
-import json, pathlib
+import json, pathlib, re
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def read(p): return (ROOT/p).read_text(encoding='utf-8')
 def test_dashboard_is_homepage():
@@ -15,4 +15,5 @@ def test_routing_metadata():
     sm=read('site/sitemap.xml'); assert '/catalog</loc>' in sm and '/dashboard</loc>' not in sm
     man=json.loads(read('site/manifest.webmanifest')); assert man['start_url']=='/'
     assert any(s['url']=='/catalog' for s in man['shortcuts'])
-    sw=read('site/service-worker.js'); assert 'catalog.html' in sw and 'v18' in sw
+    sw=read('site/service-worker.js'); assert 'catalog.html' in sw
+    assert re.search(r'const CACHE="icare-godfirst-usa-v\d+"', sw), 'versioned cache name is required'

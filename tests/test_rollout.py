@@ -11,13 +11,14 @@ def test_sources():
             assert e["id"] not in ids; ids.add(e["id"])
             if e["verification_level"]=="human_verified":
                 assert e["verification"]["evidence"] and e["verified_live_date"]=="2026-12-25"
-    assert len(ids)==762
+    assert len(ids)==t['all_registered_sources']==t['entries']+t['federal_entries']+t['supplemental_entries']
 def test_nonprofit():
     idx=load("site/data/national/sources/nonprofit-edu/index.json")
     assert idx["total"]==201 and len(idx["gaps"])==69
 def test_criteria_math():
     assert round(200000*0.25/0.75)==66667 and round(215000*0.15)==32250
-    c=load("site/data/criteria.json"); assert len(c["sections"])==12 and len(c["templates"])==4
+    c=load("site/data/criteria.json"); assert len(c["sections"])==13 and len(c["templates"])==4
+    assert c["sections"][-1]["id"]=="faith-based-equal-treatment"
     for s in c["sections"]:
         for i in s["items"]: assert i["source_url"].startswith("http")
 if __name__=="__main__":

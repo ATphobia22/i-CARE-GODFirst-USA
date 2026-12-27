@@ -107,7 +107,22 @@ async function createApp() {
     setItem: (key, value) => stored.set(key, value),
     getItem: key => stored.get(key) || null
   };
-  const window = { print: () => { window.printed = true; }, confirm: () => true, localStorage, document };
+  const windowListeners = new Map();
+  const window = {
+    print: () => { window.printed = true; },
+    confirm: () => true,
+    localStorage,
+    document,
+    addEventListener: (name, callback) => {
+      const listeners = windowListeners.get(name) || [];
+      listeners.push(callback);
+      windowListeners.set(name, listeners);
+    },
+    dispatchEvent: event => {
+      for (const callback of windowListeners.get(event.type) || []) callback(event);
+      return true;
+    }
+  };
   const fetch = async url => {
     requests.push(url);
     if (url === "./data/catalog.json") return { ok: true, json: async () => catalog };
@@ -135,7 +150,7 @@ async function createApp() {
   vm.runInContext(source, context, { timeout: 5000 });
   await new Promise(done => setImmediate(done));
   await new Promise(done => setImmediate(done));
-  return { elements, tabs, requests, downloads, alerts, blobs, errors, context, stored };
+  return { elements, tabs, requests, downloads, alerts, blobs, errors, context, stored, windowListeners };
 }
 
 test("dashboard and grant catalog remain distinct application entry points", () => {
@@ -168,6 +183,7 @@ test("catalog, static links and scripts have safe basic structure", () => {
 test("all visible application controls are bound to working handlers", async () => {
   const app = await createApp();
   assert.deepEqual(app.errors, []);
+  assert.equal(app.windowListeners.get("hashchange")?.length, 1);
   assert.equal(app.elements.get("pcount").textContent, 101);
   assert.equal(app.elements.get("county-list").children.length, 9);
   assert.equal(app.elements.get("card-list").children.length, 24);
