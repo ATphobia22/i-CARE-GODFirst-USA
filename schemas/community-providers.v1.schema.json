@@ -47,19 +47,17 @@
         ],
         "properties": {
           "as_of": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "records": {
             "type": "integer",
             "minimum": 0
           },
           "status": {
-            "enum": [
-              "OBSERVED",
-              "DERIVED",
-              "SCENARIO",
-              "UNAVAILABLE"
-            ]
+            "type": "string"
           }
         }
       }

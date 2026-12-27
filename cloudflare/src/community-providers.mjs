@@ -241,12 +241,29 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     if ((distance !== null && distance <= radius) || countyMatch || stateMatch) providers.push({ ...provider, distance_miles: hasCentroid && distance !== null ? Math.round(distance * 10) / 10 : null, match_type: stateMatch ? "STATEWIDE_REFERRAL" : (countyMatch ? "COUNTY_SERVICE_AREA" : (provider.zip === zip ? "EXACT_ZIP" : "RADIUS")) });
   }
   providers.sort((a, b) => (a.distance_miles ?? Number.POSITIVE_INFINITY) - (b.distance_miles ?? Number.POSITIVE_INFINITY) || a.name.localeCompare(b.name));
+  const sourceFreshness = Object.fromEntries(Object.entries(snapshot.sources || {}).map(([sourceId, source]) => [sourceId, {
+    status: String(source.status || "UNAVAILABLE"),
+    as_of: source.as_of || source.retrieved_at || null,
+    records: Number.isInteger(source.records) ? source.records : 0,
+  }]));
+  const countyCodes = new Set(Object.values(snapshot.zip_centroids).map((item) => String(item.county_fips || "")).filter((value) => /^\\d{5}$/.test(value)));
+  const jurisdictionCodes = new Set([
+    ...Object.values(snapshot.zip_centroids).map((item) => String(item.state || "")),
+    ...snapshot.providers.map((item) => String(item.state || "")),
+  ].filter((value) => /^[A-Z]{2}$/.test(value)));
+  const datasetCounts = {
+    jurisdictions: jurisdictionCodes.size,
+    counties: countyCodes.size,
+    zip_geographies: Object.keys(snapshot.zip_centroids).length,
+    providers: snapshot.providers.length,
+    sources: Object.keys(snapshot.sources || {}).length,
+  };
   return { status: 200, body: {
     schema: "icare.community_providers.v1",
     status: "OBSERVED",
     generated_at: snapshot.generated_at || null,
-    source_freshness: snapshot.sources || {},
-    dataset_counts: snapshot.counts || {},
+    source_freshness: sourceFreshness,
+    dataset_counts: datasetCounts,
     filters: { zip, radius, state: state || centroid?.state || null, network: network || null, service: service || null, q: q || null },
     geography: { status: hasCentroid ? "OBSERVED" : (providers.length ? "PARTIAL" : "UNAVAILABLE"), method: "CENSUS_ZCTA_CENTROID", state: centroid?.state || null, county: centroid?.county || null, county_fips: centroid?.county_fips || null, precision: centroid?.precision || "EXACT_ZIP_MATCH_ONLY", note: hasCentroid ? "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions." : "No Census ZCTA centroid exists for this ZIP; only exact ZIP matches are returned and no distance is inferred." },
     total: providers.length, limit, offset,

@@ -247,7 +247,7 @@ def national_providers(
         if service and not db.execute("SELECT 1 FROM community_provider_services WHERE service_code=%s LIMIT 1", (service,)).fetchone():
             raise HTTPException(400, "Unknown service code")
         rows = db.execute("""SELECT p.provider_id AS id,p.name,p.category,p.state_code AS state,
-            p.address,p.city,p.zip_code AS zip,p.county_geoid AS county_fips,p.phone,p.email,p.website,
+            p.address,p.city,p.zip_code AS zip,p.county_geoid AS county_fips,c.name AS county,p.phone,p.email,p.website,
             p.service_counties,p.service_states,p.latitude AS lat,p.longitude AS lon,p.location_precision AS geocode_precision,
             p.source_id,p.source_url,p.source_as_of,p.services,p.contact_status,p.availability_status,p.eligibility_status,
             CASE WHEN p.location IS NULL THEN NULL ELSE round((ST_Distance(p.location,z.centroid)/1609.344)::numeric,2)::float8 END AS distance_miles,
@@ -263,6 +263,7 @@ def national_providers(
               p.zip_code=z.zip_code OR (p.location IS NOT NULL AND ST_DWithin(p.location,z.centroid,%s)) OR
               (z.county_name IS NOT NULL AND p.service_counties @> jsonb_build_array(z.county_name)) OR
               p.service_states @> jsonb_build_array(z.state_code))
+            LEFT JOIN national_counties c ON c.geoid=p.county_geoid
             LEFT JOIN LATERAL (
               SELECT intake_status,capacity_status,verification_method,verified_at,expires_at,evidence_url,reviewer_id
               FROM community_provider_service_status x WHERE x.provider_id=p.provider_id AND x.expires_at>now()
