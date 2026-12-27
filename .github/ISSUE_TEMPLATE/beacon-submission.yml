@@ -1,0 +1,115 @@
+name: Register a Community Beacon
+description: Suggest a church, ministry, nonprofit, or community organization for public-source review and map inclusion.
+title: "[Beacon review] "
+labels:
+  - community-beacon-review
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping communities find trustworthy assistance. Submit only information that the organization has published for public use. Do not include beneficiary names, private contact details, health information, income documents, immigration details, or individual case histories.
+
+        Faith participation must remain voluntary. Assistance must never depend on belief, prayer, worship, church membership, or religious affiliation.
+  - type: input
+    id: organization_name
+    attributes:
+      label: Organization name
+      description: Official public name used by the organization.
+      placeholder: Community organization name
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Organization category
+      options:
+        - church
+        - faith_community
+        - nonprofit
+        - community_center
+        - food_bank
+        - shelter
+        - recovery
+        - youth
+        - senior_center
+        - veterans
+        - mutual_aid
+        - tribal
+        - other
+    validations:
+      required: true
+  - type: input
+    id: official_website
+    attributes:
+      label: Official website
+      description: Must be an HTTPS page controlled by the organization.
+      placeholder: https://example.org/
+    validations:
+      required: true
+  - type: input
+    id: street_address
+    attributes:
+      label: Public physical street address
+      description: Do not use a PO Box. If no public physical site exists, write "No public site address".
+      placeholder: 100 Main Street
+    validations:
+      required: true
+  - type: input
+    id: city
+    attributes:
+      label: City or municipality
+    validations:
+      required: true
+  - type: input
+    id: state_or_territory
+    attributes:
+      label: State, DC, Puerto Rico, or territory
+    validations:
+      required: true
+  - type: input
+    id: zip_code
+    attributes:
+      label: ZIP code
+      description: Five-digit postal ZIP, if published.
+      placeholder: "47620"
+    validations:
+      required: false
+  - type: input
+    id: public_phone
+    attributes:
+      label: Public organization phone
+      description: Optional public intake or office number.
+    validations:
+      required: false
+  - type: textarea
+    id: public_services
+    attributes:
+      label: Publicly documented services
+      description: List only services shown on the organization's official public pages. Include the exact page URL when possible.
+      placeholder: Food pantry, clothing, youth mentoring, recovery support…
+    validations:
+      required: false
+  - type: textarea
+    id: service_area
+    attributes:
+      label: Published service area
+      description: County, city, ZIPs, or region the organization says it serves. Do not infer this from its address.
+    validations:
+      required: false
+  - type: input
+    id: location_source
+    attributes:
+      label: Official location evidence URL
+      description: Link to the organization's official location/contact page that shows the address.
+      placeholder: https://example.org/contact/
+    validations:
+      required: true
+  - type: checkboxes
+    id: publication_consent
+    attributes:
+      label: Public-source and publication confirmation
+      options:
+        - label: I confirm these are public organization details, and I understand the listing will remain pending until the source and location are reviewed.
+          required: true
+        - label: I understand that a listing does not guarantee current services, open intake, capacity, eligibility, or funding.
+          required: true

@@ -116,7 +116,64 @@ class NationalCommunityExpansionTests(unittest.TestCase):
         self.assertEqual(church["verification_level"], "human_verified")
         self.assertNotIn("lat", church)
         self.assertNotIn("lon", church)
-        self.assertEqual(result["map_location_policy"], "STATE_CENTROID_ONLY_UNTIL_OFFICIAL_SITE_ADDRESS_IS_VERIFIED")
+        self.assertFalse(church["map_eligible"])
+        self.assertEqual(church["location_precision"], "STATE_CENTROID_ONLY")
+        self.assertEqual(result["map_location_policy"], "SOURCE_COORDINATES_WITH_PUBLIC_STREET_ADDRESS_ONLY; OTHERWISE_STATE_CENTROID_SUMMARY")
+
+
+    def test_faith_beacon_index_publishes_source_address_and_coordinates_as_nonconfirmed_site_pin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / "site" / "data" / "state-packages" / "IN"
+            package.mkdir(parents=True)
+            (package / "sources.json").write_text(json.dumps({
+                "state_code": "IN",
+                "sources": [{
+                    "id": "church-in-exact", "name": "Community Church", "category": "church",
+                    "url": "https://church.example.org", "source_url": "https://church.example.org/locations",
+                    "address": "100 Main Street", "city": "Mount Vernon", "zip": "47620",
+                    "phone": "812-555-0100", "lat": "37.932", "lon": "-87.895",
+                    "verification_level": "human_verified"
+                }]
+            }), encoding="utf-8")
+            care = root / "site" / "data" / "care"
+            care.mkdir(parents=True)
+            (care / "positive-beacons.json").write_text('{"items":[]}', encoding="utf-8")
+            result = MODULE.build_faith_beacon_index(root)
+        item = result["items"][0]
+        self.assertTrue(item["map_eligible"])
+        self.assertEqual(item["location_precision"], "SOURCE_COORDINATES")
+        self.assertEqual(item["location_verification_status"], "SOURCE_ADDRESS_AND_COORDINATES_NOT_INDEPENDENTLY_CONFIRMED")
+        self.assertEqual(item["address"], "100 Main Street")
+        self.assertEqual(item["zip"], "47620")
+        self.assertAlmostEqual(item["lat"], 37.932)
+        self.assertAlmostEqual(item["lon"], -87.895)
+        self.assertEqual(item["availability_status"], "UNKNOWN")
+        self.assertEqual(item["eligibility_status"], "NOT_ASSESSED")
+        self.assertEqual(item["faith_participation_policy"], "VOLUNTARY_ONLY")
+        self.assertEqual(result["counts"]["map_eligible"], 1)
+
+    def test_faith_beacon_index_never_maps_po_boxes_or_coordinate_only_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / "site" / "data" / "state-packages" / "IN"
+            package.mkdir(parents=True)
+            (package / "sources.json").write_text(json.dumps({
+                "state_code": "IN",
+                "sources": [
+                    {"id": "po-box", "name": "Church PO Box", "category": "church",
+                     "url": "https://church.example.org", "address": "P.O. Box 42",
+                     "lat": "37.932", "lon": "-87.895"},
+                    {"id": "coordinate-only", "name": "No Street Address", "category": "church",
+                     "url": "https://church2.example.org", "lat": "37.932", "lon": "-87.895"}
+                ]
+            }), encoding="utf-8")
+            care = root / "site" / "data" / "care"
+            care.mkdir(parents=True)
+            (care / "positive-beacons.json").write_text('{"items":[]}', encoding="utf-8")
+            result = MODULE.build_faith_beacon_index(root)
+        self.assertEqual(result["counts"]["map_eligible"], 0)
+        self.assertTrue(all(not item["map_eligible"] and "lat" not in item for item in result["items"]))
 
     def test_faith_beacon_index_rejects_records_without_valid_state_or_https_source(self):
         with tempfile.TemporaryDirectory() as directory:

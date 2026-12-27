@@ -127,6 +127,20 @@ SAMHSA publishes national treatment-facility directories as XLSX/PDF, based on a
 
 References: https://www.samhsa.gov/data/report/2025-national-directory-mental-health-treatment-facilit ; https://www.samhsa.gov/data/report/2025-national-directory-drug-and-alcohol-use-treatment ; https://www.findtreatment.gov/faqs ; https://findtreatment.gov/assets/FindTreatment-Developer-Guide.pdf .
 
+
+## Faith and community Beacon safeguards
+
+The GODFirst mission is expressed through service with love, grace, mercy, dignity and respect. Faith-based participation is welcome, but spiritual participation is never a condition of receiving assistance.
+
+- **Voluntary faith participation:** prayer, worship, pastoral care, scripture, and other explicitly religious activities must be separately identified and voluntary. A resident may decline without losing access to a public service or referral.
+- **No religious test:** do not rank, exclude, delay, or condition assistance based on religion, belief, nonbelief, religious practice, church membership, or willingness to participate in worship.
+- **Public-funding separation:** organizations receiving direct federal assistance must follow the applicable agency rules for religious activities and beneficiary protections. Do not attribute federally funded service delivery to worship, proselytizing, or religious instruction.
+- **Map integrity:** an exact Beacon pin requires a public street address and source-published coordinates. A PO Box or coordinates without a physical street address never becomes a facility pin. Other records remain state-centroid summaries and are labeled as such.
+- **Status integrity:** an organization listing or source verification is not proof that a specific service is offered, that intake is open, or that a resident qualifies. Availability remains `UNKNOWN`; eligibility remains `NOT_ASSESSED` until the responsible provider or administering agency confirms it.
+- **Public submission:** the Beacon issue form collects only public organization/location/service facts. Never request beneficiary names, diagnoses, immigration details, financial documents, or private case narratives.
+
+Primary legal references include [45 CFR Part 87](https://www.ecfr.gov/current/title-45/part-87), [6 CFR Part 19](https://www.ecfr.gov/current/title-6/part-19), and [28 CFR Part 38](https://www.ecfr.gov/current/title-28/part-38). Applicable rules vary by administering agency and funding stream; the platform should link the controlling notice and agency guidance rather than apply one regulation indiscriminately.
+
 ### Nationwide Community Action Agency ingestion
 
 The weekly provider refresh queries the National Community Action Partnership's public [Find a CAP locator](https://communityactionpartnership.com/find-a-cap/) through its public WordPress REST roster and read-only store-search endpoint. The roster's published total is checked against deduplicated locator record IDs. A deterministic overlapping geographic grid spans the lower 48 states, Alaska, Hawaii, Puerto Rico, the U.S. Virgin Islands, Guam, the Northern Mariana Islands and American Samoa. The source currently exposes a bounded nearby-results endpoint, not a bulk export; the pipeline therefore records its observed coverage ratio and publishes `OBSERVED` only at 95% or better, otherwise `PARTIAL`. It refuses to publish when less than half of the source roster is discoverable.

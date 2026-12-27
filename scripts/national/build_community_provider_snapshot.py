@@ -1229,7 +1229,7 @@ def read_ncap_state_associations(payload: bytes, retrieved_at: str) -> list[dict
 
 
 def build_faith_beacon_index(root: Path) -> dict[str, Any]:
-    """Aggregate registered community beacons without inventing site coordinates."""
+    """Aggregate public community beacons and preserve only source-backed site locations."""
     root = Path(root)
     records: dict[tuple[str, str, str, str], dict[str, Any]] = {}
 
@@ -1248,20 +1248,79 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
         verification = str(item.get("verification_level") or item.get("verification") or "listed").lower()
         if verification not in VERIFICATION_RANK:
             verification = "listed"
+
+        address = " ".join(str(item.get("address") or item.get("physical_address") or item.get("street_address") or "").split()).strip()
+        city = " ".join(str(item.get("city") or "").split()).strip() or None
+        zip_match = re.match(r"^([0-9]{5})", re.sub(r"[^0-9-]", "", str(item.get("zip") or item.get("postal_code") or "")))
+        zip_code = zip_match.group(1) if zip_match else None
+        lat = coordinate(str(item.get("lat") or item.get("latitude") or ""), -90, 90)
+        lon = coordinate(str(item.get("lon") or item.get("longitude") or ""), -180, 180)
+        is_post_office_box = bool(re.search(r"\b(?:P\.?\s*O\.?\s*Box|Post Office Box)\b", address, re.IGNORECASE))
+        map_eligible = bool(address and not is_post_office_box and lat is not None and lon is not None)
+        if not map_eligible:
+            lat = None
+            lon = None
+        location_precision = "SOURCE_COORDINATES" if map_eligible else "STATE_CENTROID_ONLY"
+        location_status = (
+            "SOURCE_ADDRESS_AND_COORDINATES_NOT_INDEPENDENTLY_CONFIRMED"
+            if map_eligible else "NO_VERIFIED_PHYSICAL_SITE_ADDRESS"
+        )
+
+        source_url = str(item.get("source_url") or url).strip()
+        source_parsed = urlparse(source_url)
+        if source_parsed.scheme != "https" or not source_parsed.netloc:
+            source_url = url
+
+        phone = " ".join(str(item.get("phone") or "").split()).strip() or None
+        email = str(item.get("email") or "").strip()
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[A-Za-z]{2,}", email):
+            email = None
+
+        service_claims = []
+        for claim in item.get("service_claims", []) if isinstance(item.get("service_claims", []), list) else []:
+            if not isinstance(claim, dict):
+                continue
+            code = str(claim.get("code") or claim.get("service_code") or "").strip()
+            label = " ".join(str(claim.get("label") or "").split()).strip()
+            evidence_url = str(claim.get("evidence_url") or claim.get("source_url") or "").strip()
+            evidence = urlparse(evidence_url)
+            if code and label and evidence.scheme == "https" and evidence.netloc:
+                verified_at = str(claim.get("verified_at") or "").strip() or None
+                service_claims.append({
+                    "code": code[:80], "label": label[:120], "evidence_url": evidence_url[:500],
+                    "confirmed": bool(claim.get("confirmed")) and bool(verified_at),
+                    "verified_at": verified_at,
+                })
+
         key = (state_code, category, name.casefold(), url.rstrip("/").casefold())
         candidate = {
             "id": identifier, "name": name[:200], "state": state_code,
             "category": category, "url": url, "domain": parsed.netloc.lower(),
             "verification_level": verification,
             "pillar": item.get("pillar") if item.get("pillar") in {"love", "grace", "mercy"} else None,
-            "source_registry": source_label, "location_precision": "STATE_CENTROID_ONLY",
-            "service_claims": [], "availability_status": "UNKNOWN", "eligibility_status": "NOT_ASSESSED",
+            "source_registry": source_label, "source_url": source_url,
+            "address": address[:300] if address else None, "city": city, "zip": zip_code,
+            "phone": phone, "email": email,
+            "lat": lat, "lon": lon, "location_precision": location_precision,
+            "location_verification_status": location_status, "map_eligible": map_eligible,
+            "service_claims": service_claims,
+            "faith_participation_policy": "VOLUNTARY_ONLY",
+            "service_access_policy": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT",
+            "availability_status": "UNKNOWN", "eligibility_status": "NOT_ASSESSED",
         }
         existing = records.get(key)
-        if existing is None or VERIFICATION_RANK[verification] > VERIFICATION_RANK[existing["verification_level"]]:
+        if existing is None:
             records[key] = candidate
-        elif candidate["pillar"] and not existing.get("pillar"):
-            existing["pillar"] = candidate["pillar"]
+        else:
+            winner = candidate if VERIFICATION_RANK[verification] > VERIFICATION_RANK[existing["verification_level"]] else existing
+            if candidate["map_eligible"] and not winner["map_eligible"]:
+                for field in ("address", "city", "zip", "phone", "email", "lat", "lon", "location_precision", "location_verification_status", "map_eligible", "source_url"):
+                    winner[field] = candidate[field]
+            if candidate["pillar"] and not winner.get("pillar"):
+                winner["pillar"] = candidate["pillar"]
+            if candidate["service_claims"] and not winner.get("service_claims"):
+                winner["service_claims"] = candidate["service_claims"]
+            records[key] = winner
 
     packages_dir = root / "site" / "data" / "state-packages"
     for source_path in sorted(packages_dir.glob("*/sources.json")):
@@ -1289,15 +1348,19 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
     items = sorted(records.values(), key=lambda item: (item["state"], item["category"], item["name"].casefold(), item["id"]))
     by_state: dict[str, int] = {}
     by_category: dict[str, int] = {}
+    map_eligible_count = 0
     for item in items:
         by_state[item["state"]] = by_state.get(item["state"], 0) + 1
         by_category[item["category"]] = by_category.get(item["category"], 0) + 1
+        map_eligible_count += int(item["map_eligible"])
     return {
         "schema": "icare.faith_beacons.v1",
         "source_policy": "Only registered public source records are included. Identity/category evidence is not proof of a physical facility, services, hours, coverage, intake or eligibility.",
-        "map_location_policy": "STATE_CENTROID_ONLY_UNTIL_OFFICIAL_SITE_ADDRESS_IS_VERIFIED",
-        "map_location_notice": "Markers identify the state containing a registered organization; they are not exact church or facility coordinates.",
-        "counts": {"items": len(items), **by_category},
+        "map_location_policy": "SOURCE_COORDINATES_WITH_PUBLIC_STREET_ADDRESS_ONLY; OTHERWISE_STATE_CENTROID_SUMMARY",
+        "map_location_notice": "Exact site pins require a public street address and coordinates published by the source; they are not independently confirmed. Other records are state-level summaries, not physical church or facility pins.",
+        "faith_participation_policy": "VOLUNTARY_ONLY",
+        "service_access_policy": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT",
+        "counts": {"items": len(items), "map_eligible": map_eligible_count, "state_centroid_only": len(items) - map_eligible_count, **by_category},
         "counts_by_state": by_state,
         "items": items,
     }
