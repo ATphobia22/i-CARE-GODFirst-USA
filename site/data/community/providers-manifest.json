@@ -1,6 +1,6 @@
 {
   "schema": "icare.community_providers.v1",
-  "generated_at": "2026-12-27T05:55:00.281687+00:00",
+  "generated_at": "2026-12-27T18:39:15.549888+00:00",
   "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk; multi-county ZCTAs are assigned to the county with the largest land-area overlap. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas.",
   "provider_status_policy": "SOURCE_DATASET_MATCH confirms source inclusion only. Contact details are not independently confirmed. Availability is UNKNOWN and eligibility is NOT_ASSESSED.",
   "sources": {
@@ -15,7 +15,7 @@
       "status": "OBSERVED",
       "source_url": "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Service_Delivery_and_LookAlike_Sites.xlsx",
       "as_of": "2026-09-02",
-      "records": 18229,
+      "records": 18220,
       "dataset": "Health Center Service Delivery and Look-Alike Sites"
     },
     "hud_public_housing_authorities": {
@@ -64,7 +64,7 @@
     "nascsp_state_contacts": {
       "status": "OBSERVED",
       "source_url": "https://nascsp.org/about/state-contacts/",
-      "retrieved_at": "2026-12-27T05:55:00.281687+00:00",
+      "retrieved_at": "2026-12-27T18:39:15.549888+00:00",
       "records": 56,
       "dataset": "NASCSP state CSBG/WAP directory links",
       "warning": "Directory links only; not direct local service providers."
@@ -76,18 +76,28 @@
       "records": 56,
       "dataset": "ACF official state and territory CSBG grantee contact table",
       "warning": "Program contacts route residents to the responsible state or territory network. They do not establish local intake or current service availability."
+    },
+    "ncap_state_associations": {
+      "status": "OBSERVED",
+      "source_url": "https://communityactionpartnership.com/wp-content/uploads/2026/11/State-Associations-Listing_112426.pdf",
+      "as_of": "2026-11-24",
+      "retrieved_at": "2026-12-27T18:39:15.549888+00:00",
+      "records": 48,
+      "dataset": "National Community Action Partnership public state-association listing",
+      "warning": "Statewide network contacts only; not local agencies, direct service locations, or confirmation of current intake."
     }
   },
   "counts": {
-    "providers": 42399,
+    "providers": 42438,
     "libraries": 17533,
-    "health_centers": 18229,
+    "health_centers": 18220,
     "housing_authorities": 3774,
     "american_job_centers": 2130,
     "workforce_boards": 518,
     "indiana_caa_sites": 103,
     "state_csbg_contacts": 56,
     "nascsp_state_directory_links": 56,
+    "state_caa_associations": 48,
     "zip_centroids": 33791,
     "zip_county_crosswalk": 33791,
     "states_covered": 56,
@@ -95,7 +105,7 @@
   },
   "coverage_by_state": {
     "AK": {
-      "providers": 312,
+      "providers": 313,
       "libraries": 84,
       "health_centers": 210,
       "housing_authorities": 2,
@@ -105,7 +115,7 @@
       "community_action_state_offices": 2
     },
     "AL": {
-      "providers": 714,
+      "providers": 715,
       "libraries": 304,
       "health_centers": 219,
       "housing_authorities": 142,
@@ -115,7 +125,7 @@
       "community_action_state_offices": 2
     },
     "AR": {
-      "providers": 665,
+      "providers": 666,
       "libraries": 230,
       "health_centers": 275,
       "housing_authorities": 127,
@@ -135,7 +145,7 @@
       "community_action_state_offices": 2
     },
     "AZ": {
-      "providers": 579,
+      "providers": 580,
       "libraries": 229,
       "health_centers": 265,
       "housing_authorities": 23,
@@ -145,7 +155,7 @@
       "community_action_state_offices": 2
     },
     "CA": {
-      "providers": 4443,
+      "providers": 4444,
       "libraries": 1226,
       "health_centers": 2892,
       "housing_authorities": 96,
@@ -155,7 +165,7 @@
       "community_action_state_offices": 2
     },
     "CO": {
-      "providers": 667,
+      "providers": 668,
       "libraries": 284,
       "health_centers": 269,
       "housing_authorities": 59,
@@ -165,7 +175,7 @@
       "community_action_state_offices": 2
     },
     "CT": {
-      "providers": 766,
+      "providers": 767,
       "libraries": 238,
       "health_centers": 455,
       "housing_authorities": 50,
@@ -195,7 +205,7 @@
       "community_action_state_offices": 2
     },
     "FL": {
-      "providers": 1515,
+      "providers": 1516,
       "libraries": 557,
       "health_centers": 742,
       "housing_authorities": 97,
@@ -205,7 +215,7 @@
       "community_action_state_offices": 2
     },
     "GA": {
-      "providers": 1093,
+      "providers": 1094,
       "libraries": 404,
       "health_centers": 453,
       "housing_authorities": 178,
@@ -225,7 +235,7 @@
       "community_action_state_offices": 2
     },
     "HI": {
-      "providers": 191,
+      "providers": 192,
       "libraries": 52,
       "health_centers": 122,
       "housing_authorities": 6,
@@ -235,7 +245,7 @@
       "community_action_state_offices": 2
     },
     "IA": {
-      "providers": 784,
+      "providers": 785,
       "libraries": 574,
       "health_centers": 121,
       "housing_authorities": 63,
@@ -255,7 +265,7 @@
       "community_action_state_offices": 2
     },
     "IL": {
-      "providers": 1529,
+      "providers": 1530,
       "libraries": 794,
       "health_centers": 523,
       "housing_authorities": 106,
@@ -265,9 +275,9 @@
       "community_action_state_offices": 2
     },
     "IN": {
-      "providers": 1197,
+      "providers": 1190,
       "libraries": 453,
-      "health_centers": 504,
+      "health_centers": 496,
       "housing_authorities": 54,
       "american_job_centers": 69,
       "workforce_boards": 12,
@@ -275,7 +285,7 @@
       "community_action_state_offices": 2
     },
     "KS": {
-      "providers": 682,
+      "providers": 683,
       "libraries": 378,
       "health_centers": 173,
       "housing_authorities": 102,
@@ -285,7 +295,7 @@
       "community_action_state_offices": 2
     },
     "KY": {
-      "providers": 1116,
+      "providers": 1117,
       "libraries": 273,
       "health_centers": 642,
       "housing_authorities": 117,
@@ -295,7 +305,7 @@
       "community_action_state_offices": 2
     },
     "LA": {
-      "providers": 1134,
+      "providers": 1135,
       "libraries": 359,
       "health_centers": 550,
       "housing_authorities": 153,
@@ -305,7 +315,7 @@
       "community_action_state_offices": 2
     },
     "MA": {
-      "providers": 895,
+      "providers": 896,
       "libraries": 463,
       "health_centers": 260,
       "housing_authorities": 130,
@@ -315,7 +325,7 @@
       "community_action_state_offices": 2
     },
     "MD": {
-      "providers": 454,
+      "providers": 455,
       "libraries": 214,
       "health_centers": 165,
       "housing_authorities": 30,
@@ -325,7 +335,7 @@
       "community_action_state_offices": 2
     },
     "ME": {
-      "providers": 487,
+      "providers": 488,
       "libraries": 264,
       "health_centers": 183,
       "housing_authorities": 24,
@@ -337,7 +347,7 @@
     "MI": {
       "providers": 1358,
       "libraries": 663,
-      "health_centers": 464,
+      "health_centers": 463,
       "housing_authorities": 126,
       "american_job_centers": 87,
       "workforce_boards": 16,
@@ -345,7 +355,7 @@
       "community_action_state_offices": 2
     },
     "MN": {
-      "providers": 666,
+      "providers": 667,
       "libraries": 366,
       "health_centers": 93,
       "housing_authorities": 135,
@@ -355,7 +365,7 @@
       "community_action_state_offices": 2
     },
     "MO": {
-      "providers": 1049,
+      "providers": 1050,
       "libraries": 394,
       "health_centers": 481,
       "housing_authorities": 123,
@@ -375,7 +385,7 @@
       "community_action_state_offices": 2
     },
     "MS": {
-      "providers": 655,
+      "providers": 656,
       "libraries": 232,
       "health_centers": 336,
       "housing_authorities": 52,
@@ -385,7 +395,7 @@
       "community_action_state_offices": 2
     },
     "MT": {
-      "providers": 282,
+      "providers": 283,
       "libraries": 120,
       "health_centers": 131,
       "housing_authorities": 12,
@@ -395,7 +405,7 @@
       "community_action_state_offices": 2
     },
     "NC": {
-      "providers": 1498,
+      "providers": 1499,
       "libraries": 423,
       "health_centers": 843,
       "housing_authorities": 123,
@@ -405,7 +415,7 @@
       "community_action_state_offices": 2
     },
     "ND": {
-      "providers": 165,
+      "providers": 166,
       "libraries": 98,
       "health_centers": 30,
       "housing_authorities": 26,
@@ -415,7 +425,7 @@
       "community_action_state_offices": 2
     },
     "NE": {
-      "providers": 478,
+      "providers": 479,
       "libraries": 272,
       "health_centers": 85,
       "housing_authorities": 105,
@@ -425,7 +435,7 @@
       "community_action_state_offices": 2
     },
     "NH": {
-      "providers": 334,
+      "providers": 335,
       "libraries": 228,
       "health_centers": 72,
       "housing_authorities": 20,
@@ -435,7 +445,7 @@
       "community_action_state_offices": 2
     },
     "NJ": {
-      "providers": 742,
+      "providers": 743,
       "libraries": 448,
       "health_centers": 151,
       "housing_authorities": 98,
@@ -445,7 +455,7 @@
       "community_action_state_offices": 2
     },
     "NM": {
-      "providers": 433,
+      "providers": 434,
       "libraries": 131,
       "health_centers": 245,
       "housing_authorities": 26,
@@ -455,7 +465,7 @@
       "community_action_state_offices": 2
     },
     "NV": {
-      "providers": 179,
+      "providers": 180,
       "libraries": 86,
       "health_centers": 74,
       "housing_authorities": 3,
@@ -465,7 +475,7 @@
       "community_action_state_offices": 2
     },
     "NY": {
-      "providers": 2208,
+      "providers": 2209,
       "libraries": 1068,
       "health_centers": 861,
       "housing_authorities": 158,
@@ -475,7 +485,7 @@
       "community_action_state_offices": 2
     },
     "OH": {
-      "providers": 1618,
+      "providers": 1619,
       "libraries": 784,
       "health_centers": 651,
       "housing_authorities": 75,
@@ -485,7 +495,7 @@
       "community_action_state_offices": 2
     },
     "OK": {
-      "providers": 573,
+      "providers": 574,
       "libraries": 222,
       "health_centers": 209,
       "housing_authorities": 104,
@@ -495,7 +505,7 @@
       "community_action_state_offices": 2
     },
     "OR": {
-      "providers": 592,
+      "providers": 593,
       "libraries": 221,
       "health_centers": 299,
       "housing_authorities": 23,
@@ -505,7 +515,7 @@
       "community_action_state_offices": 2
     },
     "PA": {
-      "providers": 1303,
+      "providers": 1304,
       "libraries": 626,
       "health_centers": 504,
       "housing_authorities": 85,
@@ -525,7 +535,7 @@
       "community_action_state_offices": 2
     },
     "RI": {
-      "providers": 169,
+      "providers": 170,
       "libraries": 72,
       "health_centers": 63,
       "housing_authorities": 28,
@@ -535,7 +545,7 @@
       "community_action_state_offices": 2
     },
     "SC": {
-      "providers": 636,
+      "providers": 637,
       "libraries": 237,
       "health_centers": 301,
       "housing_authorities": 42,
@@ -545,7 +555,7 @@
       "community_action_state_offices": 2
     },
     "SD": {
-      "providers": 215,
+      "providers": 216,
       "libraries": 128,
       "health_centers": 40,
       "housing_authorities": 35,
@@ -555,7 +565,7 @@
       "community_action_state_offices": 2
     },
     "TN": {
-      "providers": 702,
+      "providers": 703,
       "libraries": 291,
       "health_centers": 250,
       "housing_authorities": 85,
@@ -565,7 +575,7 @@
       "community_action_state_offices": 2
     },
     "TX": {
-      "providers": 2266,
+      "providers": 2267,
       "libraries": 891,
       "health_centers": 798,
       "housing_authorities": 379,
@@ -575,7 +585,7 @@
       "community_action_state_offices": 2
     },
     "UT": {
-      "providers": 244,
+      "providers": 245,
       "libraries": 133,
       "health_centers": 60,
       "housing_authorities": 19,
@@ -585,7 +595,7 @@
       "community_action_state_offices": 2
     },
     "VA": {
-      "providers": 724,
+      "providers": 725,
       "libraries": 390,
       "health_centers": 227,
       "housing_authorities": 41,
@@ -605,7 +615,7 @@
       "community_action_state_offices": 2
     },
     "VT": {
-      "providers": 301,
+      "providers": 302,
       "libraries": 184,
       "health_centers": 94,
       "housing_authorities": 9,
@@ -615,7 +625,7 @@
       "community_action_state_offices": 2
     },
     "WA": {
-      "providers": 892,
+      "providers": 893,
       "libraries": 362,
       "health_centers": 445,
       "housing_authorities": 32,
@@ -625,7 +635,7 @@
       "community_action_state_offices": 2
     },
     "WI": {
-      "providers": 947,
+      "providers": 948,
       "libraries": 466,
       "health_centers": 319,
       "housing_authorities": 115,
@@ -635,7 +645,7 @@
       "community_action_state_offices": 2
     },
     "WV": {
-      "providers": 770,
+      "providers": 771,
       "libraries": 181,
       "health_centers": 530,
       "housing_authorities": 32,
@@ -645,7 +655,7 @@
       "community_action_state_offices": 2
     },
     "WY": {
-      "providers": 128,
+      "providers": 129,
       "libraries": 77,
       "health_centers": 23,
       "housing_authorities": 8,
@@ -720,7 +730,7 @@
     "WY": "data/community/providers-by-state/WY.json.gz"
   },
   "shard_count": 59,
-  "compressed_bytes": 3499154,
-  "uncompressed_bytes": 41991140,
-  "zip_centroid_compressed_bytes": 505238
+  "compressed_bytes": 3507882,
+  "uncompressed_bytes": 42028489,
+  "zip_centroid_compressed_bytes": 505239
 }
