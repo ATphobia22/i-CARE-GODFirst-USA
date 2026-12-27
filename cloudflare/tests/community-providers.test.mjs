@@ -1,6 +1,7 @@
 import test from "node:test";
+import { gzipSync } from "node:zlib";
 import assert from "node:assert/strict";
-import { searchCommunityProviders, haversineMiles, lookupHudContinuum, resetCommunityProviderCacheForTests, handleCommunityProviderCorrectionsRequest } from "../src/community-providers.mjs";
+import { searchCommunityProviders, haversineMiles, lookupHudContinuum, resetCommunityProviderCacheForTests, handleCommunityProviderCorrectionsRequest, selectProviderShardStates, loadCommunityProviderSnapshot } from "../src/community-providers.mjs";
 
 const snapshot = {
   schema: "icare.community_providers.v1",
@@ -182,6 +183,49 @@ test("statewide CSBG office referral is returned for a ZIP in its state", () => 
   }]};
   const result = searchCommunityProviders(new URLSearchParams("zip=47620&network=basic-needs"), copy);
   assert.ok(result.body.items.some((x) => x.id === "nascsp-csbg:IN" && x.match_type === "STATEWIDE_REFERRAL"));
+});
+
+test("provider shard selection includes neighboring states and expands for 100-mile searches", () => {
+  const local = selectProviderShardStates("IN", 25);
+  assert.ok(local.includes("IN"));
+  assert.ok(local.includes("IL"));
+  assert.ok(local.includes("MI"));
+  const wide = selectProviderShardStates("IN", 100);
+  assert.ok(wide.length > local.length);
+  assert.ok(wide.includes("WI"));
+});
+
+test("ZIP provider snapshot loader fetches centroid index and only available adjacent state shards", async () => {
+  resetCommunityProviderCacheForTests();
+  const manifest = {
+    schema: "icare.community_providers.v1",
+    generated_at: "2026-12-27T00:00:00.000Z",
+    sources: {},
+    zip_centroids_artifact: "data/community/zip-centroids.json.gz",
+    provider_shards: {
+      IN: "data/community/providers-by-state/IN.json.gz",
+      IL: "data/community/providers-by-state/IL.json.gz",
+      CA: "data/community/providers-by-state/CA.json.gz"
+    }
+  };
+  const zipData = { schema: "icare.community_zip_centroids.v1", zip_centroids: { "47620": { lat: 37.932, lon: -87.895, state: "IN", county: "Posey County", precision: "CENSUS_ZCTA_CENTROID" } } };
+  const shard = (state, id) => ({ schema: "icare.community_provider_shard.v1", state, providers: [{ id, name: state + " provider", category: "library", state, zip: "47620", lat: 37.932, lon: -87.895, source_url: "https://example.gov/", source_id: "test", services: [] }] });
+  const files = new Map([
+    ["https://site.example/data/community/providers-manifest.json", new Response(JSON.stringify(manifest))],
+    ["https://site.example/data/community/zip-centroids.json.gz", new Response(gzipSync(Buffer.from(JSON.stringify(zipData))))],
+    ["https://site.example/data/community/providers-by-state/IN.json.gz", new Response(gzipSync(Buffer.from(JSON.stringify(shard("IN", "in:1")))))],
+    ["https://site.example/data/community/providers-by-state/IL.json.gz", new Response(gzipSync(Buffer.from(JSON.stringify(shard("IL", "il:1")))))]
+  ]);
+  const fetched = [];
+  const fetcher = async (url) => {
+    fetched.push(url);
+    return files.get(url) || new Response("not found", { status: 404 });
+  };
+  const snapshot = await loadCommunityProviderSnapshot({ PUBLIC_SITE_URL: "https://site.example/" }, fetcher, Date.now(), new URLSearchParams("zip=47620&radius=25"));
+  assert.deepEqual(snapshot.providers.map((x) => x.id).sort(), ["il:1", "in:1"]);
+  assert.ok(fetched.some((url) => url.endsWith("IN.json.gz")));
+  assert.ok(fetched.some((url) => url.endsWith("IL.json.gz")));
+  assert.equal(fetched.some((url) => url.endsWith("CA.json.gz")), false);
 });
 
 test("distance calculation uses great-circle distance in miles", () => {
