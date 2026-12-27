@@ -6,7 +6,8 @@ import { dirname, resolve } from "node:path";
 import vm from "node:vm";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const page = readFileSync(resolve(root, "site/index.html"), "utf8");
+const page = readFileSync(resolve(root, "site/catalog.html"), "utf8");
+const dashboardPage = readFileSync(resolve(root, "site/index.html"), "utf8");
 const catalog = JSON.parse(readFileSync(resolve(root, "site/data/catalog.json"), "utf8"));
 const audit = JSON.parse(readFileSync(resolve(root, "site/data/audit.json"), "utf8"));
 const serviceWorker = readFileSync(resolve(root, "site/service-worker.js"), "utf8");
@@ -22,7 +23,7 @@ new vm.Script(recordSource, { filename: "site/public-records.js" });
 new vm.Script(commandSource, { filename: "site/command-center.js" });
 const source = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0];
 assert.ok(source, "Expected inline application script");
-new vm.Script(source, { filename: "site/index.html" });
+new vm.Script(source, { filename: "site/catalog.html" });
 
 class Element {
   constructor(tag = "div", id = "") {
@@ -136,6 +137,14 @@ async function createApp() {
   await new Promise(done => setImmediate(done));
   return { elements, tabs, requests, downloads, alerts, blobs, errors, context, stored };
 }
+
+test("dashboard and grant catalog remain distinct application entry points", () => {
+  const catalogTabs = [...page.matchAll(/<button\b[^>]*class="tab[^"]*"[^>]*data-tab="([^"]+)"/g)];
+  const dashboardTabs = [...dashboardPage.matchAll(/<button\b[^>]*class="tab[^"]*"[^>]*data-tab="([^"]+)"/g)];
+  assert.equal(catalogTabs.length, 8, "grant catalog owns the eight-tab interaction suite");
+  assert.equal(dashboardTabs.length, 0, "national dashboard is a separate entry point");
+  assert.match(dashboardPage, /catalog\.html/, "dashboard must retain a route to the grant catalog");
+});
 
 test("catalog, static links and scripts have safe basic structure", () => {
   assert.equal(catalog.counties.length, 9);
