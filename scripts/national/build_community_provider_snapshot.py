@@ -458,7 +458,7 @@ def read_nascsp_state_contacts(index_html: bytes, retrieved_at: str) -> list[dic
     return records
 
 def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str, Any]]:
-    parser = CountyBlocks()
+    parser = IndianaCountyListings()
     parser.feed(html.decode("utf-8", errors="replace"))
     parser._flush()
     providers: dict[str, dict[str, Any]] = {}
