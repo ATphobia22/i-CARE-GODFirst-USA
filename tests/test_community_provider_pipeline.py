@@ -62,24 +62,46 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(rows[1]["geocode_precision"], "ZIP_CENTROID_PENDING")
         self.assertEqual(rows[1]["availability_status"], "UNKNOWN")
 
-    def test_careeronestop_download_discovery_finds_ajc_and_wdb_files(self):
-        page = b"""
-        <table>
-        <tr><td>Comprehensive and Affiliate American Job Centers</td><td><a href="/files/AJC_2026.xlsx">Download</a></td></tr>
-        <tr><td>Local Workforce Development Boards</td><td><a href="/files/WDB_2026.csv">Download</a></td></tr>
-        </table>
-        """
-        ajc, wdb = MODULE.discover_careeronestop_downloads(page)
-        self.assertTrue(ajc.endswith("/files/AJC_2026.xlsx"))
-        self.assertTrue(wdb.endswith("/files/WDB_2026.csv"))
+    def test_careeronestop_download_discovery_finds_official_xlsx_files(self):
+        ajc_page = b'<h1>AJC Data Downloads</h1><a href="/TridionMultimedia/tcm24-51446_XLS_AJC_Data_ACC.xlsx">XLS_AJC_Data_ACC.xlsx</a>'
+        wdb_page = b'<h1>Local WDBs Data Downloads</h1><a href="/TridionMultimedia/tcm24-54603_XLS_Local_WDB_ACC.xlsx">XLS_Local_WDB_ACC.xlsx</a>'
+        ajc, wdb = MODULE.discover_careeronestop_downloads(ajc_page, wdb_page)
+        self.assertEqual(ajc, "https://www.careeronestop.org/TridionMultimedia/tcm24-51446_XLS_AJC_Data_ACC.xlsx")
+        self.assertEqual(wdb, "https://www.careeronestop.org/TridionMultimedia/tcm24-54603_XLS_Local_WDB_ACC.xlsx")
 
-    def test_careeronestop_parser_creates_a_zip_searchable_american_job_center(self):
-        csv_data = "AJC ID,AJC Name,Address 1,City,State,ZIP Code,Phone,Website\nIN001,Mount Vernon American Job Center,123 Main St,Mount Vernon,IN,47620,8125550100,www.example.gov\n"
-        rows = MODULE.read_careeronestop_dataset(csv_data.encode("utf-8"), "dol-american-job-centers", "https://example.gov/ajc.csv", "american-job-center", "2026-09")
+    def test_careeronestop_ajc_workbook_schema_and_closed_center_filter(self):
+        from openpyxl import Workbook
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.append(["ID", "Name of Center", "Program Type", "Address1", "Address2", "City", "State", "Zip Code", "Phone", "Email Address", "Web Site URL", "Latitiude", "Longitude", "Center Closure Y/N", "Center Status"])
+        sheet.append([44089, "Mount Vernon American Job Center", "Affiliate American Job Center", "123 Main St", "", "Mount Vernon", "IN", "47620", "812-555-0100", "help@example.gov", "https://example.gov", 37.932, -87.895, "N", ""])
+        sheet.append([44090, "Closed Employment Office", "Affiliate American Job Center", "10 Closed Rd", "", "Mount Vernon", "IN", "47620", "812-555-0101", "", "", 37.93, -87.89, "Y", ""])
+        buffer = io.BytesIO()
+        workbook.save(buffer)
+        rows = MODULE.read_careeronestop_dataset(buffer.getvalue(), "dol-american-job-centers", "https://www.careeronestop.org/TridionMultimedia/ajc.xlsx", "american-job-center", "2026-09")
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["category"], "american-job-center")
+        self.assertEqual(rows[0]["name"], "Mount Vernon American Job Center")
         self.assertEqual(rows[0]["zip"], "47620")
+        self.assertEqual(rows[0]["lat"], 37.932)
+        self.assertEqual(rows[0]["lon"], -87.895)
+        self.assertEqual(rows[0]["phone"], "812-555-0100")
         self.assertEqual(rows[0]["services"][0], "job-search")
+
+    def test_careeronestop_local_wdb_workbook_schema_does_not_infer_statewide_service(self):
+        from openpyxl import Workbook
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.append(["EMAIL_LIST_ID", "ADDRESS_ID", "WDB Name", "Local Executive Director Name", "Address1", "Address2", "City", "State", "Zip Code", "Phone", "Fax", "Local Chair Name"])
+        sheet.append([12998, 1, "Central Six AlabamaWorks!", "Executive Director", "50 North Ripley St.", "", "Montgomery", "AL", "36130", "334-242-5154", "", "Chair"])
+        buffer = io.BytesIO()
+        workbook.save(buffer)
+        rows = MODULE.read_careeronestop_dataset(buffer.getvalue(), "dol-local-workforce-boards", "https://www.careeronestop.org/TridionMultimedia/wdb.xlsx", "workforce-board", "2026-09")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["name"], "Central Six AlabamaWorks!")
+        self.assertEqual(rows[0]["state"], "AL")
+        self.assertEqual(rows[0]["zip"], "36130")
+        self.assertEqual(rows[0]["phone"], "334-242-5154")
+        self.assertEqual(rows[0]["service_states"], [])
 
     def test_nascsp_state_contacts_build_statewide_referral_records(self):
         index = b'<a href="/state-contacts/indiana/">Indiana</a><a href="/state-contacts/ohio/">Ohio</a><a href="/state-contacts/district-of-columbia/">District of Columbia</a>'

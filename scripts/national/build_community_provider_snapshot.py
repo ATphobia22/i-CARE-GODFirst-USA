@@ -57,19 +57,19 @@ STATE_CODES = {
 }
 USER_AGENT = "i-CARE-GODFirst-USA-CommunityProviderIndex/1.0 (+https://github.com/ATphobia22/i-CARE-GODFirst-USA)"
 ALIASES = {
-    "name": ("LIBNAME", "SITE NAME", "HEALTH CENTER NAME", "HEALTH CENTER SITE NAME", "ORGANIZATION NAME", "NAME", "AJC NAME", "AMERICAN JOB CENTER NAME", "CENTER NAME", "LOCATION NAME", "BOARD NAME", "LOCAL WORKFORCE DEVELOPMENT BOARD", "LOCAL WORKFORCE DEVELOPMENT BOARD NAME", "WORKFORCE DEVELOPMENT BOARD", "WORKFORCE DEVELOPMENT BOARD NAME"),
-    "address": ("ADDRESS", "SITE ADDRESS", "SITE ADDRESS 1", "STREET ADDRESS", "ADDRESS LINE 1", "ADDRESS 1", "PHYSICAL ADDRESS", "MAILING ADDRESS"),
+    "name": ("LIBNAME", "SITE NAME", "HEALTH CENTER NAME", "HEALTH CENTER SITE NAME", "ORGANIZATION NAME", "NAME", "NAME OF CENTER", "AJC NAME", "AMERICAN JOB CENTER NAME", "CENTER NAME", "LOCATION NAME", "WDB NAME", "BOARD NAME", "LOCAL WORKFORCE DEVELOPMENT BOARD", "LOCAL WORKFORCE DEVELOPMENT BOARD NAME", "WORKFORCE DEVELOPMENT BOARD", "WORKFORCE DEVELOPMENT BOARD NAME"),
+    "address": ("ADDRESS", "SITE ADDRESS", "SITE ADDRESS 1", "STREET ADDRESS", "ADDRESS LINE 1", "ADDRESS 1", "ADDRESS1", "PHYSICAL ADDRESS", "MAILING ADDRESS"),
     "city": ("CITY", "SITE CITY"),
     "state": ("STABR", "STATE", "SITE STATE ABBREVIATION", "SITE STATE", "STATE ABBREVIATION", "STATE CODE", "STATE NAME"),
     "zip": ("ZIP", "ZIP CODE", "SITE ZIP", "SITE ZIP CODE", "SITE POSTAL CODE", "POSTAL CODE", "POSTAL ZIP"),
     "county": ("CNTY", "COUNTY", "COUNTY NAME", "SITE COUNTY", "COMPLETE COUNTY NAME", "COUNTY EQUIVALENT NAME", "COUNTY DESCRIPTION"),
     "service_counties": ("COUNTIES SERVED", "SERVICE AREA COUNTIES", "COUNTY SERVICE AREA", "SERVICE AREA"),
     "phone": ("PHONE", "TELEPHONE", "SITE PHONE", "PHONE NUMBER", "SITE PHONE NUMBER", "SITE TELEPHONE NUMBER", "CONTACT PHONE", "MAIN PHONE"),
-    "website": ("WEBADDR", "WEBSITE", "SITE WEBSITE", "SITE WEB ADDRESS", "WEB ADDRESS", "URL"),
-    "lat": ("LATITUDE", "SITE LATITUDE", "LAT", "GEOCODING ARTIFACT ADDRESS PRIMARY Y COORDINATE"),
+    "website": ("WEBADDR", "WEBSITE", "SITE WEBSITE", "SITE WEB ADDRESS", "WEB ADDRESS", "WEB SITE URL", "URL"),
+    "lat": ("LATITUDE", "LATITIude", "SITE LATITUDE", "LAT", "GEOCODING ARTIFACT ADDRESS PRIMARY Y COORDINATE"),
     "lon": ("LONGITUD", "LONGITUDE", "SITE LONGITUDE", "LON", "LONG", "GEOCODING ARTIFACT ADDRESS PRIMARY X COORDINATE"),
-    "status": ("STATSTRU", "STATUS", "SITE STATUS", "SITE STATUS DESCRIPTION", "OPERATIONAL STATUS"),
-    "id": ("FSCSKEY", "SITE ID", "EHB SITE ID", "LOCATION ID", "HEALTH CENTER SITE ID", "BPHC ASSIGNED NUMBER", "HEALTH CENTER NUMBER", "AJC ID", "CENTER ID", "BOARD ID", "WDB ID"),
+    "status": ("STATSTRU", "STATUS", "SITE STATUS", "SITE STATUS DESCRIPTION", "OPERATIONAL STATUS", "CENTER CLOSURE Y/N", "CENTER STATUS", "CENTER IS OPEN"),
+    "id": ("FSCSKEY", "SITE ID", "EHB SITE ID", "LOCATION ID", "HEALTH CENTER SITE ID", "BPHC ASSIGNED NUMBER", "HEALTH CENTER NUMBER", "ID", "AJC ID", "CENTER ID", "EMAIL LIST ID", "ADDRESS ID", "BOARD ID", "WDB ID"),
     "sequence": ("FSCS_SEQ", "SITE SEQUENCE", "OUTLET SEQUENCE"),
 }
 
@@ -400,25 +400,40 @@ class TableRows(HTMLParser):
             self.rows.append({"text": " ".join(" ".join(self.row_text).split()), "links": self.row_links})
             self.in_row = False
 
-def discover_careeronestop_downloads(page_html: bytes) -> tuple[str, str]:
-    parser = TableRows()
-    parser.feed(page_html.decode("utf-8", errors="replace"))
-    from urllib.parse import urljoin
-    base = "https://cloudfront.careeronestop.org/Developers/Data/data-downloads.aspx"
-    ajc_url = ""
-    wdb_url = ""
-    for row in parser.rows:
-        text = row["text"].casefold()
-        links = [link["href"] for link in row["links"] if re.search(r"\.(?:xlsx|xlsm|csv|zip)(?:[?#]|$)", link["href"], re.I)]
-        if not links:
-            continue
-        if "comprehensive and affiliate american job centers" in text:
-            ajc_url = urljoin(base, links[0])
-        elif "local workforce development boards" in text:
-            wdb_url = urljoin(base, links[0])
-    if not ajc_url or not wdb_url:
-        raise RuntimeError("CareerOneStop download page did not expose both AJC and local WDB files")
-    return ajc_url, wdb_url
+def discover_careeronestop_downloads(ajc_page_html: bytes, wdb_page_html: bytes) -> tuple[str, str]:
+    from urllib.parse import urljoin, urlsplit
+    def find_xlsx(page_html: bytes, page_url: str, dataset_label: str) -> str:
+        parser = Links()
+        parser.feed(page_html.decode("utf-8", errors="replace"))
+        candidates = []
+        for label, href in parser.links:
+            absolute = urljoin(page_url, href)
+            parsed = urlsplit(absolute)
+            if (
+                parsed.scheme == "https"
+                and parsed.hostname == "www.careeronestop.org"
+                and parsed.path.startswith("/TridionMultimedia/")
+                and parsed.path.lower().endswith(".xlsx")
+            ):
+                candidates.append(absolute)
+        unique = sorted(set(candidates))
+        if len(unique) != 1:
+            raise RuntimeError(
+                f"CareerOneStop {dataset_label} download page must expose exactly one official XLSX file; found {len(unique)}"
+            )
+        return unique[0]
+    return (
+        find_xlsx(
+            ajc_page_html,
+            "https://www.careeronestop.org/Developers/Data/comprehensive-and-affiliate-american-job-centers.aspx",
+            "American Job Centers",
+        ),
+        find_xlsx(
+            wdb_page_html,
+            "https://www.careeronestop.org/Developers/Data/local-workforce-development-boards.aspx",
+            "Local Workforce Development Boards",
+        ),
+    )
 
 def read_careeronestop_dataset(payload: bytes, source_id: str, source_url: str, category: str, source_as_of: str) -> list[dict[str, Any]]:
     candidates: list[tuple[str, bytes]] = []
@@ -443,7 +458,7 @@ def read_careeronestop_dataset(payload: bytes, source_id: str, source_url: str, 
                 headers: list[str] = []
                 for row_number, values in enumerate(sheet.iter_rows(min_row=1, max_row=min(sheet.max_row or 1, 30), values_only=True), start=1):
                     normalized = set(normalized_headers(values))
-                    if len(normalized.intersection({"NAME","AJCNAME","AMERICANJOBCENTERNAME","CENTERNAME","LOCATIONNAME","BOARDNAME","LOCALWORKFORCEDEVELOPMENTBOARD","LOCALWORKFORCEDEVELOPMENTBOARDNAME","WORKFORCEDEVELOPMENTBOARDNAME"})) >= 1 and len(normalized.intersection({"ADDRESS","ADDRESS1","STREETADDRESS","PHYSICALADDRESS"})) >= 1 and len(normalized.intersection({"STATE","STATEABBREVIATION","STABR"})) >= 1:
+                    if len(normalized.intersection({"NAME","NAMEOFCENTER","AJCNAME","AMERICANJOBCENTERNAME","CENTERNAME","LOCATIONNAME","WDBNAME","BOARDNAME","LOCALWORKFORCEDEVELOPMENTBOARD","LOCALWORKFORCEDEVELOPMENTBOARDNAME","WORKFORCEDEVELOPMENTBOARDNAME"})) >= 1 and len(normalized.intersection({"ADDRESS","ADDRESS1","STREETADDRESS","PHYSICALADDRESS"})) >= 1 and len(normalized.intersection({"STATE","STATEABBREVIATION","STABR"})) >= 1:
                         header_row = row_number
                         headers = [str(value or "").strip() for value in values]
                         break
@@ -464,9 +479,13 @@ def read_careeronestop_dataset(payload: bytes, source_id: str, source_url: str, 
             provider = make_provider(source_id, source_url, category, row, source_as_of)
             if not provider:
                 continue
-            if category == "american-job-center" and not (provider["zip"] or (provider["lat"] is not None and provider["lon"] is not None)):
-                continue
             normalized_row = {key: row[original] for key, original in normalized_headers(row.keys()).items()}
+            if category == "american-job-center":
+                closure = pick(normalized_row, "status").strip().casefold()
+                if closure in {"y", "yes", "closed", "inactive", "not open"}:
+                    continue
+                if not (provider["zip"] or (provider["lat"] is not None and provider["lon"] is not None)):
+                    continue
             service_area = pick(normalized_row, "service_counties")
             counties = []
             if category == "workforce-board" and service_area:
@@ -475,7 +494,10 @@ def read_careeronestop_dataset(payload: bytes, source_id: str, source_url: str, 
                     if county_name and len(county_name) <= 60 and county_name.casefold() not in {"all counties", "statewide", "state wide"}:
                         counties.append(county_name if county_name.casefold().endswith("county") else county_name + " County")
             provider["service_counties"] = sorted(set(counties))
-            provider["service_states"] = [provider["state"]] if category == "workforce-board" and not counties and provider["state"] else []
+            # CareerOneStop's local WDB spreadsheet contains office contacts but
+            # no complete county/state service-area geometry. Do not infer a
+            # statewide service footprint from the board's office state.
+            provider["service_states"] = []
             provider["record_status"] = "INCLUDED_IN_CAREERONESTOP_DATASET"
             providers[provider["id"]] = provider
     if not providers:
@@ -765,12 +787,13 @@ def run_download(output: Path, manifest_path: Path) -> None:
     print(f"Census ZCTA-to-county crosswalk: {CENSUS_ZCTA_COUNTY_CROSSWALK}", flush=True)
     incaa_url = "https://www.incap.org/energy-assistance/"
     nascsp_index_url = "https://nascsp.org/about/state-contacts/"
-    career_download_page = "https://cloudfront.careeronestop.org/Developers/Data/data-downloads.aspx"
+    ajc_download_page = "https://www.careeronestop.org/Developers/Data/comprehensive-and-affiliate-american-job-centers.aspx"
+    wdb_download_page = "https://www.careeronestop.org/Developers/Data/local-workforce-development-boards.aspx"
     print(f"INCAA Indiana CAA intake directory: {incaa_url}", flush=True)
     print(f"NASCSP state CSBG contacts: {nascsp_index_url}", flush=True)
     print(f"HUD Public Housing Authority dataset: {HUD_PHA_CSV}", flush=True)
-    print(f"Discovering CareerOneStop employment datasets: {career_download_page}", flush=True)
-    ajc_url, wdb_url = discover_careeronestop_downloads(download(career_download_page))
+    print(f"Discovering CareerOneStop datasets: {ajc_download_page} and {wdb_download_page}", flush=True)
+    ajc_url, wdb_url = discover_careeronestop_downloads(download(ajc_download_page), download(wdb_download_page))
     print(f"American Job Center dataset: {ajc_url}", flush=True)
     print(f"Local Workforce Development Board dataset: {wdb_url}", flush=True)
     snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(ajc_url), download(wdb_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download(nascsp_index_url, timeout=120), imls_url, hrsa_url, HUD_PHA_CSV, ajc_url, wdb_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url)

@@ -13,6 +13,8 @@ The provider endpoint loads the ZIP centroid index and only the requested state 
 | Source | Coverage | Freshness / limitation |
 |---|---|---|
 | IMLS Public Libraries Survey FY2024 | Public library outlets | FY2024 public-use outlet file; library hours and service capacity are not verified. |
+| CareerOneStop American Job Centers | National comprehensive and affiliate AJC offices | Official workbook updated September 2026; coordinates and closure flag are imported from the current workbook. Closed centers are excluded. |
+| CareerOneStop Local Workforce Development Boards | Approximately 560 local workforce board contacts | Official workbook updated September 2026; office address is searchable but state is not inferred as the board's complete service area. |
 | HRSA Health Center Service Delivery and Look-Alike Sites | National health center service delivery sites | HRSA public workbook dated 2026-09-02; site status is filtered to active records when the source marks it. |
 | HUD Public Housing Authorities | National public housing agency offices | HUD dataset dated 2026-10-25; only HUD geocode accuracy codes R and 4 are treated as address coordinates. |
 | Census 2026 ZCTA Gazetteer | ZIP-area centroids | ZCTAs approximate USPS ZIPs; they are not exact postal delivery boundaries. |
