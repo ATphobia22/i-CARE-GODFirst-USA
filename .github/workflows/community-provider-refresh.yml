@@ -51,6 +51,7 @@ jobs:
           assert manifest["counts"]["health_centers"] >= 1000
           assert manifest["counts"]["housing_authorities"] >= 2500
           assert manifest["counts"]["indiana_caa_sites"] >= 20
+          assert manifest["counts"]["states_covered"] >= 50
           assert all(row["availability_status"] == "UNKNOWN" for row in payload["providers"])
           assert all(row["eligibility_status"] == "NOT_ASSESSED" for row in payload["providers"])
           print(json.dumps(manifest["counts"], sort_keys=True))
