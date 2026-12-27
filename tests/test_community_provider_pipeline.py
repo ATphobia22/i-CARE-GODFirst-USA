@@ -2,6 +2,7 @@ import importlib.util
 import io
 import json
 import unittest
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -85,6 +86,27 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(coverage["NY"]["health_centers"], 1)
         self.assertIn("CA", missing)
         self.assertNotIn("IN", missing)
+
+    def test_snapshot_artifacts_are_sharded_by_state_and_include_zip_centroids(self):
+        snapshot = {
+            "schema": "icare.community_providers.v1", "generated_at": "2026-12-27T00:00:00+00:00",
+            "sources": {}, "counts": {"providers": 2}, "coverage_by_state": {"IN": {}},
+            "states_without_source_records": [], "zip_centroids": {"47620": {"lat": 37.9, "lon": -87.9, "precision": "CENSUS_ZCTA_CENTROID"}},
+            "providers": [
+                {"id": "x:1", "state": "IN", "name": "Indiana"},
+                {"id": "x:2", "state": "OH", "name": "Ohio"}
+            ]
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "site" / "data" / "community"
+            output = root / "providers.json.gz"
+            manifest_path = root / "providers-manifest.json"
+            manifest = MODULE.write_snapshot_artifacts(snapshot, output, manifest_path)
+            self.assertEqual(manifest["shard_count"], 2)
+            self.assertIn("IN", manifest["provider_shards"])
+            self.assertTrue((root / "providers-by-state" / "IN.json.gz").exists())
+            self.assertTrue((root / "zip-centroids.json.gz").exists())
+            self.assertEqual(manifest["artifact"], "data/community/providers.json.gz")
 
     def test_normalizes_imls_outlet_row_and_stable_id(self):
         row = {"LIBNAME": "Posey County Public Library", "ADDRESS": "100 Main St", "CITY": "Mount Vernon",

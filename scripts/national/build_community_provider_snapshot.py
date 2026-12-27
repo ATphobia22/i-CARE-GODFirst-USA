@@ -615,6 +615,53 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, z
         "providers": unique,
     }
 
+def write_snapshot_artifacts(snapshot: dict[str, Any], output: Path, manifest_path: Path) -> dict[str, Any]:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    output.write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
+    zip_path = output.parent / "zip-centroids.json.gz"
+    zip_payload = json.dumps({
+        "schema": "icare.community_zip_centroids.v1",
+        "generated_at": snapshot["generated_at"],
+        "zip_centroids": snapshot["zip_centroids"],
+    }, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    zip_path.write_bytes(gzip.compress(zip_payload, compresslevel=9, mtime=0))
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for provider in snapshot["providers"]:
+        state = str(provider.get("state") or "").upper()
+        if re.fullmatch(r"[A-Z]{2}", state):
+            grouped.setdefault(state, []).append(provider)
+    shard_dir = output.parent / "providers-by-state"
+    shard_dir.mkdir(parents=True, exist_ok=True)
+    provider_shards: dict[str, str] = {}
+    for state, records in sorted(grouped.items()):
+        shard_path = shard_dir / (state + ".json.gz")
+        shard = {
+            "schema": "icare.community_provider_shard.v1",
+            "state": state,
+            "generated_at": snapshot["generated_at"],
+            "providers": records,
+        }
+        shard_payload = json.dumps(shard, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        shard_path.write_bytes(gzip.compress(shard_payload, compresslevel=9, mtime=0))
+        provider_shards[state] = "data/community/providers-by-state/" + state + ".json.gz"
+    for stale in shard_dir.glob("*.json.gz"):
+        if stale.stem not in grouped:
+            stale.unlink()
+    manifest = {key: value for key, value in snapshot.items() if key not in {"providers", "zip_centroids"}}
+    manifest.update({
+        "artifact": "data/community/providers.json.gz",
+        "zip_centroids_artifact": "data/community/zip-centroids.json.gz",
+        "provider_shards": provider_shards,
+        "shard_count": len(provider_shards),
+        "compressed_bytes": output.stat().st_size,
+        "uncompressed_bytes": len(payload),
+        "zip_centroid_compressed_bytes": zip_path.stat().st_size,
+    })
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return manifest
+
 def run_download(output: Path, manifest_path: Path) -> None:
     print("Discovering IMLS public-use CSV archive", flush=True)
     imls_url = discover_link(IMLS_PAGE, lambda label, href: ".zip" in href.lower() and "csv" in label.lower())
@@ -637,15 +684,7 @@ def run_download(output: Path, manifest_path: Path) -> None:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:
         raise RuntimeError(f"HRSA health-center import unexpectedly small: {snapshot['counts']['health_centers']}")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
-    output.write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
-    manifest = {key: value for key, value in snapshot.items() if key not in {"providers", "zip_centroids"}}
-    manifest["artifact"] = str(output.as_posix())
-    manifest["compressed_bytes"] = output.stat().st_size
-    manifest["uncompressed_bytes"] = len(payload)
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    manifest = write_snapshot_artifacts(snapshot, output, manifest_path)
 
 def main() -> int:
     parser = argparse.ArgumentParser()
