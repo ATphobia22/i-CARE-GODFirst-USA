@@ -44,9 +44,11 @@ def test_review_queue_flags_missing_transport_evidence_and_known_title_triage() 
     queue = json.loads(QUEUE.read_text(encoding="utf-8"))
     by_program = {row["program_id"]: row for row in queue["records"]}
     connecticut = by_program["ct-flood-mitigation-assistance"]
-    assert "http_status_missing" in connecticut["review_flags"]
-    assert "final_url_missing" in connecticut["review_flags"]
-    assert "not_found_title" in connecticut["review_flags"]
+    assert connecticut["source_url"] == "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply"
+    assert connecticut["http_status"] == 200
+    assert connecticut["receipt_title"] == "Apply"
+    assert connecticut["final_url"] == connecticut["source_url"]
+    assert "not_found_title" not in connecticut["review_flags"]
     pennsylvania = [
         row for row in queue["records"]
         if row["state"] == "PA" and "generic_title" in row["review_flags"]
