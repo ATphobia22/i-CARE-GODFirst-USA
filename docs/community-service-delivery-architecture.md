@@ -137,6 +137,8 @@ Set the review token through the Cloudflare secret manager; do not commit it:
 openssl rand -hex 32 | npx wrangler secret put COMMUNITY_STATUS_REVIEW_TOKEN --config wrangler.jsonc
 ```
 
+The endpoint accepts only registered service-taxonomy codes and HTTPS evidence URLs. It rejects browser-originated writes, limits payload size, requires a 32-character-or-longer server secret, and restricts observations to a maximum 30-day validity window. The current API returns `NOT_CONFIGURED` or `UNAVAILABLE` until the D1 migration and secret are active; in either case it does not invent an availability status.
+
 A review record requires provider ID, service code, intake status (`OPEN`, `WAITLIST`, `PAUSED`, `CLOSED`), capacity status, verification method (`DIRECT_PROVIDER_CONTACT`, `PROVIDER_API`, `OFFICIAL_SOURCE`), HTTPS evidence URL, reviewer role ID, verified timestamp and expiry. Expiry is limited to 30 days. Each observation is append-only; public search uses the newest unexpired observation for that provider/service. Expired observations automatically disappear from the public verified view and the service returns to `UNKNOWN`.
 
 Example request (send from a protected server; never from the public browser):
