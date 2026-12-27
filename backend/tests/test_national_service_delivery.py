@@ -59,7 +59,9 @@ def test_provider_search_response_uses_the_shared_versioned_contract():
     body = response.json()
     assert body["schema"] == schema["properties"]["schema"]["const"]
     assert set(schema["required"]) <= set(body)
-    assert {"service_delivery", "services", "source_url", "availability_status"} <= set(body["items"][0])
+    assert isinstance(body["items"], list)
+    for item in body["items"]:
+        assert {"service_delivery", "services", "source_url", "availability_status"} <= set(item)
     assert set(schema["properties"]["filters"]["required"]) <= set(body["filters"])
 
 
