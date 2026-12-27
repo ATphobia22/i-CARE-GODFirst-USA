@@ -32,3 +32,18 @@ county seat UNAVAILABLE). Current platform counts: 2,112 sources,
 layer +362 net (944 → 1,306; 13 URL collisions cross-referenced, 5
 already in matrix). Ledger `funding_programs` + audit 064/065.
 Detail: `docs/enterprise/STATE-FUNDING-DEPTH-2026-12-26.md`.
+
+
+## Canonical repository audit checkpoint (2026-12-26)
+
+The authoritative write target is **ATphobia22/i-CARE-GODFirst-USA** on
+`main`. Do not make project changes in the archived source repository
+`ATphobia22/I-CARE-GODFirst`; its preserved copy is under
+`source-archive/I-CARE-GODFirst/` and is provenance/reference only.
+
+Read `docs/enterprise/REPOSITORY-AUDIT-2026-12-26.md` before further work.
+It records the 52/52 jurisdiction package inventory, 2,112 community/source
+entries, 367 state funding programs, 1,306 Grant Matrix records, 19 Lighthouse
+records, connector refresh skips, the currently failing stale frontend smoke
+harness, staged-vs-live Worker status, and the P0-P2 continuation plan.
+Source-ledger audit event `audit.2026-12-26.066` points to this checkpoint.
