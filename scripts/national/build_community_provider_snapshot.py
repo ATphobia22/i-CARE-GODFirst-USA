@@ -41,6 +41,7 @@ ALIASES = {
     "lon": ("LONGITUD", "LONGITUDE", "SITE LONGITUDE", "LON", "LONG"),
     "status": ("STATSTRU", "STATUS", "SITE STATUS", "OPERATIONAL STATUS"),
     "id": ("FSCSKEY", "SITE ID", "EHB SITE ID", "LOCATION ID", "HEALTH CENTER SITE ID"),
+    "sequence": ("FSCS_SEQ", "SITE SEQUENCE", "OUTLET SEQUENCE"),
 }
 
 class Links(HTMLParser):
@@ -134,6 +135,8 @@ def make_provider(source_id: str, source_url: str, category: str, row_values: di
     if status == "23" or status.lower() in {"temporarily closed", "closed", "inactive"}:
         return None
     supplied_id = get("id")
+    if source_id == "imls-pls-fy2024" and get("sequence"):
+        supplied_id = supplied_id + "-" + get("sequence")
     record_id = stable_id(source_id, supplied_id, name, address, zip_code)
     website = get("website")
     if website and not website.lower().startswith("https://"):
