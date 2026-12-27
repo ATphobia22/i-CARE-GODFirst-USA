@@ -97,8 +97,27 @@ def build_queue(index_path: Path, evidence_dir: Path) -> dict[str, Any]:
     if not isinstance(states, list):
         raise ValueError("State funding index must contain a states array")
     receipts = read_receipts(evidence_dir)
+    correction_doc = read_json(evidence_dir / "source-corrections.json")
+    if correction_doc.get("schema") != "icare.state_funding_source_correction_proposals.v1":
+        raise ValueError("Unexpected source-correction proposal schema")
+    corrections: dict[str, dict[str, Any]] = {}
+    for correction in correction_doc.get("records", []):
+        program_id = str(correction.get("program_id") or "")
+        if not program_id or program_id in corrections:
+            raise ValueError(f"Missing or duplicate source-correction program id: {program_id!r}")
+        if correction.get("decision_status") != "pending_human_approval":
+            raise ValueError(f"Source correction must remain pending human approval: {program_id}")
+        if correction.get("source_verification_change") is not None:
+            raise ValueError(f"Source correction cannot change verification: {program_id}")
+        if correction.get("eligibility_verified") is not False:
+            raise ValueError(f"Source correction cannot certify eligibility: {program_id}")
+        if not str(correction.get("proposed_source_url") or "").startswith("https://"):
+            raise ValueError(f"Source correction requires an HTTPS proposal: {program_id}")
+        corrections[program_id] = correction
+
     records: list[dict[str, Any]] = []
     seen_program_urls: set[str] = set()
+    seen_program_ids: set[str] = set()
 
     for state_entry in states:
         state_code = str(state_entry.get("state") or "")
@@ -115,14 +134,15 @@ def build_queue(index_path: Path, evidence_dir: Path) -> dict[str, Any]:
             if url in seen_program_urls:
                 raise ValueError(f"Duplicate listed program URL: {url}")
             seen_program_urls.add(url)
+            program_id = str(program.get("id") or "")
+            seen_program_ids.add(program_id)
             receipt = receipts.get(url)
             if receipt is None:
                 raise ValueError(f"No reopen receipt for listed source URL: {url}")
             title = receipt["title"]
             flags = review_flags(url, title, receipt["status_code"], receipt["final_url"])
-            records.append(
-                {
-                    "program_id": str(program.get("id") or ""),
+            record = {
+                    "program_id": program_id,
                     "state": state_code,
                     "state_name": str(state_entry.get("state_name") or ""),
                     "program_name": str(program.get("program") or program.get("name") or ""),
@@ -138,8 +158,15 @@ def build_queue(index_path: Path, evidence_dir: Path) -> dict[str, Any]:
                     "eligibility_verified": False,
                     "review_flags": flags,
                 }
-            )
+            correction = corrections.get(program_id)
+            if correction:
+                if correction.get("original_source_url") != url:
+                    raise ValueError(f"Correction original URL does not match listed program: {program_id}")
+                record["source_correction"] = correction
+            records.append(record)
 
+    if set(corrections) - seen_program_ids:
+        raise ValueError(f"Source corrections reference unknown listed programs: {sorted(set(corrections) - seen_program_ids)}")
     if seen_program_urls != set(receipts):
         missing = sorted(set(receipts) - seen_program_urls)
         raise ValueError(f"Receipts do not map one-to-one to listed programs: {missing[:5]}")
