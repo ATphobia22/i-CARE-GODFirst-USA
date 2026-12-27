@@ -219,6 +219,7 @@ def read_hrsa_workbook(payload: bytes, source_url: str, source_as_of: str) -> li
     header_aliases = {re.sub(r"[^A-Z0-9]", "", alias.upper()) for alias in ALIASES["name"] + ALIASES["address"] + ALIASES["state"]}
     for sheet in workbook.worksheets:
         header_row = None
+        print(f"Inspecting HRSA worksheet: {sheet.title}", flush=True)
         for row_number, values in enumerate(sheet.iter_rows(min_row=1, max_row=30, values_only=True), start=1):
             normalized = {re.sub(r"[^A-Z0-9]", "", str(value or "").upper()) for value in values}
             if len(normalized & header_aliases) >= 3:
@@ -226,6 +227,8 @@ def read_hrsa_workbook(payload: bytes, source_url: str, source_as_of: str) -> li
                 headers = [str(value or "") for value in values]
                 break
         if header_row is None:
+            preview = list(sheet.iter_rows(min_row=1, max_row=min(sheet.max_row or 1, 8), max_col=min(sheet.max_column or 1, 40), values_only=True))
+            print(f"HRSA header scan did not match; worksheet preview: {preview!r}", flush=True)
             continue
         for values in sheet.iter_rows(min_row=header_row + 1, values_only=True):
             record = {headers[index]: value for index, value in enumerate(values) if index < len(headers) and headers[index]}
