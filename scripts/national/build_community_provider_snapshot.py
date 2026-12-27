@@ -111,6 +111,13 @@ def download(url: str, timeout: int = 60) -> bytes:
         raise RuntimeError(f"Empty source response: {url}")
     return payload
 
+def download_optional(url: str, timeout: int = 30, downloader=download) -> bytes:
+    try:
+        return downloader(url, timeout=timeout)
+    except Exception as error:
+        print(f"Optional public directory unavailable; continuing with direct referral links: {url}: {error}", file=sys.stderr, flush=True)
+        return b""
+
 def discover_link(page_url: str, predicate) -> str:
     parser = Links()
     parser.feed(download(page_url).decode("utf-8", errors="replace"))
@@ -720,7 +727,7 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
             "census_zcta": {"status": "OBSERVED", "source_url": zcta_url, "as_of": "2026 Gazetteer", "records": len(centroids), "dataset": "ZIP Code Tabulation Areas Gazetteer File"},
             "census_zcta_county": {"status": "OBSERVED", "source_url": crosswalk_url, "as_of": "2020 Census", "records": len(county_crosswalk), "dataset": "2020 ZCTA to County Relationship File"},
             "incaa_indiana": {"status": "OBSERVED_WITH_STALENESS_WARNING", "source_url": indiana_caa_url, "as_of": stamp[:10], "records": len(indiana_caa_sites), "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory", "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."},
-            "nascsp_state_contacts": {"status": "OBSERVED", "source_url": nascsp_index_url, "as_of": stamp[:10], "records": len(nascsp_state_contacts), "dataset": "NASCSP state CSBG/WAP contact directory", "warning": "State office contacts are referral pathways, not local service providers; contact details are not independently confirmed."},
+            "nascsp_state_contacts": {"status": "OBSERVED" if nascsp_state_contacts else "UNAVAILABLE_OR_NO_STATE_LINKS", "source_url": nascsp_index_url, "as_of": stamp[:10], "records": len(nascsp_state_contacts), "dataset": "NASCSP state CSBG/WAP contact directory", "warning": "State office contacts are referral pathways, not local service providers; contact details are not independently confirmed. When this source is unavailable, use the direct NASCSP directory link in the public referral list."},
         },
         "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "american_job_centers": len(american_job_centers), "workforce_boards": len(workforce_boards), "indiana_caa_sites": len(indiana_caa_sites), "state_csbg_contacts": len(nascsp_state_contacts), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
         "coverage_by_state": coverage_by_state,
@@ -799,7 +806,7 @@ def run_download(output: Path, manifest_path: Path) -> None:
     ajc_url, wdb_url = discover_careeronestop_downloads(download(ajc_download_page), download(wdb_download_page))
     print(f"American Job Center dataset: {ajc_url}", flush=True)
     print(f"Local Workforce Development Board dataset: {wdb_url}", flush=True)
-    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(ajc_url), download(wdb_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download(nascsp_index_url, timeout=120), imls_url, hrsa_url, HUD_PHA_CSV, ajc_url, wdb_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url)
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(ajc_url), download(wdb_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download_optional(nascsp_index_url, timeout=30), imls_url, hrsa_url, HUD_PHA_CSV, ajc_url, wdb_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:

@@ -54,7 +54,6 @@ jobs:
           assert manifest["counts"]["workforce_boards"] >= 400
           assert manifest["counts"]["indiana_caa_sites"] >= 20
           assert manifest["counts"]["states_covered"] >= 50
-          assert manifest["counts"]["state_csbg_contacts"] >= 50
           assert manifest["shard_count"] >= 50
           assert len(manifest["provider_shards"]) >= 50
           assert Path("site/data/community/zip-centroids.json.gz").is_file()

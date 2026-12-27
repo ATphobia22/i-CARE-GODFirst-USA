@@ -103,6 +103,12 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(rows[0]["phone"], "334-242-5154")
         self.assertEqual(rows[0]["service_states"], [])
 
+    def test_optional_directory_download_failure_does_not_abort_provider_build(self):
+        def unavailable(url, timeout=30):
+            raise TimeoutError("upstream directory timed out")
+        self.assertEqual(MODULE.download_optional("https://nascsp.org/about/state-contacts/", downloader=unavailable), b"")
+        self.assertEqual(MODULE.read_nascsp_state_contacts(b"", "2026-12-27"), [])
+
     def test_nascsp_state_contacts_build_statewide_referral_records(self):
         index = b'<a href="/state-contacts/indiana/">Indiana</a><a href="/state-contacts/ohio/">Ohio</a><a href="/state-contacts/district-of-columbia/">District of Columbia</a>'
         records = MODULE.read_nascsp_state_contacts(index, "2026-12-27")
