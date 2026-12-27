@@ -35,8 +35,8 @@ function normalizeProvider(provider) {
     url = new URL(provider.source_url);
     if (url.protocol !== "https:") return null;
   } catch { return null; }
-  const lat = Number(provider.lat);
-  const lon = Number(provider.lon);
+  const lat = provider.lat === null || provider.lat === undefined || provider.lat === "" ? Number.NaN : Number(provider.lat);
+  const lon = provider.lon === null || provider.lon === undefined || provider.lon === "" ? Number.NaN : Number(provider.lon);
   return {
     id: provider.id,
     name: provider.name.trim(),
@@ -85,17 +85,7 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     } };
   }
   const centroid = snapshot.zip_centroids[zip] || null;
-  if (!centroid || !validCoordinate(Number(centroid.lat), -90, 90) || !validCoordinate(Number(centroid.lon), -180, 180)) {
-    return { status: 200, body: {
-      schema: "icare.community_providers.v1", status: "PARTIAL",
-      filters: { zip, radius, network: network || null, q: q || null },
-      geography: { status: "UNAVAILABLE", method: "CENSUS_ZCTA_CENTROID", detail: "This postal ZIP has no matching Census ZCTA centroid. Exact ZIP matches are still returned where available." },
-      total: 0, limit, offset, items: [],
-      local_referral_links: LOCAL_REFERRAL_LINKS,
-      provider_availability_verified: false, eligibility_verified: false,
-      notice: "No nearby result is not proof that services do not exist. Use the referral links or call 211.",
-    } };
-  }
+  const hasCentroid = Boolean(centroid && validCoordinate(Number(centroid.lat), -90, 90) && validCoordinate(Number(centroid.lon), -180, 180));
   const providers = [];
   for (const raw of snapshot.providers) {
     const provider = normalizeProvider(raw);
@@ -103,9 +93,9 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     if (network && !NETWORK_CATEGORIES[network].has(provider.category)) continue;
     if (q && !(provider.name + " " + (provider.city || "") + " " + (provider.county || "") + " " + provider.services.join(" ")).toLowerCase().includes(q)) continue;
     let distance = null;
-    if (provider.lat !== null && provider.lon !== null) distance = haversineMiles(centroid.lat, centroid.lon, provider.lat, provider.lon);
+    if (hasCentroid && provider.lat !== null && provider.lon !== null) distance = haversineMiles(centroid.lat, centroid.lon, provider.lat, provider.lon);
     else if (provider.zip === zip) distance = 0;
-    if (distance !== null && distance <= radius) providers.push({ ...provider, distance_miles: Math.round(distance * 10) / 10 });
+    if (distance !== null && distance <= radius) providers.push({ ...provider, distance_miles: hasCentroid ? Math.round(distance * 10) / 10 : null });
   }
   providers.sort((a, b) => a.distance_miles - b.distance_miles || a.name.localeCompare(b.name));
   return { status: 200, body: {
@@ -114,7 +104,7 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     generated_at: snapshot.generated_at || null,
     source_freshness: snapshot.sources || {},
     filters: { zip, radius, network: network || null, q: q || null },
-    geography: { status: "OBSERVED", method: "CENSUS_ZCTA_CENTROID", state: centroid.state || null, precision: centroid.precision || "ZCTA_CENTROID", note: "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions." },
+    geography: { status: hasCentroid ? "OBSERVED" : "PARTIAL", method: "CENSUS_ZCTA_CENTROID", state: centroid?.state || null, precision: centroid?.precision || "EXACT_ZIP_MATCH_ONLY", note: hasCentroid ? "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions." : "No Census ZCTA centroid exists for this ZIP; only exact ZIP matches are returned and no distance is inferred." },
     total: providers.length, limit, offset,
     items: providers.slice(offset, offset + limit),
     local_referral_links: LOCAL_REFERRAL_LINKS,
