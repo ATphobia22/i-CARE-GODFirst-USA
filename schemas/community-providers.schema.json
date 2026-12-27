@@ -57,6 +57,10 @@
         "indiana_caa_sites": {
           "type": "integer",
           "minimum": 0
+        },
+        "housing_authorities": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false
@@ -116,7 +120,8 @@
             "enum": [
               "library",
               "health-center",
-              "community-action"
+              "community-action",
+              "housing-authority"
             ]
           },
           "zip": {

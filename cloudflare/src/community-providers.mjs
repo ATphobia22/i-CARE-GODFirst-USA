@@ -19,7 +19,7 @@ export function haversineMiles(lat1, lon1, lat2, lon2) {
 
 const NETWORK_CATEGORIES = Object.freeze({
   "basic-needs": new Set(["community-action", "social-service"]),
-  "housing-stability": new Set(["housing-provider", "continuum-of-care"]),
+  "housing-stability": new Set(["housing-provider", "continuum-of-care", "housing-authority"]),
   "education-digital": new Set(["library"]),
   "employment-restoration": new Set(["workforce-provider", "reentry-provider"]),
   "health-family": new Set(["health-center", "behavioral-health"]),
