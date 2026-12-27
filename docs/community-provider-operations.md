@@ -64,4 +64,4 @@ Accepted corrections must be applied to the upstream source adapter or a reviewe
 
 ## Refresh
 
-The GitHub Actions workflow `.github/workflows/community-provider-refresh.yml` refreshes the source snapshot weekly and on manual dispatch. It validates minimum record counts, ZIP crosswalk coverage, and status policy before committing the compressed snapshot. A failed source download or schema change leaves the last published snapshot untouched.
+The GitHub Actions workflow `.github/workflows/community-provider-refresh.yml` refreshes the source snapshot weekly and on manual dispatch. A newer `main` push supersedes an in-flight refresh so the latest importer is not held behind a stale run. The job validates minimum record counts, ZIP crosswalk coverage, and status policy before committing the compressed snapshot and state shards. A failed required source download or schema change leaves the last published snapshot untouched; the NASCSP statewide directory is optional because the direct directory link remains available in the public referral list.
