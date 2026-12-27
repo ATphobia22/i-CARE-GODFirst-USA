@@ -1,0 +1,63 @@
+{
+  "schema": "icare.community_providers.v1",
+  "generated_at": "2026-12-27T03:58:02.781181+00:00",
+  "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk; multi-county ZCTAs are assigned to the county with the largest land-area overlap. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas.",
+  "provider_status_policy": "SOURCE_DATASET_MATCH confirms source inclusion only. Contact details are not independently confirmed. Availability is UNKNOWN and eligibility is NOT_ASSESSED.",
+  "sources": {
+    "imls_pls": {
+      "status": "OBSERVED",
+      "source_url": "https://www.imls.gov/sites/default/files/2026-06/pls_fy2024_csv.zip",
+      "as_of": "FY2024",
+      "records": 17533,
+      "dataset": "Public Libraries Survey FY2024 Outlet public-use file"
+    },
+    "hrsa_health_centers": {
+      "status": "OBSERVED",
+      "source_url": "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Service_Delivery_and_LookAlike_Sites.xlsx",
+      "as_of": "2026-09-02",
+      "records": 18229,
+      "dataset": "Health Center Service Delivery and Look-Alike Sites"
+    },
+    "hud_public_housing_authorities": {
+      "status": "OBSERVED",
+      "source_url": "https://hudgis-hud.opendata.arcgis.com/api/download/v1/items/3d6ef39026b94eb59ddb7ce28eb0b692/csv?layers=0",
+      "as_of": "2026-10-25",
+      "records": 3774,
+      "dataset": "HUD Public Housing Authorities; quarterly refresh; only LVL2KX R/4 coordinates used"
+    },
+    "census_zcta": {
+      "status": "OBSERVED",
+      "source_url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip",
+      "as_of": "2026 Gazetteer",
+      "records": 33791,
+      "dataset": "ZIP Code Tabulation Areas Gazetteer File"
+    },
+    "census_zcta_county": {
+      "status": "OBSERVED",
+      "source_url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt",
+      "as_of": "2020 Census",
+      "records": 33791,
+      "dataset": "2020 ZCTA to County Relationship File"
+    },
+    "incaa_indiana": {
+      "status": "OBSERVED_WITH_STALENESS_WARNING",
+      "source_url": "https://www.incap.org/energy-assistance/",
+      "as_of": "2026-12-27",
+      "records": 88,
+      "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory",
+      "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."
+    }
+  },
+  "counts": {
+    "providers": 39624,
+    "libraries": 17533,
+    "health_centers": 18229,
+    "housing_authorities": 3774,
+    "indiana_caa_sites": 88,
+    "zip_centroids": 33791,
+    "zip_county_crosswalk": 33791
+  },
+  "artifact": "site/data/community/providers.json.gz",
+  "compressed_bytes": 3160867,
+  "uncompressed_bytes": 37915418
+}
