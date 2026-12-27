@@ -17,7 +17,6 @@ import sys
 import traceback
 import urllib.request
 import zipfile
-import zipfile
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -436,6 +435,10 @@ def discover_careeronestop_downloads(ajc_page_html: bytes, wdb_page_html: bytes)
     )
 
 def read_careeronestop_dataset(payload: bytes, source_id: str, source_url: str, category: str, source_as_of: str) -> list[dict[str, Any]]:
+    try:
+        from openpyxl import load_workbook
+    except ImportError as error:
+        raise RuntimeError("openpyxl is required to process the official CareerOneStop XLSX") from error
     candidates: list[tuple[str, bytes]] = []
     if zipfile.is_zipfile(io.BytesIO(payload)):
         with zipfile.ZipFile(io.BytesIO(payload)) as archive:
