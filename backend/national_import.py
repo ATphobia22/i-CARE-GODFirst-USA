@@ -159,9 +159,13 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
     for source_id, source in sorted(manifest.get("sources", {}).items()):
         url = str(source.get("source_url") or "")
         if url.startswith("https://"):
+            raw_status = str(source.get("status") or "OBSERVED").upper()
+            evidence_status = raw_status if raw_status in {"OBSERVED", "DERIVED", "SCENARIO", "UNAVAILABLE"} else (
+                "UNAVAILABLE" if raw_status in {"FAILED", "NOT_AVAILABLE", "NOT_CONFIGURED"} else "OBSERVED"
+            )
             source_rows.append((source_id, str(source.get("dataset") or source_id), url,
                 str(source.get("as_of") or source.get("retrieved_at") or "UNAVAILABLE"),
-                int(source.get("records") or 0), str(source.get("status") or "OBSERVED"), import_sha))
+                int(source.get("records") or 0), evidence_status, import_sha))
 
     with connect() as db:
         previous = db.execute("SELECT status FROM national_data_imports WHERE import_sha256=%s", (import_sha,)).fetchone()
