@@ -32,6 +32,19 @@ test("service network filters map to provider service categories", () => {
   assert.equal(result.body.items[0].category, "health-center");
 });
 
+test("service-specific ZIP search returns only providers listing the requested service", () => {
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620&service=primary-care"), snapshot);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.total, 1);
+  assert.equal(result.body.items[0].id, "hrsa:IN002");
+  assert.equal(result.body.filters.service, "primary-care");
+});
+
+test("unknown service filters are rejected instead of silently broadening the search", () => {
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620&service=unregistered-service"), snapshot);
+  assert.equal(result.status, 400);
+});
+
 test("invalid ZIP, radius and query are rejected", () => {
   assert.equal(searchCommunityProviders(new URLSearchParams("zip=123"), snapshot).status, 400);
   assert.equal(searchCommunityProviders(new URLSearchParams("zip=47620&radius=999"), snapshot).status, 400);
