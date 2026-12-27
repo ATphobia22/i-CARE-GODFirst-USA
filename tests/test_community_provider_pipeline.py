@@ -63,16 +63,13 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(rows[1]["availability_status"], "UNKNOWN")
 
     def test_nascsp_state_contacts_build_statewide_referral_records(self):
-        index = b'<a href="/state-contacts/indiana/">Indiana</a><a href="/state-contacts/ohio/">Ohio</a>'
-        pages = {
-            "https://nascsp.org/state-contacts/indiana/": b"<html><header>202-370-3657</header><main><h1>Indiana CSBG</h1><p>State contact phone: (317) 232-7777</p></main><footer>202-370-3657</footer></html>",
-            "https://nascsp.org/state-contacts/ohio/": b"<html><main><h1>Ohio CSBG</h1><p>State contact: 614-555-0100</p></main></html>",
-        }
-        records = MODULE.read_nascsp_state_contacts(index, "2026-12-27", lambda url: pages[url])
-        self.assertEqual([row["state"] for row in records], ["IN", "OH"])
-        self.assertEqual(records[0]["phone"], "(317) 232-7777")
-        self.assertEqual(records[0]["service_states"], ["IN"])
-        self.assertEqual(records[0]["geocode_precision"], "STATEWIDE_REFERRAL")
+        index = b'<a href="/state-contacts/indiana/">Indiana</a><a href="/state-contacts/ohio/">Ohio</a><a href="/state-contacts/district-of-columbia/">District of Columbia</a>'
+        records = MODULE.read_nascsp_state_contacts(index, "2026-12-27")
+        self.assertEqual([row["state"] for row in records], ["DC", "IN", "OH"])
+        self.assertEqual(records[1]["service_states"], ["IN"])
+        self.assertEqual(records[1]["geocode_precision"], "STATEWIDE_REFERRAL")
+        self.assertIsNone(records[1]["phone"])
+        self.assertEqual(records[1]["website"], "https://nascsp.org/state-contacts/indiana/")
 
     def test_state_coverage_counts_source_classes_and_reports_gaps(self):
         coverage, missing = MODULE.summarize_state_coverage([

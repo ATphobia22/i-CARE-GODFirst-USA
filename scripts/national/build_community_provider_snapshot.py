@@ -7,7 +7,6 @@ records, and never labels an organization as currently available or eligible.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import gzip
 import hashlib
@@ -96,10 +95,10 @@ class Links(HTMLParser):
             self.current_href = None
             self.current_text = []
 
-def download(url: str) -> bytes:
+def download(url: str, timeout: int = 60) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             if response.status != 200:
                 raise RuntimeError(f"Source download failed: {url} HTTP {response.status}")
             payload = response.read(MAX_DOWNLOAD + 1)
@@ -250,51 +249,23 @@ class CountyBlocks(HTMLParser):
         elif self.county and tag in {"p", "div", "li"}:
             self.text.append("\n")
 
-class StateContactText(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.parts: list[str] = []
-        self.skip_depth = 0
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag in {"header", "footer", "nav", "script", "style"}:
-            self.skip_depth += 1
-        elif not self.skip_depth and tag in {"p", "div", "li", "br", "h1", "h2", "h3", "h4"}:
-            self.parts.append("\n")
-    def handle_endtag(self, tag: str) -> None:
-        if tag in {"header", "footer", "nav", "script", "style"} and self.skip_depth:
-            self.skip_depth -= 1
-        elif not self.skip_depth and tag in {"p", "div", "li"}:
-            self.parts.append("\n")
-    def handle_data(self, data: str) -> None:
-        if not self.skip_depth:
-            self.parts.append(data)
-
-def read_nascsp_state_contacts(index_html: bytes, retrieved_at: str, fetch_page=download) -> list[dict[str, Any]]:
+def read_nascsp_state_contacts(index_html: bytes, retrieved_at: str) -> list[dict[str, Any]]:
     parser = Links()
     parser.feed(index_html.decode("utf-8", errors="replace"))
     state_by_name = {name.casefold(): code for name, code in STATE_CODES.items()}
-    targets: dict[str, tuple[str, str]] = {}
     from urllib.parse import urljoin
+    targets: dict[str, tuple[str, str]] = {}
+    index_url = "https://nascsp.org/about/state-contacts/"
     for label, href in parser.links:
         state_name = " ".join(label.split()).strip()
         code = state_by_name.get(state_name.casefold())
         if code and "/state-contacts/" in href.lower():
-            targets[code] = (state_name, urljoin("https://nascsp.org/about/state-contacts/", href))
-    phone_pattern = re.compile(r"(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}")
-    def fetch_one(item: tuple[str, tuple[str, str]]) -> dict[str, Any] | None:
-        code, (state_name, url) = item
-        try:
-            page = fetch_page(url)
-        except Exception as error:
-            print(f"NASCSP state contact page unavailable for {code}: {error}", flush=True)
-            return None
-        text_parser = StateContactText()
-        text_parser.feed(page.decode("utf-8", errors="replace"))
-        text = " ".join(" ".join("".join(text_parser.parts).split()).split())
-        phone_match = phone_pattern.search(text)
-        return {
+            targets[code] = (state_name, urljoin(index_url, href))
+    records = []
+    for code, (state_name, state_url) in sorted(targets.items()):
+        records.append({
             "id": "nascsp-csbg:" + code,
-            "name": state_name + " CSBG State Contact",
+            "name": state_name + " CSBG State Contact Directory",
             "category": "community-action-state-office",
             "address": None,
             "city": None,
@@ -304,29 +275,22 @@ def read_nascsp_state_contacts(index_html: bytes, retrieved_at: str, fetch_page=
             "county_fips": None,
             "service_counties": [],
             "service_states": [code],
-            "phone": phone_match.group(0) if phone_match else None,
-            "website": url,
+            "phone": None,
+            "website": state_url,
             "lat": None,
             "lon": None,
             "geocode_precision": "STATEWIDE_REFERRAL",
             "source_id": "nascsp-state-csbg-contacts",
-            "source_url": url,
-            "source_as_of": retrieved_at + "; state office contact details require independent confirmation",
+            "source_url": index_url,
+            "source_as_of": retrieved_at + "; this is a state-directory link, not an independently verified office phone or local provider",
             "services": ["csbg-state-office-referral", "community-action-network-referral"],
-            "record_status": "NASCSP_PUBLISHED_STATE_CONTACT",
+            "record_status": "NASCSP_STATE_CONTACT_DIRECTORY_LISTING",
             "verification_status": "SOURCE_DATASET_MATCH",
             "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
             "availability_status": "UNKNOWN",
             "eligibility_status": "NOT_ASSESSED",
-        }
-    results: list[dict[str, Any]] = []
-    with ThreadPoolExecutor(max_workers=8) as executor:
-        futures = [executor.submit(fetch_one, item) for item in sorted(targets.items())]
-        for future in as_completed(futures):
-            record = future.result()
-            if record:
-                results.append(record)
-    return sorted(results, key=lambda item: item["state"])
+        })
+    return records
 
 def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str, Any]]:
     parser = CountyBlocks()
@@ -679,7 +643,7 @@ def run_download(output: Path, manifest_path: Path) -> None:
     print(f"INCAA Indiana CAA intake directory: {incaa_url}", flush=True)
     print(f"NASCSP state CSBG contacts: {nascsp_index_url}", flush=True)
     print(f"HUD Public Housing Authority dataset: {HUD_PHA_CSV}", flush=True)
-    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download(nascsp_index_url), imls_url, hrsa_url, HUD_PHA_CSV, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url)
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download(nascsp_index_url, timeout=120), imls_url, hrsa_url, HUD_PHA_CSV, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:
