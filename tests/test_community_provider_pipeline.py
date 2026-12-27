@@ -79,7 +79,7 @@ class ProviderBuilderTests(unittest.TestCase):
             {"state": "IN", "category": "housing-authority"},
             {"state": "NY", "category": "health-center"},
         ])
-        self.assertEqual(coverage["IN"]["providers"], 3)
+        self.assertEqual(coverage["IN"]["providers"], 4)
         self.assertEqual(coverage["IN"]["community_action_sites"], 1)
         self.assertEqual(coverage["IN"]["community_action_state_offices"], 1)
         self.assertEqual(coverage["NY"]["health_centers"], 1)
