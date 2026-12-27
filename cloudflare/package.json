@@ -1,12 +1,12 @@
 {
-  "description": "Public nine-county + national registry Cloudflare Worker + D1 read API (source v2.4.0, auto-deploy ready)",
+  "description": "i-CARE GODFirst USA public read API and D1 data layer",
   "devDependencies": {
     "wrangler": "^4.0.0"
   },
   "name": "tristate-grant-matrix-cloudflare",
   "private": true,
   "scripts": {
-    "check": "node --check src/index.mjs && node --check src/handler.mjs && node --check src/connectors.mjs && node --check src/national.mjs",
+    "check": "node --check src/index.mjs && node --check src/handler.mjs && node --check src/connectors.mjs && node --check src/national.mjs && node --check src/community.mjs",
     "d1:migrate": "wrangler d1 migrations apply GRANTS_DB --remote",
     "d1:seed": "npm run seed && wrangler d1 execute GRANTS_DB --remote --file=generated/seed.sql",
     "deploy": "npm run check && npm test && npm run d1:migrate && npm run d1:seed && wrangler deploy",
