@@ -428,7 +428,13 @@ export async function handleCommunityProviderStatusReviewRequest(request, env = 
   const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" };
   if (request.method !== "POST") return new Response(JSON.stringify({ detail: "Service-status reviews require POST" }), { status: 405, headers });
   if (request.headers.has("Origin")) return new Response(JSON.stringify({ detail: "Status reviews are server-to-server only" }), { status: 403, headers });
-  if (!env.COMMUNITY_STATUS_REVIEW_TOKEN || !env.GRANTS_DB || typeof env.GRANTS_DB.prepare !== "function") return new Response(JSON.stringify({ detail: "Service-status review is not configured" }), { status: 503, headers });
+  const reviewerId = String(env.COMMUNITY_STATUS_REVIEWER_ID || "").trim();
+  const reviewerRole = String(env.COMMUNITY_STATUS_REVIEW_ROLE || "").trim().toLowerCase();
+  if (typeof env.COMMUNITY_STATUS_REVIEW_TOKEN !== "string" || env.COMMUNITY_STATUS_REVIEW_TOKEN.length < 32 ||
+      !/^[A-Za-z0-9._:-]{2,80}$/.test(reviewerId) || !["service_verifier", "admin"].includes(reviewerRole) ||
+      !env.GRANTS_DB || typeof env.GRANTS_DB.prepare !== "function" || typeof env.GRANTS_DB.batch !== "function") {
+    return new Response(JSON.stringify({ detail: "Service-status review is not configured with a named server-side reviewer and role" }), { status: 503, headers });
+  }
   const authorization = request.headers.get("Authorization") || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!constantTimeTokenMatch(token, env.COMMUNITY_STATUS_REVIEW_TOKEN)) return new Response(JSON.stringify({ detail: "Unauthorized service-status reviewer" }), { status: 401, headers });
@@ -456,27 +462,45 @@ export async function handleCommunityProviderStatusReviewRequest(request, env = 
   const intakeStatus = String(body.intake_status || "").trim().toUpperCase();
   const capacityStatus = String(body.capacity_status || "UNKNOWN").trim().toUpperCase();
   const verificationMethod = String(body.verification_method || "").trim().toUpperCase();
-  const reviewerId = String(body.reviewer_id || "").trim();
   const evidenceSummary = String(body.evidence_summary || "").trim();
   const verifiedAt = Date.parse(body.verified_at);
   const expiresAt = Date.parse(body.expires_at);
   const now = Date.now();
   if (!/^[A-Za-z0-9:_-]{1,100}$/.test(providerId) || !Object.hasOwn(SERVICE_LABELS, serviceCode)) return new Response(JSON.stringify({ detail: "Provider or service identifier is invalid or not in the service taxonomy" }), { status: 400, headers });
   if (!VERIFIED_INTAKE_STATUSES.has(intakeStatus) || !VERIFIED_CAPACITY_STATUSES.has(capacityStatus) || !VERIFIED_METHODS.has(verificationMethod)) return new Response(JSON.stringify({ detail: "Unsupported intake, capacity or verification state" }), { status: 400, headers });
-  if (!/^[A-Za-z0-9._:-]{2,80}$/.test(reviewerId) || evidenceSummary.length > 500 || Array.from(evidenceSummary).some((character) => character.charCodeAt(0) < 32)) return new Response(JSON.stringify({ detail: "Reviewer ID or evidence summary is invalid" }), { status: 400, headers });
+  if (evidenceSummary.length > 500 || Array.from(evidenceSummary).some((character) => character.charCodeAt(0) < 32)) return new Response(JSON.stringify({ detail: "Reviewer ID or evidence summary is invalid" }), { status: 400, headers });
   if (!Number.isFinite(verifiedAt) || !Number.isFinite(expiresAt) || verifiedAt > now || verifiedAt < now - 30 * 86400000 || expiresAt <= now || expiresAt > verifiedAt + 30 * 86400000) return new Response(JSON.stringify({ detail: "Verification must be current and expire within 30 days" }), { status: 400, headers });
   let evidence;
   try { evidence = new URL(String(body.evidence_url || "")); if (evidence.protocol !== "https:" || evidence.username || evidence.password || evidence.href.length > 1000) throw new Error("invalid"); }
   catch { return new Response(JSON.stringify({ detail: "Evidence URL must be a valid HTTPS link" }), { status: 400, headers }); }
+  const statusId = crypto.randomUUID();
+  const eventId = crypto.randomUUID();
+  const verifiedIso = new Date(verifiedAt).toISOString();
+  const expiresIso = new Date(expiresAt).toISOString();
+  const event = {
+    event_id: eventId, event_type: "COMMUNITY_PROVIDER_SERVICE_STATUS_VERIFIED",
+    subject_id: providerId, actor_id: reviewerId, actor_role: reviewerRole,
+    payload: { service_code: serviceCode, intake_status: intakeStatus, capacity_status: capacityStatus,
+      verification_method: verificationMethod, evidence_url: evidence.href, evidence_summary: evidenceSummary || null,
+      verified_at: verifiedIso, expires_at: expiresIso, status_record_id: statusId },
+  };
+  const eventJson = JSON.stringify(event);
+  const eventHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(eventJson))))
+    .map((byte) => byte.toString(16).padStart(2, "0")).join("");
   try {
-    await env.GRANTS_DB.prepare("INSERT INTO community_provider_service_status (id, provider_id, service_code, intake_status, capacity_status, verification_method, evidence_url, evidence_summary, verified_at, expires_at, reviewer_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(
-      crypto.randomUUID(), providerId, serviceCode, intakeStatus, capacityStatus, verificationMethod, evidence.href, evidenceSummary || null,
-      new Date(verifiedAt).toISOString(), new Date(expiresAt).toISOString(), reviewerId
-    ).run();
+    await env.GRANTS_DB.batch([
+      env.GRANTS_DB.prepare("INSERT INTO community_provider_service_status (id, provider_id, service_code, intake_status, capacity_status, verification_method, evidence_url, evidence_summary, verified_at, expires_at, reviewer_id, reviewer_role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(
+        statusId, providerId, serviceCode, intakeStatus, capacityStatus, verificationMethod, evidence.href, evidenceSummary || null,
+        verifiedIso, expiresIso, reviewerId, reviewerRole
+      ),
+      env.GRANTS_DB.prepare("INSERT INTO community_provider_review_events (id, event_type, subject_id, actor_id, actor_role, event_json, event_sha256) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(
+        eventId, event.event_type, providerId, reviewerId, reviewerRole, eventJson, eventHash
+      ),
+    ]);
   } catch {
-    return new Response(JSON.stringify({ detail: "Status review could not be saved; check the D1 migration and retry" }), { status: 503, headers });
+    return new Response(JSON.stringify({ detail: "Status review could not be saved; apply the append-only audit migration and retry" }), { status: 503, headers });
   }
-  return new Response(JSON.stringify({ status: "VERIFIED_SERVICE_STATUS_RECORDED", provider_id: providerId, service_code: serviceCode, intake_status: intakeStatus, capacity_status: capacityStatus, expires_at: new Date(expiresAt).toISOString() }), { status: 201, headers });
+  return new Response(JSON.stringify({ status: "VERIFIED_SERVICE_STATUS_RECORDED", provider_id: providerId, service_code: serviceCode, intake_status: intakeStatus, capacity_status: capacityStatus, reviewer_id: reviewerId, reviewer_role: reviewerRole, expires_at: expiresIso, audit_event_id: eventId, audit_sha256: eventHash }), { status: 201, headers });
 }
 
 export async function handleCommunityProvidersRequest(request, env = {}, fetcher = fetch) {

@@ -160,6 +160,8 @@ openssl rand -hex 32 | npx wrangler secret put COMMUNITY_STATUS_REVIEW_TOKEN --c
 
 The endpoint accepts only registered service-taxonomy codes and HTTPS evidence URLs. It rejects browser-originated writes, limits payload size, requires a 32-character-or-longer server secret, and restricts observations to a maximum 30-day validity window. The current API returns `NOT_CONFIGURED` or `UNAVAILABLE` until the D1 migration and secret are active; in either case it does not invent an availability status.
 
+The status-review writer requires a 32-character-or-longer server token plus server-side `COMMUNITY_STATUS_REVIEWER_ID` and `COMMUNITY_STATUS_REVIEW_ROLE` values (`service_verifier` or `admin`). The reviewer identity is never accepted from the request body. Status insert and audit-event insert run in one D1 batch. Migration 0005 adds immutable update/delete triggers for status observations, import records and audit events; each event stores the actor, role, canonical payload and SHA-256 digest. A status observation is time-bounded to 30 days and remains distinct from a public availability guarantee.
+
 A review record requires provider ID, service code, intake status (`OPEN`, `WAITLIST`, `PAUSED`, `CLOSED`), capacity status, verification method (`DIRECT_PROVIDER_CONTACT`, `PROVIDER_API`, `OFFICIAL_SOURCE`), HTTPS evidence URL, reviewer role ID, verified timestamp and expiry. Expiry is limited to 30 days. Each observation is append-only; public search uses the newest unexpired observation for that provider/service. Expired observations automatically disappear from the public verified view and the service returns to `UNKNOWN`.
 
 Example request (send from a protected server; never from the public browser):

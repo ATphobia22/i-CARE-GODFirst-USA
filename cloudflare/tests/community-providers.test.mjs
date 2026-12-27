@@ -186,14 +186,21 @@ test("verified service status applies only to its named offering and expires to 
 test("status review endpoint requires a server token and persists a bounded verified observation", async () => {
   const inserts = [];
   const token = "test-review-token-with-at-least-32-characters";
-  const env = { COMMUNITY_STATUS_REVIEW_TOKEN: token, GRANTS_DB: { prepare(sql) { return { bind(...args) { return { async run() { inserts.push({ sql, args }); } }; } }; } } };
+  const env = {
+    COMMUNITY_STATUS_REVIEW_TOKEN: token, COMMUNITY_STATUS_REVIEWER_ID: "verified-reviewer-01",
+    COMMUNITY_STATUS_REVIEW_ROLE: "service_verifier",
+    GRANTS_DB: {
+      prepare(sql) { return { bind(...args) { return { sql, args }; } }; },
+      async batch(statements) { inserts.push(...statements); return statements.map(() => ({ success: true })); }
+    }
+  };
   const verifiedAt = new Date(Date.now() - 60_000);
   const expiresAt = new Date(Date.now() + 7 * 86400000);
   const body = {
     provider_id: "acf-csbg:IN", service_code: "csbg-state-office-referral",
     intake_status: "OPEN", capacity_status: "LIMITED", verification_method: "DIRECT_PROVIDER_CONTACT",
     evidence_url: "https://www.in.gov/ihcda/", evidence_summary: "State office confirmed the current routing contact.",
-    verified_at: verifiedAt.toISOString(), expires_at: expiresAt.toISOString(), reviewer_id: "review-team-01"
+    verified_at: verifiedAt.toISOString(), expires_at: expiresAt.toISOString(), reviewer_id: "forged-client-reviewer"
   };
   const unauthorized = await handleCommunityProviderStatusReviewRequest(new Request("https://api.example/api/community/providers/status-review", {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer wrong-token" }, body: JSON.stringify(body)
@@ -206,14 +213,21 @@ test("status review endpoint requires a server token and persists a bounded veri
   const result = await response.json();
   assert.equal(response.status, 201);
   assert.equal(result.status, "VERIFIED_SERVICE_STATUS_RECORDED");
-  assert.equal(inserts.length, 1);
+  assert.equal(inserts.length, 2);
   assert.match(inserts[0].sql, /INSERT INTO community_provider_service_status/);
   assert.equal(inserts[0].args[1], "acf-csbg:IN");
+  assert.equal(inserts[0].args[10], "verified-reviewer-01");
+  assert.equal(inserts[0].args[11], "service_verifier");
+  assert.match(inserts[1].sql, /INSERT INTO community_provider_review_events/);
+  assert.equal(inserts[1].args[3], "verified-reviewer-01");
+  assert.equal(result.reviewer_id, "verified-reviewer-01");
+  assert.equal(result.reviewer_role, "service_verifier");
+  assert.match(result.audit_sha256, /^[a-f0-9]{64}$/);
 });
 
 test("status review endpoint rejects browser origins, expired evidence and insecure evidence URLs", async () => {
   const token = "test-review-token-with-at-least-32-characters";
-  const env = { COMMUNITY_STATUS_REVIEW_TOKEN: token, GRANTS_DB: { prepare() { throw new Error("must not write"); } } };
+  const env = { COMMUNITY_STATUS_REVIEW_TOKEN: token, COMMUNITY_STATUS_REVIEWER_ID: "reviewer-01", COMMUNITY_STATUS_REVIEW_ROLE: "service_verifier", GRANTS_DB: { prepare() { throw new Error("must not write"); }, batch() { throw new Error("must not write"); } } };
   const verifiedAt = new Date(Date.now() - 60_000);
   const expiresAt = new Date(Date.now() + 86400000);
   const body = {
