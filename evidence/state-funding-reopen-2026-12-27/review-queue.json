@@ -1,0 +1,1508 @@
+{
+  "schema": "icare.state_funding_source_review_queue.v1",
+  "evidence_as_of": "2026-12-27",
+  "source_index_as_of": "2026-12-26",
+  "generated_by": "scripts/national/build_state_funding_review_queue.py",
+  "purpose": "Human-review work queue; not a verification decision or eligibility assessment.",
+  "verification_policy": "A reopened URL is not verification. Missing transport evidence, page titles, and generic/error titles require human review. Source verification and eligibility remain unchanged until an authorized reviewer records evidence.",
+  "totals": {
+    "records": 73,
+    "pending_human_review": 73,
+    "human_verified": 0,
+    "eligibility_verified": 0
+  },
+  "review_flag_counts": {
+    "final_url_missing": 73,
+    "generic_title": 3,
+    "http_status_missing": 73,
+    "not_found_title": 1,
+    "pdf_title_missing": 9,
+    "title_missing": 11
+  },
+  "records": [
+    {
+      "program_id": "al-broadband-accessibility-fund",
+      "state": "AL",
+      "state_name": "Alabama",
+      "program_name": "Alabama Broadband Accessibility Fund (ABAF) Grant Program",
+      "agency": "Alabama Department of Economic and Community Affairs (ADECA), Alabama Digital Expansion Division",
+      "funding_type": "discretionary_grant",
+      "source_url": "http://adeca.alabama.gov/wp-content/uploads/Alabama-Broadband-Accessibility-Act.pdf",
+      "receipt_title": "Alabama Broadband Accesibility Act",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "al-cdbg",
+      "state": "AL",
+      "state_name": "Alabama",
+      "program_name": "Community Development Block Grant (CDBG)",
+      "agency": "Alabama Department of Economic and Community Affairs (ADECA)",
+      "funding_type": "formula_grant",
+      "source_url": "https://adeca.alabama.gov/2026/12/07/gov-ivey-awards-18-4-million-to-make-improvements-in-47-alabama-communities/",
+      "receipt_title": "Gov. Ivey awards $18.4 million to make improvements in 47 Alabama communities – ADECA",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "al-gomesa-grant",
+      "state": "AL",
+      "state_name": "Alabama",
+      "program_name": "GOMESA Grant Program",
+      "agency": "Alabama Department of Conservation and Natural Resources (ADCNR), State Lands Division",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.outdooralabama.com/articles/gomesa-grant-program-request-project-suggestions-0",
+      "receipt_title": "GOMESA Grant Program Request for Project Suggestions | Outdoor Alabama",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "al-hmgp",
+      "state": "AL",
+      "state_name": "Alabama",
+      "program_name": "Hazard Mitigation Grant Program (HMGP)",
+      "agency": "Alabama Emergency Management Agency (AEMA)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://ema.alabama.gov/about/agency-divisions/",
+      "receipt_title": "Agency Divisions – Alabama Emergency Management Agency (EMA)",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "al-home-multifamily",
+      "state": "AL",
+      "state_name": "Alabama",
+      "program_name": "HOME Investment Partnerships Program (multifamily rental housing)",
+      "agency": "Alabama Housing Finance Authority (AHFA)",
+      "funding_type": "formula_grant",
+      "source_url": "https://www.ahfa.com/programs/rental-housing",
+      "receipt_title": "Rental Housing | AHFA",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "al-rural-health-transformation",
+      "state": "AL",
+      "state_name": "Alabama",
+      "program_name": "Alabama Rural Health Transformation Program (ARHTP)",
+      "agency": "Alabama Department of Economic and Community Affairs (ADECA)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://adeca.alabama.gov/2026/10/01/governor-ivey-announces-additional-alabama-rural-health-transformation-program-grants-totaling-nearly-55-million/",
+      "receipt_title": "Governor Ivey Announces Additional Alabama Rural Health Transformation Program Grants Totaling Nearly $55 Million – ADECA",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ar-bead",
+      "state": "AR",
+      "state_name": "Arkansas",
+      "program_name": "Arkansas BEAD Program",
+      "agency": "Arkansas State Broadband Office (ARConnect), Arkansas Department of Commerce",
+      "funding_type": "formula_grant",
+      "source_url": "https://broadband.arkansas.gov/bead/",
+      "receipt_title": "The Arkansas BEAD Program - Arkansas State Broadband Office",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ar-home",
+      "state": "AR",
+      "state_name": "Arkansas",
+      "program_name": "HOME Investment Partnerships Program - New Construction & Acquisition/Rehabilitation",
+      "agency": "Arkansas Development Finance Authority (ADFA)",
+      "funding_type": "formula_grant",
+      "source_url": "https://adfa.arkansas.gov/programs/home-new-construction-acq-rehab/",
+      "receipt_title": "HOME - New Construction & Acquisition/Rehabilitation - Arkansas Development Finance Authority",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ar-rural-health-transformation",
+      "state": "AR",
+      "state_name": "Arkansas",
+      "program_name": "Rural Health Transformation Program (RHTP)",
+      "agency": "Arkansas Department of Finance and Administration (DFA)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://governor.arkansas.gov/news_post/sanders-announces-applications-are-open-for-209-million-in-rural-health-transformation-funds/",
+      "receipt_title": "Sanders Announces Applications are Open for $209 Million in Rural Health Transformation Funds - Arkansas Governor - Sarah Huckabee Sanders",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ar-specialty-crop-block-grant",
+      "state": "AR",
+      "state_name": "Arkansas",
+      "program_name": "Specialty Crop Block Grant Program (SCBGP)",
+      "agency": "Arkansas Department of Agriculture",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://agriculture.arkansas.gov/resources/grants",
+      "receipt_title": "Grants - Arkansas Department of Agriculture",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ar-srf-water-wastewater",
+      "state": "AR",
+      "state_name": "Arkansas",
+      "program_name": "Clean Water and Drinking Water State Revolving Funds (Water and Wastewater Funding)",
+      "agency": "Arkansas Department of Agriculture, Natural Resources Division",
+      "funding_type": "revolving_loan",
+      "source_url": "https://agriculture.arkansas.gov/natural-resources/water-development/water-and-wastewater-funding/",
+      "receipt_title": "Water and Wastewater Funding - Arkansas Department of Agriculture",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ar-state-hmgp",
+      "state": "AR",
+      "state_name": "Arkansas",
+      "program_name": "State of Arkansas Hazard Mitigation Grant Program",
+      "agency": "Arkansas Division of Emergency Management (ADEM), Arkansas Department of Public Safety",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://dps.arkansas.gov/emergency-management/adem/grants-funding/hazard-mitigation-grants/",
+      "receipt_title": "Hazard Mitigation Grants - Arkansas Department of Public Safety",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "az-mitigation-grant-programs",
+      "state": "AZ",
+      "state_name": "Arizona",
+      "program_name": "Mitigation Grant Programs (HMGP/BRIC)",
+      "agency": "Arizona Department of Emergency and Military Affairs",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://dema.az.gov/emergency-management-landing-page/infrastructure-and-grant-administration/mitigation/mitigation_grant_programs",
+      "receipt_title": "Mitigation Grant Programs | Department of Emergency and Military Affairs",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "co-bead-program",
+      "state": "CO",
+      "state_name": "Colorado",
+      "program_name": "Broadband Equity, Access, and Deployment (BEAD) Program",
+      "agency": "Colorado Broadband Office",
+      "funding_type": "formula_grant",
+      "source_url": "https://broadband.colorado.gov/bead",
+      "receipt_title": "BEAD (Broadband Equity, Access and Deployment) | Colorado Broadband Office",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "co-climate-resilience-grant-program",
+      "state": "CO",
+      "state_name": "Colorado",
+      "program_name": "Climate Resilience Grant Program",
+      "agency": "Colorado Department of Agriculture",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://ag.colorado.gov/conservation/agricultural-drought-and-climate-resilience-office-adcro/climate-resilience-grant",
+      "receipt_title": "Climate Resilience Grant Program | Department of Agriculture",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "co-community-development-block-grant-public-facilities",
+      "state": "CO",
+      "state_name": "Colorado",
+      "program_name": "Community Development Block Grant - Public Facilities",
+      "agency": "Colorado Department of Local Affairs, Division of Local Government",
+      "funding_type": "formula_grant",
+      "source_url": "https://dlg.colorado.gov/community-development-block-grant-cdbg",
+      "receipt_title": "Community Development Block Grant - Public Facilities | Division of Local Government",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "co-forest-restoration-and-wildfire-risk-mitigation",
+      "state": "CO",
+      "state_name": "Colorado",
+      "program_name": "Forest Restoration and Wildfire Risk Mitigation (FRWRM) Grant Program",
+      "agency": "Colorado State Forest Service",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://csfs.colostate.edu/2026/08/03/7-04-million-in-grant-funds-available-to-reduce-wildfire-risk-2/",
+      "receipt_title": "$7.04 million in grant funds available to reduce wildfire risk | Colorado State Forest Service | Colorado State University",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "co-state-revolving-fund",
+      "state": "CO",
+      "state_name": "Colorado",
+      "program_name": "Drinking Water Revolving Fund / State Revolving Fund",
+      "agency": "Colorado Department of Public Health and Environment with DOLA and Colorado Water Resources and Power Development Authority",
+      "funding_type": "mixed",
+      "source_url": "https://cdphe.colorado.gov/state-revolving-fund-information",
+      "receipt_title": "State revolving fund loan information | Colorado Department of Public Health and Environment",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ct-clean-water-fund",
+      "state": "CT",
+      "state_name": "Connecticut",
+      "program_name": "Clean Water Fund",
+      "agency": "Department of Energy and Environmental Protection (DEEP) with Office of the Treasurer",
+      "funding_type": "mixed",
+      "source_url": "https://portal.ct.gov/DEEP/Business-and-Financial-Assistance/Grants-Financial-Assistance/Water---Grants-and-Financial-Assistance",
+      "receipt_title": "Water - Grants and Financial Assistance",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ct-flood-mitigation-assistance",
+      "state": "CT",
+      "state_name": "Connecticut",
+      "program_name": "Flood Mitigation Assistance (FMA) through DEMHS",
+      "agency": "Division of Emergency Management and Homeland Security (DEMHS)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://Portal.ct.gov/demhs/grants/flood-mitigation-assistance",
+      "receipt_title": "404 error",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "not_found_title"
+      ]
+    },
+    {
+      "program_id": "de-community-water-quality-improvement",
+      "state": "DE",
+      "state_name": "Delaware",
+      "program_name": "Community Water Quality Improvement Grants",
+      "agency": "Department of Natural Resources and Environmental Control (DNREC)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://dnrec.delaware.gov/environmental-finance/community-water-quality-improvement/",
+      "receipt_title": "Community Water Quality Improvement Grants - DNREC",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "de-drinking-water-srf",
+      "state": "DE",
+      "state_name": "Delaware",
+      "program_name": "Drinking Water State Revolving Fund",
+      "agency": "Department of Health and Social Services, Division of Public Health, with DNREC",
+      "funding_type": "mixed",
+      "source_url": "https://documents.dnrec.delaware.gov/Environmental-Finance/SRF/DWSRF-FFY2026-IUP-DRAFT.pdf",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing",
+        "pdf_title_missing"
+      ]
+    },
+    {
+      "program_id": "de-housing-development-fund",
+      "state": "DE",
+      "state_name": "Delaware",
+      "program_name": "Housing Development Fund",
+      "agency": "Delaware State Housing Authority / Housing Delaware",
+      "funding_type": "mixed",
+      "source_url": "https://business.delaware.gov/how-it-works/",
+      "receipt_title": "How it Works - Division of Small Business - State of Delaware",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "de-municipal-street-aid",
+      "state": "DE",
+      "state_name": "Delaware",
+      "program_name": "Municipal Street Aid Fund",
+      "agency": "Department of Transportation (distributions computed) / State Treasurer",
+      "funding_type": "formula_grant",
+      "source_url": "https://legis.delaware.gov:443/json/BillDetail/GenerateHtmlDocument?legislationId=26482&legislationTypeId=1&docTypeId=2&legislationName=HB367",
+      "receipt_title": "Legislation Document",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "la-cdbg",
+      "state": "LA",
+      "state_name": "Louisiana",
+      "program_name": "Community Development Block Grant (CDBG) Programs",
+      "agency": "Louisiana Office of Community Development (OCD/LGA)",
+      "funding_type": "formula_grant",
+      "source_url": "https://doa.la.gov/doa/ocd-lga/cdbg-and-cdbg-cv/lcdbg-cv/",
+      "receipt_title": "Office Of Community Development | CDBG and CDBG-CV (COVID-19) Programs",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "la-cpra-parish-matching",
+      "state": "LA",
+      "state_name": "Louisiana",
+      "program_name": "CPRA Parish Matching Program",
+      "agency": "Louisiana Coastal Protection and Restoration Authority (CPRA)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://coastal.la.gov/parish-matching-program",
+      "receipt_title": "Coastal Protection and Restoration Authority | Parish Matching Program",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "la-cwsrf",
+      "state": "LA",
+      "state_name": "Louisiana",
+      "program_name": "Clean Water State Revolving Fund (CWSRF)",
+      "agency": "Louisiana Department of Environmental Quality (LDEQ)",
+      "funding_type": "revolving_loan",
+      "source_url": "https://www.deq.louisiana.gov/page/clean-water-state-revolving-fund",
+      "receipt_title": "Clean Water State Revolving Fund | Louisiana Department of Environmental Quality",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "la-gumbo-2-bead",
+      "state": "LA",
+      "state_name": "Louisiana",
+      "program_name": "GUMBO 2.0 (BEAD)",
+      "agency": "Louisiana Office of Broadband Development and Connectivity (ConnectLA)",
+      "funding_type": "formula_grant",
+      "source_url": "https://connect.la.gov/bead",
+      "receipt_title": "Connect LA | GUMBO 2.0 (BEAD)",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "la-hmgp",
+      "state": "LA",
+      "state_name": "Louisiana",
+      "program_name": "Hazard Mitigation Grant Program (HMGP)",
+      "agency": "Governor's Office of Homeland Security and Emergency Preparedness (GOHSEP)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://gohsep.la.gov/recovery/hazard-mitigation",
+      "receipt_title": "Hazard Mitigation - GOHSEP | Governor's Office of Homeland Security & Emergency Preparedness",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "la-home",
+      "state": "LA",
+      "state_name": "Louisiana",
+      "program_name": "HOME Investment Partnerships Program",
+      "agency": "Louisiana Housing Corporation (LHC)",
+      "funding_type": "formula_grant",
+      "source_url": "https://www.lhc.la.gov/funding-opportunities",
+      "receipt_title": "Funding Sources",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "generic_title"
+      ]
+    },
+    {
+      "program_id": "ma-green-communities",
+      "state": "MA",
+      "state_name": "Massachusetts",
+      "program_name": "Green Communities Competitive Grants",
+      "agency": "Department of Energy Resources, Green Communities Division",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.mass.gov/green-communities-grant-opportunities",
+      "receipt_title": "Green Communities Grant Opportunities | Mass.gov",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "md-bead",
+      "state": "MD",
+      "state_name": "Maryland",
+      "program_name": "Broadband Equity, Access, and Deployment (BEAD) Program",
+      "agency": "Department of Housing and Community Development, Office of Statewide Broadband",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://dhcd.maryland.gov:443/infrastructure/internet-access/broadband-equity-access-and-deployment",
+      "receipt_title": "Broadband Equity Access and Deployment | Maryland Department of Housing and Community Development",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "md-community-legacy",
+      "state": "MD",
+      "state_name": "Maryland",
+      "program_name": "Community Legacy Program",
+      "agency": "Department of Housing and Community Development, State Revitalization Programs",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://DHCD.maryland.gov/Communities/Documents/SRP/Program-Guidelines.pdf",
+      "receipt_title": "FY28 SRP Application Guidelines",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "me-cdbg-public-infrastructure",
+      "state": "ME",
+      "state_name": "Maine",
+      "program_name": "CDBG Public Infrastructure Grant Program",
+      "agency": "Department of Economic and Community Development, Office of Community Development",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.maine.gov/decd/sites/decd/files/inline-files/2026%20PI%20App.pdf",
+      "receipt_title": "SECTION I",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "me-drinking-water-srf",
+      "state": "ME",
+      "state_name": "Maine",
+      "program_name": "Drinking Water State Revolving Fund",
+      "agency": "Department of Health and Human Services, Drinking Water Program, with Maine Municipal Bond Bank",
+      "funding_type": "mixed",
+      "source_url": "https://www.maine.gov/dhhs/mecdc/environmental-health/dwp/pws/financialResources.shtml",
+      "receipt_title": "Resources: Drinking Water State Revolving Fund | Maine Center for Disease Control & Prevention",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "me-historic-preservation-grants",
+      "state": "ME",
+      "state_name": "Maine",
+      "program_name": "Historic Preservation Grants",
+      "agency": "Maine Historic Preservation Commission",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.maine.gov/mhpc/programs/grants",
+      "receipt_title": "Grants | Maine Historic Preservation Commission",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "me-rural-affordable-rental-housing",
+      "state": "ME",
+      "state_name": "Maine",
+      "program_name": "Rural Affordable Rental Housing Program",
+      "agency": "Maine State Housing Authority (MaineHousing)",
+      "funding_type": "revolving_loan",
+      "source_url": "https://www.mainehousing.org/docs/default-source/development/rural--affordable-housing-program/2026-rural-affordable-rental-housing-program-rfp-guide.pdf?sfvrsn=36a99a15_4",
+      "receipt_title": "2026 Rural Program Guide",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ms-bead",
+      "state": "MS",
+      "state_name": "Mississippi",
+      "program_name": "Broadband Equity, Access, and Deployment (BEAD) Program",
+      "agency": "Broadband Expansion and Accessibility of Mississippi (BEAM)",
+      "funding_type": "formula_grant",
+      "source_url": "http://beam.ms.gov/sites/beam/files/BEAM%20LOI%20Guide%206.10.2025%20Version.pdf",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing",
+        "pdf_title_missing"
+      ]
+    },
+    {
+      "program_id": "ms-cdbg-public-facilities",
+      "state": "MS",
+      "state_name": "Mississippi",
+      "program_name": "CDBG Public Facilities Program",
+      "agency": "Mississippi Development Authority (MDA)",
+      "funding_type": "formula_grant",
+      "source_url": "https://mississippi.org/community-resources/incentives/",
+      "receipt_title": "Mississippi Community Incentives | Mississippi Development Authority",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ms-drinking-water-loan-fund",
+      "state": "MS",
+      "state_name": "Mississippi",
+      "program_name": "Drinking Water Improvements Revolving Loan Fund",
+      "agency": "Mississippi State Department of Health (MSDH), Local Governments and Rural Water Systems Improvements Board",
+      "funding_type": "revolving_loan",
+      "source_url": "https://msdh.ms.gov/safe-food-water-and-housing/water-supply/drinking-water-loan-fund",
+      "receipt_title": "Drinking Water Revolving Loan Fund - Mississippi State Department of Health",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ms-gap-ghp-cost-share",
+      "state": "MS",
+      "state_name": "Mississippi",
+      "program_name": "GAP/GHP Certification Cost-Share Program",
+      "agency": "Mississippi Department of Agriculture and Commerce (MDAC)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.mdac.ms.gov/bureaus-departments/market-development/gap-ghp-certification-cost-share-program/",
+      "receipt_title": "GAP/GHP Certification Cost-Share Program - MDAC",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ms-gulf-coast-restoration-fund",
+      "state": "MS",
+      "state_name": "Mississippi",
+      "program_name": "Mississippi Gulf Coast Restoration Fund (GCRF) Grant Program",
+      "agency": "Mississippi Development Authority (MDA)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.sos.ms.gov/adminsearch/ACCode/00000694c.pdf",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing",
+        "pdf_title_missing"
+      ]
+    },
+    {
+      "program_id": "ms-home",
+      "state": "MS",
+      "state_name": "Mississippi",
+      "program_name": "HOME Investment Partnership Program",
+      "agency": "Mississippi Home Corporation (MHC)",
+      "funding_type": "formula_grant",
+      "source_url": "https://www.mshomecorp.com/federal-programs/housing-development/",
+      "receipt_title": "Housing Development – Mississippi Home Corporation",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "nc-adfp-trust-fund",
+      "state": "NC",
+      "state_name": "North Carolina",
+      "program_name": "Agricultural Development and Farmland Preservation (ADFP) Trust Fund",
+      "agency": "NC Department of Agriculture & Consumer Services, Farmland Preservation Division",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.ncagr.gov/divisions/farmland-preservation/applicants",
+      "receipt_title": "Farmland Preservation - Information for Applicants | NC Agriculture",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "nc-cdbg-i",
+      "state": "NC",
+      "state_name": "North Carolina",
+      "program_name": "Community Development Block Grant - Infrastructure (CDBG-I)",
+      "agency": "NC Department of Environmental Quality (DEQ), Division of Water Infrastructure",
+      "funding_type": "formula_grant",
+      "source_url": "https://www.deq.nc.gov/about/divisions/water-infrastructure/application-training-bump-training-wwee-training",
+      "receipt_title": "Application Training, BUMP Training, WWEE Training | NC DEQ",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "nc-dwsrf",
+      "state": "NC",
+      "state_name": "North Carolina",
+      "program_name": "Drinking Water State Revolving Fund (DWSRF)",
+      "agency": "NC Department of Environmental Quality (DEQ), Division of Water Infrastructure",
+      "funding_type": "revolving_loan",
+      "source_url": "https://www.deq.nc.gov/about/divisions/water-infrastructure/i-need-funding/drinking-water-state-revolving-fund",
+      "receipt_title": "Drinking Water State Revolving Fund | NC DEQ",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "nh-disaster-relief-assistance",
+      "state": "NH",
+      "state_name": "New Hampshire",
+      "program_name": "Disaster Relief Assistance for Municipalities",
+      "agency": "Department of Safety, Division of Homeland Security and Emergency Management",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://gc.nh.gov/rules/adoptions/adoptions/Effective Adopted Rules as Filed - Awaiting Certification/14642 (NN 2026-91) Disaster Relief Assistance for Municipalities Saf-H 300 eff 6-30-26.pdf",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing",
+        "pdf_title_missing"
+      ]
+    },
+    {
+      "program_id": "nj-affordable-housing-trust-fund",
+      "state": "NJ",
+      "state_name": "New Jersey",
+      "program_name": "Affordable Housing Trust Fund",
+      "agency": "Department of Community Affairs",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.nj.gov/dca/dhcr/offices/ahtf.shtml",
+      "receipt_title": "New Jersey Department of Community Affairs |",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "nj-blue-acres",
+      "state": "NJ",
+      "state_name": "New Jersey",
+      "program_name": "Blue Acres Buyout Program",
+      "agency": "Department of Environmental Protection",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://dep.nj.gov/blueacres/blue-acres-to-accept-hud-funded-buyout-eligibility-applications-from-authorized-homeowners/",
+      "receipt_title": "NJDEP| Blue Acres | Blue Acres to Accept HUD-funded Buyout Eligibility Applications from Authorized Homeowners",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "nj-drinking-water-srf",
+      "state": "NJ",
+      "state_name": "New Jersey",
+      "program_name": "New Jersey Water Bank / Drinking Water State Revolving Fund",
+      "agency": "Department of Environmental Protection and NJ Infrastructure Bank",
+      "funding_type": "mixed",
+      "source_url": "https://dep.nj.gov/grantandloanprograms/drinking-water-state-revolving-fund",
+      "receipt_title": "NJDEP| Grant and Loan Programs | Drinking Water State Revolving Fund",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "nj-preserve-new-jersey",
+      "state": "NJ",
+      "state_name": "New Jersey",
+      "program_name": "Preserve New Jersey Historic Preservation Fund",
+      "agency": "New Jersey Historic Trust (affiliate of Department of Community Affairs)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.nj.gov/dca/njht/programs/preservenj/overview",
+      "receipt_title": "Overview",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "nj-resilient-communities",
+      "state": "NJ",
+      "state_name": "New Jersey",
+      "program_name": "Resilient Communities Program",
+      "agency": "Department of Community Affairs, Division of Disaster Recovery and Mitigation",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.nj.gov/dca/ddrm/programs/ida/infrastructure.shtml",
+      "receipt_title": "New Jersey Department of Community Affairs | Resilient Communities Program",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "nj-small-cities-cdbg",
+      "state": "NJ",
+      "state_name": "New Jersey",
+      "program_name": "Small Cities Community Development Block Grant",
+      "agency": "Department of Community Affairs, Division of Housing and Community Resources",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.nj.gov/dca/dhcr/offices/cdbg.shtml",
+      "receipt_title": "New Jersey Department of Community Affairs |",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "nv-specialty-crop-block-grant-program",
+      "state": "NV",
+      "state_name": "Nevada",
+      "program_name": "Specialty Crop Block Grant Program",
+      "agency": "Nevada Department of Agriculture",
+      "funding_type": "formula_grant",
+      "source_url": "https://agri.nv.gov/Plant/SpecialtyCrop/Program_Info/",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing"
+      ]
+    },
+    {
+      "program_id": "pa-flood-mitigation-program",
+      "state": "PA",
+      "state_name": "Pennsylvania",
+      "program_name": "Flood Mitigation Program",
+      "agency": "Commonwealth Financing Authority / Department of Community and Economic Development (DCED)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.pa.gov/grants/search/grant-details/dced/25",
+      "receipt_title": "Grant Details | Commonwealth of Pennsylvania",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "pa-multimodal-transportation-fund",
+      "state": "PA",
+      "state_name": "Pennsylvania",
+      "program_name": "Multimodal Transportation Fund",
+      "agency": "Commonwealth Financing Authority / DCED",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.pa.gov/grants/search/grant-details/dced/51",
+      "receipt_title": "Grant Details | Commonwealth of Pennsylvania",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "pa-phare",
+      "state": "PA",
+      "state_name": "Pennsylvania",
+      "program_name": "Pennsylvania Housing Affordability and Rehabilitation Enhancement Fund (PHARE)",
+      "agency": "Pennsylvania Housing Finance Agency (PHFA)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.phfa.org/forms/press_releases/2026/2026-9-14-PHARE-RFP.pdf",
+      "receipt_title": "PHFA issues RFP for PHARE funding to support local housing initiatives",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "pr-city-revitalization-program",
+      "state": "PR",
+      "state_name": "Puerto Rico",
+      "program_name": "City Revitalization Program (City-Rev)",
+      "agency": "Puerto Rico Department of Housing (CDBG-DR funds)",
+      "funding_type": "formula_grant",
+      "source_url": "https://recuperacion.pr.gov/en/city-revitalization/",
+      "receipt_title": "City Revitalization Program - CDBG-DR/MIT Recovery Funds",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "pr-downpayment-for-your-home-homebuyer-assistance",
+      "state": "PR",
+      "state_name": "Puerto Rico",
+      "program_name": "Downpayment for Your Home / Homebuyer Assistance Mitigation Program",
+      "agency": "Puerto Rico Housing Finance Authority (subrecipient under CDBG-MIT)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://recuperacion.pr.gov/en/downpayment-for-your-home/",
+      "receipt_title": "Downpayment For Your Home - CDBG-DR/MIT Recovery Funds",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "pr-r3-home-repair-reconstruction-relocation",
+      "state": "PR",
+      "state_name": "Puerto Rico",
+      "program_name": "R3 Program - Home Repair, Reconstruction, or Relocation",
+      "agency": "Puerto Rico Department of Housing (HUD CDBG-DR funds)",
+      "funding_type": "formula_grant",
+      "source_url": "https://recuperacion.pr.gov/en/r3/",
+      "receipt_title": "R3 Program - CDBG-DR/MIT Recovery Funds",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "ri-historic-preservation-tax-credit",
+      "state": "RI",
+      "state_name": "Rhode Island",
+      "program_name": "Historic Preservation Tax Credit",
+      "agency": "Historical Preservation and Heritage Commission (certification); Division of Taxation (credit)",
+      "funding_type": "credit",
+      "source_url": "https://webserver.rilegislature.gov/statutes/TITLE44/44-33.6/44-33.6-3.htm",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing"
+      ]
+    },
+    {
+      "program_id": "ri-housing-production-fund",
+      "state": "RI",
+      "state_name": "Rhode Island",
+      "program_name": "Housing Production Fund",
+      "agency": "RIHousing",
+      "funding_type": "mixed",
+      "source_url": "https://rihousing.com/wp-content/uploads/2026/01/2026-Section-12J-Housing-Production-Fund-Guideline.pdf",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing",
+        "pdf_title_missing"
+      ]
+    },
+    {
+      "program_id": "tn-agricultural-enterprise-fund",
+      "state": "TN",
+      "state_name": "Tennessee",
+      "program_name": "Agricultural Enterprise Fund (AEF)",
+      "agency": "Tennessee Department of Agriculture",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.tn.gov/agriculture/businesses/aef.html",
+      "receipt_title": "Agricultural Enterprise Fund - TN Department of Agriculture",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "tn-cdbg",
+      "state": "TN",
+      "state_name": "Tennessee",
+      "program_name": "Community Development Block Grant (CDBG)",
+      "agency": "Tennessee Department of Economic and Community Development (TNECD)",
+      "funding_type": "formula_grant",
+      "source_url": "http://ecd.grants.tn.gov/files/1514989/185777/2025_Application_Notices.pdf",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing",
+        "pdf_title_missing"
+      ]
+    },
+    {
+      "program_id": "tn-hmgp",
+      "state": "TN",
+      "state_name": "Tennessee",
+      "program_name": "Hazard Mitigation Grant Program (HMGP)",
+      "agency": "Tennessee Emergency Management Agency (TEMA)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.tn.gov/tema/ready-communities/grants/mitigation-grants/hazard-mitigation-grant-program.html",
+      "receipt_title": "Hazard Mitigation Grant Program",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "tn-housing-trust-fund",
+      "state": "TN",
+      "state_name": "Tennessee",
+      "program_name": "Tennessee Housing Trust Fund (THTF) Competitive Grants Program",
+      "agency": "Tennessee Housing Development Agency (THDA)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://thda.org/govt-non-profit/competitive-grants-program/",
+      "receipt_title": "Tennessee Housing Development Agency » THTF Competitive Grants - Tennessee Housing Development Agency",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "tn-infrastructure-planning-grant",
+      "state": "TN",
+      "state_name": "Tennessee",
+      "program_name": "Infrastructure Planning Grant (IPG)",
+      "agency": "Tennessee Department of Economic and Community Development (TNECD)",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://www.tn.gov/ecd/rural-development/infrastructure-planning-grant.html",
+      "receipt_title": "Infrastructure Planning Grant",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "wv-affordable-housing-fund",
+      "state": "WV",
+      "state_name": "West Virginia",
+      "program_name": "Affordable Housing Fund Program",
+      "agency": "West Virginia Housing Development Fund",
+      "funding_type": "mixed",
+      "source_url": "https://www.wvhdf.com/wp-content/uploads/2026/02/AHF-Guide-2.2024.pdf",
+      "receipt_title": "Introduction",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing"
+      ]
+    },
+    {
+      "program_id": "wv-bead",
+      "state": "WV",
+      "state_name": "West Virginia",
+      "program_name": "Broadband Equity, Access, and Deployment (BEAD) Program",
+      "agency": "Department of Economic Development, Office of Broadband",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://broadband.wv.gov/wp-content/uploads/2025/07/WV-BoB-Program-Procedures-For-Publication.pdf",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing",
+        "pdf_title_missing"
+      ]
+    },
+    {
+      "program_id": "wv-cdbg-mitigation",
+      "state": "WV",
+      "state_name": "West Virginia",
+      "program_name": "Community Development Block Grant - Mitigation (CDBG-MIT)",
+      "agency": "Department of Economic Development, Community Advancement and Development",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://grants.wv.gov/grants/Pages/grantdetails.aspx?grantid=95",
+      "receipt_title": "Grant Details",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "generic_title"
+      ]
+    },
+    {
+      "program_id": "wv-clean-water-srf",
+      "state": "WV",
+      "state_name": "West Virginia",
+      "program_name": "Clean Water State Revolving Fund Assistance",
+      "agency": "Department of Environmental Protection, Division of Water and Waste Management",
+      "funding_type": "revolving_loan",
+      "source_url": "https://grants.wv.gov/grants/Pages/grantdetails.aspx?grantid=78",
+      "receipt_title": "Grant Details",
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "generic_title"
+      ]
+    },
+    {
+      "program_id": "wv-historic-preservation-development-grant",
+      "state": "WV",
+      "state_name": "West Virginia",
+      "program_name": "Historic Preservation Development Grant Program",
+      "agency": "State Historic Preservation Office, Division of Culture and History",
+      "funding_type": "discretionary_grant",
+      "source_url": "https://wvculture.org/wp-content/uploads/2025/12/Development-Grant-Program-Guidelines-dec2025.pdf",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing",
+        "pdf_title_missing"
+      ]
+    },
+    {
+      "program_id": "wy-specialty-crop-block-grant-program",
+      "state": "WY",
+      "state_name": "Wyoming",
+      "program_name": "Specialty Crop Block Grant Program",
+      "agency": "Wyoming Department of Agriculture",
+      "funding_type": "formula_grant",
+      "source_url": "https://agriculture.wy.gov/corecode/uploads/document6/uploaded_pdfs/corecode/2025%20specialty%20crop%20block%20grant%20manual_1779.pdf",
+      "receipt_title": null,
+      "http_status": null,
+      "final_url": null,
+      "source_verification": "listed",
+      "review_state": "pending_human_review",
+      "human_review_required": true,
+      "eligibility_verified": false,
+      "review_flags": [
+        "http_status_missing",
+        "final_url_missing",
+        "title_missing",
+        "pdf_title_missing"
+      ]
+    }
+  ]
+}
