@@ -36,6 +36,12 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(result["47620"]["precision"], "CENSUS_ZCTA_CENTROID")
         self.assertAlmostEqual(result["47620"]["lat"], 37.932)
 
+    def test_imls_outlet_sequence_produces_unique_branch_ids(self):
+        base = {"LIBNAME": "County Library", "ADDRESS": "1 Main", "STABR": "IN", "ZIP": "47620", "FSCSKEY": "IN0001"}
+        first = MODULE.make_provider("imls-pls-fy2024", "https://www.imls.gov/", "library", {**base, "FSCS_SEQ": "001"}, "FY2024")
+        second = MODULE.make_provider("imls-pls-fy2024", "https://www.imls.gov/", "library", {**base, "FSCS_SEQ": "002"}, "FY2024")
+        self.assertNotEqual(first["id"], second["id"])
+
     def test_rejects_invalid_coordinate_and_zip(self):
         row = {"LIBNAME": "Example Library", "STABR": "IN", "ZIP": "12", "LATITUDE": "999", "LONGITUD": "-87"}
         provider = MODULE.make_provider("imls-pls-fy2024", "https://www.imls.gov/", "library", row, "FY2024")
