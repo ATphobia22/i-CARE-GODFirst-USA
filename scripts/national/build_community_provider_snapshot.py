@@ -11,7 +11,6 @@ import csv
 import gzip
 import html
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import io
 import json
@@ -38,7 +37,7 @@ NCAP_LOCATOR_AJAX = "https://communityactionpartnership.com/wp-admin/admin-ajax.
 NCAP_LOCATOR_MAX_RESULTS = 100
 NCAP_LOCATOR_RADIUS_MILES = 500
 NCAP_LOCATOR_GRID = (
-    [(float(lat), float(lon)) for lat in range(26, 51, 3) for lon in range(-124, -67, 4)]
+    [(float(lat), float(lon)) for lat in (26, 32, 38, 44, 50) for lon in (-124, -116, -108, -100, -92, -84, -76, -68)]
     + [(64.0, -152.0), (59.0, -135.0), (62.0, -164.0),
        (20.8, -156.3), (21.3, -157.8), (18.2, -66.5),
        (18.3, -64.9), (13.4, 144.8), (15.2, 145.7), (-14.3, -170.7)]
@@ -323,7 +322,7 @@ def _ncap_http_get(url: str) -> tuple[int, dict[str, str], bytes]:
         return error.code, {key.lower(): value for key, value in error.headers.items()}, error.read(1024 * 1024)
 
 
-def _ncap_request(url: str, http_get) -> tuple[int, dict[str, str], bytes]:
+def _ncap_request(url: str, http_get, sleep=time.sleep) -> tuple[int, dict[str, str], bytes]:
     transient = {408, 425, 429, 500, 502, 503, 504}
     last_error: Exception | None = None
     for attempt in range(4):
@@ -335,10 +334,16 @@ def _ncap_request(url: str, http_get) -> tuple[int, dict[str, str], bytes]:
             if status not in transient:
                 raise RuntimeError(f"NCAP public locator returned HTTP {status}: {url}")
             last_error = RuntimeError(f"NCAP public locator returned transient HTTP {status}: {url}")
+            retry_after = normalized_headers.get("retry-after", "")
+            try:
+                delay = min(60.0, max(2.0, float(retry_after)))
+            except ValueError:
+                delay = min(60.0, 2.0 ** (attempt + 1))
         except Exception as error:
             last_error = error
+            delay = min(60.0, 2.0 ** (attempt + 1))
         if attempt < 3:
-            time.sleep(0.35 * (2 ** attempt))
+            sleep(delay)
     raise RuntimeError(f"NCAP public locator request failed after retries: {url}: {last_error}") from last_error
 
 
@@ -421,6 +426,7 @@ def read_ncap_locator_records(rows: list[dict[str, Any]], retrieved_at: str) -> 
 def fetch_ncap_locator_records(
     retrieved_at: str | None = None,
     http_get=_ncap_http_get,
+    sleep=time.sleep,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Fetch the NCAP public roster via bounded geographic searches and fail closed on malformed responses.
 
@@ -431,7 +437,7 @@ def fetch_ncap_locator_records(
     from urllib.parse import urlencode
 
     stamp = retrieved_at or datetime.now(timezone.utc).isoformat()
-    _, rest_headers, rest_body = _ncap_request(NCAP_LOCATOR_REST, http_get)
+    _, rest_headers, rest_body = _ncap_request(NCAP_LOCATOR_REST, http_get, sleep)
     try:
         published_total = int(rest_headers.get("x-wp-total", "0"))
         rest_document = json.loads(rest_body.decode("utf-8"))
@@ -450,7 +456,8 @@ def fetch_ncap_locator_records(
             "search_radius": str(NCAP_LOCATOR_RADIUS_MILES),
             "max_results": str(NCAP_LOCATOR_MAX_RESULTS),
         })
-        _, _, payload = _ncap_request(NCAP_LOCATOR_AJAX + "?" + query, http_get)
+        sleep(1.0)
+        _, _, payload = _ncap_request(NCAP_LOCATOR_AJAX + "?" + query, http_get, sleep)
         text = payload.decode("utf-8", errors="replace").strip()
         if text in {"", "0", '"0"'}:
             return []
@@ -464,13 +471,11 @@ def fetch_ncap_locator_records(
             raise RuntimeError(f"NCAP locator returned an unexpected response for grid point {point}")
         return [row for row in rows if isinstance(row, dict)]
 
-    with ThreadPoolExecutor(max_workers=4) as executor:
-        futures = [executor.submit(query_point, point) for point in NCAP_LOCATOR_GRID]
-        for future in as_completed(futures):
-            for row in future.result():
-                identifier = str(row.get("id") or "").strip()
-                if identifier:
-                    raw_records[identifier] = row
+    for point in NCAP_LOCATOR_GRID:
+        for row in query_point(point):
+            identifier = str(row.get("id") or "").strip()
+            if identifier:
+                raw_records[identifier] = row
 
     normalized = read_ncap_locator_records(list(raw_records.values()), stamp)
     ratio = len(normalized) / published_total if published_total else 0.0

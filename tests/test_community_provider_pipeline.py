@@ -235,13 +235,13 @@ class ProviderBuilderTests(unittest.TestCase):
             if "wp-json/wp/v2/wpsl_stores" in url:
                 return 200, {"X-WP-Total": "2"}, b"[]"
             return 200, {}, json.dumps(raw).encode("utf-8")
-        records, metadata = MODULE.fetch_ncap_locator_records("2026-12-27T12:00:00+00:00", fake_http_get)
+        records, metadata = MODULE.fetch_ncap_locator_records("2026-12-27T12:00:00+00:00", fake_http_get, sleep=lambda _: None)
         self.assertEqual(len(records), 2)
         self.assertEqual(metadata["status"], "OBSERVED")
         self.assertEqual(metadata["source_total"], 2)
         self.assertEqual(metadata["coverage_ratio"], 1.0)
         self.assertEqual(metadata["query_points"], len(MODULE.NCAP_LOCATOR_GRID))
-        self.assertGreater(len(calls), 100)
+        self.assertGreater(len(calls), 40)
 
     def test_ncap_locator_partial_coverage_is_explicit_not_misreported_as_complete(self):
         raw = [{"id": 101, "store": "Agency One", "state": "IN", "lat": "37.97", "lng": "-87.57"}]
