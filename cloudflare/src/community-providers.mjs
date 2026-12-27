@@ -435,7 +435,7 @@ export async function handleCommunityProviderStatusReviewRequest(request, env = 
   const now = Date.now();
   if (!/^[A-Za-z0-9:_-]{1,100}$/.test(providerId) || !/^[a-z0-9-]{1,80}$/.test(serviceCode)) return new Response(JSON.stringify({ detail: "Provider or service identifier is invalid" }), { status: 400, headers });
   if (!VERIFIED_INTAKE_STATUSES.has(intakeStatus) || !VERIFIED_CAPACITY_STATUSES.has(capacityStatus) || !VERIFIED_METHODS.has(verificationMethod)) return new Response(JSON.stringify({ detail: "Unsupported intake, capacity or verification state" }), { status: 400, headers });
-  if (!/^[A-Za-z0-9._:-]{2,80}$/.test(reviewerId) || evidenceSummary.length > 500 || evidenceSummary.includes("\\u0000")) return new Response(JSON.stringify({ detail: "Reviewer ID or evidence summary is invalid" }), { status: 400, headers });
+  if (!/^[A-Za-z0-9._:-]{2,80}$/.test(reviewerId) || evidenceSummary.length > 500 || Array.from(evidenceSummary).some((character) => character.charCodeAt(0) < 32)) return new Response(JSON.stringify({ detail: "Reviewer ID or evidence summary is invalid" }), { status: 400, headers });
   if (!Number.isFinite(verifiedAt) || !Number.isFinite(expiresAt) || verifiedAt > now || verifiedAt < now - 30 * 86400000 || expiresAt <= now || expiresAt > verifiedAt + 30 * 86400000) return new Response(JSON.stringify({ detail: "Verification must be current and expire within 30 days" }), { status: 400, headers });
   let evidence;
   try { evidence = new URL(String(body.evidence_url || "")); if (evidence.protocol !== "https:" || evidence.username || evidence.password || evidence.href.length > 1000) throw new Error("invalid"); }

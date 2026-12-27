@@ -120,7 +120,37 @@ The ACF CSBG contact importer includes the 50 states, DC and the five inhabited 
 
 Do not claim that every federal dataset covers every territory. Record source coverage per jurisdiction and per service network. If a source omits a territory, return the official territorial administrator or a clearly labelled manual referral rather than a mainland provider. Federally recognized tribal governments and tribally operated services need separate, government-to-government source agreements and service-area rules; a tribal headquarters is not a catchment boundary.
 
-## 8. Privacy, safety and reliability
+
+## 8. Authenticated service-status verification operations
+
+The API accepts verified observations only through `POST /api/community/providers/status-review`. This is a server-to-server endpoint; browser origins are rejected. It requires the Cloudflare secret `COMMUNITY_STATUS_REVIEW_TOKEN` (minimum 32 characters) and the D1 migration `0004_community_service_status.sql`.
+
+Apply the migration from the `cloudflare` directory with:
+
+```sh
+npx wrangler d1 migrations apply tri-state-grant-matrix --remote --config wrangler.jsonc
+```
+
+Set the review token through the Cloudflare secret manager; do not commit it:
+
+```sh
+openssl rand -hex 32 | npx wrangler secret put COMMUNITY_STATUS_REVIEW_TOKEN --config wrangler.jsonc
+```
+
+A review record requires provider ID, service code, intake status (`OPEN`, `WAITLIST`, `PAUSED`, `CLOSED`), capacity status, verification method (`DIRECT_PROVIDER_CONTACT`, `PROVIDER_API`, `OFFICIAL_SOURCE`), HTTPS evidence URL, reviewer role ID, verified timestamp and expiry. Expiry is limited to 30 days. Each observation is append-only; public search uses the newest unexpired observation for that provider/service. Expired observations automatically disappear from the public verified view and the service returns to `UNKNOWN`.
+
+Example request (send from a protected server; never from the public browser):
+
+```sh
+curl --fail-with-body -X POST "https://tri-state-grants-api.atphobia22.workers.dev/api/community/providers/status-review" \
+  -H "Authorization: Bearer $COMMUNITY_STATUS_REVIEW_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data-binary @service-status-review.json
+```
+
+Do not put beneficiary names, case notes, diagnoses, income, immigration status, prayer requests or other personal information in the review record. Reviewer IDs identify a controlled staff/partner role, not a public person's name. An authenticated status review confirms only the named service at the named provider; it does not verify other offerings or determine eligibility.
+
+## 9. Privacy, safety and reliability
 
 - No beneficiary identity, health details, income, immigration status, faith, case notes or application documents in the public search API.
 - Keep ZIP searches stateless; avoid retaining raw ZIP search history unless there is a documented purpose, notice and retention schedule.
@@ -131,7 +161,7 @@ Do not claim that every federal dataset covers every territory. Record source co
 - Add rate limits and idempotency to any future partner status-write API.
 - Test screen-reader, keyboard, language, low-bandwidth and mobile flows; always provide a phone/human alternative.
 
-## 9. Production acceptance gates
+## 10. Production acceptance gates
 
 A service pathway is not production-ready until:
 1. It has an authoritative source, documented terms, a stable source ID and a reproducible importer.
