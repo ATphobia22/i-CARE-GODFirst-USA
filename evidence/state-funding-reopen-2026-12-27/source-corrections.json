@@ -6,9 +6,9 @@
     {
       "program_id": "ct-flood-mitigation-assistance",
       "decision_status": "pending_human_approval",
-      "original_source_url": "https://Portal.ct.gov/demhs/grants/flood-mitigation-assistance",
-      "proposed_source_url": "https://portal.ct.gov/demhs/emergency-management/planning-and-preparedness-unit/planning-and-preparedness/preparedness-grants/grants/flood-mitigation-assistance",
-      "proposed_apply_url": "https://portal.ct.gov/demhs/emergency-management/planning-and-preparedness-unit/planning-and-preparedness/preparedness-grants/grants/flood-mitigation-assistance/apply",
+      "original_source_url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
+      "proposed_source_url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance",
+      "proposed_apply_url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
       "proposed_fact_sheet_url": "https://portal.ct.gov/demhs/-/media/demhs/_docs/program-and-unit-forms---advisories/grants/bric-pdm/ct-demhs-fma-fy2026-fact-sheet.pdf?hash=84B39E4420DDC3824097D6860DEFD3B7&rev=cd4927602d37440eabe4f7fce7663c39",
       "program_title": "Flood Mitigation Assistance (FMA)",
       "program_cycle": "FY2026",
@@ -31,7 +31,7 @@
       "evidence": [
         {
           "kind": "official_program_overview",
-          "url": "https://portal.ct.gov/demhs/emergency-management/planning-and-preparedness-unit/planning-and-preparedness/preparedness-grants/grants/flood-mitigation-assistance",
+          "url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance",
           "retrieved_on": "2026-12-27",
           "observations": [
             "Identifies the annual FMA program and NFIP-insured structures.",
@@ -40,7 +40,7 @@
         },
         {
           "kind": "official_application_page",
-          "url": "https://portal.ct.gov/demhs/emergency-management/planning-and-preparedness-unit/planning-and-preparedness/preparedness-grants/grants/flood-mitigation-assistance/apply",
+          "url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
           "retrieved_on": "2026-12-27",
           "observations": [
             "States the DEMHS mitigation grant application period is open until January 29, 2027.",
