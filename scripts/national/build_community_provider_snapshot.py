@@ -27,6 +27,21 @@ HRSA_WORKBOOK = "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Servi
 CENSUS_GAZETTEER_PAGE = "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html"
 HRSA_LANDING = "https://data.hrsa.gov/data/download"
 MAX_DOWNLOAD = 180 * 1024 * 1024
+STATE_CODES = {
+    "ALABAMA":"AL","ALASKA":"AK","ARIZONA":"AZ","ARKANSAS":"AR","CALIFORNIA":"CA",
+    "COLORADO":"CO","CONNECTICUT":"CT","DELAWARE":"DE","DISTRICT OF COLUMBIA":"DC",
+    "FLORIDA":"FL","GEORGIA":"GA","HAWAII":"HI","IDAHO":"ID","ILLINOIS":"IL",
+    "INDIANA":"IN","IOWA":"IA","KANSAS":"KS","KENTUCKY":"KY","LOUISIANA":"LA",
+    "MAINE":"ME","MARYLAND":"MD","MASSACHUSETTS":"MA","MICHIGAN":"MI","MINNESOTA":"MN",
+    "MISSISSIPPI":"MS","MISSOURI":"MO","MONTANA":"MT","NEBRASKA":"NE","NEVADA":"NV",
+    "NEW HAMPSHIRE":"NH","NEW JERSEY":"NJ","NEW MEXICO":"NM","NEW YORK":"NY",
+    "NORTH CAROLINA":"NC","NORTH DAKOTA":"ND","OHIO":"OH","OKLAHOMA":"OK","OREGON":"OR",
+    "PENNSYLVANIA":"PA","RHODE ISLAND":"RI","SOUTH CAROLINA":"SC","SOUTH DAKOTA":"SD",
+    "TENNESSEE":"TN","TEXAS":"TX","UTAH":"UT","VERMONT":"VT","VIRGINIA":"VA",
+    "WASHINGTON":"WA","WEST VIRGINIA":"WV","WISCONSIN":"WI","WYOMING":"WY",
+    "PUERTO RICO":"PR","AMERICAN SAMOA":"AS","GUAM":"GU",
+    "NORTHERN MARIANA ISLANDS":"MP","U.S. VIRGIN ISLANDS":"VI","VIRGIN ISLANDS":"VI",
+}
 USER_AGENT = "i-CARE-GODFirst-USA-CommunityProviderIndex/1.0 (+https://github.com/ATphobia22/i-CARE-GODFirst-USA)"
 ALIASES = {
     "name": ("LIBNAME", "SITE NAME", "HEALTH CENTER NAME", "HEALTH CENTER SITE NAME", "ORGANIZATION NAME", "NAME"),
@@ -122,7 +137,8 @@ def make_provider(source_id: str, source_url: str, category: str, row_values: di
     if not name:
         return None
     get = lambda field: pick({key: row_values[original] for key, original in row.items()}, field)
-    address, city, state = get("address"), get("city"), get("state").upper()
+    address, city, state_raw = get("address"), get("city"), get("state").upper()
+    state = STATE_CODES.get(state_raw, state_raw)
     zip_code = re.sub(r"[^0-9]", "", get("zip"))[:5]
     if len(zip_code) != 5:
         zip_code = ""
