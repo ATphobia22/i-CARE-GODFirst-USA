@@ -330,6 +330,20 @@ function constantTimeTokenMatch(actual, expected) {
 
 export function applyVerifiedServiceStatuses(items, rows, now = new Date()) {
   const currentTime = now.getTime();
+  for (const item of Array.isArray(items) ? items : []) {
+    if (!item.service_delivery) continue;
+    item.availability_status = "UNKNOWN";
+    item.service_delivery.availability = {
+      status: "UNKNOWN",
+      last_verified_at: null,
+      valid_until: null,
+      message: "No current service-specific verification is available.",
+    };
+    item.service_delivery.offerings = item.service_delivery.offerings.map((offering) => ({
+      ...offering,
+      availability: { status: "UNKNOWN", verified_at: null },
+    }));
+  }
   const byProvider = new Map();
   for (const row of Array.isArray(rows) ? rows : []) {
     const verifiedAt = Date.parse(row.verified_at);
