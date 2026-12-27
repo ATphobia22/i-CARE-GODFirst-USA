@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: site-smoke-${{ github.event.pull_request.number || github.ref }}
@@ -58,6 +58,15 @@ jobs:
           git diff --exit-code -- data/registry/state-funding.json site/data/state-funding
       - name: Rebuild deterministic state-funding review queue
         run: python scripts/national/build_state_funding_review_queue.py
+      - name: Commit refreshed deterministic review queue
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/state-funding-reopen-2026-12-27/review-queue.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): refresh state funding human review queue"
+            git push origin HEAD:main
+          fi
       - name: Run repository and national builder tests
         run: python -m pytest -q tests scripts/national
       - name: Publish generated state-funding review queue for inspection
