@@ -2,9 +2,9 @@
 // The catalog describes official pathways and reference directories, not local providers.
 // It intentionally stores no beneficiary PII and never decides eligibility.
 import { STATE_FIPS, STATE_NAMES, normalizeState } from "./connectors.mjs";
-import { handleCommunityProvidersRequest } from "./community-providers.mjs";
+import { handleCommunityProvidersRequest, handleCommunityProviderCorrectionsRequest } from "./community-providers.mjs";
 
-export const COMMUNITY_VERSION = "1.1.0";
+export const COMMUNITY_VERSION = "1.2.0";
 export const COMMUNITY_NETWORKS = Object.freeze([
   { id: "basic-needs", name: "Compassion & Basic Needs", description: "Food, utilities, emergency assistance, poverty-relief navigation and Community Action referrals.", services: ["food", "utilities", "emergency-assistance", "poverty-relief"], lead_agencies: ["HHS", "Community Action Agencies", "United Way 211"] },
   { id: "housing-stability", name: "Housing & Stability", description: "Homelessness response, shelter navigation, housing counseling and community development.", services: ["shelter", "homelessness-prevention", "rental-assistance", "housing-counseling"], lead_agencies: ["HUD", "Continuums of Care", "Public Housing Agencies"] },
@@ -138,11 +138,14 @@ export async function handleCommunityRequest(request, env = {}) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin") || "";
   if (request.method === "OPTIONS") {
-    const headers = { "access-control-allow-methods": "GET, HEAD, OPTIONS", "access-control-allow-headers": "Content-Type", "access-control-max-age": "86400" };
+    const headers = { "access-control-allow-methods": "GET, HEAD, POST, OPTIONS", "access-control-allow-headers": "Content-Type", "access-control-max-age": "86400" };
     if (["https://tri-state-grant-matrix.pages.dev", "https://atphobia22.github.io"].includes(origin)) headers["access-control-allow-origin"] = origin;
     return new Response(null, { status: 204, headers });
   }
-  if (!["GET", "HEAD"].includes(request.method)) return json({ detail: "Community reference API is read-only" }, 405, origin);
+  if (url.pathname === "/api/community/providers/corrections" || url.pathname === "/v1/community/providers/corrections") {
+    return handleCommunityProviderCorrectionsRequest(request, env);
+  }
+  if (!["GET", "HEAD"].includes(request.method)) return json({ detail: "Community reference API is read-only except for provider correction submissions" }, 405, origin);
   if (url.pathname === "/api/community/providers" || url.pathname === "/v1/community/providers") {
     return handleCommunityProvidersRequest(request, env);
   }
@@ -154,7 +157,7 @@ export async function handleCommunityRequest(request, env = {}) {
     return json(result.body, result.status, origin);
   }
   if (url.pathname === "/api/community/health" || url.pathname === "/v1/community/health") {
-    return json({ ...base("/api/community/health"), status: "ready", networks: COMMUNITY_NETWORKS.length, reference_resources: COMMUNITY_RESOURCES.length, writable: false, personal_data_stored: false }, 200, origin);
+    return json({ ...base("/api/community/health"), status: "ready", networks: COMMUNITY_NETWORKS.length, reference_resources: COMMUNITY_RESOURCES.length, writable: false, personal_data_stored: false, writable_corrections: true }, 200, origin);
   }
   return null;
 }
