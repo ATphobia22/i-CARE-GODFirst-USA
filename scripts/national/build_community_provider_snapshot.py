@@ -282,9 +282,9 @@ def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str,
     parser.feed(html.decode("utf-8", errors="replace"))
     parser._flush_paragraph()
     providers: dict[str, dict[str, Any]] = {}
-    phone_pattern = re.compile(r"(?:\\+?1[ .-]?)?\\(?\\d{3}\\)?[ .-]\\d{3}[ .-]\\d{4}")
-    zip_pattern = re.compile(r"\\bIN[ ,]+(\\d{5})(?:-\\d{4})?\\b", re.IGNORECASE)
-    city_pattern = re.compile(r"^(.+?)[, ]+IN[ ,]+\\d{5}(?:-\\d{4})?$", re.IGNORECASE)
+    phone_pattern = re.compile(r"(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}")
+    zip_pattern = re.compile(r"\bIN[ ,]+(\d{5})(?:-\d{4})?\b", re.IGNORECASE)
+    city_pattern = re.compile(r"^(.+?)[, ]+IN[ ,]+\d{5}(?:-\d{4})?$", re.IGNORECASE)
     service_keywords = tuple(word.casefold() for word in CAA_KEYWORDS)
 
     for block in parser.records:
@@ -314,8 +314,8 @@ def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str,
 
         name = " ".join(agency_anchor["text"].split()).strip()
         lines = [
-            line.strip(" \\t\\r")
-            for line in re.split(r"[\\r\\n]+", block["text"])
+            line.strip(" \t\r")
+            for line in re.split(r"[\r\n]+", block["text"])
             if line.strip()
         ]
         if not name:
@@ -338,7 +338,7 @@ def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str,
         phone_line_index = len(lines)
         for index, line in enumerate(lines):
             match = phone_pattern.search(line)
-            if match and not re.search(r"\\bfax\\b", line, re.IGNORECASE):
+            if match and not re.search(r"\bfax\b", line, re.IGNORECASE):
                 phone = match.group(0)
                 phone_line_index = index
                 break
@@ -354,9 +354,9 @@ def read_indiana_caa_directory(html: bytes, retrieved_at: str) -> list[dict[str,
         stop_index = min(phone_line_index, len(lines))
         address_lines = []
         for line in lines[first_address_line:stop_index]:
-            if re.search(r"^(?:fax|appts?|appointment|m[-–]f|mon[-–]fri|hours?|www\\.|https?://|e-?mail)", line, re.IGNORECASE):
+            if re.search(r"^(?:fax|appts?|appointment|m[-–]f|mon[-–]fri|hours?|www\.|https?://|e-?mail)", line, re.IGNORECASE):
                 continue
-            if re.search(r"^[^,]+@[^ ]+\\.[^ ]+$", line):
+            if re.search(r"^[^,]+@[^ ]+\.[^ ]+$", line):
                 continue
             address_lines.append(line)
         address = ", ".join(address_lines[:4])[:240]
