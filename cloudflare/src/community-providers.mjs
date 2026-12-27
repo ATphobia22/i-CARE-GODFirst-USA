@@ -113,7 +113,7 @@ function normalizeProvider(provider) {
     source_url: url.href,
     source_as_of: provider.source_as_of || null,
     services: Array.isArray(provider.services) ? provider.services : [],
-    email: typeof provider.email === "string" && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(provider.email) ? provider.email : null,
+    email: typeof provider.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(provider.email) ? provider.email : null,
     referral_instructions: typeof provider.referral_instructions === "string" ? provider.referral_instructions : null,
     verification_status: "SOURCE_DATASET_MATCH",
     contact_status: "NOT_INDEPENDENTLY_CONFIRMED",
