@@ -9,6 +9,10 @@ on:
       - 'tests/**'
       - 'scripts/national/**'
       - '.github/workflows/site-smoke.yml'
+      - '.github/workflows/community-provider-refresh.yml'
+      - 'schemas/community-providers.schema.json'
+      - 'docs/community-provider-operations.md'
+      - 'site/data/community/**'
       - 'README.md'
   pull_request:
     paths:
