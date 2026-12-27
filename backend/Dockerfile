@@ -5,6 +5,7 @@ COPY backend/requirements.txt /app/backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt && useradd -r -m -u 10001 grant
 COPY backend /app/backend
 COPY site/data /app/site/data
+COPY data/community /app/data/community
 RUN chown -R grant:grant /app
 USER grant
 EXPOSE 8000
