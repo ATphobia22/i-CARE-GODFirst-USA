@@ -1,0 +1,40 @@
+{
+  "schema": "icare.state_funding_source_remediation.v1",
+  "as_of": "2026-12-27",
+  "remediations": [
+    {
+      "program_id": "ct-flood-mitigation-assistance",
+      "state": "CT",
+      "previous_url": "https://Portal.ct.gov/demhs/grants/flood-mitigation-assistance",
+      "previous_source_check": {
+        "checked_at": "2026-12-27",
+        "http_status": 404,
+        "page_title": "404 error"
+      },
+      "replacement_url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply",
+      "replacement_source_check": {
+        "checked_at": "2026-12-27",
+        "http_status": 200,
+        "final_url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency/flood-mitigation-assistance/apply?language=en_US",
+        "page_title": "Apply"
+      },
+      "corroborating_overview": {
+        "url": "https://portal.ct.gov/demhs/emergency-management/recovery-and-hazard-mitigation-resilience-unit/recovery-and-resilience/hazard-mitigation-and-resiliency",
+        "http_status": 200,
+        "checked_at": "2026-12-27"
+      },
+      "deadline": {
+        "value": "2027-01-29",
+        "label": "DEMHS states applications or letters of intent for all FEMA mitigation grant programs are due 2027-01-29.",
+        "qualification": "The page contains FMA-specific FEMA GO instructions and points to the FEMA FMA overview and FY2026 fact sheet, but the application intake is shared across FEMA mitigation programs. Confirm the FMA-specific NOFO and project requirements before treating this as a program-specific award deadline."
+      },
+      "program_evidence": {
+        "applicant_scope": "DEMHS overview describes FMA support for States, Territories, federally-recognized tribes and local communities for projects or planning that reduce long-term flood risk to NFIP-insured structures; management costs are also referenced.",
+        "eligibility_status": "UNAVAILABLE",
+        "eligibility_verified": false,
+        "verification": "listed"
+      },
+      "decision": "Replace the broken URL and record the published shared intake deadline. Keep the program listed and eligibility unverified pending review of the FMA FY2026 fact sheet and specific subapplicant requirements."
+    }
+  ]
+}
