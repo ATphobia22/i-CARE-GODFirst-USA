@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { searchCommunityProviders, haversineMiles, lookupHudContinuum, resetCommunityProviderCacheForTests } from "../src/community-providers.mjs";
+import { searchCommunityProviders, haversineMiles, lookupHudContinuum, resetCommunityProviderCacheForTests, handleCommunityProviderCorrectionsRequest } from "../src/community-providers.mjs";
 
 const snapshot = {
   schema: "icare.community_providers.v1",
@@ -112,6 +112,65 @@ test("housing-stability filter returns HUD public housing authorities", () => {
   const result = searchCommunityProviders(new URLSearchParams("zip=47620&network=housing-stability"), copy);
   assert.equal(result.body.total, 1);
   assert.equal(result.body.items[0].category, "housing-authority");
+});
+
+test("provider correction intake persists a minimal record for human review", async () => {
+  const inserts = [];
+  const env = {
+    GRANTS_DB: { prepare(sql) { return { bind(...args) { return { async run() { inserts.push({ sql, args }); } }; } }; } },
+    COMMUNITY_CORRECTION_LIMITER: { async limit() { return { success: true }; } }
+  };
+  const request = new Request("https://api.example/api/community/providers/corrections", {
+    method: "POST",
+    headers: { Origin: "https://tri-state-grant-matrix.pages.dev", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider_id: "hud-pha:IN001", source_id: "hud-public-housing-authorities",
+      correction_type: "PHONE", evidence_url: "https://www.hud.gov/contactus/public-housing-contacts/",
+      description: "The published phone number is no longer in service."
+    })
+  });
+  const response = await handleCommunityProviderCorrectionsRequest(request, env);
+  const body = await response.json();
+  assert.equal(response.status, 202);
+  assert.equal(body.status, "PENDING_HUMAN_REVIEW");
+  assert.equal(inserts.length, 1);
+  assert.match(inserts[0].sql, /INSERT INTO community_provider_corrections/);
+  assert.equal(inserts[0].args[1], "hud-pha:IN001");
+});
+
+test("provider correction intake rejects insecure evidence URLs and rate-limited submissions", async () => {
+  const env = {
+    GRANTS_DB: { prepare() { throw new Error("must not write"); } },
+    COMMUNITY_CORRECTION_LIMITER: { async limit() { return { success: false }; } }
+  };
+  const request = new Request("https://api.example/api/community/providers/corrections", {
+    method: "POST",
+    headers: { Origin: "https://tri-state-grant-matrix.pages.dev", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider_id: "x:1", source_id: "x", correction_type: "OTHER",
+      evidence_url: "http://example.com", description: "This evidence URL is insecure."
+    })
+  });
+  const invalid = await handleCommunityProviderCorrectionsRequest(request, env);
+  assert.equal(invalid.status, 400);
+  const limitedRequest = new Request("https://api.example/api/community/providers/corrections", {
+    method: "POST",
+    headers: { Origin: "https://tri-state-grant-matrix.pages.dev", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider_id: "x:1", source_id: "x", correction_type: "OTHER",
+      evidence_url: "https://example.com", description: "This listing is incorrect."
+    })
+  });
+  const limited = await handleCommunityProviderCorrectionsRequest(limitedRequest, env);
+  assert.equal(limited.status, 429);
+});
+
+test("provider correction intake rejects untrusted origins and missing infrastructure", async () => {
+  const payload = JSON.stringify({ provider_id: "x:1", source_id: "x", correction_type: "OTHER", evidence_url: "https://example.com", description: "This listing is incorrect." });
+  const originRequest = new Request("https://api.example/api/community/providers/corrections", { method: "POST", headers: { Origin: "https://evil.example", "Content-Type": "application/json" }, body: payload });
+  assert.equal((await handleCommunityProviderCorrectionsRequest(originRequest, {})).status, 403);
+  const noDatabase = new Request("https://api.example/api/community/providers/corrections", { method: "POST", headers: { Origin: "https://tri-state-grant-matrix.pages.dev", "Content-Type": "application/json" }, body: payload });
+  assert.equal((await handleCommunityProviderCorrectionsRequest(noDatabase, { COMMUNITY_CORRECTION_LIMITER: { async limit() { return { success: true }; } } })).status, 503);
 });
 
 test("distance calculation uses great-circle distance in miles", () => {
