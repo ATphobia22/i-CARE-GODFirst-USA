@@ -115,6 +115,7 @@ def provider_rows(snapshot: dict[str, Any], zip_centroids: dict[str, Any], valid
             provider_id, str(item.get("name") or provider_id), str(item.get("category") or "unknown"), state,
             county, zip_code if len(zip_code) == 5 and zip_code.isdigit() else None,
             item.get("address"), item.get("city"), item.get("phone"),
+            item.get("email") if isinstance(item.get("email"), str) and "@" in item.get("email") else None,
             item.get("website") if str(item.get("website") or "").startswith("https://") else None,
             str(item.get("source_id") or "unknown"), source_url, item.get("source_as_of"),
             precision, lat, lon, lon, lat, json.dumps(service_counties), json.dumps(service_states),
@@ -191,10 +192,10 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
           centroid=EXCLUDED.centroid,precision=EXCLUDED.precision,source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,
           import_sha256=EXCLUDED.import_sha256""", zips)
         db.execute("DELETE FROM community_provider_services")
-        execute_many(db, """INSERT INTO community_providers(provider_id,name,category,state_code,county_geoid,zip_code,address,city,phone,website,
+        execute_many(db, """INSERT INTO community_providers(provider_id,name,category,state_code,county_geoid,zip_code,address,city,phone,email,website,
           source_id,source_url,source_as_of,location_precision,latitude,longitude,location,service_counties,service_states,services,
           contact_status,availability_status,eligibility_status,record_json,import_sha256,is_published)
-          VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography,
+          VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography,
           %s::jsonb,%s::jsonb,%s::jsonb,%s,%s,%s,%s::jsonb,%s,TRUE)
           ON CONFLICT(provider_id) DO UPDATE SET name=EXCLUDED.name,category=EXCLUDED.category,state_code=EXCLUDED.state_code,
           county_geoid=EXCLUDED.county_geoid,zip_code=EXCLUDED.zip_code,address=EXCLUDED.address,city=EXCLUDED.city,
