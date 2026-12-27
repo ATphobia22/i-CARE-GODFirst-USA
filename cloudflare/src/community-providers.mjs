@@ -123,7 +123,8 @@ function normalizeProvider(provider) {
       offerings: (Array.isArray(provider.services) ? provider.services : []).map((code) => ({
         code: String(code),
         label: SERVICE_LABELS[String(code)] || String(code).replaceAll("-", " "),
-        evidence: "SOURCE_DATASET_CATEGORY",
+        evidence: "CATEGORY_BASED_ROUTING",
+        confirmed: false,
       })),
       contact: {
         status: provider.phone || provider.email || provider.website ? "PUBLISHED_BY_SOURCE_NOT_INDEPENDENTLY_CONFIRMED" : "NO_DIRECT_CONTACT_PUBLISHED",
