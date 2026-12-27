@@ -133,8 +133,8 @@ async function createApp() {
     return { ok: false, json: async () => ({}) };
   };
   const context = vm.createContext({
-    document, window, navigator: {}, location: { protocol: "http:" },
-    fetch, URL: DocumentURL, Blob, Option: function (text, value) {
+    document, window, navigator: {}, location: { protocol: "http:", search: "", hash: "", href: "http://localhost/" },
+    fetch, URL: DocumentURL, URLSearchParams, Blob, Option: function (text, value) {
       const option = new Element("option");
       option.textContent = text;
       option.value = value;
