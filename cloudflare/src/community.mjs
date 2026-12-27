@@ -20,7 +20,8 @@ const ref = (id, name, agency, network, url, summary, useCases, kind = "official
 });
 
 export const COMMUNITY_RESOURCES = Object.freeze([
-  ref("hhs-csbg", "Community Services Block Grant (CSBG)", "U.S. Department of Health and Human Services — Administration for Children and Families", "basic-needs", "https://www.acf.hhs.gov/ocs/programs/csbg", "Federal poverty-relief program administered through states and local eligible entities; use the state CSBG office and local Community Action network to locate the correct entry point.", ["food", "utilities", "employment", "education", "housing-stability"], "federal_program", "Funding generally flows through state-designated entities and Community Action Agencies; this page is not a direct household application or an open grant notice."),
+  ref("hhs-csbg", "Community Services Block Grant (CSBG)", "U.S. Department of Health and Human Services — Administration for Children and Families", "basic-needs", "https://acf.gov/ocs/programs-services/csbg", "Federal poverty-relief program administered through states and local eligible entities; use the state CSBG office and local Community Action network to locate the correct entry point.", ["food", "utilities", "employment", "education", "housing-stability"], "federal_program", "Funding generally flows through state-designated entities and Community Action Agencies; this page is not a direct household application or an open grant notice."),
+  Object.assign(ref("indiana-csbg", "Indiana Community Services Block Grant and Community Action Agencies", "Indiana Housing and Community Development Authority", "basic-needs", "https://www.in.gov/ihcda/program-partners/community-services-block-grant-csbg/", "Indiana's CSBG administering agency and referral entry point for its Community Action Agency network.", ["food", "utilities", "housing", "employment", "emergency-assistance"], "state_program", "The state agency explains how selected Community Action Agencies receive CSBG funds; contact the agency or local CAA to verify county coverage, service availability and eligibility."), { state_code: "IN" }),
   ref("community-action-locator", "Find a Community Action Agency", "Community Action Partnership", "basic-needs", "https://communityactionpartnership.com/find-a-cap/", "National association locator for Community Action Agencies. Confirm the service area and current services directly with the listed agency.", ["food", "utilities", "emergency-assistance", "financial-stability"], "national_directory", "A directory listing does not establish current capacity, eligibility or availability."),
   ref("211", "211 Community Resource Navigation", "United Way 211", "basic-needs", "https://www.211.org/", "Connects people with local social-service referral systems, which vary by location.", ["food", "housing", "utilities", "health", "family-support"], "referral_directory", "Referral availability and intake rules are determined by the local 211 operator and provider."),
   ref("hud-coc", "Continuum of Care Program", "U.S. Department of Housing and Urban Development", "housing-stability", "https://www.hud.gov/hud-partners/community-coc", "Community-wide homelessness response and funding framework involving designated geographic Continuums of Care and eligible project applicants.", ["shelter", "homelessness-prevention", "supportive-housing"], "federal_program", "The local CoC or coordinated-entry system determines local access. A CoC grant is not a direct household benefit application."),
@@ -46,6 +47,8 @@ export const COMMUNITY_RESOURCES = Object.freeze([
   ref("state-eca", "Educational and Cultural Affairs Grant Opportunities", "U.S. Department of State", "education-digital", "https://www.state.gov/eca-grant-opportunities/", "Official international exchange and cultural-affairs funding notices.", ["international-exchange", "cultural-learning"], "grant_directory", "Relevant primarily to international exchange work, not routine domestic assistance."),
   ref("connectlive", "ConnectLive Services", "ConnectLive (private vendor)", "education-digital", "https://connectlive.com/", "Private-sector webcast, video and communications vendor reference for possible future procurement evaluation.", ["volunteer-training", "webinars", "partner-conferences"], "private_vendor", "Not a federal agency, grantmaker or confirmed i-CARE partner. Evaluate procurement, security, privacy, accessibility and cost independently.")
 ]);
+
+const INDIANA_CSBG_FINDER = Object.freeze({ id: "indiana-csbg", name: "Indiana Community Action and CSBG network", url: "https://www.in.gov/ihcda/program-partners/community-services-block-grant-csbg/", description: "Indiana Housing and Community Development Authority administers CSBG and identifies the Community Action Agency network; contact the agency to confirm local services." });
 
 const LOCAL_FINDERS = Object.freeze([
   { id: "211", name: "Local community services", url: "https://www.211.org/", description: "Start with the local 211 operator for food, utilities, rent and family-service referrals." },
@@ -111,7 +114,7 @@ export function searchCommunityResources(params = new URLSearchParams()) {
     state = normalizeState(stateRaw);
     if (!state) return { status: 400, body: { detail: "Unknown state or territory code" } };
   }
-  let items = COMMUNITY_RESOURCES.filter((r) => !network || r.network === network);
+  let items = COMMUNITY_RESOURCES.filter((r) => (!network || r.network === network) && (!state || !r.state_code || r.state_code === state));
   if (q) items = items.filter((r) => [r.name, r.agency, r.summary, r.network, ...r.use_cases].join(" ").toLowerCase().includes(q));
   return { status: 200, body: {
     ...base("/api/community/resources"),
@@ -119,7 +122,7 @@ export function searchCommunityResources(params = new URLSearchParams()) {
     state_context: state ? { code: state, name: STATE_NAMES[state], state_fips: STATE_FIPS[state], affects_local_provider_results: false } : null,
     total: items.length, limit: pg.limit, offset: pg.offset,
     items: items.slice(pg.offset, pg.offset + pg.limit),
-    local_referral_links: zip || state ? LOCAL_FINDERS : [],
+    local_referral_links: zip || state ? [...LOCAL_FINDERS, ...(state === "IN" ? [INDIANA_CSBG_FINDER] : [])] : [],
     local_provider_records: "NOT_YET_PUBLISHED",
     source_policy: "Each resource is a reference entry. Provider locations and current service availability are not inferred from federal program descriptions."
   }};

@@ -33,6 +33,15 @@ test("ZIP and state context returns referral entry points, not invented local pr
   assert.ok(result.body.local_referral_links.some((x) => x.id === "211"));
 });
 
+test("state-scoped resource records appear only for their state", () => {
+  const indiana = searchCommunityResources(new URLSearchParams("state=IN&network=basic-needs"));
+  assert.ok(indiana.body.items.some((x) => x.id === "indiana-csbg"));
+  assert.ok(indiana.body.local_referral_links.some((x) => x.id === "indiana-csbg"));
+  const ohio = searchCommunityResources(new URLSearchParams("state=OH&network=basic-needs"));
+  assert.equal(ohio.body.items.some((x) => x.id === "indiana-csbg"), false);
+  assert.equal(ohio.body.local_referral_links.some((x) => x.id === "indiana-csbg"), false);
+});
+
 test("invalid ZIP, state, network and pagination are rejected", () => {
   assert.equal(searchCommunityResources(new URLSearchParams("zip=123")).status, 400);
   assert.equal(searchCommunityResources(new URLSearchParams("state=ZZ")).status, 400);
