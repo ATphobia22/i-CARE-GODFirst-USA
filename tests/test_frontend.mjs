@@ -22,7 +22,9 @@ new vm.Script(jurisdictionSource, { filename: "site/jurisdictions.js" });
 new vm.Script(recordSource, { filename: "site/public-records.js" });
 new vm.Script(commandSource, { filename: "site/command-center.js" });
 function extractInlineScripts(markup) {
-  return [...markup.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
+  return [...markup.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)]
+    .map(match => match[1])
+    .filter(script => script.trim().length > 0);
 }
 const inlineScripts = extractInlineScripts(page);
 const catalogAppSource = inlineScripts.find(script => script.includes("let catalog=null"));
