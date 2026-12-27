@@ -936,7 +936,165 @@ def summarize_state_coverage(providers: list[dict[str, Any]]) -> tuple[dict[str,
             row[key] += 1
     return dict(sorted(coverage.items())), sorted(states - set(coverage))
 
-def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, ajc_bytes: bytes, wdb_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, nascsp_index_html: bytes, acf_csbg_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, ajc_url: str, wdb_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, nascsp_index_url: str, acf_csbg_url: str, generated_at: str | None = None) -> dict[str, Any]:
+
+COMMUNITY_BEACON_CATEGORIES = frozenset({
+    "church", "faith_community", "nonprofit", "community_center", "ymca_ywca",
+    "youth", "senior_center", "library", "food_bank", "shelter", "recovery",
+    "veterans", "mutual_aid", "tribal_native", "tribal", "other",
+})
+VERIFICATION_RANK = {"unavailable": 0, "listed": 1, "connected": 2, "human_verified": 3}
+
+
+def parse_ncap_state_association_text(text: str, retrieved_at: str) -> list[dict[str, Any]]:
+    """Parse NCAP's public state-association PDF into statewide referral contacts."""
+    state_by_heading = {name.casefold(): code for name, code in STATE_CODES.items()}
+    blocks: dict[str, list[str]] = {}
+    current: str | None = None
+    for raw_line in text.replace("\x0c", "\n").splitlines():
+        line = raw_line.strip()
+        heading = line.lstrip("#").strip().strip("*").strip().rstrip(":").strip()
+        code = state_by_heading.get(heading.casefold())
+        if code:
+            if code not in blocks:
+                blocks[code] = []
+            current = code
+            continue
+        if current and line:
+            blocks[current].append(line.strip("* ").strip())
+    records: list[dict[str, Any]] = []
+    phone_pattern = re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?:\s*(?:ext\.?|x)\s*\d+)?", re.IGNORECASE)
+    website_pattern = re.compile(r"https?://[^\s<>]+", re.IGNORECASE)
+    role_pattern = re.compile(r"^(?:region\s+[ivx]+|executive director|interim .* director|president(?:\s*&\s*ceo)?|ceo|chief executive officer|board chair.*|manager|director|coordinator)$", re.IGNORECASE)
+    for code, lines in sorted(blocks.items()):
+        if not lines:
+            continue
+        name = next((line for line in lines if not role_pattern.match(line) and not line.lower().startswith(("phone:", "e-mail:", "email:", "web:")) and not re.search(r"\b(?:po box|p\.o\. box|suite|street|avenue|road|drive|boulevard|lane|highway)\b", line, re.IGNORECASE) and not re.search(r"\b\d{5}(?:-\d{4})?\b", line)), None)
+        if not name:
+            continue
+        phone = None
+        for line in lines:
+            if line.lower().startswith("phone:"):
+                match = phone_pattern.search(line)
+                if match:
+                    phone = match.group(0).strip()
+                    break
+        website = None
+        for line in lines:
+            if line.lower().startswith("web:"):
+                match = website_pattern.search(line)
+                if match and match.group(0).rstrip(".,;)").lower().startswith("https://"):
+                    website = match.group(0).rstrip(".,;)")
+                break
+        records.append({
+            "id": "ncap-state-association:" + code,
+            "name": name[:200],
+            "category": "community-action-state-association",
+            "address": None, "city": None, "state": code, "zip": None,
+            "county": None, "county_fips": None, "service_counties": [],
+            "service_states": [code], "phone": phone, "website": website,
+            "lat": None, "lon": None, "geocode_precision": "STATEWIDE_REFERRAL",
+            "source_id": "ncap-state-associations",
+            "source_url": "https://communityactionpartnership.com/wp-content/uploads/2026/11/State-Associations-Listing_112426.pdf",
+            "source_as_of": retrieved_at + "; statewide association referral only; confirm current contact and local agency coverage",
+            "services": ["community-action-network-referral", "csbg-state-office-referral"],
+            "record_status": "NCAP_STATE_ASSOCIATION_DIRECTORY_LISTING",
+            "verification_status": "SOURCE_DATASET_MATCH",
+            "contact_status": "NOT_INDEPENDENTLY_CONFIRMED",
+            "availability_status": "UNKNOWN", "eligibility_status": "NOT_ASSESSED",
+        })
+    return records
+
+
+def read_ncap_state_associations(payload: bytes, retrieved_at: str) -> list[dict[str, Any]]:
+    """Extract text from NCAP's public PDF and validate that it is a useful directory."""
+    try:
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(payload), strict=True)
+        text = "\n".join(page.extract_text() or "" for page in reader.pages)
+    except Exception as error:
+        raise RuntimeError("NCAP state-association PDF could not be read") from error
+    records = parse_ncap_state_association_text(text, retrieved_at)
+    if len(records) < 30:
+        raise RuntimeError(f"NCAP state-association PDF produced too few state referrals: {len(records)}")
+    return records
+
+
+def build_faith_beacon_index(root: Path) -> dict[str, Any]:
+    """Aggregate registered community beacons without inventing site coordinates."""
+    root = Path(root)
+    records: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+
+    def add(item: dict[str, Any], state: str, source_label: str, fallback_id: str | None = None) -> None:
+        category = str(item.get("category") or "").strip().lower()
+        name = " ".join(str(item.get("name") or "").split())
+        url = str(item.get("url") or "").strip()
+        state_code = str(state or "").upper()
+        if category not in COMMUNITY_BEACON_CATEGORIES or not name or state_code not in STATE_FIPS_TO_CODE.values():
+            return
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or not parsed.netloc:
+            return
+        identifier = str(item.get("id") or fallback_id or (category + ":" + state_code + ":" + re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")))
+        verification = str(item.get("verification_level") or item.get("verification") or "listed").lower()
+        if verification not in VERIFICATION_RANK:
+            verification = "listed"
+        key = (state_code, category, name.casefold(), url.rstrip("/").casefold())
+        candidate = {
+            "id": identifier, "name": name[:200], "state": state_code,
+            "category": category, "url": url, "domain": parsed.netloc.lower(),
+            "verification_level": verification,
+            "pillar": item.get("pillar") if item.get("pillar") in {"love", "grace", "mercy"} else None,
+            "source_registry": source_label, "location_precision": "STATE_CENTROID_ONLY",
+            "service_claims": [], "availability_status": "UNKNOWN", "eligibility_status": "NOT_ASSESSED",
+        }
+        existing = records.get(key)
+        if existing is None or VERIFICATION_RANK[verification] > VERIFICATION_RANK[existing["verification_level"]]:
+            records[key] = candidate
+        elif candidate["pillar"] and not existing.get("pillar"):
+            existing["pillar"] = candidate["pillar"]
+
+    packages_dir = root / "site" / "data" / "state-packages"
+    for source_path in sorted(packages_dir.glob("*/sources.json")):
+        try:
+            document = json.loads(source_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise RuntimeError(f"State beacon source package is invalid: {source_path}") from error
+        state = str(document.get("state_code") or source_path.parent.name).upper()
+        for item in document.get("sources", []):
+            if isinstance(item, dict):
+                add(item, state, "state-package:" + state)
+
+    positive_path = root / "site" / "data" / "care" / "positive-beacons.json"
+    if positive_path.exists():
+        try:
+            positive = json.loads(positive_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise RuntimeError("Positive-beacon registry is invalid JSON") from error
+        for item in positive.get("items", []):
+            if isinstance(item, dict):
+                state = str(item.get("state") or "").upper()
+                fallback = "care-positive:" + state + ":" + re.sub(r"[^a-z0-9]+", "-", str(item.get("name") or "").casefold()).strip("-")
+                add(item, state, "positive-beacons-registry", fallback)
+
+    items = sorted(records.values(), key=lambda item: (item["state"], item["category"], item["name"].casefold(), item["id"]))
+    by_state: dict[str, int] = {}
+    by_category: dict[str, int] = {}
+    for item in items:
+        by_state[item["state"]] = by_state.get(item["state"], 0) + 1
+        by_category[item["category"]] = by_category.get(item["category"], 0) + 1
+    return {
+        "schema": "icare.faith_beacons.v1",
+        "source_policy": "Only registered public source records are included. Identity/category evidence is not proof of a physical facility, services, hours, coverage, intake or eligibility.",
+        "map_location_policy": "STATE_CENTROID_ONLY_UNTIL_OFFICIAL_SITE_ADDRESS_IS_VERIFIED",
+        "map_location_notice": "Markers identify the state containing a registered organization; they are not exact church or facility coordinates.",
+        "counts": {"items": len(items), **by_category},
+        "counts_by_state": by_state,
+        "items": items,
+    }
+
+
+def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, ajc_bytes: bytes, wdb_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, nascsp_index_html: bytes, acf_csbg_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, ajc_url: str, wdb_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, nascsp_index_url: str, acf_csbg_url: str, generated_at: str | None = None, ncap_associations_pdf: bytes | None = None, ncap_associations_url: str = "https://communityactionpartnership.com/wp-content/uploads/2026/11/State-Associations-Listing_112426.pdf") -> dict[str, Any]:
     stamp = generated_at or datetime.now(timezone.utc).isoformat()
     print("Parsing IMLS public-library outlet records", flush=True)
     libraries = read_imls_outlets(imls_bytes, imls_url, "FY2024")
@@ -969,7 +1127,9 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
     acf_csbg_contacts = read_acf_csbg_contacts(acf_csbg_html, stamp[:10])
     acf_csbg_retrieved_at = next((str(row.get("source_as_of", "")).removeprefix("Retrieved ").split(";")[0] for row in acf_csbg_contacts if row.get("source_as_of")), stamp[:10])
     print(f"Parsed {len(acf_csbg_contacts)} official ACF state/territory CSBG contacts; source snapshot retrieved {acf_csbg_retrieved_at}", flush=True)
-    providers = libraries + health_centers + housing_authorities + american_job_centers + workforce_boards + indiana_caa_sites + nascsp_state_contacts + acf_csbg_contacts
+    ncap_state_associations = read_ncap_state_associations(ncap_associations_pdf, stamp[:10]) if ncap_associations_pdf else []
+    print(f"Parsed {len(ncap_state_associations)} NCAP statewide Community Action association referrals", flush=True)
+    providers = libraries + health_centers + housing_authorities + american_job_centers + workforce_boards + indiana_caa_sites + nascsp_state_contacts + acf_csbg_contacts + ncap_state_associations
     seen: set[str] = set()
     unique = []
     for provider in providers:
@@ -1003,9 +1163,10 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
             "incaa_indiana": {"status": "OBSERVED_WITH_STALENESS_WARNING", "source_url": indiana_caa_url, "as_of": stamp[:10], "records": len(indiana_caa_sites), "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory", "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."},
             "nascsp_state_contacts": {"status": "OBSERVED" if nascsp_state_contacts else "UNAVAILABLE_OR_NO_STATE_LINKS", "source_url": nascsp_index_url, "retrieved_at": stamp, "records": len(nascsp_state_contacts), "dataset": "NASCSP state CSBG/WAP directory links", "warning": "Directory links only; not direct local service providers."},
             "acf_csbg_state_territory_contacts": {"status": "OBSERVED" if acf_csbg_contacts else "UNAVAILABLE", "source_url": acf_csbg_url, "retrieved_at": acf_csbg_retrieved_at, "records": len(acf_csbg_contacts), "dataset": "ACF official state and territory CSBG grantee contact table", "warning": "Program contacts route residents to the responsible state or territory network. They do not establish local intake or current service availability."},
+            "ncap_state_associations": {"status": "OBSERVED" if ncap_state_associations else "UNAVAILABLE", "source_url": ncap_associations_url, "as_of": "2026-11-24", "retrieved_at": stamp, "records": len(ncap_state_associations), "dataset": "National Community Action Partnership public state-association listing", "warning": "Statewide network contacts only; not local agencies, direct service locations, or confirmation of current intake."},
         },
         "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "american_job_centers": len(american_job_centers), "workforce_boards": len(workforce_boards), "indiana_caa_sites": len(indiana_caa_sites), "state_csbg_contacts": len(acf_csbg_contacts),
-            "nascsp_state_directory_links": len(nascsp_state_contacts), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
+            "nascsp_state_directory_links": len(nascsp_state_contacts), "state_caa_associations": len(ncap_state_associations), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
         "coverage_by_state": coverage_by_state,
         "states_without_source_records": states_without_source_records,
         "zip_centroids": centroids,
@@ -1083,8 +1244,11 @@ def run_download(output: Path, manifest_path: Path) -> None:
     ajc_url, wdb_url = discover_careeronestop_downloads(download(ajc_download_page), download(wdb_download_page))
     print(f"American Job Center dataset: {ajc_url}", flush=True)
     print(f"Local Workforce Development Board dataset: {wdb_url}", flush=True)
+    ncap_associations_url = "https://communityactionpartnership.com/wp-content/uploads/2026/11/State-Associations-Listing_112426.pdf"
+    print(f"NCAP statewide Community Action associations: {ncap_associations_url}", flush=True)
+    ncap_associations_pdf = download(ncap_associations_url)
     acf_csbg_payload = Path("data/community/acf-csbg-state-territory-contacts.json").read_bytes()
-    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(ajc_url), download(wdb_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download_optional(nascsp_index_url, timeout=30), acf_csbg_payload, imls_url, hrsa_url, HUD_PHA_CSV, ajc_url, wdb_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url, acf_csbg_url)
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(ajc_url), download(wdb_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download_optional(nascsp_index_url, timeout=30), acf_csbg_payload, imls_url, hrsa_url, HUD_PHA_CSV, ajc_url, wdb_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url, acf_csbg_url, ncap_associations_pdf=ncap_associations_pdf, ncap_associations_url=ncap_associations_url)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:
