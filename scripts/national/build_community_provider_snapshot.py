@@ -232,7 +232,7 @@ class IndianaCountyListings(HTMLParser):
         self.records: list[dict[str, Any]] = []
 
     def _flush_paragraph(self) -> None:
-        text = " ".join("".join(self.paragraph_text).replace("\\xa0", " ").split())
+        text = " ".join("".join(self.paragraph_text).replace("\xa0", " ").split())
         if self.county and text.strip():
             self.records.append({
                 "county": self.county,
@@ -252,7 +252,7 @@ class IndianaCountyListings(HTMLParser):
             self._flush_paragraph()
             self.in_paragraph = True
         elif self.county and self.in_paragraph and tag == "br":
-            self.paragraph_text.append("\\n")
+            self.paragraph_text.append("\n")
         elif self.county and self.in_paragraph and tag == "a":
             self.current_anchor = {"href": dict(attrs).get("href") or "", "text": ""}
             self.paragraph_links.append(self.current_anchor)
