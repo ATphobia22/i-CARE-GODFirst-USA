@@ -13,6 +13,53 @@ assert SPEC and SPEC.loader
 SPEC.loader.exec_module(MODULE)
 
 class ProviderBuilderTests(unittest.TestCase):
+
+    def test_acf_csbg_contact_import_covers_states_dc_and_territories_with_public_program_contacts(self):
+        html = b"""
+        <h3>Indiana</h3><table><tr><th>State CSBG Official</th><th>State CSBG Program Contact</th></tr>
+        <tr><td>Director<br>Indiana Housing Authority<br>30 S. Meridian Street<br>Indianapolis, IN 46204<br>Phone: 317-232-2447</td>
+        <td>Community Programs Manager<br>Indiana Housing Authority<br>30 S. Meridian Street, Suite 900<br>Indianapolis, IN 46204<br>Phone: 317-234-7143<br>Email: csbg@ihcda.in.gov<br>Web: <a href="https://www.in.gov/ihcda/">IHCDA</a></td></tr></table>
+        <h3>District Of Columbia</h3><table><tr><td>Official<br>DC DHS<br>64 New York Avenue<br>Washington, DC 20002<br>Phone: 202-671-4200</td>
+        <td>CSBG Program Manager<br>DC Department of Human Services<br>64 New York Avenue NE<br>Washington, DC 20002<br>Phone: 202-671-4339<br>Email: csbg@dc.gov<br>Web: <a href="https://dhs.dc.gov/">DHS</a></td></tr></table>
+        <h3>Puerto Rico</h3><table><tr><td>Official<br>ODSEC<br>San Juan, PR 00920<br>Phone: 787-977-7060</td>
+        <td>Program Director<br>ODSEC<br>1208 Roosevelt Ave.<br>San Juan, PR 00920<br>Phone: 787-977-7060<br>Email: csbg@odsec.pr.gov<br>Web: <a href="https://www.odsec.pr.gov/">ODSEC</a></td></tr></table>
+        <h3>American Samoa</h3><table><tr><td>Official<br>Department<br>Pago Pago, AS 96799</td>
+        <td>CSBG Program Contact<br>Department of Human Services<br>Pago Pago, AS 96799<br>Phone: 684-633-4116<br>Web: <a href="https://www.americansamoa.gov/">American Samoa</a></td></tr></table>
+        <h3>Commonwealth of the Northern Mariana Islands</h3><table><tr><td>Official<br>Department<br>Saipan, MP 96950</td>
+        <td>CSBG Program Contact<br>Department of Community and Cultural Affairs<br>Saipan, MP 96950<br>Phone: 670-664-2570<br>Web: <a href="https://dcca.gov.mp/">DCCA</a></td></tr></table>
+        <h3>Virgin Islands</h3><table><tr><td>Official<br>Department<br>Charlotte Amalie, VI 00802</td>
+        <td>CSBG Program Contact<br>Department of Human Services<br>Charlotte Amalie, VI 00802<br>Phone: 340-774-0930<br>Web: <a href="https://dhs.gov.vi/">DHS</a></td></tr></table>
+        """
+        rows = MODULE.read_acf_csbg_contacts(html, "2026-12-26")
+        by_state = {row["state"]: row for row in rows}
+        self.assertEqual(set(by_state), {"IN", "DC", "PR", "AS", "MP", "VI"})
+        self.assertEqual(by_state["IN"]["phone"], "317-234-7143")
+        self.assertEqual(by_state["IN"]["email"], "csbg@ihcda.in.gov")
+        self.assertEqual(by_state["IN"]["zip"], "46204")
+        self.assertEqual(by_state["IN"]["service_states"], ["IN"])
+        self.assertEqual(by_state["PR"]["zip"], "00920")
+        self.assertEqual(by_state["AS"]["zip"], "96799")
+        self.assertEqual(by_state["MP"]["zip"], "96950")
+        self.assertEqual(by_state["VI"]["zip"], "00802")
+        self.assertTrue(all(row["availability_status"] == "UNKNOWN" for row in rows))
+        self.assertTrue(all(row["category"] == "community-action-state-office" for row in rows))
+
+    def test_acf_csbg_import_uses_official_contact_when_program_contact_has_no_phone_or_email(self):
+        html = b"""
+        <h3>Alabama</h3><table><tr><td>Official<br>ADECA<br>401 Adams Avenue<br>Montgomery, AL 36103<br>Phone: 334-242-8672</td>
+        <td>Program contact<br>ADECA<br>401 Adams Avenue<br>Montgomery, AL 36103<br>Web: <a href="https://adeca.alabama.gov/">ADECA</a></td></tr></table>
+        """
+        rows = MODULE.read_acf_csbg_contacts(html, "2026-12-26")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["phone"], "334-242-8672")
+        self.assertEqual(rows[0]["state"], "AL")
+
+    def test_service_coverage_counts_territories_when_authoritative_source_records_exist(self):
+        providers = [{"state": code, "category": "community-action-state-office"} for code in ["IN", "DC", "PR", "AS", "GU", "MP", "VI"]]
+        coverage, missing = MODULE.summarize_state_coverage(providers)
+        self.assertEqual(set(coverage), {"IN", "DC", "PR", "AS", "GU", "MP", "VI"})
+        self.assertEqual(missing, [code for code in MODULE.STATE_FIPS_TO_CODE.values() if code not in coverage])
+
     def test_header_normalization_ignores_blank_and_punctuation_only_columns(self):
         result = MODULE.normalized_headers(["LIBNAME", "", "  ", "---", "ZIP"])
         self.assertEqual(result, {"LIBNAME": "LIBNAME", "ZIP": "ZIP"})

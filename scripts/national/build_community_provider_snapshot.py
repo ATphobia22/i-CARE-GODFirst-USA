@@ -97,6 +97,148 @@ class Links(HTMLParser):
             self.current_href = None
             self.current_text = []
 
+class ACFCSBGContactDirectory(HTMLParser):
+    """Read ACF's published state/territory CSBG program-contact column."""
+    def __init__(self) -> None:
+        super().__init__()
+        self.heading = ""
+        self.in_heading = False
+        self.heading_parts: list[str] = []
+        self.in_row = False
+        self.in_cell = False
+        self.cells: list[dict[str, Any]] = []
+        self.cell_parts: list[str] = []
+        self.cell_links: list[str] = []
+        self.current_href: str | None = None
+        self.rows: list[dict[str, Any]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if tag == "h3":
+            self.in_heading = True
+            self.heading_parts = []
+        elif tag == "tr":
+            self.in_row = True
+            self.cells = []
+        elif tag in {"td", "th"} and self.in_row:
+            self.in_cell = True
+            self.cell_parts = []
+            self.cell_links = []
+        elif tag == "br" and self.in_cell:
+            self.cell_parts.append("\n")
+        elif tag == "a" and self.in_cell:
+            self.current_href = attributes.get("href") or ""
+
+    def handle_data(self, data: str) -> None:
+        if self.in_heading:
+            self.heading_parts.append(data)
+        if self.in_cell:
+            self.cell_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a" and self.in_cell and self.current_href is not None:
+            self.cell_links.append(self.current_href)
+            self.current_href = None
+        elif tag in {"td", "th"} and self.in_cell:
+            self.cells.append({"text": "".join(self.cell_parts), "links": self.cell_links[:]})
+            self.in_cell = False
+        elif tag == "tr" and self.in_row:
+            if self.heading and self.cells:
+                self.rows.append({"jurisdiction": self.heading, "cells": self.cells[:]})
+            self.in_row = False
+            self.in_cell = False
+        elif tag == "h3" and self.in_heading:
+            self.heading = " ".join("".join(self.heading_parts).split())
+            self.in_heading = False
+
+
+def read_acf_csbg_contacts(payload: bytes, retrieved_at: str) -> list[dict[str, Any]]:
+    """Import CSBG contacts from ACF's official state/territory contact table."""
+    parser = ACFCSBGContactDirectory()
+    parser.feed(payload.decode("utf-8", errors="replace"))
+    jurisdiction_codes = {name.casefold(): code for name, code in STATE_CODES.items()}
+    jurisdiction_codes.update({
+        "commonwealth of the northern mariana islands": "MP",
+        "northern mariana islands": "MP",
+        "u.s. virgin islands": "VI",
+        "virgin islands": "VI",
+        "united states virgin islands": "VI",
+    })
+    source_url = "https://acf.gov/ocs/data/map/csbg-map-state-and-territory-grantee-contact-information"
+    records: dict[str, dict[str, Any]] = {}
+    for row in parser.rows:
+        code = jurisdiction_codes.get(row["jurisdiction"].casefold())
+        if not code or len(row["cells"]) < 2:
+            continue
+        program = row["cells"][1]
+        official = row["cells"][0]
+        selected = program
+        text = selected["text"]
+        phone_match = re.search(r"(?:Tel(?:ephone)?|Phone)\s*:\s*([+()0-9.\-\s/]+)", text, re.IGNORECASE)
+        email_match = re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", text)
+        if not phone_match and not email_match:
+            selected = official
+            text = selected["text"]
+            phone_match = re.search(r"(?:Tel(?:ephone)?|Phone)\s*:\s*([+()0-9.\-\s/]+)", text, re.IGNORECASE)
+            email_match = re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", text)
+        phone = re.sub(r"\s+", " ", phone_match.group(1)).strip(" .-/") if phone_match else None
+        email = email_match.group(0).strip(".,;") if email_match else None
+        links = selected["links"] + program["links"] + official["links"]
+        website = next((href for href in links if href.startswith("https://") and "acf.gov/" not in href.lower()), None)
+        lines = [line.strip() for line in text.replace("\xa0", " ").splitlines() if line.strip()]
+        address_lines = []
+        city = None
+        zip_code = None
+        state_pattern = re.compile(r"^(.+?),\s*(?:([A-Z]{2})|(?:Puerto Rico|Guam|American Samoa|Northern Mariana Islands|Virgin Islands))\s+(\d{5})(?:-\d{4})?$", re.IGNORECASE)
+        for line in lines:
+            match = state_pattern.match(line)
+            if match:
+                city = match.group(1).strip(" ,")
+                zip_match = re.search(r"\b\d{5}(?:-\d{4})?\b", line)
+                zip_code = zip_match.group(0)[:5] if zip_match else None
+                address_lines.append(line)
+                break
+            if re.search(r"\b(?:phone|tel|telephone|fax|email|web|website)\s*:", line, re.IGNORECASE):
+                continue
+            if "@" in line or line.lower().startswith(("http://", "https://")):
+                continue
+            if len(address_lines) < 8:
+                address_lines.append(line)
+        if len(address_lines) >= 3:
+            address_lines = address_lines[2:]
+        address = ", ".join(address_lines)[:500] or None
+        records[code] = {
+            "id": "acf-csbg:" + code,
+            "name": row["jurisdiction"] + " CSBG State Program Office",
+            "category": "community-action-state-office",
+            "address": address,
+            "city": city,
+            "state": code,
+            "zip": zip_code,
+            "county": None,
+            "county_fips": None,
+            "service_counties": [],
+            "service_states": [code],
+            "phone": phone,
+            "email": email,
+            "website": website,
+            "lat": None,
+            "lon": None,
+            "geocode_precision": "STATEWIDE_REFERRAL",
+            "source_id": "acf-csbg-state-territory-contacts",
+            "source_url": source_url,
+            "source_as_of": "Retrieved " + retrieved_at + "; not a service-status date",
+            "services": ["csbg-state-office-referral", "community-action-network-referral"],
+            "referral_instructions": "Ask this state or territory CSBG office which eligible local Community Action agency serves your county or municipality and which local program is currently accepting applications. The state office is a routing contact, not a guarantee of direct assistance.",
+            "record_status": "ACF_STATE_TERRITORY_CSGB_PROGRAM_CONTACT",
+            "verification_status": "SOURCE_DATASET_MATCH",
+            "contact_status": "PUBLISHED_BY_ACF_NOT_INDEPENDENTLY_CONFIRMED",
+            "availability_status": "UNKNOWN",
+            "eligibility_status": "NOT_ASSESSED",
+        }
+    return [records[code] for code in sorted(records)]
+
+
 def download(url: str, timeout: int = 60) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
     try:
@@ -749,7 +891,7 @@ def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
     return result
 
 def summarize_state_coverage(providers: list[dict[str, Any]]) -> tuple[dict[str, dict[str, int]], list[str]]:
-    states = {code for fips, code in STATE_FIPS_TO_CODE.items() if fips not in {"60", "66", "69", "72", "78"}}
+    states = set(STATE_FIPS_TO_CODE.values())
     coverage: dict[str, dict[str, int]] = {}
     category_keys = {"library": "libraries", "health-center": "health_centers", "housing-authority": "housing_authorities", "community-action": "community_action_sites", "community-action-state-office": "community_action_state_offices", "american-job-center": "american_job_centers", "workforce-board": "workforce_boards"}
     for provider in providers:
@@ -763,7 +905,7 @@ def summarize_state_coverage(providers: list[dict[str, Any]]) -> tuple[dict[str,
             row[key] += 1
     return dict(sorted(coverage.items())), sorted(states - set(coverage))
 
-def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, ajc_bytes: bytes, wdb_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, nascsp_index_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, ajc_url: str, wdb_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, nascsp_index_url: str, generated_at: str | None = None) -> dict[str, Any]:
+def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, ajc_bytes: bytes, wdb_bytes: bytes, zcta_bytes: bytes, crosswalk_bytes: bytes, indiana_caa_html: bytes, nascsp_index_html: bytes, acf_csbg_html: bytes, imls_url: str, hrsa_url: str, hud_pha_url: str, ajc_url: str, wdb_url: str, zcta_url: str, crosswalk_url: str, indiana_caa_url: str, nascsp_index_url: str, acf_csbg_url: str, generated_at: str | None = None) -> dict[str, Any]:
     stamp = generated_at or datetime.now(timezone.utc).isoformat()
     print("Parsing IMLS public-library outlet records", flush=True)
     libraries = read_imls_outlets(imls_bytes, imls_url, "FY2024")
@@ -792,8 +934,10 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
     indiana_caa_sites = read_indiana_caa_directory(indiana_caa_html, stamp[:10])
     print(f"Parsed {len(indiana_caa_sites)} INCAA local CAA intake listings", flush=True)
     nascsp_state_contacts = read_nascsp_state_contacts(nascsp_index_html, stamp[:10])
-    print(f"Parsed {len(nascsp_state_contacts)} NASCSP state CSBG contact records", flush=True)
-    providers = libraries + health_centers + housing_authorities + american_job_centers + workforce_boards + indiana_caa_sites + nascsp_state_contacts
+    print(f"Parsed {len(nascsp_state_contacts)} NASCSP state directory links", flush=True)
+    acf_csbg_contacts = read_acf_csbg_contacts(acf_csbg_html, stamp[:10])
+    print(f"Parsed {len(acf_csbg_contacts)} official ACF state/territory CSBG contacts", flush=True)
+    providers = libraries + health_centers + housing_authorities + american_job_centers + workforce_boards + indiana_caa_sites + nascsp_state_contacts + acf_csbg_contacts
     seen: set[str] = set()
     unique = []
     for provider in providers:
@@ -825,9 +969,11 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
             "census_zcta": {"status": "OBSERVED", "source_url": zcta_url, "as_of": "2026 Gazetteer", "records": len(centroids), "dataset": "ZIP Code Tabulation Areas Gazetteer File"},
             "census_zcta_county": {"status": "OBSERVED", "source_url": crosswalk_url, "as_of": "2020 Census", "records": len(county_crosswalk), "dataset": "2020 ZCTA to County Relationship File"},
             "incaa_indiana": {"status": "OBSERVED_WITH_STALENESS_WARNING", "source_url": indiana_caa_url, "as_of": stamp[:10], "records": len(indiana_caa_sites), "dataset": "Indiana Community Action Association county-level Energy Assistance intake directory", "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake."},
-            "nascsp_state_contacts": {"status": "OBSERVED" if nascsp_state_contacts else "UNAVAILABLE_OR_NO_STATE_LINKS", "source_url": nascsp_index_url, "as_of": stamp[:10], "records": len(nascsp_state_contacts), "dataset": "NASCSP state CSBG/WAP contact directory", "warning": "State office contacts are referral pathways, not local service providers; contact details are not independently confirmed. When this source is unavailable, use the direct NASCSP directory link in the public referral list."},
+            "nascsp_state_contacts": {"status": "OBSERVED" if nascsp_state_contacts else "UNAVAILABLE_OR_NO_STATE_LINKS", "source_url": nascsp_index_url, "retrieved_at": stamp, "records": len(nascsp_state_contacts), "dataset": "NASCSP state CSBG/WAP directory links", "warning": "Directory links only; not direct local service providers."},
+            "acf_csbg_state_territory_contacts": {"status": "OBSERVED" if acf_csbg_contacts else "UNAVAILABLE", "source_url": acf_csbg_url, "retrieved_at": stamp, "records": len(acf_csbg_contacts), "dataset": "ACF official state and territory CSBG grantee contact table", "warning": "Program contacts route residents to the responsible state or territory network. They do not establish local intake or current service availability."},
         },
-        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "american_job_centers": len(american_job_centers), "workforce_boards": len(workforce_boards), "indiana_caa_sites": len(indiana_caa_sites), "state_csbg_contacts": len(nascsp_state_contacts), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
+        "counts": {"providers": len(unique), "libraries": len(libraries), "health_centers": len(health_centers), "housing_authorities": len(housing_authorities), "american_job_centers": len(american_job_centers), "workforce_boards": len(workforce_boards), "indiana_caa_sites": len(indiana_caa_sites), "state_csbg_contacts": len(acf_csbg_contacts),
+            "nascsp_state_directory_links": len(nascsp_state_contacts), "zip_centroids": len(centroids), "zip_county_crosswalk": len(county_crosswalk), "states_covered": len(coverage_by_state), "states_without_source_records": len(states_without_source_records)},
         "coverage_by_state": coverage_by_state,
         "states_without_source_records": states_without_source_records,
         "zip_centroids": centroids,
@@ -895,6 +1041,7 @@ def run_download(output: Path, manifest_path: Path) -> None:
     print(f"Census ZCTA-to-county crosswalk: {CENSUS_ZCTA_COUNTY_CROSSWALK}", flush=True)
     incaa_url = "https://www.incap.org/energy-assistance/"
     nascsp_index_url = "https://nascsp.org/about/state-contacts/"
+    acf_csbg_url = "https://acf.gov/ocs/data/map/csbg-map-state-and-territory-grantee-contact-information"
     ajc_download_page = "https://www.careeronestop.org/Developers/Data/comprehensive-and-affiliate-american-job-centers.aspx"
     wdb_download_page = "https://www.careeronestop.org/Developers/Data/local-workforce-development-boards.aspx"
     print(f"INCAA Indiana CAA intake directory: {incaa_url}", flush=True)
@@ -904,7 +1051,7 @@ def run_download(output: Path, manifest_path: Path) -> None:
     ajc_url, wdb_url = discover_careeronestop_downloads(download(ajc_download_page), download(wdb_download_page))
     print(f"American Job Center dataset: {ajc_url}", flush=True)
     print(f"Local Workforce Development Board dataset: {wdb_url}", flush=True)
-    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(ajc_url), download(wdb_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download_optional(nascsp_index_url, timeout=30), imls_url, hrsa_url, HUD_PHA_CSV, ajc_url, wdb_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url)
+    snapshot = build_snapshot(download(imls_url), download(hrsa_url), download(HUD_PHA_CSV), download(ajc_url), download(wdb_url), download(census_url), download(CENSUS_ZCTA_COUNTY_CROSSWALK), download(incaa_url), download_optional(nascsp_index_url, timeout=30), download(acf_csbg_url), imls_url, hrsa_url, HUD_PHA_CSV, ajc_url, wdb_url, census_url, CENSUS_ZCTA_COUNTY_CROSSWALK, incaa_url, nascsp_index_url, acf_csbg_url)
     if snapshot["counts"]["libraries"] < 10000:
         raise RuntimeError(f"IMLS outlet import unexpectedly small: {snapshot['counts']['libraries']}")
     if snapshot["counts"]["health_centers"] < 1000:

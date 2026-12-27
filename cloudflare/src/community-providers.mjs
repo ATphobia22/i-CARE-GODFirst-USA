@@ -34,6 +34,42 @@ export function haversineMiles(lat1, lon1, lat2, lon2) {
   return 3958.7613 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+const SERVICE_LABELS = Object.freeze({
+  "library-access":"Public library access",
+  "digital-access":"Digital access and online resources",
+  "literacy":"Literacy and learning",
+  "public-computers":"Public computers",
+  "community-learning":"Community learning",
+  "primary-care":"Primary care",
+  "preventive-care":"Preventive care",
+  "community-health":"Community health services",
+  "job-search":"Job search assistance",
+  "career-counseling":"Career counseling",
+  "workforce-training-referral":"Workforce training referrals",
+  "resume-assistance":"Resume assistance",
+  "workforce-development":"Workforce development",
+  "training-provider-referral":"Training provider referrals",
+  "employer-services":"Employer services",
+  "csbg-state-office-referral":"State or territory CSBG program routing",
+  "community-action-network-referral":"Community Action Agency network referral",
+  "community-action":"Community Action intake",
+  "energy-assistance-referral":"Energy assistance referral",
+  "public-housing-referral":"Public housing program information",
+  "housing-choice-voucher-referral":"Housing Choice Voucher program information",
+});
+function referralInstructions(category) {
+  const instructions = {
+    "library":"Ask the branch to confirm current public hours, computer or Wi-Fi access, device lending, language support and accessibility.",
+    "health-center":"Call the site to confirm the specific service, new-patient intake, appointment availability, accepted insurance and any sliding-fee process.",
+    "housing-authority":"Contact the housing authority for its current application process, waitlist status, eligibility rules and accessible alternatives. A listing does not mean a waitlist is open.",
+    "american-job-center":"Contact the center to confirm current walk-in or appointment intake, career services, training referrals and any eligibility requirements.",
+    "workforce-board":"Ask the board which local American Job Center or training provider serves your ZIP or county.",
+    "community-action":"Ask the local agency which programs serve your county, what documents are needed and whether intake is currently open.",
+    "community-action-state-office":"Ask the state CSBG office which eligible local Community Action agency serves your county or municipality and which local program currently accepts applications.",
+  };
+  return instructions[category] || "Use the official source contact to ask which services are currently offered at this location and how to begin intake.";
+}
+
 const NETWORK_CATEGORIES = Object.freeze({
   "basic-needs": new Set(["community-action", "community-action-state-office", "social-service"]),
   "housing-stability": new Set(["housing-provider", "continuum-of-care", "housing-authority"]),
@@ -77,10 +113,34 @@ function normalizeProvider(provider) {
     source_url: url.href,
     source_as_of: provider.source_as_of || null,
     services: Array.isArray(provider.services) ? provider.services : [],
+    email: typeof provider.email === "string" && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(provider.email) ? provider.email : null,
+    referral_instructions: typeof provider.referral_instructions === "string" ? provider.referral_instructions : null,
     verification_status: "SOURCE_DATASET_MATCH",
     contact_status: "NOT_INDEPENDENTLY_CONFIRMED",
     availability_status: "UNKNOWN",
     eligibility_status: "NOT_ASSESSED",
+    service_delivery: {
+      offerings: (Array.isArray(provider.services) ? provider.services : []).map((code) => ({
+        code: String(code),
+        label: SERVICE_LABELS[String(code)] || String(code).replaceAll("-", " "),
+        evidence: "SOURCE_DATASET_CATEGORY",
+      })),
+      contact: {
+        status: provider.phone || provider.email || provider.website ? "PUBLISHED_BY_SOURCE_NOT_INDEPENDENTLY_CONFIRMED" : "NO_DIRECT_CONTACT_PUBLISHED",
+        phone: provider.phone || null,
+        email: typeof provider.email === "string" ? provider.email : null,
+        website: provider.website && /^https:\/\//i.test(provider.website) ? provider.website : null,
+        official_source: url.href,
+      },
+      availability: {
+        status: "UNKNOWN",
+        last_verified_at: null,
+        method: "NO_DIRECT_PROVIDER_CONFIRMATION",
+        message: "Current intake, capacity, appointment availability and service hours have not been confirmed. Contact the organization before travelling or relying on a referral.",
+      },
+      eligibility: { status: "NOT_ASSESSED", decision_owner: "SERVICE_PROVIDER_OR_ADMINISTERING_AGENCY" },
+      referral_instructions: typeof provider.referral_instructions === "string" ? provider.referral_instructions : referralInstructions(provider.category),
+    },
   };
 }
 
