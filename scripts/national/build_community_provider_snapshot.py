@@ -131,6 +131,8 @@ def make_provider(source_id: str, source_url: str, category: str, row_values: di
     if len(zip_code) != 5:
         zip_code = ""
     lat, lon = coordinate(get("lat"), -90, 90), coordinate(get("lon"), -180, 180)
+    if lat is None or lon is None:
+        lat, lon = None, None
     status = get("status")
     if status == "23" or status.lower() in {"temporarily closed", "closed", "inactive"}:
         return None
