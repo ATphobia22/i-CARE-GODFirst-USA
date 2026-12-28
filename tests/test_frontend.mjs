@@ -624,10 +624,12 @@ test("shared place state is URL-backed, validated, deep-linkable and handles bro
   assert.ok(source.includes("setFilters"));
   assert.ok(serviceWorker.includes('"./place-state.js"'));
   assert.ok(serviceWorker.includes('"./geography.js"'));
+  assert.ok(serviceWorker.includes('"./consumer-adapter.js"'));
   for (const name of ["404.html","apply.html","care.html","catalog.html","community.html","dashboard.html","help.html","hope.html","index.html","lighthouses.html","privacy.html","terms.html","us-grant-matrix.html"]) {
     const html = readFileSync(resolve(root,"site",name),"utf8");
     assert.ok(html.includes("./place-state.js"), name+" must load canonical place state");
     assert.ok(html.includes("./geography.js"), name+" must load Census geography resolver");
+    assert.ok(html.includes("./consumer-adapter.js"), name+" must load shared consumer adapter");
   }
 });
 
@@ -674,4 +676,16 @@ test("consumer adapter applies one geographic and filter query consistently to m
   assert.equal(result.totals.unlocated,1);
   assert.equal(api.matchesGeography(records[3],query.place),false);
   assert.equal(api.matchesGeography(records[0],query.place),true);
+});
+
+test("dashboard map, Beacon list, opportunity deadlines and geographic totals consume the shared query", () => {
+  for(const name of ["index.html","dashboard.html"]){
+    const html=readFileSync(resolve(root,"site",name),"utf8");
+    assert.ok(html.includes("function sharedConsumerQuery()"),name+" must derive one shared query");
+    assert.ok(html.includes("consumerProjection(DATA.faithBeacons||[])"),name+" Beacon layer must consume adapter projection");
+    assert.ok(html.includes("consumerProjection(oppRows()).list"),name+" opportunity list must consume adapter projection");
+    assert.ok(html.includes("consumerProjection(DATA.currentSources).map"),name+" map source layer must consume adapter projection");
+    assert.ok(html.includes("setFilters({category:"),name+" category filters must persist in shared query");
+    assert.ok(html.includes("setFilters({verification:"),name+" verification filters must persist in shared query");
+  }
 });
