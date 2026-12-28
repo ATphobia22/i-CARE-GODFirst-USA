@@ -40,6 +40,14 @@
     "evidence_url": "https://bhmdiocese.org/our-mission"
   },
   {
+    "id": "beacon-ar-union-rescue-mission",
+    "url": "https://urmissionlr.org/",
+    "status": "OFFICIAL_PAGE_CONFIRMED",
+    "checked_at": "2026-12-28T20:13:00Z",
+    "method": "search_indexed_official_page",
+    "evidence_url": "https://urmissionlr.org/"
+  },
+  {
     "id": "beacon-az-diocese-of-tucson",
     "url": "https://www.diocesetucson.org/",
     "status": "REACHABLE",
