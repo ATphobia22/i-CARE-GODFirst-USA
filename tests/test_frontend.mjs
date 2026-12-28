@@ -17,6 +17,8 @@ const commandCss = readFileSync(resolve(root, "site/command-center.css"), "utf8"
 const recordRegistry = JSON.parse(readFileSync(resolve(root, "site/data/public-record-sources.json"), "utf8"));
 const recordAudit = JSON.parse(readFileSync(resolve(root, "site/data/public-records-audit.json"), "utf8"));
 const recordSource = readFileSync(resolve(root, "site/public-records.js"), "utf8");
+const apiClientSource = readFileSync(resolve(root, "site/api-client.js"), "utf8");
+const grantMatrixSource = readFileSync(resolve(root, "site/us-grant-matrix.js"), "utf8");
 const jurisdictionSource = readFileSync(resolve(root, "site/jurisdictions.js"), "utf8");
 const jurisdictionsData = JSON.parse(readFileSync(resolve(root, "site/data/jurisdictions.json"), "utf8"));
 new vm.Script(jurisdictionSource, { filename: "site/jurisdictions.js" });
@@ -205,6 +207,21 @@ async function createApp() {
   await new Promise(done => setImmediate(done));
   return { elements, tabs, requests, downloads, alerts, blobs, errors, context, stored, windowListeners };
 }
+
+test("all dynamic frontend consumers route through the single validated backend configuration", () => {
+  new vm.Script(apiClientSource, { filename: "site/api-client.js" });
+  assert.match(dashboardPage, /<script src="\.\/api-client\.js"><\/script>/);
+  assert.match(communityPage, /<script src="\.\/api-client\.js"><\/script>/);
+  assert.match(readFileSync(resolve(root, "site/us-grant-matrix.html"), "utf8"), /<script src="\.\/api-client\.js"><\/script>/);
+  assert.match(grantMatrixSource, /GODFirstApi\.request\(/);
+  assert.doesNotMatch(grantMatrixSource, /https:\/\/tri-state-grants-api\.atphobia22\.workers\.dev/);
+  assert.match(communityPage, /GODFirstApi\.request\(/);
+  assert.doesNotMatch(communityPage, /const API=["']https:\/\//);
+  assert.match(dashboardRuntimeScript, /GODFirstApi\.readiness\(\)/);
+  assert.match(dashboardRuntimeScript, /GODFirstApi\.get\(["']\/api\/community\/health["']\)/);
+  assert.doesNotMatch(dashboardRuntimeScript, /https:\/\/tri-state-grants-api\.atphobia22\.workers\.dev/);
+  assert.match(serviceWorker, /\.\/api-client\.js/);
+});
 
 test("dashboard map and core registry initialize before optional Beacon data", () => {
   const start = dashboardRuntimeScript.indexOf("async function load(){");
