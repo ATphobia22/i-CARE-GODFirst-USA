@@ -29,8 +29,9 @@ each state has a registry for sources and resources. Research accessed 2026-12-2
   `site/source-search.html`, client-side sparse cosine ranking. Shipped
   baseline is TF-IDF (`tfidf-v1`, honestly labeled) with per-shard IDF weights.
   `--embeddings` generates real all-MiniLM-L6-v2 vectors (Apache-2.0, 384d)
-  when sentence-transformers is available in Actions; same shard format,
-  model recorded per shard. No fake vectors. Dedupe review queue emitted at
+  when sentence-transformers is available in Actions; the current browser client
+  rejects this model until a matching query encoder is installed. No fake
+  vectors. Dedupe review queue emitted at
   cosine ≥ 0.92.
 
 ## Research verdicts (cited)
