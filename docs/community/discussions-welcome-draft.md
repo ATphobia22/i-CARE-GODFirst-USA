@@ -12,7 +12,7 @@ Welcome, neighbors. **God First. Love · Grace · Mercy.**
 
 i-CARE GODFirst Edition is a free, public-interest community care and grant
 development platform for **every state, county, township, and city** — all
-52 states/DC/Puerto Rico, 3,222 counties, 32,333 places, and 36,421
+50 states + DC + Puerto Rico (52 U.S. jurisdictions), 3,222 counties, 32,333 places, and 36,421
 townships/subdivisions, with 762 registered state and federal "lighthouses"
 (official sources). It is for the entire United States — all states, all communities, all families; every family is home. It began with curated records from
 Indiana, Illinois, and Kentucky, and it is built so a township of 300 on a
