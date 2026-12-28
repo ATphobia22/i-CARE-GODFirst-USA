@@ -36,7 +36,8 @@ def test_national_beacon_registry_and_worker_health_are_rendered_independently()
     assert "data/care/verified-beacons.json" in idx
     assert "activeBeaconRows()" in idx
     assert "consumerProjection(DATA.faithBeacons||[])" in idx
-    assert "consumerProjection(DATA.packages).table" in idx
+    assert "const projection=consumerProjection(DATA.packages)" in idx
+    assert "projection.table.filter" in idx
     assert "/readyz" in idx
     assert "/api/community/health" in idx
 
