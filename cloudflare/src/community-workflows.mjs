@@ -53,8 +53,8 @@ export function validateCommunityWorkflowItem(itemType, input) {
   if (!JURISDICTIONS.has(jurisdiction)) return { ok:false, error:"A supported state, DC or territory jurisdiction code is required" };
   const zip = input.zip_code == null || input.zip_code === "" ? null : String(input.zip_code);
   if (zip !== null && !/^\d{5}$/.test(zip)) return { ok:false, error:"ZIP code must contain five digits" };
-  if ((itemType === "SERVICE_BEACON" || itemType === "PUBLIC_FACILITY_OPT_IN") && !zip) {
-    return { ok:false, error:"A five-digit ZIP code is required for geographic provider matching" };
+  if (itemType === "PUBLIC_FACILITY_OPT_IN" && !zip) {
+    return { ok:false, error:"A five-digit ZIP code is required for facility geographic matching" };
   }
   if (itemType === "SERVICE_BEACON" || itemType === "PUBLIC_FACILITY_OPT_IN") {
     const name = String(input.organization_name || "").trim();
@@ -63,6 +63,8 @@ export function validateCommunityWorkflowItem(itemType, input) {
     const services = input.services == null ? [] : input.services;
     if (!Array.isArray(services) || services.length > 20 || services.some((code) => typeof code !== "string" || !SERVICE_CODES.has(code))) return { ok:false, error:"Services must use the published service taxonomy" };
     const description = text(input.description,600) ? input.description.trim() : "";
+    const pillar = String(input.pillar || "mercy").trim().toLowerCase();
+    if (!["love","grace","mercy"].includes(pillar)) return { ok:false, error:"Pillar must be love, grace or mercy" };
     if (/(?:\\b\\d{3}-\\d{2}-\\d{4}\\b|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|\\b(?:my case|my diagnosis|my income|i am|i'm|resident|patient|client)\\b)/i.test(description)) {
       return { ok:false, error:"Description must contain organization-level service information, not personal or case details" };
     }
@@ -71,12 +73,14 @@ export function validateCommunityWorkflowItem(itemType, input) {
       website_url:new URL(website).href, jurisdiction_code:jurisdiction, zip_code:zip,
       facility_address:text(input.facility_address,240) ? input.facility_address.trim() : null,
       city:text(input.city,100) ? input.city.trim() : null,
-      services:[...new Set(services)], description,
+      services:[...new Set(services)], description, pillar,
+      faith_participation_policy:"VOLUNTARY_ONLY",
+      service_access_policy:"NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT",
       public_contact_phone:text(input.public_contact_phone,40) ? input.public_contact_phone.trim() : null,
       public_contact_email:text(input.public_contact_email,160) ? input.public_contact_email.trim() : null,
       verification_status:"SUBMITTED_NOT_VERIFIED", review_status:"PENDING_REVIEW",
       availability_status:"UNKNOWN", eligibility_status:"NOT_ASSESSED",
-      map_pin_status:"NOT_PUBLISHED_PENDING_ADDRESS_AND_COORDINATE_REVIEW"
+      map_pin_status:zip ? "NOT_PUBLISHED_PENDING_ADDRESS_AND_COORDINATE_REVIEW" : "NOT_PUBLISHED_MISSING_ZIP_GEOGRAPHY"
     };
     if (itemType === "PUBLIC_FACILITY_OPT_IN") {
       if (input.facility_opt_in !== true || !text(input.authority_attestation,400) || !value.facility_address) return { ok:false, error:"Facility opt-in requires a physical address, affirmative opt-in and representative authority attestation" };
@@ -252,7 +256,7 @@ async function review(request,env) {
         .bind(itemId,itemId,itemId,itemId,itemId,itemId,itemId),
       await conditionalAudit(env.GRANTS_DB,itemId,"PUBLISHED",actor.id,{decision:"APPROVE",workflow_item_id:itemId}),
       await conditionalAudit(env.GRANTS_DB,itemId,"REJECTED",actor.id,{decision:"REJECT",workflow_item_id:itemId}),
-      env.GRANTS_DB.prepare("INSERT OR IGNORE INTO community_beacon_sync_outbox (id,workflow_item_id,payload_json) SELECT ?,w.id,json_object('workflow_id',w.id,'approval_status','APPROVED','submitter_id',w.submitter_id,'reviewer_ids',json((SELECT json_group_array(reviewer_id) FROM community_workflow_reviews WHERE item_id=w.id AND decision='APPROVE' AND reviewer_role='reviewer')),'organization_name',json_extract(w.item_json,'$.organization_name'),'website_url',json_extract(w.item_json,'$.website_url'),'jurisdiction_code',w.jurisdiction_code,'zip_code',w.zip_code,'facility_address',json_extract(w.item_json,'$.facility_address'),'city',json_extract(w.item_json,'$.city'),'public_contact_phone',json_extract(w.item_json,'$.public_contact_phone'),'public_contact_email',json_extract(w.item_json,'$.public_contact_email'),'services',json(json_extract(w.item_json,'$.services')),'published_at',w.published_at,'expires_at',w.expires_at) FROM community_workflow_items w WHERE w.id=? AND w.item_type='SERVICE_BEACON' AND w.review_status='APPROVED' AND w.expires_at IS NOT NULL")
+      env.GRANTS_DB.prepare("INSERT OR IGNORE INTO community_beacon_sync_outbox (id,workflow_item_id,payload_json) SELECT ?,w.id,json_object('workflow_id',w.id,'approval_status','APPROVED','submitter_id',w.submitter_id,'reviewer_ids',json((SELECT json_group_array(reviewer_id) FROM community_workflow_reviews WHERE item_id=w.id AND decision='APPROVE' AND reviewer_role='reviewer')),'organization_name',json_extract(w.item_json,'$.organization_name'),'website_url',json_extract(w.item_json,'$.website_url'),'jurisdiction_code',w.jurisdiction_code,'zip_code',w.zip_code,'facility_address',json_extract(w.item_json,'$.facility_address'),'city',json_extract(w.item_json,'$.city'),'public_contact_phone',json_extract(w.item_json,'$.public_contact_phone'),'public_contact_email',json_extract(w.item_json,'$.public_contact_email'),'services',json(json_extract(w.item_json,'$.services')),'published_at',w.published_at,'expires_at',w.expires_at) FROM community_workflow_items w WHERE w.id=? AND w.item_type='SERVICE_BEACON' AND w.review_status='APPROVED' AND w.expires_at IS NOT NULL AND w.zip_code IS NOT NULL")
         .bind(crypto.randomUUID(),itemId)
     ]);
   }catch{return responseProblem("Review could not be saved; duplicate reviewer decisions are not permitted",409);}
