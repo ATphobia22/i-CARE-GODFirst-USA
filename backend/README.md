@@ -17,7 +17,7 @@ Production code:
 1. Copy backend/.env.example to .env in repository root.
 2. Replace POSTGRES_PASSWORD and SYNC_ADMIN_TOKEN placeholders with independent, strong secrets. Never commit .env.
 3. Run docker compose up --build -d db api worker.
-4. Open http://127.0.0.1:8000/readyz; expect status ready, 9 counties, at least 101 programs. The interactive OpenAPI UI is /docs.
+4. Open http://127.0.0.1:8000/readyz; expect status ready, 9 legacy counties, at least 101 programs, 56 jurisdictions, national Census geography/provider thresholds, a completed latest import, and a reported PostGIS version. The interactive OpenAPI UI is /docs.
 5. View recent source results: docker compose logs --tail 100 worker.
 6. Back up to a private location: docker compose exec -T db pg_dump -U grantmatrix -d grantmatrix -Fc > grantmatrix.backup. Test a restore before real deployment.
 7. For public hosting, configure API_DOMAIN DNS/firewall and enable the optional Caddy profile, then independently verify the HTTPS API before setting site/data/backend.json api_base_url. The public website remains static until this is done.
@@ -50,6 +50,22 @@ Public endpoints:
 - `GET /v1/national/providers?zip=47620&geoid=18129&radius=25&service=primary-care` — the same query accepts a two-digit state GEOID or five-digit county GEOID and applies that scope in PostgreSQL. Seven-digit place and ten-digit county-subdivision GEOIDs resolve to their Census records but provider filtering returns HTTP 409 until authoritative boundary polygons are imported; centroids are never treated as containment geometry.
 
 The legacy nine-county routes remain available. PostGIS point geometry and GiST indexes are active; county and jurisdiction polygon columns remain nullable until authoritative boundary geometries are imported.
+
+## Backend image release and production deployment
+
+The `.github/workflows/backend-image.yml` workflow builds and publishes a commit-addressed GHCR image whenever backend code or national provider/Census snapshot inputs change. Each image is tagged with the source commit SHA and `latest`. The weekly community-provider snapshot job commits the new source-controlled data; that commit triggers a new image build so the baked-in national provider snapshot can be reconciled by the worker on deployment.
+
+To enable automatic production rollout, configure a hosting service with:
+- The GHCR image `ghcr.io/atphobia22/i-care-godfirst-usa-backend`.
+- A durable PostgreSQL 17 database with PostGIS 3.5+; do not use an ephemeral filesystem database.
+- Persistent `DATABASE_URL` or the documented `PGHOST`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`, and `PGPORT` settings.
+- A private `BACKEND_DEPLOY_HOOK` GitHub Actions secret containing the hosting provider's deployment hook URL. The hook must redeploy the image passed in the POST payload and must not expose database credentials.
+- `COMMUNITY_BEACON_SYNC_TOKEN` and any other operational secrets in the hosting provider's secret manager, never in image build arguments or repository files.
+
+Without `BACKEND_DEPLOY_HOOK`, the workflow publishes the image but intentionally does not claim to deploy a production service. The deployment workflow records that boundary in its Actions summary. After a configured rollout, verify the exact commit-tagged image is active, call `/healthz` and `/readyz`, inspect `/v1/national/coverage`, and confirm the returned latest import status, PostGIS version, jurisdiction/geography/provider counts and source freshness before switching the frontend API base URL.
+
+The six-hour worker cycle reruns the idempotent national import and source monitoring. The provider snapshot builder runs weekly; the resulting commit triggers the image build above. Census Gazetteer inputs remain pinned to their recorded source vintage until an explicit reviewed data update is committed. `/readyz` fails closed if the PostGIS extension, legacy catalog, national dataset coverage, or completed national import is missing. This readiness endpoint verifies database/data readiness; it does not certify that an external hosting provider has routed production traffic to this image.
+
 
 
 ## Scoped agency API access
