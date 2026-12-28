@@ -107,6 +107,14 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NATIONAL_BACKEND_URL: ${{ vars.NATIONAL_BACKEND_URL }}
+      COMMUNITY_BEACON_SYNC_TOKEN: ${{ secrets.COMMUNITY_BEACON_SYNC_TOKEN }}
+      COMMUNITY_REVIEWER_ONE_TOKEN: ${{ secrets.COMMUNITY_REVIEWER_ONE_TOKEN }}
+      COMMUNITY_REVIEWER_TWO_TOKEN: ${{ secrets.COMMUNITY_REVIEWER_TWO_TOKEN }}
+      COMMUNITY_REVIEWER_ONE_ID: ${{ vars.COMMUNITY_REVIEWER_ONE_ID }}
+      COMMUNITY_REVIEWER_TWO_ID: ${{ vars.COMMUNITY_REVIEWER_TWO_ID }}
+      COMMUNITY_REVIEWER_ONE_JURISDICTIONS: ${{ vars.COMMUNITY_REVIEWER_ONE_JURISDICTIONS }}
+      COMMUNITY_REVIEWER_TWO_JURISDICTIONS: ${{ vars.COMMUNITY_REVIEWER_TWO_JURISDICTIONS }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -124,12 +132,74 @@ jobs:
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm audit --audit-level=high
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate national API and independent reviewer configuration
+        env:
+          COMMUNITY_BEACON_SYNC_TOKEN: ${{ secrets.COMMUNITY_BEACON_SYNC_TOKEN }}
+          COMMUNITY_REVIEWER_ONE_TOKEN: ${{ secrets.COMMUNITY_REVIEWER_ONE_TOKEN }}
+          COMMUNITY_REVIEWER_TWO_TOKEN: ${{ secrets.COMMUNITY_REVIEWER_TWO_TOKEN }}
+          NATIONAL_BACKEND_URL: ${{ vars.NATIONAL_BACKEND_URL }}
+          COMMUNITY_REVIEWER_ONE_ID: ${{ vars.COMMUNITY_REVIEWER_ONE_ID }}
+          COMMUNITY_REVIEWER_TWO_ID: ${{ vars.COMMUNITY_REVIEWER_TWO_ID }}
+          COMMUNITY_REVIEWER_ONE_JURISDICTIONS: ${{ vars.COMMUNITY_REVIEWER_ONE_JURISDICTIONS }}
+          COMMUNITY_REVIEWER_TWO_JURISDICTIONS: ${{ vars.COMMUNITY_REVIEWER_TWO_JURISDICTIONS }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os, re
+          from urllib.parse import urlparse
+          required = [
+              "COMMUNITY_BEACON_SYNC_TOKEN", "COMMUNITY_REVIEWER_ONE_TOKEN",
+              "COMMUNITY_REVIEWER_TWO_TOKEN", "NATIONAL_BACKEND_URL",
+              "COMMUNITY_REVIEWER_ONE_ID", "COMMUNITY_REVIEWER_TWO_ID",
+              "COMMUNITY_REVIEWER_ONE_JURISDICTIONS", "COMMUNITY_REVIEWER_TWO_JURISDICTIONS",
+          ]
+          missing = [key for key in required if not os.environ.get(key, "").strip()]
+          if missing:
+              raise SystemExit("Missing required GitHub Actions secrets/variables: " + ", ".join(missing))
+          token_names = required[:3]
+          if any(len(os.environ[key]) < 32 for key in token_names):
+              raise SystemExit("National sync and reviewer tokens must each contain at least 32 characters")
+          if len({os.environ[key] for key in token_names}) != 3:
+              raise SystemExit("National sync and reviewer tokens must be independently generated")
+          url = urlparse(os.environ["NATIONAL_BACKEND_URL"])
+          if url.scheme != "https" or not url.hostname or url.username or url.password:
+              raise SystemExit("NATIONAL_BACKEND_URL must be an HTTPS origin without embedded credentials")
+          ids = [os.environ["COMMUNITY_REVIEWER_ONE_ID"], os.environ["COMMUNITY_REVIEWER_TWO_ID"]]
+          if any(not re.fullmatch(r"[A-Za-z0-9._:-]{2,80}", value) for value in ids) or ids[0] == ids[1]:
+              raise SystemExit("Two distinct reviewer IDs using 2-80 safe identifier characters are required")
+          valid = set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR AS GU MP VI".split())
+          for key in ("COMMUNITY_REVIEWER_ONE_JURISDICTIONS", "COMMUNITY_REVIEWER_TWO_JURISDICTIONS"):
+              codes = [item.strip().upper() for item in os.environ[key].split(",")]
+              if not codes or len(codes) != len(set(codes)) or set(codes) - valid:
+                  raise SystemExit(key + " must be a comma-separated set of valid, unique state/territory codes")
+          print("National API endpoint and two independent reviewer identities/scopes validated.")
+          PY
       - name: Apply remote D1 migrations
         working-directory: cloudflare
         run: npm run d1:migrate
       - name: Generate and apply deterministic D1 seed
         working-directory: cloudflare
         run: npm run d1:seed
+      - name: Configure encrypted Worker sync and reviewer credentials
+        working-directory: cloudflare
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import { writeFileSync } from "node:fs";
+          const names = [
+            "NATIONAL_PROVIDER_API_URL", "COMMUNITY_BEACON_SYNC_TOKEN",
+            "COMMUNITY_REVIEWER_ONE_TOKEN", "COMMUNITY_REVIEWER_TWO_TOKEN",
+            "COMMUNITY_REVIEWER_ONE_ID", "COMMUNITY_REVIEWER_TWO_ID",
+            "COMMUNITY_REVIEWER_ONE_JURISDICTIONS", "COMMUNITY_REVIEWER_TWO_JURISDICTIONS"
+          ];
+          const payload = Object.fromEntries(names.map((key) => [
+            key,
+            key === "NATIONAL_PROVIDER_API_URL" ? process.env.NATIONAL_BACKEND_URL.replace(/\\/$/, "") : process.env[key]
+          ]));
+          writeFileSync(process.env.RUNNER_TEMP + "/icare-worker-secrets.json", JSON.stringify(payload), { mode: 0o600 });
+          JS
+          npx wrangler secret bulk "$RUNNER_TEMP/icare-worker-secrets.json"
+          rm -f "$RUNNER_TEMP/icare-worker-secrets.json"
       - name: Deploy Worker with the official Cloudflare action
         uses: cloudflare/wrangler-action@v4
         with:
