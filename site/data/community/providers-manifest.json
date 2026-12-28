@@ -1,7 +1,7 @@
 {
   "schema": "icare.community_providers.v1",
-  "generated_at": "2026-12-28T14:14:40.752302+00:00",
-  "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk; multi-county ZCTAs are assigned to the county with the largest land-area overlap. NCAP local Community Action offices retain the published locator coordinates. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas; a nearby office is not proof of service-area eligibility.",
+  "generated_at": "2026-12-28T17:09:08.698852+00:00",
+  "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk. All county overlaps and land-area shares are retained; the largest-overlap county is a display-only primary value, not a legal resident jurisdiction. NCAP local Community Action offices retain published locator coordinates. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas; a nearby office is not proof of service-area eligibility.",
   "provider_status_policy": "SOURCE_DATASET_MATCH confirms source inclusion only. Contact details are not independently confirmed. Availability is UNKNOWN and eligibility is NOT_ASSESSED.",
   "sources": {
     "imls_pls": {
@@ -64,7 +64,7 @@
     "nascsp_state_contacts": {
       "status": "OBSERVED",
       "source_url": "https://nascsp.org/about/state-contacts/",
-      "retrieved_at": "2026-12-28T14:14:40.752302+00:00",
+      "retrieved_at": "2026-12-28T17:09:08.698852+00:00",
       "records": 56,
       "dataset": "NASCSP state CSBG/WAP directory links",
       "warning": "Directory links only; not direct local service providers."
@@ -81,7 +81,7 @@
       "status": "OBSERVED",
       "source_url": "https://communityactionpartnership.com/wp-content/uploads/2026/11/State-Associations-Listing_112426.pdf",
       "as_of": "2026-11-24",
-      "retrieved_at": "2026-12-28T14:14:40.752302+00:00",
+      "retrieved_at": "2026-12-28T17:09:08.698852+00:00",
       "records": 48,
       "dataset": "National Community Action Partnership public state-association listing",
       "warning": "Statewide network contacts only; not local agencies, direct service locations, or confirmation of current intake."
@@ -89,7 +89,7 @@
     "ncap_local_community_action_agencies": {
       "status": "OBSERVED",
       "source_url": "https://communityactionpartnership.com/find-a-cap/",
-      "as_of": "2026-12-28T14:13:14.826535+00:00",
+      "as_of": "2026-12-28T17:07:33.104891+00:00",
       "records": 920,
       "source_total": 961,
       "coverage_ratio": 0.9573,
@@ -744,7 +744,7 @@
     "WY": "data/community/providers-by-state/WY.json.gz"
   },
   "shard_count": 59,
-  "compressed_bytes": 3765143,
-  "uncompressed_bytes": 43203582,
-  "zip_centroid_compressed_bytes": 505239
+  "compressed_bytes": 4435482,
+  "uncompressed_bytes": 51207789,
+  "zip_centroid_compressed_bytes": 1175637
 }
