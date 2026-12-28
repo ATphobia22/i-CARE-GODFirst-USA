@@ -17,3 +17,18 @@ def test_routing_metadata():
     assert any(s['url']=='/catalog' for s in man['shortcuts'])
     sw=read('site/service-worker.js'); assert 'catalog.html' in sw
     assert re.search(r'const CACHE="icare-godfirst-usa-v\d+"', sw), 'versioned cache name is required'
+
+def test_dashboard_core_initializes_without_waiting_for_optional_beacon_snapshot():
+    idx = read("site/index.html")
+    load = idx.split("async function load(){", 1)[1].split("\n let PILLAR", 1)[0]
+    assert "Promise.allSettled" in load
+    assert "initMap();" in load
+    assert "faith-beacons.json" not in load.split("initMap();", 1)[0]
+    assert "loadFaithBeacons" in idx
+
+
+def test_national_beacon_registry_and_worker_health_are_rendered_independently():
+    idx = read("site/index.html")
+    assert "renderBeacons(DATA.faithBeacons" in idx
+    assert "/readyz" in idx
+    assert "/api/community/health" in idx
