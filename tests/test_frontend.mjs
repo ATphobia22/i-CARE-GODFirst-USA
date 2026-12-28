@@ -589,9 +589,8 @@ test("every public page loads the shared GODFirst brand tokens and global shell"
 });
 
 test("brand shell enforces the exact charter, non-government disclosure, and no-belief-gate policy", () => {
-  const fs = await import("node:fs");
-  const shell = fs.readFileSync(resolve(root, "site/brand-shell.js"), "utf8");
-  const css = fs.readFileSync(resolve(root, "site/brand-system.css"), "utf8");
+  const shell = readFileSync(resolve(root, "site/brand-shell.js"), "utf8");
+  const css = readFileSync(resolve(root, "site/brand-system.css"), "utf8");
   assert.ok(shell.includes("God First. Love · Mercy · Amazing Grace. Care for every community: every state, county, township, and city."));
   assert.ok(shell.includes("Faith is the charter, never a condition of service."));
   assert.ok(shell.includes("independent platform, not a government agency"));
