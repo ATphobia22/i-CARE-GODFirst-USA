@@ -69,7 +69,9 @@
         "counties",
         "zip_geographies",
         "providers",
-        "sources"
+        "sources",
+        "providers_loaded",
+        "state_csbg_contacts"
       ],
       "properties": {
         "jurisdictions": {
@@ -89,6 +91,14 @@
           "minimum": 0
         },
         "sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "providers_loaded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state_csbg_contacts": {
           "type": "integer",
           "minimum": 0
         }

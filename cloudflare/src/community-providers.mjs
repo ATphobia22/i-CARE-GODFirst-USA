@@ -262,6 +262,7 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     zip_geographies: Number.isInteger(nationalCounts.zip_centroids) ? nationalCounts.zip_centroids : Object.keys(snapshot.zip_centroids).length,
     providers: Number.isInteger(nationalCounts.providers) ? nationalCounts.providers : snapshot.providers.length,
     providers_loaded: snapshot.providers.length,
+    state_csbg_contacts: Number.isInteger(nationalCounts.state_csbg_contacts) ? nationalCounts.state_csbg_contacts : snapshot.providers.filter((provider) => provider.source_id === "acf-csbg-state-territory-contacts").length,
     sources: Object.keys(snapshot.sources || {}).length,
   };
   return { status: 200, body: {
@@ -271,7 +272,7 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     source_freshness: sourceFreshness,
     dataset_counts: datasetCounts,
     filters: { zip, radius, state: state || centroid?.state || null, network: network || null, service: service || null, q: q || null },
-    geography: { status: hasCentroid ? "OBSERVED" : (providers.length ? "PARTIAL" : "UNAVAILABLE"), method: "CENSUS_ZCTA_CENTROID", state: centroid?.state || null, county: centroid?.county || null, county_fips: centroid?.county_fips || null, county_candidates: countyCandidates.map((item) => ({ state: item.state || null, county: item.county || null, county_fips: item.county_fips || null, land_overlap_ratio: Number.isFinite(Number(item.land_overlap_ratio)) ? Number(item.land_overlap_ratio) : null })), precision: centroid?.precision || "EXACT_ZIP_MATCH_ONLY", note: hasCentroid ? "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions. County candidates are Census land-overlap relationships, not resident-address or legal service-jurisdiction determinations." : "No Census ZCTA centroid exists for this ZIP; only exact ZIP matches are returned and no distance is inferred." },
+    geography: { status: hasCentroid ? "OBSERVED" : (providers.length ? "PARTIAL" : "UNAVAILABLE"), method: "CENSUS_ZCTA_CENTROID", state: centroid?.state || null, county: centroid?.county || null, county_fips: centroid?.county_fips || null, county_candidates: countyCandidates.map((item) => ({ state: item.state || null, county: item.county || null, county_fips: item.county_fips || null, land_overlap_ratio: item.land_overlap_ratio !== null && item.land_overlap_ratio !== undefined && Number.isFinite(Number(item.land_overlap_ratio)) ? Number(item.land_overlap_ratio) : null })), precision: centroid?.precision || "EXACT_ZIP_MATCH_ONLY", note: hasCentroid ? "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions. County candidates are Census land-overlap relationships, not resident-address or legal service-jurisdiction determinations." : "No Census ZCTA centroid exists for this ZIP; only exact ZIP matches are returned and no distance is inferred." },
     total: providers.length, limit, offset,
     items: providers.slice(offset, offset + limit),
     local_referral_links: LOCAL_REFERRAL_LINKS,
