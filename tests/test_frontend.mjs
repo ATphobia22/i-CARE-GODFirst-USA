@@ -211,11 +211,11 @@ test("dashboard map and core registry initialize before optional Beacon data", (
   const end = dashboardRuntimeScript.indexOf("async function loadOptionalDashboardData", start);
   assert.ok(start >= 0 && end > start);
   const load = dashboardRuntimeScript.slice(start, end);
-  assert.match(load, /Promise\\.allSettled/);
+  assert.ok(load.includes("Promise.allSettled"));
   assert.ok(load.indexOf("initMap()") < load.indexOf("loadFaithBeacons()"));
-  assert.doesNotMatch(load, /faith-beacons\\.json/);
-  assert.match(dashboardRuntimeScript, /DATA\\.faithBeacons\\.length\\?DATA\\.faithBeacons/);
-  assert.match(dashboardRuntimeScript, /https:\\/\\/tri-state-grants-api\\.atphobia22\\.workers\\.dev\\/readyz/);
+  assert.ok(!load.includes("faith-beacons.json"));
+  assert.ok(dashboardRuntimeScript.includes("DATA.faithBeacons.length?DATA.faithBeacons"));
+  assert.ok(dashboardRuntimeScript.includes("https://tri-state-grants-api.atphobia22.workers.dev/readyz"));
 });
 
 test("inline script extraction handles uppercase tags and script attributes", () => {
