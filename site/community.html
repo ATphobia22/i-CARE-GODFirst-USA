@@ -14,6 +14,8 @@ header a{color:#fff}header h1{margin:0;font-size:clamp(1.7rem,4vw,2.5rem)}header
 main{max-width:1120px;margin:22px auto;padding:0 16px}.panel,.resource{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #0000000a}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}.network{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}.network h3{margin:0 0 6px}.muted{color:var(--muted)}label{display:block;font-weight:700;margin:8px 0 4px}input,select,button{font:inherit;min-height:44px;border-radius:8px;padding:9px 11px;border:1px solid #aab8c7}input,select{background:#fff;color:var(--ink);width:100%}button{background:var(--navy);color:#fff;border:0;cursor:pointer;font-weight:700}button:hover{background:var(--teal)}.filters{display:grid;grid-template-columns:2fr repeat(5,minmax(120px,1fr)) auto;gap:10px;align-items:end}.resource h3{margin:0 0 4px}.meta{font-size:.88rem;color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 8px;margin:3px 4px 3px 0;font-size:.8rem}.notice{border-left:4px solid var(--teal);padding:10px 14px;background:#e8f4f3}.urgent a{font-weight:800}.resource a{overflow-wrap:anywhere}.empty{padding:18px;text-align:center}.status{min-height:26px}footer{max-width:1120px;margin:20px auto;padding:0 16px 28px;color:var(--muted)}@media(max-width:760px){.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}.filters button{width:100%}}
 </style>
+<link rel="stylesheet" href="./brand-system.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <header><p><a href="./">← i-CARE GODFirst USA home</a></p><h1>Community Assistance Network</h1><p>Practical help through trusted public programs, community organizations and local referral systems. Our Christian mission calls us to serve with dignity; assistance is not conditioned on religious participation.</p></header>
@@ -145,5 +147,6 @@ async function loadCrisisWatch(){const root=$("crisis-watch-items");try{const da
 fillJurisdictions();wireNationalForms();loadCrisisWatch();$("search").addEventListener("submit",search);init();
 })();
 </script>
+<script src="./brand-shell.js" defer></script>
 </body>
 </html>
