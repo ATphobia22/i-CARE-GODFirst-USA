@@ -197,3 +197,16 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
     assert published["verification_status"] == "COMMUNITY_SUBMISSION_TWO_REVIEWER_APPROVED"
     assert published["community_review"]["independent_reviewer_count"] == 2
     assert published["availability_status"] == "UNKNOWN"
+
+    # A national source refresh must not erase independently moderated
+    # community Beacon service taxonomy from the provider-service index.
+    with connect() as db:
+        db.execute("""UPDATE national_data_imports SET status='FAILED'
+            WHERE import_sha256=(SELECT import_sha256 FROM national_data_imports
+                                 ORDER BY started_at DESC LIMIT 1)""")
+    from backend.national_import import import_national_snapshot
+    refreshed = import_national_snapshot()
+    assert refreshed["status"] == "COMPLETED"
+    with connect() as db:
+        assert db.execute("""SELECT 1 FROM community_provider_services
+            WHERE provider_id=%s AND service_code='food'""", (provider_id,)).fetchone()
