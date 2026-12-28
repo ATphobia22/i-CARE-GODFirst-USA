@@ -1,3 +1,5 @@
+> **Runtime status (2026-12-28): archival/reference code only.** The production platform is Cloudflare Free (Pages + Worker + D1). This PostgreSQL/PostGIS/FastAPI backend is not deployed, is not called by the production Worker, and has no production deployment workflow. Do not provision a paid database or host for it. National public geography/provider data is published as static Pages artifacts; mutable community moderation and Beacon publication are stored directly in D1. Backend tests may remain as isolated reference/regression coverage.
+
 # Nine-county PostgreSQL + FastAPI backend
 
 Status: committed and tested as code; NOT publicly deployed until a server, database and approved HTTPS domain are provisioned.
