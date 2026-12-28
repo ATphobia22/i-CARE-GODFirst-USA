@@ -78,3 +78,12 @@ test("workflow endpoints fail closed when D1 or reviewer secrets are unavailable
   const queue = await handleCommunityWorkflowRequest(new Request("https://worker.test/api/community/review-queue"), {});
   assert.equal(queue.status, 503);
 });
+
+
+test("community Beacon and facility routes are wired through the Worker entry point", async () => {
+  const { handle } = await import("../src/index.mjs");
+  const beacons = await handle(new Request("https://worker.test/api/community/beacons"), {});
+  assert.equal(beacons.status, 503);
+  const body = await beacons.json();
+  assert.match(body.detail, /not configured/i);
+});
