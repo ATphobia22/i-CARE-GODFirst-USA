@@ -30,12 +30,12 @@
     }
     return true;
   }
-  function project({query,records,dimensions=["map","list","table","agency"]}){
+  function missingScopeEvidence(record,place){\n    if(!place||place.type==="nation")return false;\n    const field=place.type==="county"?"county_geoid":place.type==="place"?"place_geoid":place.type==="subdivision"?"subdivision_geoid":null;\n    if(!field)return geoValues(record).size===0;\n    const direct=clean(record?.[field])||(clean(record?.geoid).length===(place.type==="county"?5:place.type==="place"?7:10)?clean(record.geoid):"");\n    if(direct)return false;\n    return (place.parentGeoids||[]).some(parent=>geoValues(record).has(parent));\n  }\n  function project({query,records,dimensions=["map","list","table","agency"]}){
     const rows=Array.isArray(records)?records:[];
     const place=query?.place||{type:"nation",geoid:""};
     const scoped=rows.filter(row=>matchesGeography(row,place));
     const matched=scoped.filter(row=>matchesFilters(row,query?.filters||{}));
-    const result={query,totals:Object.freeze({available:rows.length,geographic:scoped.length,matched:matched.length,unlocated:place.type==="nation"?0:rows.filter(row=>!geoValues(row).size).length}),beaconBar:Object.freeze({matched:matched.length,records:matched}),selected:matched.find(row=>clean(row.id||row.record_id)===clean(query?.record))||null};
+    const result={query,totals:Object.freeze({available:rows.length,geographic:scoped.length,matched:matched.length,unlocated:rows.filter(row=>missingScopeEvidence(row,place)).length}),beaconBar:Object.freeze({matched:matched.length,records:matched}),selected:matched.find(row=>clean(row.id||row.record_id)===clean(query?.record))||null};
     for(const dimension of dimensions)result[dimension]=matched;
     return Object.freeze(result);
   }
@@ -44,5 +44,5 @@
     const snapshot=()=>{const query=queryProvider();const dimensions={};for(const [name,provider] of Object.entries(recordProviders)){const rows=typeof provider==="function"?provider(query):provider;dimensions[name]=project({query,records:rows,dimensions:[name]});}return Object.freeze({query,dimensions});};
     return Object.freeze({snapshot,project,matchesGeography,matchesFilters});
   }
-  window.GODFirstConsumers=Object.freeze({project,matchesGeography,matchesFilters,create});
+  window.GODFirstConsumers=Object.freeze({project,matchesGeography,matchesFilters,missingScopeEvidence,create});
 })();
