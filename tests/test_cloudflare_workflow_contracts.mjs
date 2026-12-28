@@ -7,6 +7,9 @@ import { dirname, resolve } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const workflow = readFileSync(resolve(root, ".github/workflows/site-smoke.yml"), "utf8");
 const cloudflareWorkflow = readFileSync(resolve(root, ".github/workflows/cloudflare.yml"), "utf8");
+const workerWorkflow = cloudflareWorkflow;
+const wranglerConfig = readFileSync(resolve(root, "cloudflare/wrangler.jsonc"), "utf8");
+const cloudflareRunbook = readFileSync(resolve(root, "docs/enterprise/CLOUDFLARE-FREE-TIER-RUNBOOK.md"), "utf8");
 
 test("site verification workflow defaults to read-only repository permissions", () => {
   assert.ok(workflow.includes("permissions:\n  contents: read"));
@@ -53,4 +56,20 @@ test("Worker observability redacts query strings before logs and traces are stor
   assert.ok(wranglerConfig.includes('"redact_query_string": true'));
   assert.ok(wranglerConfig.includes('"logs": {'));
   assert.ok(wranglerConfig.includes('"traces": {'));
+});
+
+test("main-only generated data persistence waits for both frontend and Python checks", () => {
+  const refreshStart = workflow.indexOf("  refresh-generated-data:");
+  const refreshJob = workflow.slice(refreshStart);
+  assert.ok(refreshJob.includes("needs: [frontend, python]"));
+});
+
+test("Cloudflare runbook records free-tier ceilings, data contracts and live checks", () => {
+  assert.ok(cloudflareRunbook.includes("100,000 requests/day"));
+  assert.ok(cloudflareRunbook.includes("5 million rows read/day"));
+  assert.ok(cloudflareRunbook.includes("100,000 rows written/day"));
+  assert.ok(cloudflareRunbook.includes("/api/community/health"));
+  assert.ok(cloudflareRunbook.includes("/api/usa/counties?state_fips=18"));
+  assert.ok(cloudflareRunbook.includes("providers_loaded"));
+  assert.ok(cloudflareRunbook.includes("CLOUDFLARE_DEPLOY_VIA_ACTIONS=true"));
 });

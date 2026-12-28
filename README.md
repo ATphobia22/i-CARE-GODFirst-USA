@@ -521,6 +521,8 @@ The API readiness endpoint is a service-health check. A readiness response does 
 
 The frontend is intentionally deployable as a static site. No frontend package installation or build bundler is required for the Pages artifact; the deployment workflow uploads `site/` directly.
 
+Cloudflare runtime, free-tier limits, deployment lanes and live verification: [Cloudflare Free-Tier Operations Runbook](docs/enterprise/CLOUDFLARE-FREE-TIER-RUNBOOK.md).
+
 ### Requirements
 
 - Git
