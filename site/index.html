@@ -21,6 +21,7 @@ a{color:var(--teal)}[data-theme=dark] a{color:#5fd3d2}
 .topbar{background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .brand h1{margin:0;font-size:1.55rem}.brand h1 span{color:#ffd75e}.brand p{margin:2px 0 0;color:#cfe0ef;font-size:.92rem}
 .live{background:#0d3b2e;border:1px solid #2e7d5b;border-radius:10px;padding:8px 12px;font-size:.9rem}.live b{color:#7be2ae}
+.dashboard-clock{min-width:190px;display:grid;gap:1px;padding:7px 12px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;color:#fff;font-variant-numeric:tabular-nums}.dashboard-clock time:first-child{font-size:.82rem;color:#d5e6f3}.dashboard-clock time:nth-child(2){font-size:1.2rem;font-weight:800;letter-spacing:.02em}.dashboard-clock span{font-size:.75rem;color:#d5e6f3}.dashboard-clock time{display:block}
 .shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
 .side{background:var(--navy);color:#dcebf7;padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 .side label{font-weight:700;font-size:.9rem}.side select{width:100%;padding:10px;border-radius:8px;margin:6px 0 14px;font-size:1rem}
@@ -79,6 +80,7 @@ body.reduced *{transition:none!important;animation:none!important}
  <div class="brand"><h1>i-CARE <span>GODFirst Edition</span></h1>
  <p>Love · Grace · Mercy · People · Place · Purpose — National Community Care &amp; Grant Development Platform · Crisis Care · Beacons · Grant Matrix · Project Pipeline · <strong>All States</strong></p></div>
  <div class="live" id="livebadge" role="status">Live Integrations<br><span class="mut" style="color:#bfe3d2">loading registry counts…</span></div>
+ <div class="dashboard-clock" id="dashboard-clock" aria-label="Current local date and time"><time id="dashboard-date"></time><time id="dashboard-time"></time><span id="dashboard-timezone"></span></div>
 </header>
 <div class="shell">
 <aside class="side" aria-label="Dashboard menu">
@@ -428,6 +430,24 @@ body.reduced *{transition:none!important;animation:none!important}
 <script>
 "use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function startDashboardClock(){
+ const dateEl=document.getElementById("dashboard-date"),timeEl=document.getElementById("dashboard-time"),zoneEl=document.getElementById("dashboard-timezone");
+ if(!dateEl||!timeEl||!zoneEl)return;
+ const dateFormat=new Intl.DateTimeFormat(undefined,{weekday:"long",year:"numeric",month:"short",day:"numeric"});
+ const timeFormat=new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit",second:"2-digit",timeZoneName:"short"});
+ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"Local time";
+ function updateDashboardClock(){
+  const now=new Date();
+  dateEl.dateTime=now.toISOString().slice(0,10);
+  timeEl.dateTime=now.toISOString();
+  dateEl.textContent=dateFormat.format(now);
+  timeEl.textContent=timeFormat.format(now);
+  zoneEl.textContent=zone;
+ }
+ updateDashboardClock();
+ window.setInterval(updateDashboardClock,1000);
+}
+startDashboardClock();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let DATA={states:[],packages:[],sourcesIndex:null,discovery:{},catalog:null,criteria:null,current:"",currentSources:[],federal:[],coverage:null,faithBeacons:[],beaconWebsiteAsOf:null};
 let map,stateLayer,lightLayer,baseLayer,locateMarker;
