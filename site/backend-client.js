@@ -29,7 +29,7 @@
       if(!response.ok)throw Error("API HTTP "+response.status);
       return await response.json();
     }catch{
-      label("Backend unavailable — showing saved official-source snapshot");
+      label("Worker API unavailable — showing saved official-source snapshot");
       return null;
     }
   }
@@ -38,10 +38,10 @@
     async getCatalog(){
       const data=await apiGet("/v1/catalog");
       if(data?.counties?.length===9&&data.programs?.length>=100){
-        label("Live verified database catalog connected · eligibility requires agency review");
+        label("Live Cloudflare Worker/D1 catalog connected · eligibility requires agency review");
         return {ok:true,json:async()=>data};
       }
-      label("Static audited catalog · live database not connected");
+      label("Static audited catalog · live Worker/D1 API not connected");
       return staticFetch("./data/catalog.json");
     },
     async getAudit(){
