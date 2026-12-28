@@ -218,6 +218,8 @@ test("dashboard map and core registry initialize before optional Beacon data", (
   assert.ok(dashboardRuntimeScript.includes("data/care/verified-beacons.json"));
   assert.ok(dashboardRuntimeScript.includes("website_status"));
   assert.ok(dashboardRuntimeScript.includes("website-verified Beacons"));
+  assert.ok(dashboardRuntimeScript.includes("const rows=filtered"));
+  assert.ok(!dashboardRuntimeScript.includes("filtered.slice(0,30)"));
   assert.ok(dashboardRuntimeScript.includes("DATA.faithBeacons.map(s=>beaconUrlKey(s.url))"));
   assert.ok(dashboardRuntimeScript.includes("https://tri-state-grants-api.atphobia22.workers.dev/readyz"));
 });
