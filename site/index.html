@@ -138,7 +138,8 @@ body.reduced *{transition:none!important;animation:none!important}
   </div>
   <div id="map" role="application" aria-label="Interactive map of the United States with state and lighthouse layers. A searchable state list follows the map."></div>
   <details class="legendbox"><summary>Legend</summary><p class="legend"><span><span class="sw" style="background:#177245"></span>High human-verified share</span><span><span class="sw" style="background:#7fb069"></span>Medium</span><span><span class="sw" style="background:#e0c341"></span>Lower</span><span>🗼 Lighthouse source (badge = source count; tap cluster to zoom)</span><span>Gold outline = selected state</span></p></details>
-  <p class="small" id="mapstatus" role="status" aria-live="polite"></p>\n  <p class="small">Churches, ministries, nonprofits and community partners: <a href="https://github.com/ATphobia22/i-CARE-GODFirst-USA/issues/new?template=beacon-submission.yml" target="_blank" rel="noopener noreferrer">submit a public Beacon for review</a>. Do not submit beneficiary or other sensitive personal information.</p>
+  <p class="small" id="mapstatus" role="status" aria-live="polite"></p>
+  <p class="small">Churches, ministries, nonprofits and community partners: <a href="https://github.com/ATphobia22/i-CARE-GODFirst-USA/issues/new?template=beacon-submission.yml" target="_blank" rel="noopener noreferrer">submit a public Beacon for review</a>. Do not submit beneficiary or other sensitive personal information.</p>
   <details><summary><strong>Accessible state list (map alternative)</strong></summary>
    <p><input type="search" id="statesearch" placeholder="Search states…" aria-label="Search states"></p>
    <div style="overflow:auto;max-height:420px"><table id="statetable"><thead><tr><th>State</th><th>Counties</th><th>Sources</th><th>Human-verified</th><th>Open</th></tr></thead><tbody></tbody></table></div>
@@ -512,7 +513,8 @@ function pillarLabel(s){const p=pillarOf(s);return p.length?p.map(x=>({love:"❤
 fetch("data/care/love-grace-mercy-tags.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{PILLARMAP=d.category_map;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}).catch(()=>{const f=$("#pillarfilter");if(f)f.style.display="none"});
 function totals(){let s=0,h=0,c=0;for(const p of DATA.packages){s+=p.source_count||0;h+=(p.verification_counts||{}).human_verified||0;c+=p.county_count||0}return{sources:s,hv:h,counties:c}}
 function renderStats(){const t=totals();
- const query=sharedConsumerQuery();\n $("#livebadge").innerHTML="Live Integrations<br><b>✓ "+t.sources.toLocaleString()+" registered sources</b><br><b>✓ "+t.hv.toLocaleString()+" human-verified beacons</b><br><b>✓ Grants.gov discovery</b><br><span class=\\"small\\">Geographic scope: "+esc(query.place.name||query.place.geoid||"United States")+" · query-driven results</span>";
+ const query=sharedConsumerQuery();
+ $("#livebadge").innerHTML="Live Integrations<br><b>✓ "+t.sources.toLocaleString()+" registered sources</b><br><b>✓ "+t.hv.toLocaleString()+" human-verified beacons</b><br><b>✓ Grants.gov discovery</b><br><span class=\\"small\\">Geographic scope: "+esc(query.place.name||query.place.geoid||"United States")+" · query-driven results</span>";
  $("#stats").innerHTML=[["52","States + DC + PR"],["3,222","Counties / equivalents"],["32,333","Places"],["36,421","Townships / subdivisions"],[t.sources.toLocaleString(),"Registered sources"],[t.hv.toLocaleString(),"Human-verified beacons"],["1,306","Grant Matrix records (incl. 362 state programs)"],["52 / 52","Complete state packages"]].map(x=>'<div class="card"><div class="stat">'+x[0]+'</div>'+x[1]+'</div>').join("");
  const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
  $("#lastsync").textContent="Last sync: "+(checked?new Date(checked).toLocaleString():"UNAVAILABLE");
@@ -643,12 +645,12 @@ async function selectState(code,updateHash=true){
  try{const d=await jget("data/state-packages/"+p.code+"/sources.json");DATA.currentSources=d.sources||[]}catch(e){DATA.currentSources=[]}
  renderBeacons(activeBeaconRows(),p.name+" verified Beacons");renderDeadlines();renderSources(p);refreshStateStyles();drawLights();zoomToCurrent();
 }
-function activeBeaconRows(){return DATA.current?DATA.faithBeacons.filter(s=>s.state===DATA.current):DATA.faithBeacons}
+function activeBeaconRows(){return consumerProjection(DATA.faithBeacons||[]).list}
 function activeBeaconTitle(){return DATA.current?(pkg(DATA.current)?.name||DATA.current)+" website-verified Beacons":(DATA.faithBeacons.length?"National website-verified Beacons":"Verified Beacon publication unavailable")}
 function sharedConsumerQuery(){
  const shared=window.GODFirstPlaceState?.get?.()||{};
  const place=shared.place||{geoid:"",type:"nation",parentGeoids:[]};
- return {place,view:shared.view||"list",record:shared.record||"",query:shared.query||"",scope:shared.scope||"all",filters:{...(shared.filters||{}),category:$("#catfilter")?.value||"",verification:$("#verfilter")?.value||""}};
+ return {place,view:shared.view||"list",record:shared.record||"",query:shared.query||"",scope:shared.scope||"all",filters:{...(shared.filters||{}),category:shared.filters?.category??$("#catfilter")?.value??"",verification:shared.filters?.verification??$("#verfilter")?.value??"",pillar:shared.filters?.pillar??PILLAR}};
 }
 function consumerProjection(records){
  const adapter=window.GODFirstConsumers;
@@ -656,7 +658,7 @@ function consumerProjection(records){
 }
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
- const filtered=sourceRows.filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR)));
+ const projection=consumerProjection(DATA.faithBeacons||[]);const filtered=projection.list.filter(s=>(!PILLAR||pillarOf(s).includes(PILLAR)));
  const rows=filtered,untagged=sourceRows.filter(s=>!pillarOf(s).length).length;
  $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">Showing "+rows.length+" of "+filtered.length+" matching records · "+untagged+" untagged (UNAVAILABLE pillar, shown under All only) · websites checked "+esc(DATA.beaconWebsiteAsOf||"date unavailable")+" · service availability not verified</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
@@ -670,7 +672,7 @@ function renderOpps(){const rows=consumerProjection(oppRows()).list.slice(0,25);
  rows.map(r=>'<tr><td><a href="https://www.grants.gov/search-results-detail/'+esc(r.id)+'" target="_blank" rel="noopener">'+esc(r.title)+"</a><br><span class='small mut'>"+esc(r.agency)+"</span></td><td>"+esc(r.closeDate)+"</td><td>"+status(r.closeDate)+"</td></tr>").join("")+"</tbody></table>"+
  '<p><a href="https://www.grants.gov/search-grants" target="_blank" rel="noopener">Search all opportunities on Grants.gov</a> · <a href="./us-grant-matrix.html">United States Grant Matrix</a></p>'}
 function renderDeadlines(){
- const rows=oppRows().filter(r=>new Date(r.closeDate)>=Date.now()).slice(0,8);
+ const rows=consumerProjection(oppRows()).agency.filter(r=>new Date(r.closeDate)>=Date.now()).slice(0,8);
  $("#deadlines").innerHTML="<table><thead><tr><th>Program</th><th>Deadline</th><th>Status</th><th>Source</th></tr></thead><tbody>"+
  rows.map(r=>"<tr><td>"+esc(r.title)+"</td><td>"+esc(r.closeDate)+"</td><td>"+status(r.closeDate)+"</td><td>Grants.gov</td></tr>").join("")+
  "</tbody></table><p class='small mut'>State deadlines live in each state package / Grant Matrix pathways with refresh cadence; unpublished dates stay UNAVAILABLE, never invented.</p>"}
@@ -719,7 +721,7 @@ function buildPacket(){
 /* events */
 $("#statesel").addEventListener("change",e=>selectState(e.target.value));
 $("#statesearch").addEventListener("input",e=>renderStateTable(e.target.value));
-document.querySelectorAll("#pillarfilter button").forEach(b=>b.addEventListener("click",()=>{PILLAR=b.dataset.pillar;document.querySelectorAll("#pillarfilter button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())}));
+document.querySelectorAll("#pillarfilter button").forEach(b=>b.addEventListener("click",()=>{PILLAR=b.dataset.pillar;window.GODFirstPlaceState?.setFilters({pillar:PILLAR});document.querySelectorAll("#pillarfilter button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())}));
 $("#catfilter").addEventListener("change",()=>{window.GODFirstPlaceState?.setFilters({category:$("#catfilter").value});drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())});
 $("#verfilter").addEventListener("change",()=>{window.GODFirstPlaceState?.setFilters({verification:$("#verfilter").value});drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())});
 function toggle(id,layer){const b=$(id),on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);
@@ -780,6 +782,7 @@ $("#setclose").addEventListener("click",()=>{const s={theme:$("#settheme").value
  $("#settings").close()});
 if(store.get("icare-settings",{}).lights===false)$("#lyrLights").setAttribute("aria-pressed","false");
 window.selectState=selectState;
+window.addEventListener("godfirst:place-state",()=>{const query=sharedConsumerQuery();PILLAR=query.filters.pillar||PILLAR;drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle());renderOpps();renderDeadlines();renderStats();});
 load();
 </script>
 <script src="./brand-shell.js" defer></script>
