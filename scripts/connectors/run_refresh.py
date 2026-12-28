@@ -152,7 +152,7 @@ def refresh(registry: Path, out_dir: Path, state_file: Path, dry_run: bool = Fal
             elif ctype == "manual":
                 reason = "not-connected: manual_review connector (listed/unavailable only; never scraped)"
             elif cfg.get("raw_connector_type"):
-                reason = f"not-connected: connector {cfg['raw_connector_type']!r} is not run by this runner (grants_gov/openfema/generic_* only)"
+                reason = f"not-connected: connector {cfg['raw_connector_type']!r} is not run by this runner (grants_gov/openfema/generic_*, usaspending and census only)"
             else:
                 reason = "not-connected: no connector_type in manifest (listed only)"
             report["skipped"].append({"source_id": sid, "reason": reason})
@@ -178,6 +178,27 @@ def refresh(registry: Path, out_dir: Path, state_file: Path, dry_run: bool = Fal
             continue
         state[sid] = {"last_checked": utc_now_iso(), "status": "ok", "record_count": len(records), "connector_type": ctype}
         report["ran"].append({"source_id": sid, "connector_type": ctype, "count": len(records), "snapshot": str(out_dir / f"{sid}.json")})
+    report["source_status"] = []
+    for item in report["ran"]:
+        report["source_status"].append({
+            "source_id": item["source_id"],
+            "connector_type": item.get("connector_type"),
+            "status": "DRY_RUN" if dry_run else "OK",
+            "record_count": item.get("count"),
+            "snapshot": item.get("snapshot") or item.get("would_write"),
+        })
+    for item in report["skipped"]:
+        reason = item.get("reason", "")
+        status = "NOT_DUE" if reason.startswith("not-due:") else ("DUPLICATE" if "duplicate source_id" in reason else "NOT_CONNECTED")
+        report["source_status"].append({
+            "source_id": item["source_id"], "status": status, "reason": reason,
+        })
+    for item in report["errors"]:
+        report["source_status"].append({
+            "source_id": item["source_id"], "connector_type": item.get("connector_type"),
+            "status": "ERROR", "error": item.get("error"),
+        })
+    report["source_status"].sort(key=lambda item: item["source_id"])
     report["summary"] = {k: len(report[k]) for k in ("ran", "skipped", "errors")}
     if not dry_run:
         out_dir.mkdir(parents=True, exist_ok=True)
