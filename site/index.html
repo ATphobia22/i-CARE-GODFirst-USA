@@ -624,7 +624,7 @@ function activeBeaconTitle(){return DATA.current?(pkg(DATA.current)?.name||DATA.
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
  const filtered=sourceRows.filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR)));
- const rows=filtered.slice(0,30),untagged=sourceRows.filter(s=>!pillarOf(s).length).length;
+ const rows=filtered,untagged=sourceRows.filter(s=>!pillarOf(s).length).length;
  $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">Showing "+rows.length+" of "+filtered.length+" matching records · "+untagged+" untagged (UNAVAILABLE pillar, shown under All only) · websites checked "+esc(DATA.beaconWebsiteAsOf||"date unavailable")+" · service availability not verified</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+"</p>").join("");
