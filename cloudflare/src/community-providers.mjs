@@ -578,7 +578,9 @@ export async function handleCommunityProvidersRequest(request, env = {}, fetcher
   catch (error) { loadError = error?.message || "Provider snapshot unavailable"; }
   let beaconIntegration = { status: "NOT_CONFIGURED", providers: [], excluded_unresolved_geography: 0 };
   if (snapshot && env.GRANTS_DB && typeof env.GRANTS_DB.prepare === "function") {
-    beaconIntegration = await loadApprovedCommunityBeacons(env.GRANTS_DB, snapshot, params.get("zip"), new Date());
+    const zipCentroid = snapshot.zip_centroids[params.get("zip")];
+    const beaconStates = zipCentroid?.state ? selectProviderShardStates(zipCentroid.state, Number(params.get("radius") || 25)) : [];
+    beaconIntegration = await loadApprovedCommunityBeacons(env.GRANTS_DB, snapshot, params.get("zip"), new Date(), beaconStates);
     snapshot.providers = [...snapshot.providers, ...beaconIntegration.providers];
   }
   const result = searchCommunityProviders(params, snapshot);
