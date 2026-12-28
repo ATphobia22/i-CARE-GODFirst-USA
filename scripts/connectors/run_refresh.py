@@ -35,11 +35,15 @@ from base import ConnectorError, utc_now_iso  # noqa: E402
 from generic import GenericAdapter  # noqa: E402
 from grants_gov import GrantsGovAdapter  # noqa: E402
 from openfema import OpenFemaAdapter  # noqa: E402
+from usaspending import USASpendingAdapter  # noqa: E402
+from census_tigerweb import CensusTIGERwebAdapter  # noqa: E402
 
 NO_AUTH = ("none", "no_auth", "public", "")
 TYPE_ALIASES = {
     "grants_gov": "grants_gov", "grants.gov": "grants_gov", "grantsgov": "grants_gov",
     "openfema": "openfema", "fema": "openfema", "open_fema": "openfema",
+    "usaspending": "usaspending", "usa_spending": "usaspending",
+    "census": "census", "tigerweb": "census",
     "generic_rest": "generic_rest", "rest": "generic_rest", "json": "generic_rest",
     "generic_csv": "generic_csv", "csv": "generic_csv",
     "generic_rss": "generic_rss", "rss": "generic_rss", "atom": "generic_rss", "feed": "generic_rss",
@@ -79,7 +83,7 @@ def connector_config(entry: dict) -> dict:
     if isinstance(raw_connector, str):
         cfg.setdefault("connector_type", raw_connector)
     for key in ("connector_type", "type", "auth", "auth_type", "feed_url", "list_path",
-                "field_map", "params", "refresh_hours", "interval_hours", "agency", "format"):
+                "field_map", "params", "refresh_hours", "interval_hours", "agency", "format", "base_url"):
         if key in entry and key not in cfg:
             cfg[key] = entry[key]
     cfg["source_id"] = cfg.get("source_id") or entry.get("source_id") or entry.get("id")
@@ -104,6 +108,10 @@ def build_adapter(cfg: dict):
         return GrantsGovAdapter(source_id=sid, jurisdiction_code=jurisdiction)
     if ctype == "openfema":
         return OpenFemaAdapter(source_id=sid, jurisdiction_code=jurisdiction)
+    if ctype == "usaspending":
+        return USASpendingAdapter(source_id=sid, base_url=cfg.get("base_url") or "https://api.usaspending.gov/api/v2/", jurisdiction_code=jurisdiction)
+    if ctype == "census":
+        return CensusTIGERwebAdapter(source_id=sid, base_url=cfg.get("base_url") or "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/", jurisdiction_code=jurisdiction)
     return GenericAdapter({**cfg, "source_id": sid})
 
 
