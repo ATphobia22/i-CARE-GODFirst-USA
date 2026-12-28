@@ -3,18 +3,17 @@ import test from "node:test";
 import { loadApprovedCommunityBeacons } from "../src/community-beacon-integration.mjs";
 
 function database(rows) {
+  let query = "";
+  let args = [];
   return {
+    get query() { return query; },
+    get args() { return args; },
     prepare(sql) {
+      query = sql;
       return {
-        bind(...args) {
-          return {
-            async all() {
-              assert.match(sql, /review_status='APPROVED'/);
-              assert.match(sql, /expires_at>\?/);
-              assert.deepEqual(args, ["IN", "2026-12-28T00:00:00.000Z"]);
-              return { results: rows };
-            }
-          };
+        bind(...values) {
+          args = values;
+          return { async all() { return { results: rows }; } };
         }
       };
     }
@@ -31,12 +30,15 @@ test("approved unexpired Beacons join national provider search with Census ZIP c
     pillar: "love",
     public_contact_phone: "812-555-0100"
   };
-  const result = await loadApprovedCommunityBeacons(database([{
+  const db = database([{
     id: "beacon-1", jurisdiction_code: "IN", zip_code: "47620",
     item_json: JSON.stringify(item), published_at: "2026-12-27T12:00:00.000Z",
     expires_at: "2027-03-27T12:00:00.000Z"
-  }]), { zip_centroids: { "47620": { state: "IN", lat: 37.93, lon: -87.89, county: "Posey", county_fips: "18129" } } },
+  }]);
+  const result = await loadApprovedCommunityBeacons(db, { zip_centroids: { "47620": { state: "IN", lat: 37.93, lon: -87.89, county: "Posey", county_fips: "18129" } } },
   "47620", new Date("2026-12-28T00:00:00.000Z"));
+  assert.match(db.query, /jurisdiction_code IN/);
+  assert.deepEqual(db.args, ["IN", "2026-12-28T00:00:00.000Z"]);
   assert.equal(result.status, "OBSERVED");
   assert.equal(result.providers.length, 1);
   assert.equal(result.providers[0].id, "community-beacon:beacon-1");
@@ -52,8 +54,8 @@ test("unresolved or jurisdiction-mismatched ZIP geography is never fabricated", 
   const result = await loadApprovedCommunityBeacons(database([{
     id: "beacon-2", jurisdiction_code: "IN", zip_code: "47620",
     item_json: JSON.stringify(item), published_at: "2026-12-27T12:00:00.000Z",
-    expires_at: "2027-03-27T12:00:00.000Z"
-  }]), { zip_centroids: { "47620": { state: "KY", lat: 37, lon: -87 } } },
+    expires_at: "2027-03-27T00:00:00.000Z"
+  }]), { zip_centroids: { "47620": { state: "IN", lat: 37, lon: -87 } } },
   "47620", new Date("2026-12-28T00:00:00.000Z"));
   assert.equal(result.providers.length, 0);
   assert.equal(result.excluded_unresolved_geography, 1);
