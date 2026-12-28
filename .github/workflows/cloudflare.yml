@@ -72,7 +72,7 @@ jobs:
           npm test
           node --input-type=module <<'JS'
           import { readFileSync, readdirSync } from "node:fs";
-          const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\\s*\\/\\/.*$/gm, ""));
+          const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
           const binding = config.d1_databases?.find((entry) => entry.binding === "GRANTS_DB");
           if (!binding || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(binding.database_id)) {
             throw new Error("Production D1 database binding is not configured with a valid UUID");
@@ -82,7 +82,7 @@ jobs:
             throw new Error("The complete ordered D1 migration chain is incomplete");
           }
           const seed = readFileSync("generated/seed.sql", "utf8");
-          if (/\\b(BEGIN|COMMIT|SAVEPOINT|RELEASE)\\s+(TRANSACTION|SAVEPOINT)?/i.test(seed)) {
+          if (/\b(BEGIN|COMMIT|SAVEPOINT|RELEASE)\s+(TRANSACTION|SAVEPOINT)?/i.test(seed)) {
             throw new Error("D1 seed must not contain explicit transaction control");
           }
           const forbidden = ["NATIONAL_BACKEND_URL", "NATIONAL_PROVIDER_API_URL", "COMMUNITY_BEACON_SYNC_TOKEN"];
