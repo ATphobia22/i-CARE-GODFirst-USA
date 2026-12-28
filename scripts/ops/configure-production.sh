@@ -15,7 +15,7 @@ command -v openssl >/dev/null
 command -v age-keygen >/dev/null
 
 read -r -p "Public API DNS hostname (for example api.example.org): " API_DOMAIN
-if [[ ! "$API_DOMAIN" =~ ^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}$ ]]; then
+if [[ ! "$API_DOMAIN" =~ ^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$ ]]; then
   echo "A fully qualified DNS hostname is required." >&2
   exit 1
 fi
