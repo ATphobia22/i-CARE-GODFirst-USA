@@ -48,7 +48,7 @@ Reference payload sizes (wire / decoded): `data/catalog.json`
 `data/national/manifest.json` 8,116 / 31,864 (157 geography shards,
 26,969,089 B decoded in total, largest single shard 1,017,391 B — correctly
 never loaded whole); `data/us-grant-matrix/index.json` 2,229 / 19,842
-(52 states, 944 records total); `data/agents/index.json` 1,303 / 21,213.
+(50 states + DC + Puerto Rico, 944 records total); `data/agents/index.json` 1,303 / 21,213.
 
 ## Lazy shard loading: present, but bypassed by defaults
 
@@ -58,7 +58,7 @@ The sharding itself is good and verified live:
   subdivisions per state) behind `data/national/manifest.json`; no page
   downloads the 27 MB total. The dashboard fetches only the manifest
   initially and a state's source shard only when that state is chosen.
-- Lighthouse sources are 53 shards (52 states/DC/PR + federal) behind
+- Lighthouse sources are 53 shards (50 states + DC + Puerto Rico (52 U.S. jurisdictions) + federal) behind
   `data/national/sources/manifest.json`, with an in-page `shardCache`.
 - US Grant Matrix records are 52 state shards plus `federal.json`, with a
   `stateCache` map; choosing one state downloads one shard
