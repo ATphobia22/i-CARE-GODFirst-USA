@@ -42,7 +42,7 @@ python -m backend.bootstrap
 python -m backend.national_import
 ```
 
-The importer loads 56 jurisdictions, all 52 available Census county-equivalent mirrors, the published national ZIP/ZCTA centroid crosswalk, and the compressed national provider snapshot. ZIP/ZCTA centroids approximate USPS ZIP geography; they are not exact delivery polygons. Provider records retain source provenance and geocode precision. Availability remains UNKNOWN and eligibility remains NOT_ASSESSED unless a dated human-reviewed status observation exists.
+The importer loads 56 jurisdictions, all available Census county-equivalent, incorporated-place/CDP, and county-subdivision GEOID records, the published national ZIP/ZCTA centroid crosswalk, and the compressed national provider snapshot. The `GET /v1/national/geographies?parent_geoid=18` endpoint returns state children (counties and places); `parent_geoid=18129` returns the county's subdivisions. Each record retains its Census Gazetteer source URL and vintage. Place/county-subdivision centroids are routing references only; no polygon containment is asserted until boundary geometry is loaded. ZIP/ZCTA centroids approximate USPS ZIP geography; they are not exact delivery polygons. Provider records retain source provenance and geocode precision. Availability remains UNKNOWN and eligibility remains NOT_ASSESSED unless a dated human-reviewed status observation exists.
 
 Public endpoints:
 - `GET /v1/national/coverage`
