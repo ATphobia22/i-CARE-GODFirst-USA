@@ -23,6 +23,7 @@ def test_dashboard_core_initializes_without_waiting_for_optional_beacon_snapshot
     load = idx.split("async function load(){", 1)[1].split("\nasync function loadOptionalDashboardData", 1)[0]
     assert "Promise.allSettled" in load
     assert "initMap()" in load
+    assert load.index("initMap()") < load.index("Promise.allSettled")
     assert "faith-beacons.json" not in load
     assert "loadFaithBeacons" in idx
 
