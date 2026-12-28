@@ -291,7 +291,7 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
           VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(source_id) DO UPDATE SET name=EXCLUDED.name,
           source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,record_count=EXCLUDED.record_count,
           evidence_status=EXCLUDED.evidence_status,import_sha256=EXCLUDED.import_sha256,updated_at=now()""", source_rows)
-        db.execute("UPDATE community_providers SET is_published=FALSE WHERE import_sha256<>%s", (import_sha,))
+        db.execute("UPDATE community_providers SET is_published=FALSE WHERE source_id <> 'community-beacon' AND import_sha256<>%s", (import_sha,))
         db.execute("DELETE FROM national_zip_geographies WHERE import_sha256<>%s", (import_sha,))
         db.execute("DELETE FROM national_places WHERE import_sha256<>%s", (import_sha,))
         db.execute("DELETE FROM national_county_subdivisions WHERE import_sha256<>%s", (import_sha,))
