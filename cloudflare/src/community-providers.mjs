@@ -251,11 +251,13 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     ...Object.values(snapshot.zip_centroids).map((item) => String(item.state || "")),
     ...snapshot.providers.map((item) => String(item.state || "")),
   ].filter((value) => /^[A-Z]{2}$/.test(value)));
+  const nationalCounts = snapshot.counts && typeof snapshot.counts === "object" ? snapshot.counts : {};
   const datasetCounts = {
-    jurisdictions: jurisdictionCodes.size,
+    jurisdictions: Number.isInteger(nationalCounts.states_covered) ? nationalCounts.states_covered : jurisdictionCodes.size,
     counties: countyCodes.size,
-    zip_geographies: Object.keys(snapshot.zip_centroids).length,
-    providers: snapshot.providers.length,
+    zip_geographies: Number.isInteger(nationalCounts.zip_centroids) ? nationalCounts.zip_centroids : Object.keys(snapshot.zip_centroids).length,
+    providers: Number.isInteger(nationalCounts.providers) ? nationalCounts.providers : snapshot.providers.length,
+    providers_loaded: snapshot.providers.length,
     sources: Object.keys(snapshot.sources || {}).length,
   };
   return { status: 200, body: {

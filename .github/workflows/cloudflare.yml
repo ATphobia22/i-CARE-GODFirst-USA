@@ -22,12 +22,14 @@ on:
     paths:
       - 'cloudflare/**'
       - 'site/data/catalog.json'
+      - 'site/data/jurisdictions.json'
       - 'site/data/public-record-sources.json'
       - '.github/workflows/cloudflare.yml'
   pull_request:
     paths:
       - 'cloudflare/**'
       - 'site/data/catalog.json'
+      - 'site/data/jurisdictions.json'
       - 'site/data/public-record-sources.json'
       - '.github/workflows/cloudflare.yml'
   workflow_dispatch:

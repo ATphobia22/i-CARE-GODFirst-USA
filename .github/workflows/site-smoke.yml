@@ -21,11 +21,15 @@ on:
       - 'tests/**'
       - 'scripts/national/**'
       - '.github/workflows/site-smoke.yml'
+      - '.github/workflows/community-provider-refresh.yml'
+      - 'schemas/community-providers.schema.json'
+      - 'docs/community-provider-operations.md'
+      - 'site/data/community/**'
       - 'README.md'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: site-smoke-${{ github.event.pull_request.number || github.ref }}
@@ -63,23 +67,20 @@ jobs:
       - name: Rebuild state funding outputs from the canonical source registry
         run: |
           python scripts/national/build_state_funding.py --root .
-          git diff --exit-code -- data/registry/state-funding.json site/data/state-funding
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            git diff --exit-code -- data/registry/state-funding.json site/data/state-funding
+          fi
       - name: Rebuild national faith and community beacon index
         run: python scripts/national/build_faith_beacon_index.py
       - name: Rebuild deterministic state-funding review queue
         run: python scripts/national/build_state_funding_review_queue.py
-      - name: Commit refreshed deterministic review queue
+      - name: Check generated outputs on pull requests
+        if: ${{ github.event_name == 'pull_request' }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/state-funding-reopen-2026-12-27/review-queue.json site/data/care/faith-beacons.json
-          git add -A site/data/state-packages
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(data): refresh state funding human review queue"
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
-          fi
+          git diff --exit-code -- \
+            evidence/state-funding-reopen-2026-12-27/review-queue.json \
+            site/data/care/faith-beacons.json \
+            site/data/state-packages
       - name: Run repository and national builder tests
         run: python -m pytest -q tests scripts/national
       - name: Publish generated state-funding review queue for inspection
@@ -89,3 +90,42 @@ jobs:
           name: state-funding-review-queue
           path: evidence/state-funding-reopen-2026-12-27/review-queue.json
           if-no-files-found: error
+
+  refresh-generated-data:
+    name: Persist deterministic generated data
+    needs: [python]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install deterministic data-builder dependencies
+        run: python -m pip install --disable-pip-version-check pytest openpyxl
+      - name: Rebuild canonical derived artifacts
+        run: |
+          python scripts/national/build_state_packages.py
+          python scripts/national/build_state_funding.py --root .
+          python scripts/national/build_faith_beacon_index.py
+          python scripts/national/build_state_funding_review_queue.py
+      - name: Commit derived data only when content changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/registry/state-funding.json site/data/state-funding
+          git add evidence/state-funding-reopen-2026-12-27/review-queue.json site/data/care/faith-beacons.json
+          git add -A site/data/state-packages
+          if git diff --cached --quiet; then
+            echo "Generated artifacts already match canonical inputs."
+            exit 0
+          fi
+          git commit -m "chore(data): refresh deterministic national indexes"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
