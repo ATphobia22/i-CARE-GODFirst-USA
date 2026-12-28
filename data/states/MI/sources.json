@@ -672,15 +672,15 @@
    "state_fips": "26",
    "category": "faith_community",
    "name": "Jewish Federation of Metropolitan Detroit",
-   "url": "https://www.thisisfederation.org",
-   "domain": "www.thisisfederation.org",
+   "url": "https://jewishdetroit.org/",
+   "domain": "jewishdetroit.org",
    "official": false,
    "discovered_via": "Beacon round 2 deep search 2026-12-26 association/directory route; JFNA directory",
    "verification_level": "listed",
-   "notes": "JFNA directory | Beacon deep search round 2 2026-12-26: identity/category evidence only — not proof of facilities, coverage, services, hours, or eligibility. All traditions/communities welcome; faith never a service gate.",
+   "notes": "JFNA directory | Beacon deep search round 2 2026-12-26: identity/category evidence only — not proof of facilities, coverage, services, hours, or eligibility. All traditions/communities welcome; faith never a service gate. Current official website URL confirmed 2026-12-28; canonical URL refreshed after independent public-site or official-directory verification.",
    "purpose": "Community beacon (faith community) — Jewish Federation of Metropolitan Detroit",
    "address": null,
-   "as_of": "2026-12-26"
+   "as_of": "2026-12-28"
   },
   {
    "id": "beacon2-mi-cair-michigan",
