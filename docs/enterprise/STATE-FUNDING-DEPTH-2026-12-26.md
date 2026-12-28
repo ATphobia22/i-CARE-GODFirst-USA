@@ -1,7 +1,7 @@
 # State Funding Depth — 2026-12-26
 
 i-CARE GODFirst Edition. Anthony directive: finish state funding-program
-depth for every state, county, township, and city — all 52 states/DC/PR,
+depth for every state, county, township, and city — all 50 states + DC + Puerto Rico (52 U.S. jurisdictions),
 no community left behind. Faith is our charter, never a gate on who is
 served. Listed/human_verified describe source identity/category
 evidence only — never proof of facilities, coverage, eligibility,
@@ -10,7 +10,7 @@ deadlines, or amounts. Missing = UNAVAILABLE, never invented.
 ## Baseline correction
 
 An outdated pasted baseline (17/33/8/42 state-package counts) is
-superseded. Correct baseline before this change: 52 state packages,
+superseded. Correct baseline before this change: 52 jurisdiction packages,
 3,222 counties (schema v2, 28 fields), 32,333 places, 36,421
 subdivisions, 2,112 registered sources / 1,661 human-verified beacons,
 United States Grant Matrix 944 records (81 federal opportunities +
