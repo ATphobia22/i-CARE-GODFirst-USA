@@ -84,7 +84,12 @@ async function runSearch() {
     setStatus("Loading " + uniqueCodes.length + " static source shard(s) from Cloudflare Pages…");
     const shards = await Promise.all(uniqueCodes.map(async (code) => {
       if (!state.cache.has(code)) {
-        state.cache.set(code, json("./data/search/" + encodeURIComponent(code) + ".json"));
+        const pending = json("./data/search/" + encodeURIComponent(code) + ".json")
+          .catch((error) => {
+            state.cache.delete(code);
+            throw error;
+          });
+        state.cache.set(code, pending);
       }
       return state.cache.get(code);
     }));
