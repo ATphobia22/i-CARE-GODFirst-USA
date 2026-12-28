@@ -238,7 +238,7 @@ test("dashboard map and core registry initialize before optional Beacon data", (
   assert.ok(dashboardRuntimeScript.includes("const rows=filtered"));
   assert.ok(!dashboardRuntimeScript.includes("filtered.slice(0,30)"));
   assert.ok(dashboardRuntimeScript.includes("consumerProjection(DATA.faithBeacons||[])"));
-  assert.ok(dashboardRuntimeScript.includes("https://tri-state-grants-api.atphobia22.workers.dev/readyz"));
+  assert.ok(dashboardRuntimeScript.includes("GODFirstApi.readiness()"));
 });
 
 test("inline script extraction handles uppercase tags and script attributes", () => {
