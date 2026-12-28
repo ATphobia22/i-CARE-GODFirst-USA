@@ -35,3 +35,15 @@ def test_national_beacon_registry_and_worker_health_are_rendered_independently()
     assert "activeBeaconRows()" in idx
     assert "/readyz" in idx
     assert "/api/community/health" in idx
+
+
+def test_dashboard_exposes_a_live_local_date_time_and_timezone_clock():
+    idx = read("site/index.html")
+    assert 'id="dashboard-clock"' in idx
+    assert 'id="dashboard-date"' in idx
+    assert 'id="dashboard-time"' in idx
+    assert 'id="dashboard-timezone"' in idx
+    assert "function startDashboardClock()" in idx
+    assert "Intl.DateTimeFormat" in idx
+    assert "resolvedOptions().timeZone" in idx
+    assert "setInterval(updateDashboardClock,1000)" in idx
