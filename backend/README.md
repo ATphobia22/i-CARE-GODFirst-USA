@@ -47,6 +47,6 @@ The importer loads 56 jurisdictions, all available Census county-equivalent, inc
 Public endpoints:
 - `GET /v1/national/coverage`
 - `GET /v1/national/jurisdictions`
-- `GET /v1/national/providers?zip=47620&radius=25&service=primary-care`
+- `GET /v1/national/providers?zip=47620&geoid=18129&radius=25&service=primary-care` — the same query accepts a two-digit state GEOID or five-digit county GEOID and applies that scope in PostgreSQL. Seven-digit place and ten-digit county-subdivision GEOIDs resolve to their Census records but provider filtering returns HTTP 409 until authoritative boundary polygons are imported; centroids are never treated as containment geometry.
 
 The legacy nine-county routes remain available. PostGIS point geometry and GiST indexes are active; county and jurisdiction polygon columns remain nullable until authoritative boundary geometries are imported.
