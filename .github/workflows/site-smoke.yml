@@ -54,6 +54,25 @@ jobs:
       - name: Run all Node regression suites
         run: node --test tests/*.mjs
 
+  browser:
+    name: Chromium browser-level geography consumer tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned Playwright runtime
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify real-browser query propagation and deep links
+        run: node tests/browser-consumer-smoke.mjs
+
   python:
     name: Python repository and national-data tests
     runs-on: ubuntu-latest
