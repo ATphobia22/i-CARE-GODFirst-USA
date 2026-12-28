@@ -17,6 +17,7 @@ try {
     try {
       const response = await fetch(origin + "/index.html");
       if (response.ok) {
+        await response.arrayBuffer();
         available = true;
         break;
       }
