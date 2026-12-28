@@ -387,11 +387,19 @@ BEACON_SERVICE_CODES = {
 }
 
 
+class CommunityBeaconReviewEvidence(BaseModel):
+    reviewer_id: str = Field(min_length=2, max_length=80)
+    evidence_url: HttpUrl
+
+    model_config = ConfigDict(extra="forbid")
+
+
 class CommunityBeaconPublication(BaseModel):
     workflow_id: str = Field(min_length=36, max_length=36)
     approval_status: str = Field(pattern=r"^APPROVED$")
     submitter_id: str = Field(min_length=2, max_length=80)
     reviewer_ids: list[str] = Field(min_length=2, max_length=2)
+    review_evidence: list[CommunityBeaconReviewEvidence] = Field(min_length=2, max_length=2)
     organization_name: str = Field(min_length=2, max_length=160)
     website_url: HttpUrl
     jurisdiction_code: str = Field(pattern=r"^[A-Z]{2}$")
@@ -416,8 +424,14 @@ def publish_community_beacon(payload: CommunityBeaconPublication,
     workflow_id = payload.workflow_id.lower()
     if not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", workflow_id):
         raise HTTPException(422, "Workflow identifier must be a UUID")
+    evidence_reviewer_ids = [entry.reviewer_id for entry in payload.review_evidence]
     if len(set(payload.reviewer_ids)) != 2 or payload.submitter_id in payload.reviewer_ids:
         raise HTTPException(422, "Two distinct reviewers separate from the submitter are required")
+    if len(set(evidence_reviewer_ids)) != 2 or set(evidence_reviewer_ids) != set(payload.reviewer_ids):
+        raise HTTPException(422, "Each independent reviewer must have a corresponding evidence URL")
+    if any(not str(entry.evidence_url).startswith("https://") or entry.evidence_url.username or entry.evidence_url.password
+           for entry in payload.review_evidence):
+        raise HTTPException(422, "Reviewer evidence must use HTTPS without embedded credentials")
     if any(not re.fullmatch(r"[A-Za-z0-9._:-]{2,80}", reviewer) for reviewer in payload.reviewer_ids):
         raise HTTPException(422, "Reviewer identity is invalid")
     services = sorted(set(payload.services))
@@ -491,13 +505,14 @@ def publish_community_beacon(payload: CommunityBeaconPublication,
                 VALUES(%s,%s,'SOURCE_EXPLICIT',FALSE) ON CONFLICT(provider_id,service_code) DO NOTHING""",
                 (provider_id,code))
         db.execute("""INSERT INTO community_beacon_publications(
-            workflow_id,provider_id,submitter_id,reviewer_ids,published_at,expires_at,record_sha256
-        ) VALUES(%s,%s,%s,%s::jsonb,%s,%s,%s)""",
+            workflow_id,provider_id,submitter_id,reviewer_ids,review_evidence,published_at,expires_at,record_sha256
+        ) VALUES(%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s)""",
         (workflow_id,provider_id,payload.submitter_id,json.dumps(sorted(payload.reviewer_ids)),
+         json.dumps([{"reviewer_id":entry.reviewer_id,"evidence_url":str(entry.evidence_url)} for entry in payload.review_evidence]),
          published.isoformat(),expires.isoformat(),digest))
         previous = db.execute("SELECT event_sha256 FROM national_audit_events ORDER BY created_at DESC,event_id DESC LIMIT 1").fetchone()
         audit_payload = {"workflow_id":workflow_id,"provider_id":provider_id,"reviewer_ids":sorted(payload.reviewer_ids),
-                         "submitter_id":payload.submitter_id,"record_sha256":digest,"expires_at":expires.isoformat()}
+                         "submitter_id":payload.submitter_id,"review_evidence":[{"reviewer_id":entry.reviewer_id,"evidence_url":str(entry.evidence_url)} for entry in payload.review_evidence],"record_sha256":digest,"expires_at":expires.isoformat()}
         canonical = json.dumps(audit_payload,sort_keys=True,separators=(",",":"))
         event_sha = hashlib.sha256(((previous["event_sha256"] if previous else "")+canonical).encode("utf-8")).hexdigest()
         db.execute("""INSERT INTO national_audit_events(

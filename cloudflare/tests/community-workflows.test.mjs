@@ -197,7 +197,10 @@ class WorkflowD1 {
       } else if (sql.startsWith("INSERT OR IGNORE INTO community_beacon_sync_outbox")) {
         const itemId = args[1];
         const item = this.items.get(itemId);
-        if (item?.review_status === "APPROVED") this.outbox.push({ id:args[0],workflow_item_id:itemId });
+        if (item?.review_status === "APPROVED") this.outbox.push({
+          id:args[0],workflow_item_id:itemId,
+          carriesIndependentEvidence:sql.includes("'review_evidence'") && sql.includes("evidence_url")
+        });
       }
     }
   }
@@ -260,6 +263,7 @@ test("two distinct reviewer approvals are required before Beacon publication", a
   assert.equal(second.status,201);
   assert.equal((await second.json()).status,"APPROVED");
   assert.equal(db.outbox.length,1);
+  assert.equal(db.outbox[0].carriesIndependentEvidence,true);
 });
 
 test("administrator credentials cannot substitute for an independent reviewer approval", async () => {

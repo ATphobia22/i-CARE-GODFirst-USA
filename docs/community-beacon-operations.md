@@ -60,7 +60,7 @@ python -m pytest backend/tests/test_backend.py
 Before enabling public submissions, verify all of the following in a deployed environment:
 
 - D1 migrations 0006, 0007 and 0008 are applied.
-- PostgreSQL migrations 0001 and 0002 are applied.
+- PostgreSQL migrations 0001, 0002 and 0003 are applied.
 - Two reviewer credentials and stable, distinct IDs are configured.
 - The shared sync secret is configured in both services.
 - The national provider API base URL is HTTPS and reachable from the Worker.

@@ -151,7 +151,10 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
                               (provider_id,)).fetchone()
         assert provider["availability_status"] == "UNKNOWN"
         assert provider["contact_status"] == "PUBLISHED_BY_SUBMITTER_NOT_INDEPENDENTLY_CONFIRMED"
-        assert db.execute("SELECT 1 FROM community_beacon_publications WHERE provider_id=%s", (provider_id,)).fetchone()
+        publication = db.execute("SELECT review_evidence FROM community_beacon_publications WHERE provider_id=%s", (provider_id,)).fetchone()
+        assert publication is not None
+        assert len(publication["review_evidence"]) == 2
+        assert {entry["reviewer_id"] for entry in publication["review_evidence"]} == {"reviewer-001", "reviewer-002"}
     with connect() as db:
         assert db.execute("SELECT 1 FROM community_provider_services WHERE provider_id=%s AND service_code='food'",
                           (provider_id,)).fetchone()
