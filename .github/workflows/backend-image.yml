@@ -31,6 +31,8 @@ jobs:
     name: Build and publish immutable backend image
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      DEPLOY_HOOK: ${{ secrets.BACKEND_DEPLOY_HOOK }}
     steps:
       - name: Check out main
         uses: actions/checkout@v7
@@ -60,9 +62,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Trigger configured production deployment
-        if: ${{ secrets.BACKEND_DEPLOY_HOOK != '' }}
-        env:
-          DEPLOY_HOOK: ${{ secrets.BACKEND_DEPLOY_HOOK }}
+        if: ${{ env.DEPLOY_HOOK != '' }}
         run: |
           curl --fail --silent --show-error --max-time 30 \
             --request POST "$DEPLOY_HOOK" \
@@ -71,7 +71,7 @@ jobs:
       - name: Record deployment boundary
         if: always()
         env:
-          DEPLOY_HOOK_CONFIGURED: ${{ secrets.BACKEND_DEPLOY_HOOK != '' }}
+          DEPLOY_HOOK_CONFIGURED: ${{ env.DEPLOY_HOOK != '' }}
         run: |
           {
             echo "### National backend image"
