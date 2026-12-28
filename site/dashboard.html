@@ -590,7 +590,7 @@ function drawLights(){
  const cat=$("#catfilter").value,ver=$("#verfilter").value;let n=0,exactCount=0,summaryCount=0;
  const faithCategories=new Set(["church","faith_community","nonprofit","community_center","ymca_ywca","youth","senior_center","food_bank","shelter","recovery","veterans","mutual_aid","tribal_native","tribal","other"]);
  if(cat&&faithCategories.has(cat)){
-  const selected=(DATA.faithBeacons||[]).filter(s=>s.category===cat&&(!ver||s.verification_level===ver)&&(!PILLAR||s.pillar===PILLAR)&&(!DATA.current||s.state===DATA.current));
+  const selected=consumerProjection(DATA.faithBeacons||[]).map.filter(s=>s.category===cat&&(!PILLAR||s.pillar===PILLAR));
   const exact=selected.filter(s=>s.map_eligible&&s.address&&Number.isFinite(Number(s.lat))&&Number.isFinite(Number(s.lon)));
   const stateOnly=selected.filter(s=>!exact.includes(s));
   for(const item of exact){
@@ -645,6 +645,15 @@ async function selectState(code,updateHash=true){
 }
 function activeBeaconRows(){return DATA.current?DATA.faithBeacons.filter(s=>s.state===DATA.current):DATA.faithBeacons}
 function activeBeaconTitle(){return DATA.current?(pkg(DATA.current)?.name||DATA.current)+" website-verified Beacons":(DATA.faithBeacons.length?"National website-verified Beacons":"Verified Beacon publication unavailable")}
+function sharedConsumerQuery(){
+ const shared=window.GODFirstPlaceState?.get?.()||{};
+ const place=shared.place||{geoid:"",type:"nation",parentGeoids:[]};
+ return {place,view:shared.view||"list",record:shared.record||"",query:shared.query||"",scope:shared.scope||"all",filters:{...(shared.filters||{}),category:$("#catfilter")?.value||"",verification:$("#verfilter")?.value||"",pillar:PILLAR||""}};
+}
+function consumerProjection(records){
+ const adapter=window.GODFirstConsumers;
+ return adapter?adapter.project({query:sharedConsumerQuery(),records,dimensions:["map","list","table","agency"]}):{list:records||[],map:records||[],table:records||[],agency:records||[],totals:{matched:(records||[]).length},beaconBar:{matched:(records||[]).length},selected:null};
+}
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
  const filtered=sourceRows.filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR)));
@@ -656,7 +665,7 @@ function renderBeacons(list,title){
 function oppRows(){const seen=new Map();for(const[k,v]of Object.entries(DATA.discovery))for(const h of(v.hits||[]))if(!seen.has(h.id))seen.set(h.id,{...h,topic:k});
  return[...seen.values()].sort((a,b)=>new Date(a.closeDate)-new Date(b.closeDate))}
 function status(close){const d=(new Date(close)-Date.now())/864e5;return d<0?'<span class="pill unav">Closed</span>':d<=45?'<span class="pill conn">Closing soon</span>':'<span class="pill hv">Open</span>'}
-function renderOpps(){const rows=oppRows().slice(0,25);
+function renderOpps(){const rows=consumerProjection(oppRows()).list.slice(0,25);
  $("#opplist").innerHTML="<table><thead><tr><th>Opportunity (Agency)</th><th>Close</th><th>Status</th></tr></thead><tbody>"+
  rows.map(r=>'<tr><td><a href="https://www.grants.gov/search-results-detail/'+esc(r.id)+'" target="_blank" rel="noopener">'+esc(r.title)+"</a><br><span class='small mut'>"+esc(r.agency)+"</span></td><td>"+esc(r.closeDate)+"</td><td>"+status(r.closeDate)+"</td></tr>").join("")+"</tbody></table>"+
  '<p><a href="https://www.grants.gov/search-grants" target="_blank" rel="noopener">Search all opportunities on Grants.gov</a> · <a href="./us-grant-matrix.html">United States Grant Matrix</a></p>'}
