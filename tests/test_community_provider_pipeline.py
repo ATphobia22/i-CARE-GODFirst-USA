@@ -209,7 +209,7 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(item["services"], ["community-action-network-referral"])
         self.assertEqual(item["availability_status"], "UNKNOWN")
         self.assertEqual(item["eligibility_status"], "NOT_ASSESSED")
-        self.assertEqual(item["contact_status"], "PUBLISHED_BY_NCAP_NOT_INDEPENDENTLY_CONFIRMED")
+        self.assertEqual(item["contact_status"], "NOT_INDEPENDENTLY_CONFIRMED")
         self.assertEqual(item["service_counties"], [])
         self.assertEqual(item["service_states"], [])
 

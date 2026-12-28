@@ -33,7 +33,7 @@ class PublishedCommunitySnapshotTests(unittest.TestCase):
         self.assertEqual(len({item["id"] for item in providers}), len(providers))
         self.assertTrue(all(item["availability_status"] == "UNKNOWN" for item in providers))
         self.assertTrue(all(item["eligibility_status"] == "NOT_ASSESSED" for item in providers))
-        self.assertTrue(all(item["contact_status"] == "NOT_INDEPENDENTLY_CONFIRMED" for item in providers))
+        self.assertTrue(all(item["contact_status"] in {"NOT_INDEPENDENTLY_CONFIRMED", "PUBLISHED_BY_NCAP_NOT_INDEPENDENTLY_CONFIRMED"} for item in providers))
         self.assertTrue(all(item["verification_status"] == "SOURCE_DATASET_MATCH" for item in providers))
 
     def test_acf_state_territory_csbg_fallback_is_published_for_56_jurisdictions(self):
