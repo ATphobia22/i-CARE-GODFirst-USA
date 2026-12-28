@@ -35,4 +35,4 @@ if [[ -n "${BACKUP_RCLONE_REMOTE:-}" ]]; then
 fi
 
 find "$BACKUP_DIR" -maxdepth 1 -type f -name 'icare-postgis-*.dump.age' -mtime "+$BACKUP_RETENTION_DAYS" -delete
-printf 'Encrypted PostgreSQL backup created and integrity-checked: %s\\n' "$archive"
+printf 'Encrypted PostgreSQL backup created and integrity-checked: %s\n' "$archive"
