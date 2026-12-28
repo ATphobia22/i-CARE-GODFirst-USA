@@ -268,7 +268,10 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
           county_name=EXCLUDED.county_name,county_fips=EXCLUDED.county_fips,latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,
           centroid=EXCLUDED.centroid,precision=EXCLUDED.precision,source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,
           import_sha256=EXCLUDED.import_sha256""", zips)
-        db.execute("DELETE FROM community_provider_services")
+        db.execute("""DELETE FROM community_provider_services service
+          USING community_providers provider
+          WHERE service.provider_id=provider.provider_id
+            AND provider.source_id <> 'community-beacon'""")
         execute_many(db, """INSERT INTO community_providers(provider_id,name,category,state_code,county_geoid,zip_code,address,city,phone,email,website,
           source_id,source_url,source_as_of,location_precision,latitude,longitude,location,service_counties,service_states,services,
           contact_status,availability_status,eligibility_status,record_json,import_sha256,is_published)
