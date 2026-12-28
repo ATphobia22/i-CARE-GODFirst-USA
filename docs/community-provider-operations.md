@@ -1,5 +1,38 @@
 # Community Provider Directory Operations
 
+## Latest published national snapshot
+
+The latest completed source refresh on 2026-12-28 published the following source-backed coverage:
+
+| Dataset | Published records | Interpretation |
+|---|---:|---|
+| All provider and referral records | 43,358 | Combined source records, not 43,358 independently verified service providers |
+| Public library outlets | 17,533 | IMLS Public Libraries Survey FY2024 |
+| HRSA health-center service delivery sites | 18,220 | HRSA national service-delivery and look-alike site file |
+| HUD public housing authorities | 3,774 | Public housing agency locations |
+| American Job Centers | 2,130 | CareerOneStop national center workbook |
+| Local workforce development boards | 518 | CareerOneStop local board workbook |
+| Indiana Community Action locations | 103 | Indiana directory contacts; current program intake must be confirmed |
+| NCAP local Community Action locations | 920 | 920 of 961 locator records observed (95.73%); source completeness is not service coverage |
+| ACF state/territory CSBG program contacts | 56 | State/territory escalation route, not local intake |
+| NASCSP state directory contacts | 56 | Statewide directory links |
+| NCAP state associations | 48 | Statewide network associations, not local offices |
+| Census ZIP-area centroids | 33,791 | ZCTA approximations, not exact USPS ZIP delivery boundaries |
+
+The published manifest reports source records across 56 U.S. jurisdictions, with no jurisdiction omitted from the current source-coverage index. The shard set also retains any additional source jurisdictions published by the underlying datasets. A count of records or jurisdiction coverage must never be presented as proof that a service is open, that a person qualifies, or that a provider serves every ZIP in that geography.
+
+## Contact and service verification contract
+
+- `SOURCE_DATASET_MATCH` means a record was included in the cited dataset; it does not verify the organization independently.
+- `NOT_INDEPENDENTLY_CONFIRMED` is the platform's default contact verification status. The NCAP adapter may retain the more specific legacy label `PUBLISHED_BY_NCAP_NOT_INDEPENDENTLY_CONFIRMED` for older published snapshots; both mean that i-CARE has not independently confirmed the displayed contact.
+- `UNKNOWN` is the default for live availability and capacity.
+- `NOT_ASSESSED` is the default for individual eligibility.
+- A source's presence in a nearby-radius search does not establish that it serves the requested ZIP. Only explicit service-area records are eligible for county/state referral matching; source records without service boundaries remain distance or exact-ZIP matches.
+- Census ZCTAs approximate postal ZIP geography. Distances are straight-line estimates, not travel times or directions.
+
+The public interface displays these distinctions and advises residents to contact the organization before travelling. Never infer intake status, program eligibility, capacity, or a service-area boundary from proximity alone.
+
+
 ## Public ZIP search
 
 The public interface calls:
