@@ -17,7 +17,7 @@ Builder: `scripts/national/build_us_grant_matrix.py`
 | `federal_opportunity` | Grants.gov discovery snapshot, deduped by opportunity id, status computed from published close date | 81 |
 | `connector_opportunity` | `site/data/connectors/*.json` 6h snapshots when committed; absent = reported in index, never faked | 0 at first build |
 | `federal_pathway` | Federal lighthouse registry | 34 |
-| `state_pathway` | State lighthouse registry, 14 categories × 52 states/DC/PR, refresh cadence + computed next-check | 728 (26 UNAVAILABLE) |
+| `state_pathway` | State lighthouse registry, 14 categories × 50 states + DC + Puerto Rico (52 U.S. jurisdictions), refresh cadence + computed next-check | 728 (26 UNAVAILABLE) |
 | `curated_program` | 101-program catalog retained as verified-depth subset, scope-tagged FED/IN/IL/KY and integrated into the same filter | 101 |
 | `state_program` | State funding programs researched 2026-12-26 (`site/data/state-funding/<XX>.json`, 367 across 52 jurisdictions, 294 human_verified / 73 listed; 5 already in matrix, not duplicated) | 362 |
 
@@ -42,7 +42,7 @@ Total matrix records at first build: **944**. After state funding depth (2026-12
 
 ## UI
 
-State selector (All / Federal / 52 states), category filter, search,
+State selector (All / Federal / 50 states + DC + Puerto Rico), category filter, search,
 opportunities-first / deadline / title sort, county-township-city
 entry via state geography shards + dashboard, 120-unit mapped
 picker retained on the home page. Snapshot-first; the Worker
