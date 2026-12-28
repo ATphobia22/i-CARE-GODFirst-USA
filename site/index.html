@@ -147,7 +147,7 @@ body.reduced *{transition:none!important;animation:none!important}
  </section>
 
  <div class="grid" style="margin-top:14px">
-  <section class="card" id="beacons"><h2>🗼 Registered Beacon Locations</h2><p class="small mut">Love · Grace · Mercy — churches, ministries and community partners. Exact pins appear only when a public street address and source coordinates are published; other records remain state-level summaries. Locations are not independently confirmed and service availability is unknown. Faith participation is voluntary; assistance is never conditioned on belief, prayer or worship.</p><p class="small"><a href="https://github.com/ATphobia22/i-CARE-GODFirst-USA/issues/new?template=beacon-submission.yml" target="_blank" rel="noopener noreferrer">Submit a church, ministry or community Beacon for verification</a></p><div id="beaconlist" aria-live="polite">Loading…</div></section>
+  <section class="card" id="beacons"><h2>🗼 Registered Beacon Locations</h2><p class="small mut">Love · Grace · Mercy — churches, ministries and community partners. Exact pins appear only when a public street address and source coordinates are published; other records remain state-level summaries. Locations are not independently confirmed and service availability is unknown. Faith participation is voluntary; assistance is never conditioned on belief, prayer or worship.</p><p class="small"><a href="https://github.com/ATphobia22/i-CARE-GODFirst-USA/issues/new?template=beacon-submission.yml" target="_blank" rel="noopener noreferrer">Submit a church, ministry or community Beacon for verification</a></p><div id="beaconbar" class="small mut" aria-live="polite"></div><div id="beaconlist" aria-live="polite">Loading…</div></section>
   <section class="card" id="opportunities"><h2>💰 Grants.gov — Live Opportunities</h2><p class="small mut" id="oppmeta">Real-time federal funding opportunities; verify eligibility in the official NOFO.</p><div id="opplist" style="overflow:auto;max-height:520px">Loading…</div>
   <h3>Key Grant Deadlines</h3><div id="deadlines">Loading…</div></section>
  </div>
@@ -512,14 +512,16 @@ function pillarOf(s){if(s.pillar)return[s.pillar];const m=PILLARMAP&&PILLARMAP[s
 function pillarLabel(s){const p=pillarOf(s);return p.length?p.map(x=>({love:"❤️ Love",grace:"🕊️ Grace",mercy:"🌿 Mercy"}[x])).join(" · "):"UNAVAILABLE"}
 fetch("data/care/love-grace-mercy-tags.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{PILLARMAP=d.category_map;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}).catch(()=>{const f=$("#pillarfilter");if(f)f.style.display="none"});
 function totals(){let s=0,h=0,c=0;for(const p of DATA.packages){s+=p.source_count||0;h+=(p.verification_counts||{}).human_verified||0;c+=p.county_count||0}return{sources:s,hv:h,counties:c}}
-function renderStats(){const t=totals();
- const query=sharedConsumerQuery();
- $("#livebadge").innerHTML="Live Integrations<br><b>✓ "+t.sources.toLocaleString()+" registered sources</b><br><b>✓ "+t.hv.toLocaleString()+" human-verified beacons</b><br><b>✓ Grants.gov discovery</b><br><span class=\\"small\\">Geographic scope: "+esc(query.place.name||query.place.geoid||"United States")+" · query-driven results</span>";
+function renderStats(){
+ const t=totals(),query=sharedConsumerQuery();
+ const beaconProjection=consumerProjection(DATA.faithBeacons||[]);
+ const agencyProjection=consumerProjection(oppRows());
+ $("#livebadge").innerHTML="Live Integrations<br><b>✓ "+t.sources.toLocaleString()+" registered sources</b><br><b>✓ "+t.hv.toLocaleString()+" human-verified beacons</b><br><b>✓ Grants.gov discovery</b><br><span class='small'>Geographic scope: "+esc(query.place.name||query.place.geoid||"United States")+"</span><br><span class='small'>Beacon Bar: "+beaconProjection.beaconBar.matched+" matched / "+beaconProjection.totals.available+" available</span><br><span class='small'>Agency lane: "+agencyProjection.agency.length+" matched opportunities</span>";
  $("#stats").innerHTML=[["52","States + DC + PR"],["3,222","Counties / equivalents"],["32,333","Places"],["36,421","Townships / subdivisions"],[t.sources.toLocaleString(),"Registered sources"],[t.hv.toLocaleString(),"Human-verified beacons"],["1,306","Grant Matrix records (incl. 362 state programs)"],["52 / 52","Complete state packages"]].map(x=>'<div class="card"><div class="stat">'+x[0]+'</div>'+x[1]+'</div>').join("");
  const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
  $("#lastsync").textContent="Last sync: "+(checked?new Date(checked).toLocaleString():"UNAVAILABLE");
-  const cov=DATA.coverage,summary=cov&&cov.summary&&cov.summary.bands&&Array.isArray(cov.states)?cov.summary:null;
-  $("#coverageinfo").innerHTML=summary?("<p><strong>"+(summary.bands.Covered||0)+" Covered · "+(summary.bands.Thin||0)+" Thin · "+(summary.bands.Gap||0)+" Gap</strong> · mean score "+summary.mean+"/100 across "+cov.states.length+" jurisdictions.</p><p class='small'>Score = 14 core categories, credit human-verified 1.0 / connected 0.75 / listed 0.5 / unavailable 0. Source-evidence triage only — never proof of facilities, coverage or eligibility. <a href='data/coverage-scores.json'>coverage-scores.json</a></p><p class='small mut'>Thinnest: "+cov.states.slice().sort((a,b)=>a.score-b.score).slice(0,5).map(r=>esc(r.name)+" "+r.score+" ("+r.band+")").join(" · ")+"</p>"):"<p>Coverage scores UNAVAILABLE right now — nothing invented.</p>";
+ const cov=DATA.coverage,summary=cov&&cov.summary&&cov.summary.bands&&Array.isArray(cov.states)?cov.summary:null;
+ $("#coverageinfo").innerHTML=summary?("<p><strong>"+(summary.bands.Covered||0)+" Covered · "+(summary.bands.Thin||0)+" Thin · "+(summary.bands.Gap||0)+" Gap</strong> · mean score "+summary.mean+"/100 across "+cov.states.length+" jurisdictions.</p><p class='small'>Score = 14 core categories, credit human-verified 1.0 / connected 0.75 / listed 0.5 / unavailable 0. Source-evidence triage only — never proof of facilities, coverage or eligibility. <a href='data/coverage-scores.json'>coverage-scores.json</a></p><p class='small mut'>Thinnest: "+cov.states.slice().sort((a,b)=>a.score-b.score).slice(0,5).map(r=>esc(r.name)+" "+r.score+" ("+r.band+")").join(" · ")+"</p>"):"<p>Coverage scores UNAVAILABLE right now — nothing invented.</p>";
 }
 function buildSelectors(){
  const opts=DATA.packages.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<option value="'+p.code+'">'+esc(p.name)+" ("+p.code+")</option>").join("");
@@ -659,7 +661,7 @@ function consumerProjection(records){
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
  const projection=consumerProjection(DATA.faithBeacons||[]);const filtered=projection.list.filter(s=>(!PILLAR||pillarOf(s).includes(PILLAR)));
- const rows=filtered,untagged=sourceRows.filter(s=>!pillarOf(s).length).length;
+ const rows=filtered,untagged=sourceRows.filter(s=>!pillarOf(s).length).length;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent=projection.beaconBar.matched+" matched · "+projection.totals.geographic+" in geographic scope · "+projection.totals.unlocated+" without complete geography evidence.";
  $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">Showing "+rows.length+" of "+filtered.length+" matching records · "+untagged+" untagged (UNAVAILABLE pillar, shown under All only) · websites checked "+esc(DATA.beaconWebsiteAsOf||"date unavailable")+" · service availability not verified</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+"</p>").join("");
@@ -667,9 +669,9 @@ function renderBeacons(list,title){
 function oppRows(){const seen=new Map();for(const[k,v]of Object.entries(DATA.discovery))for(const h of(v.hits||[]))if(!seen.has(h.id))seen.set(h.id,{...h,topic:k});
  return[...seen.values()].sort((a,b)=>new Date(a.closeDate)-new Date(b.closeDate))}
 function status(close){const d=(new Date(close)-Date.now())/864e5;return d<0?'<span class="pill unav">Closed</span>':d<=45?'<span class="pill conn">Closing soon</span>':'<span class="pill hv">Open</span>'}
-function renderOpps(){const rows=consumerProjection(oppRows()).list.slice(0,25);
+function renderOpps(){const projection=consumerProjection(oppRows());const rows=projection.list.slice(0,25),tableRows=projection.table.slice(0,25);
  $("#opplist").innerHTML="<table><thead><tr><th>Opportunity (Agency)</th><th>Close</th><th>Status</th></tr></thead><tbody>"+
- rows.map(r=>'<tr><td><a href="https://www.grants.gov/search-results-detail/'+esc(r.id)+'" target="_blank" rel="noopener">'+esc(r.title)+"</a><br><span class='small mut'>"+esc(r.agency)+"</span></td><td>"+esc(r.closeDate)+"</td><td>"+status(r.closeDate)+"</td></tr>").join("")+"</tbody></table>"+
+ tableRows.map(r=>'<tr><td><a href="https://www.grants.gov/search-results-detail/'+esc(r.id)+'" target="_blank" rel="noopener">'+esc(r.title)+"</a><br><span class='small mut'>"+esc(r.agency)+"</span></td><td>"+esc(r.closeDate)+"</td><td>"+status(r.closeDate)+"</td></tr>").join("")+"</tbody></table>"+
  '<p><a href="https://www.grants.gov/search-grants" target="_blank" rel="noopener">Search all opportunities on Grants.gov</a> · <a href="./us-grant-matrix.html">United States Grant Matrix</a></p>'}
 function renderDeadlines(){
  const rows=consumerProjection(oppRows()).agency.filter(r=>new Date(r.closeDate)>=Date.now()).slice(0,8);
@@ -782,7 +784,7 @@ $("#setclose").addEventListener("click",()=>{const s={theme:$("#settheme").value
  $("#settings").close()});
 if(store.get("icare-settings",{}).lights===false)$("#lyrLights").setAttribute("aria-pressed","false");
 window.selectState=selectState;
-window.addEventListener("godfirst:place-state",()=>{const query=sharedConsumerQuery();PILLAR=query.filters.pillar||PILLAR;drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle());renderOpps();renderDeadlines();renderStats();});
+window.addEventListener("godfirst:place-state",()=>{const query=sharedConsumerQuery();PILLAR=query.filters.pillar||PILLAR;drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle());renderOpps();renderDeadlines();renderStats();renderStateTable($("#statesearch")?.value||"");});
 load();
 </script>
 <script src="./brand-shell.js" defer></script>

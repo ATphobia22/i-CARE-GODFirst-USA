@@ -689,3 +689,34 @@ test("dashboard map, Beacon list, opportunity deadlines and geographic totals co
     assert.ok(html.includes("setFilters({verification:"),name+" verification filters must persist in shared query");
   }
 });
+
+test("changing geographic scope reprojects map, list, table, totals, Beacon Bar and agency consumers from one query snapshot", () => {
+  const source=readFileSync(resolve(root,"site/consumer-adapter.js"),"utf8");
+  const context={window:{},URL,Map,Set,Date,Number,String,Array,Object};
+  vm.runInNewContext(source,context,{filename:"consumer-adapter.js"});
+  const api=context.window.GODFirstConsumers;
+  const records=[
+    {id:"county-a",state_geoid:"18",county_geoid:"18001",category:"food_bank",verification_level:"human_verified"},
+    {id:"county-b",state_geoid:"18",county_geoid:"18003",category:"food_bank",verification_level:"human_verified"},
+    {id:"county-c",state_geoid:"18",county_geoid:"18005",category:"shelter",verification_level:"listed"}
+  ];
+  let place={geoid:"18001",type:"county",parentGeoids:["18"]};
+  const consumers=api.create(
+    ()=>({place,filters:{category:"food_bank"},view:"table"}),
+    {map:records,list:records,table:records,totals:records,beaconBar:records,agency:records}
+  );
+  const first=consumers.snapshot();
+  for(const name of ["map","list","table","totals","beaconBar","agency"]) {
+    assert.deepEqual(Array.from(first.dimensions[name][name],row=>row.id),["county-a"],name+" must use county A");
+    assert.equal(first.dimensions[name].totals.matched,1,name+" totals must match the same scope");
+  }
+  place={geoid:"18003",type:"county",parentGeoids:["18"]};
+  const second=consumers.snapshot();
+  for(const name of ["map","list","table","totals","beaconBar","agency"]) {
+    assert.deepEqual(Array.from(second.dimensions[name][name],row=>row.id),["county-b"],name+" must move to county B");
+    assert.equal(second.dimensions[name].totals.matched,1,name+" totals must move with the scope");
+  }
+  assert.equal(first.query.place.geoid,"18001");
+  assert.equal(second.query.place.geoid,"18003");
+  assert.ok(Object.isFrozen(second.query));
+});
