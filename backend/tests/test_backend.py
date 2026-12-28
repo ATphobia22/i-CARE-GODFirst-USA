@@ -210,3 +210,6 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
     with connect() as db:
         assert db.execute("""SELECT 1 FROM community_provider_services
             WHERE provider_id=%s AND service_code='food'""", (provider_id,)).fetchone()
+        beacon_state = db.execute("SELECT is_published FROM community_providers WHERE provider_id=%s",
+                                  (provider_id,)).fetchone()
+        assert beacon_state["is_published"] is True
