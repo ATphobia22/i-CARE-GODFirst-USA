@@ -160,6 +160,11 @@ class WorkflowD1 {
             return null;
           },
           async all() {
+            if (sql.includes("FROM community_workflow_items") && sql.includes("jurisdiction_code IN")) {
+              const allowed = new Set(args);
+              return { results: [...db.items.values()].filter((item) =>
+                item.review_status === "PENDING_REVIEW" && allowed.has(item.jurisdiction_code)) };
+            }
             if (sql.includes("FROM community_workflow_items") && sql.includes("item_type=?")) {
               return { results: [...db.items.values()].filter((item) =>
                 item.item_type === args[0] && item.review_status === "APPROVED" &&
@@ -219,12 +224,12 @@ const enabledWorkflowEnv = (db, overrides = {}) => ({
   ...overrides
 });
 
-async function submitBeacon(env) {
+async function submitBeacon(env, jurisdiction = "IN") {
   return handleCommunityWorkflowRequest(new Request("https://worker.test/api/community/submissions", {
     method:"POST", headers:{"content-type":"application/json"},
     body:JSON.stringify({
       organization_name:"Community Food Network", website_url:"https://example.org/",
-      jurisdiction_code:"IN", zip_code:"47620", services:["food","utilities"],
+      jurisdiction_code:jurisdiction, zip_code:jurisdiction === "IL" ? "62999" : "47620", services:["food","utilities"],
       public_contact_phone:"812-555-0100", public_contact_email:"referrals@example.org"
     })
   }),env);
@@ -314,4 +319,33 @@ test("reviewer decisions are restricted to the reviewer's configured jurisdictio
   assert.equal(outOfScope.status, 403);
   const inScope = await reviewBeacon(env, reference, env.COMMUNITY_REVIEWER_TWO_TOKEN);
   assert.equal(inScope.status, 201);
+});
+
+
+test("review queues return only submissions inside the authenticated reviewer jurisdiction scope", async () => {
+  const db = new WorkflowD1();
+  const env = enabledWorkflowEnv(db, {
+    COMMUNITY_REVIEWER_ONE_JURISDICTIONS: "IL",
+    COMMUNITY_REVIEWER_TWO_JURISDICTIONS: "IN"
+  });
+  assert.equal((await submitBeacon(env, "IN")).status, 202);
+  assert.equal((await submitBeacon(env, "IL")).status, 202);
+
+  const illinoisQueue = await handleCommunityWorkflowRequest(new Request(
+    "https://worker.test/api/community/review-queue",
+    { headers:{ authorization:"Bearer " + env.COMMUNITY_REVIEWER_ONE_TOKEN } }
+  ), env);
+  assert.equal(illinoisQueue.status, 200);
+  const illinois = await illinoisQueue.json();
+  assert.equal(illinois.items.length, 1);
+  assert.equal(illinois.items[0].jurisdiction_code, "IL");
+
+  const indianaQueue = await handleCommunityWorkflowRequest(new Request(
+    "https://worker.test/api/community/review-queue",
+    { headers:{ authorization:"Bearer " + env.COMMUNITY_REVIEWER_TWO_TOKEN } }
+  ), env);
+  assert.equal(indianaQueue.status, 200);
+  const indiana = await indianaQueue.json();
+  assert.equal(indiana.items.length, 1);
+  assert.equal(indiana.items[0].jurisdiction_code, "IN");
 });
