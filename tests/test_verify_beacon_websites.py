@@ -145,5 +145,61 @@ class BeaconWebsiteVerificationTests(unittest.TestCase):
         self.assertEqual(result["http_status"], 200)
 
 
+    def test_transient_timeout_preserves_a_recent_last_known_good_site_with_explicit_status(self):
+        records = [{"id": "a", "name": "Temporarily slow", "url": "https://a.example.org/"}]
+
+        def checker(url, timeout=12):
+            return {"status": "TIMEOUT", "http_status": None, "final_url": None, "content_type": None}
+
+        previous = {
+            "items": [{
+                "id": "a", "url": "https://a.example.org/", "website_status": "REACHABLE",
+                "website_checked_at": "2026-12-28T10:00:00Z",
+                "website_verification_method": "http_get",
+                "website_final_url": "https://a.example.org/",
+                "website_evidence_url": "https://a.example.org/",
+            }]
+        }
+        published, report = MODULE.build_documents(
+            records, "2026-12-28T12:00:00Z", checker=checker, max_workers=1,
+            previous_published=previous,
+        )
+        row = published["items"][0]
+        self.assertEqual(row["website_status"], "LAST_KNOWN_GOOD")
+        self.assertEqual(row["website_last_check_status"], "TIMEOUT")
+        self.assertEqual(row["website_last_check_at"], "2026-12-28T12:00:00Z")
+        self.assertEqual(row["website_checked_at"], "2026-12-28T10:00:00Z")
+        self.assertEqual(row["website_verification_method"], "last_known_good_within_72h")
+        self.assertEqual(published["counts"]["last_known_good"], 1)
+        self.assertEqual(report["counts"]["excluded"], 0)
+
+    def test_last_known_good_is_not_reused_after_72_hours_or_for_permanent_404(self):
+        records = [{"id": "a", "name": "Stale site", "url": "https://a.example.org/"}]
+        previous = {
+            "items": [{
+                "id": "a", "url": "https://a.example.org/", "website_status": "REACHABLE",
+                "website_checked_at": "2026-12-20T10:00:00Z",
+                "website_verification_method": "http_get",
+                "website_final_url": "https://a.example.org/",
+            }]
+        }
+        def timeout_checker(url, timeout=12):
+            return {"status": "TIMEOUT", "http_status": None, "final_url": None, "content_type": None}
+        published, _ = MODULE.build_documents(
+            records, "2026-12-28T12:00:00Z", checker=timeout_checker, max_workers=1,
+            previous_published=previous,
+        )
+        self.assertEqual(published["items"], [])
+
+        def missing_checker(url, timeout=12):
+            return {"status": "HTTP_ERROR", "http_status": 404, "final_url": url, "content_type": "text/html"}
+        previous["items"][0]["website_checked_at"] = "2026-12-28T10:00:00Z"
+        published, report = MODULE.build_documents(
+            records, "2026-12-28T12:00:00Z", checker=missing_checker, max_workers=1,
+            previous_published=previous,
+        )
+        self.assertEqual(published["items"], [])
+        self.assertEqual(report["items"][0]["website_status"], "HTTP_ERROR")
+
 if __name__ == "__main__":
     unittest.main()
