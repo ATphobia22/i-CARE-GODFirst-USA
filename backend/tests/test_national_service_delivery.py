@@ -14,6 +14,8 @@ def test_national_import_covers_56_jurisdictions_and_national_data():
     counts = response.json()["counts"]
     assert counts["jurisdictions"] == 56
     assert counts["counties"] >= 3000
+    assert counts["places"] >= 10000
+    assert counts["subdivisions"] >= 20000
     assert counts["zip_geographies"] >= 30000
     assert counts["providers"] >= 40000
     assert counts["sources"] >= 5
@@ -79,3 +81,27 @@ def test_postgis_gist_indexes_and_audit_immutability_are_active():
         with pytest.raises(RaiseException):
             with db.transaction():
                 db.execute("DELETE FROM national_audit_events WHERE event_id='ci-audit-immutable'")
+
+
+def test_census_geoid_hierarchy_resolves_states_counties_places_and_subdivisions():
+    state = client.get("/v1/national/geographies", params={"parent_geoid": "18"})
+    assert state.status_code == 200, state.text
+    body = state.json()
+    assert body["parent"]["geoid"] == "18"
+    kinds = {item["type"] for item in body["items"]}
+    assert {"county", "place"} <= kinds
+    assert all(item["state_geoid"] == "18" for item in body["items"])
+
+    county = client.get("/v1/national/geographies", params={"parent_geoid": "18129"})
+    assert county.status_code == 200, county.text
+    county_body = county.json()
+    assert county_body["parent"]["geoid"] == "18129"
+    assert county_body["parent"]["name"] == "Posey County"
+    assert county_body["items"]
+    assert all(item["type"] == "county_subdivision" for item in county_body["items"])
+    assert all(item["parent_geoid"] == "18129" for item in county_body["items"])
+
+
+def test_census_geoid_hierarchy_rejects_unknown_and_malformed_parent_ids():
+    assert client.get("/v1/national/geographies", params={"parent_geoid": "99999"}).status_code == 404
+    assert client.get("/v1/national/geographies", params={"parent_geoid": "abc"}).status_code == 422
