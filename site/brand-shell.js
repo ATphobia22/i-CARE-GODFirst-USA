@@ -6,7 +6,7 @@
     ["Find","./index.html"],["Check","./apply.html"],["Prepare","./apply.html#application-preparation"],
     ["Track","./index.html#deadlines"],["Manage","./community.html"]
   ];
-  const secondary = [["Lighthouses","./lighthouses.html"],["Data & Proof","./lighthouses.html#data-proof"],["Help","./help.html"]];
+  const secondary = [["National Source Search","./source-search.html"],["Lighthouses","./lighthouses.html"],["Data & Proof","./lighthouses.html#data-proof"],["Help","./help.html"]];
   const path = location.pathname.toLowerCase();
   const current = path.endsWith("/") ? "index.html" : path.split("/").pop();
   const navLink = ([label,href]) => '<li><a href="' + href + '"' + ((href.split("#")[0].replace("./","") === current) ? ' aria-current="page"' : "") + '>' + label + '</a></li>';
