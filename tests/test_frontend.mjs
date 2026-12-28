@@ -623,9 +623,11 @@ test("shared place state is URL-backed, validated, deep-linkable and handles bro
   assert.ok(source.includes("parentGeoids"));
   assert.ok(source.includes("setFilters"));
   assert.ok(serviceWorker.includes('"./place-state.js"'));
+  assert.ok(serviceWorker.includes('"./geography.js"'));
   for (const name of ["404.html","apply.html","care.html","catalog.html","community.html","dashboard.html","help.html","hope.html","index.html","lighthouses.html","privacy.html","terms.html","us-grant-matrix.html"]) {
     const html = readFileSync(resolve(root,"site",name),"utf8");
     assert.ok(html.includes("./place-state.js"), name+" must load canonical place state");
+    assert.ok(html.includes("./geography.js"), name+" must load Census geography resolver");
   }
 });
 
