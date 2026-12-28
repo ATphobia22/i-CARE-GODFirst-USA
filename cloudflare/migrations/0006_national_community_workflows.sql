@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS community_workflow_items (
     CHECK (review_status IN ('PENDING_REVIEW','APPROVED','REJECTED')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   published_at TEXT,
+  expires_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now','+90 days')),
   UNIQUE (source_id, source_url)
 );
 CREATE INDEX IF NOT EXISTS community_workflow_queue
