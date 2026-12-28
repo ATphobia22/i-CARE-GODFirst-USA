@@ -273,3 +273,23 @@ test("administrator credentials cannot substitute for an independent reviewer ap
   const response = await reviewBeacon(env,reference,env.COMMUNITY_REVIEW_ADMIN_TOKEN);
   assert.equal(response.status,403);
 });
+
+test("service Beacon pillar and access safeguards are explicit", () => {
+  const result = validateCommunityWorkflowItem("SERVICE_BEACON", {
+    organization_name:"Community Church", website_url:"https://example.org",
+    jurisdiction_code:"IN", services:["food"], pillar:"mercy"
+  });
+  assert.equal(result.ok,true);
+  assert.equal(result.value.pillar,"mercy");
+  assert.equal(result.value.faith_participation_policy,"VOLUNTARY_ONLY");
+  assert.equal(result.value.service_access_policy,"NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT");
+});
+
+test("sensitive resident fields are rejected regardless of camelCase or punctuation", () => {
+  const result = validateCommunityWorkflowItem("SERVICE_BEACON", {
+    organization_name:"Community Church", website_url:"https://example.org",
+    jurisdiction_code:"IN", services:["food"], residentName:"Private person"
+  });
+  assert.equal(result.ok,false);
+  assert.match(result.error,/personal|case|sensitive/i);
+});
