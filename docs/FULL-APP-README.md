@@ -10,7 +10,7 @@ live at <https://tri-state-grant-matrix.pages.dev/> (dashboard is the homepage
 > checklist, deploy, rollback, flood-gauge mapping, known limits), rewritten
 > to USA-platform truth. Where the source described a nine-county /
 > GitHub-Pages world, this runbook describes what actually runs today:
-> Cloudflare Pages + Worker + D1 for all 52 states/DC/PR, with the Docker
+> Cloudflare Pages + Worker + D1 for all 50 states + DC + Puerto Rico (52 U.S. jurisdictions), with the Docker
 > backends kept as self-host/reference paths. Nothing here claims a deploy
 > that has not happened.
 
