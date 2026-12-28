@@ -27,6 +27,8 @@ on:
       - 'data/states/**'
       - 'tests/**'
       - 'scripts/national/**'
+      - 'scripts/agents/**'
+      - 'site/data/search/**'
       - '.github/workflows/site-smoke.yml'
       - '.github/workflows/community-provider-refresh.yml'
       - 'schemas/community-providers.schema.json'
