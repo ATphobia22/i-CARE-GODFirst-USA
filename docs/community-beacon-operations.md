@@ -36,6 +36,8 @@ Never commit secrets, place them in `wrangler.jsonc`, or expose them to browser 
 10. PostgreSQL stores the publication, service taxonomy, reviewer evidence and expiration. Availability remains `UNKNOWN`; eligibility remains `NOT_ASSESSED`.
 11. Beacon publication expires after 90 days. A new moderated submission is required for renewal.
 
+A service Beacon may be submitted without a ZIP when the organization is national or its local geography is not yet confirmed. Such a Beacon can appear in the approved Beacon directory but receives no map pin, nearby-provider match, or PostgreSQL provider outbox event until a valid ZIP is supplied. Public-facility opt-in always requires a ZIP and physical address. The system never derives a ZIP or coordinate from an organization name.
+
 The Worker API's D1 overlay is available as soon as its D1 migrations are applied. The PostgreSQL sync requires the FastAPI service URL and shared secret to be configured. If that connection is not configured, the D1 provider API remains authoritative for its approved Beacon overlay and the outbox stays pending.
 
 ## Migrations and verification
