@@ -1,4 +1,5 @@
 """National PostGIS service-delivery contract tests."""
+import hashlib
 import pytest
 from fastapi.testclient import TestClient
 from psycopg.errors import RaiseException
@@ -135,3 +136,57 @@ def test_postgis_provider_queries_never_infer_place_or_subdivision_membership_fr
     assert place_response.status_code == 409
     assert subdivision_response.status_code == 409
     assert "boundary polygons" in place_response.json()["detail"]
+
+
+def test_agency_api_requires_bearer_identity_and_enforces_geographic_allowlists():
+    token = "agency-test-token-0123456789abcdef0123456789abcdef"
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with connect() as db:
+        db.execute("""INSERT INTO agency_api_clients
+          (client_id,agency_name,token_sha256,jurisdiction_codes,permissions,is_active)
+          VALUES('ci-posey-agency','Posey County Agency',%s,ARRAY['IN'],ARRAY['providers:read','geographies:read'],TRUE)
+          ON CONFLICT(client_id) DO UPDATE SET token_sha256=EXCLUDED.token_sha256,
+            jurisdiction_codes=EXCLUDED.jurisdiction_codes,permissions=EXCLUDED.permissions,is_active=TRUE""",
+          (token_hash,))
+
+    missing = client.get("/v1/agency/providers", params={"zip": "47620"})
+    assert missing.status_code == 401
+    wrong = client.get("/v1/agency/providers", headers={"Authorization": "Bearer wrong-token"},
+                       params={"zip": "47620"})
+    assert wrong.status_code == 401
+
+    headers = {"Authorization": "Bearer " + token}
+    county = client.get("/v1/agency/providers", headers=headers,
+                        params={"zip": "47620", "geoid": "18129", "service": "primary-care"})
+    assert county.status_code == 200, county.text
+    assert county.json()["agency_access"]["client_id"] == "ci-posey-agency"
+    assert county.json()["filters"]["geoid"] == "18129"
+
+    county_tree = client.get("/v1/agency/geographies", headers=headers,
+                             params={"parent_geoid": "18129"})
+    assert county_tree.status_code == 200, county_tree.text
+    assert county_tree.json()["parent"]["geoid"] == "18129"
+
+    denied_provider = client.get("/v1/agency/providers", headers=headers,
+                                 params={"zip": "47620", "geoid": "17059"})
+    assert denied_provider.status_code == 403
+    denied_geography = client.get("/v1/agency/geographies", headers=headers,
+                                  params={"parent_geoid": "17"})
+    assert denied_geography.status_code == 403
+
+
+def test_agency_api_keys_are_hash_only_and_disabled_clients_fail_closed():
+    token = "agency-disabled-token-0123456789abcdef0123456789"
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with connect() as db:
+        db.execute("""INSERT INTO agency_api_clients
+          (client_id,agency_name,token_sha256,jurisdiction_codes,permissions,is_active)
+          VALUES('ci-disabled-agency','Disabled Agency',%s,ARRAY['IN'],ARRAY['providers:read'],FALSE)
+          ON CONFLICT(client_id) DO UPDATE SET token_sha256=EXCLUDED.token_sha256,is_active=FALSE""",
+          (token_hash,))
+        stored = db.execute("SELECT token_sha256,is_active FROM agency_api_clients WHERE client_id='ci-disabled-agency'").fetchone()
+    assert stored["token_sha256"] == token_hash
+    assert stored["token_sha256"] != token
+    denied = client.get("/v1/agency/providers", headers={"Authorization": "Bearer " + token},
+                        params={"zip": "47620"})
+    assert denied.status_code == 403
