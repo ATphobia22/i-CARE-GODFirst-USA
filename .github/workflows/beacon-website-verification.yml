@@ -53,7 +53,7 @@ jobs:
           assert all(row["website_last_check_status"] in {"TIMEOUT", "NETWORK_ERROR", "CHECK_ERROR", "HTTP_ERROR"} and row["website_last_check_at"] for row in published["items"] if row["website_status"] == "LAST_KNOWN_GOOD")
           assert all(row["website_checked_at"] for row in published["items"])
           assert len({row["id"] for row in published["items"]}) == len(published["items"])
-          print(json.dumps({"checked": report["counts"]["checked"], "published": report["counts"]["published"], "reachable": report["counts"]["reachable"], "access_restricted": report["counts"]["access_restricted"], "directory_confirmed": report["counts"].get("DIRECTORY_CONFIRMED", 0), "official_page_confirmed": report["counts"].get("OFFICIAL_PAGE_CONFIRMED", 0), "excluded": report["counts"]["excluded"], "as_of": published["as_of"]}, sort_keys=True))
+          print(json.dumps({"checked": report["counts"]["checked"], "published": report["counts"]["published"], "reachable": report["counts"]["reachable"], "access_restricted": report["counts"]["access_restricted"], "directory_confirmed": report["counts"].get("DIRECTORY_CONFIRMED", 0), "official_page_confirmed": report["counts"].get("OFFICIAL_PAGE_CONFIRMED", 0), "last_known_good": report["counts"].get("LAST_KNOWN_GOOD", 0), "excluded": report["counts"]["excluded"], "as_of": published["as_of"]}, sort_keys=True))
           PY
       - name: Commit current website verification and public Beacon list
         run: |
