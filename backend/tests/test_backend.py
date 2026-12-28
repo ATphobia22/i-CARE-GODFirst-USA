@@ -183,11 +183,13 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
     assert provider_debug["is_published"] is True
     assert provider_debug["publication_active"] is True
     assert provider_debug["exact_zip_match"] or provider_debug["radius_match"], dict(provider_debug)
-    assert any(item["id"] == provider_id for item in search_body["items"]), {
-        "zip": geography["zip_code"], "provider": dict(provider_debug),
-        "geography": search_body.get("geography"), "total": search_body.get("total"),
-        "limit": search_body.get("limit"), "item_count": len(search_body.get("items", [])),
-        "ids": [item.get("id") for item in search_body.get("items", [])],
+    assert len(search_body["items"]) == 1, {"total":search_body.get("total"),"items":search_body["items"]}
+    assert search_body["items"][0]["id"] == provider_id, {
+        "expected_provider_id":provider_id,
+        "actual_provider_id":search_body["items"][0].get("id"),
+        "actual_name":search_body["items"][0].get("name"),
+        "actual_source_id":search_body["items"][0].get("source_id"),
+        "stored_provider":dict(provider_debug),
     }
     service_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"q":"Community Food Network","service":"food","limit":100})
     assert service_search.status_code == 200, service_search.text
