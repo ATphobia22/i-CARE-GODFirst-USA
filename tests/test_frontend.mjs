@@ -7,6 +7,7 @@ import vm from "node:vm";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const page = readFileSync(resolve(root, "site/catalog.html"), "utf8");
+const communityPage = readFileSync(resolve(root, "site/community.html"), "utf8");
 const dashboardPage = readFileSync(resolve(root, "site/index.html"), "utf8");
 const catalog = JSON.parse(readFileSync(resolve(root, "site/data/catalog.json"), "utf8"));
 const audit = JSON.parse(readFileSync(resolve(root, "site/data/audit.json"), "utf8"));
@@ -522,4 +523,16 @@ test("jurisdiction picker: county -> grouped unit -> honest applicant-type filte
   assert.equal(app.context.window.GrantJurisdictions.selected, null);
   assert.match(el("search-summary").textContent, /programs match your filters/);
   assert.equal(app.errors.length, 0);
+});
+
+test("community correction forms retain their submit handlers when the HUD referral card is appended", () => {
+  const scripts = extractInlineScripts(communityPage);
+  assert.equal(scripts.length, 1);
+  new vm.Script(scripts[0], { filename: "site/community.html#community-directory" });
+  const handler = scripts[0].indexOf("wireCorrectionForms(root);");
+  const append = scripts[0].indexOf('root.insertAdjacentHTML("beforeend"');
+  assert.ok(handler >= 0, "correction forms must be wired");
+  assert.ok(append > handler, "HUD card is appended after correction forms are wired");
+  assert.doesNotMatch(scripts[0], /root\\.innerHTML\\s*\\+=/,
+    "replacing root.innerHTML after wiring destroys the correction forms' event listeners");
 });
