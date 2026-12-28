@@ -604,4 +604,7 @@ test("brand shell enforces the exact charter, non-government disclosure, and no-
   assert.ok(css.includes("#fdb81e"));
   assert.ok(css.includes("44px"));
   assert.ok(css.includes("Public Sans"));
+  assert.ok(css.includes("--gf-map-5:#084594"));
+  assert.ok(serviceWorker.includes('"./brand-system.css"'));
+  assert.ok(serviceWorker.includes('"./brand-shell.js"'));
 });
