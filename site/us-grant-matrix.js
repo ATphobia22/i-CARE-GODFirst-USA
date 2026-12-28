@@ -102,7 +102,7 @@ async function render() {
   $("#usgm-cards").innerHTML = list.slice(0, shown).map(card).join("") ||
     `<div class="panel"><h3>No records match</h3><p class="small">Try clearing search/category. Missing data is UNAVAILABLE, never invented.</p></div>`;
   $("#usgm-more").hidden = shown >= list.length;
-  const label = scope === "ALL" ? "federal + all 52 states" : scope === "US" ? "federal" : scope;
+  const label = scope === "ALL" ? "federal + 52 U.S. jurisdictions" : scope === "US" ? "federal" : scope;
   $("#usgm-summary").textContent =
     `${list.length} United States Grant Matrix records (${label}). Opportunities first; pathways are doors to check. Eligibility examples only — verify in NOFO.`;
   $("#usgm-dashboard").href = scope.length === 2 && scope !== "US"
