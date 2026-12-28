@@ -77,8 +77,9 @@ test("statewide Community Action association is included as a non-local referral
 test("provider search publishes normalized national counts and source freshness", () => {
   const result = searchCommunityProviders(new URLSearchParams("zip=47620"), snapshot);
   assert.equal(result.body.schema, "icare.community_providers.v1");
-  assert.deepEqual(Object.keys(result.body.dataset_counts).sort(), ["counties", "jurisdictions", "providers", "sources", "zip_geographies"]);
+  assert.deepEqual(Object.keys(result.body.dataset_counts).sort(), ["counties", "jurisdictions", "providers", "providers_loaded", "sources", "zip_geographies"]);
   assert.equal(result.body.dataset_counts.providers, snapshot.providers.length);
+  assert.equal(result.body.dataset_counts.providers_loaded, snapshot.providers.length);
   assert.ok(result.body.dataset_counts.jurisdictions >= 1);
   assert.equal(result.body.dataset_counts.counties, new Set(Object.values(snapshot.zip_centroids).map(item => String(item.county_fips || "")).filter(value => /^\d{5}$/.test(value))).size);
   for (const source of Object.values(result.body.source_freshness)) {
@@ -397,4 +398,18 @@ test("ZIP provider snapshot loader fetches centroid index and only available adj
 
 test("distance calculation uses great-circle distance in miles", () => {
   assert.ok(Math.abs(haversineMiles(0, 0, 0, 1) - 69.093) < 0.2);
+});
+
+
+test("national provider count comes from the manifest, not only ZIP-selected shards", () => {
+  const copy = {
+    ...snapshot,
+    counts: { providers: 43358, states_covered: 56, zip_centroids: 33791 }
+  };
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620"), copy);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.dataset_counts.providers, 43358);
+  assert.equal(result.body.dataset_counts.providers_loaded, snapshot.providers.length);
+  assert.equal(result.body.dataset_counts.jurisdictions, 56);
+  assert.equal(result.body.dataset_counts.zip_geographies, 33791);
 });

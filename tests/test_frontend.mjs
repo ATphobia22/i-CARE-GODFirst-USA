@@ -536,3 +536,9 @@ test("community correction forms retain their submit handlers when the HUD refer
   assert.doesNotMatch(scripts[0], /root\\.innerHTML\\s*\\+=/,
     "replacing root.innerHTML after wiring destroys the correction forms' event listeners");
 });
+
+
+test("community assistance page is included in the first-install offline precache", () => {
+  assert.match(serviceWorker, /CACHE="icare-godfirst-usa-v20"/);
+  assert.match(serviceWorker, /ASSETS=\\[[\\s\\S]*?"\\.\\/community\\.html"/);
+});
