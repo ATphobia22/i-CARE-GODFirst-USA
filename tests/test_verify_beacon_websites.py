@@ -96,6 +96,13 @@ class BeaconWebsiteVerificationTests(unittest.TestCase):
         self.assertEqual(len(published["items"]), 2)
         self.assertEqual(report["counts"]["unique_websites"], 1)
 
+    def test_http_403_is_a_live_access_restricted_website(self):
+        def opener(request, timeout):
+            raise MODULE.urllib.error.HTTPError(request.full_url, 403, "Forbidden", None, None)
+        result = MODULE.check_website("https://example.org/", opener=opener)
+        self.assertEqual(result["status"], "ACCESS_RESTRICTED")
+        self.assertEqual(result["http_status"], 403)
+
     def test_live_check_rejects_non_html_and_empty_responses(self):
         class Headers:
             def get_content_type(self):
