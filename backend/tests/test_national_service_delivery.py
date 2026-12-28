@@ -259,3 +259,15 @@ def test_agency_api_permissions_and_client_status_fail_closed():
     assert client.get("/v1/agency/providers", params={"zip": "47620", "geoid": "18129"}).status_code == 401
     assert client.get("/v1/agency/providers", params={"zip": "47620", "geoid": "18129"},
         headers={"Authorization": f"Bearer {inactive}"}).status_code == 401
+
+
+def test_readiness_requires_complete_national_postgis_import():
+    response = client.get("/readyz")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["status"] == "ready"
+    assert body["national_counts"]["jurisdictions"] == 56
+    assert body["national_counts"]["places"] >= 10000
+    assert body["national_counts"]["subdivisions"] >= 20000
+    assert body["latest_import"]["status"] == "COMPLETED"
+    assert "POSTGIS" in body["postgis_version"].upper()
