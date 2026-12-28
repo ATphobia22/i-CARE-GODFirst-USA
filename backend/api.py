@@ -199,19 +199,19 @@ def national_geographies(parent_geoid: str = Query(..., pattern=r"^(?:[0-9]{2}|[
     with connect() as db:
         if len(parent_geoid) == 2:
             parent = db.execute(
-                "SELECT fips AS geoid,name,jurisdiction_type AS type,source_url,source_as_of "
+                "SELECT fips AS geoid,code AS state_code,name,jurisdiction_type AS type,source_url,source_as_of "
                 "FROM national_jurisdictions WHERE fips=%s", (parent_geoid,)
             ).fetchone()
             if not parent:
                 raise HTTPException(404, "Census state or jurisdiction GEOID not found")
             items = db.execute("""SELECT geoid,name,'county' AS type,state_code,
                     parent_geoid,source_url,source_as_of FROM (
-                  SELECT geoid,name,state_code,state_code AS parent_geoid,source_url,source_as_of
+                  SELECT geoid,name,state_code,substring(geoid from 1 for 2) AS parent_geoid,source_url,source_as_of
                     FROM national_counties WHERE state_code=%s
                   UNION ALL
                   SELECT geoid,name,state_code,parent_geoid,source_url,source_as_of
                     FROM national_places WHERE state_code=%s
-                ) geography ORDER BY name,geoid""", (parent_geoid, parent_geoid)).fetchall()
+                ) geography ORDER BY name,geoid""", (parent["state_code"], parent["state_code"])).fetchall()
             normalized = []
             for item in items:
                 row = dict(item)
