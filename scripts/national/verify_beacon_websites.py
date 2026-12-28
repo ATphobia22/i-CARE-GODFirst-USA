@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlparse
 
-USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+USER_AGENT = "i-CARE-GODFirst-USA-BeaconWebsiteVerifier/1.0 (+https://github.com/ATphobia22/i-CARE-GODFirst-USA)"
 READ_LIMIT = 65536
 DEFAULT_TIMEOUT = 12.0
 DEFAULT_WORKERS = 16
@@ -53,7 +53,6 @@ def check_website(
             "Accept-Language": "en-US,en;q=0.9",
             "Cache-Control": "no-cache",
             "Pragma": "no-cache",
-            "Range": f"bytes=0-{READ_LIMIT - 1}",
         },
         method="GET",
     )
@@ -87,6 +86,8 @@ def check_website(
 
     if urlparse(str(final_url)).scheme.lower() != "https":
         result_status = "INSECURE_REDIRECT"
+    elif status in {401, 403, 429, 509}:
+        result_status = "ACCESS_RESTRICTED"
     elif status < 200 or status >= 400:
         result_status = "HTTP_ERROR"
     elif content_type not in {"text/html", "application/xhtml+xml", "text/plain"}:
@@ -117,6 +118,7 @@ def build_documents(
     checked_at: str,
     checker: Callable[..., dict[str, Any]] = check_website,
     max_workers: int = DEFAULT_WORKERS,
+    overrides: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Return a verified publication list and a complete auditable check report."""
     if not isinstance(records, list):
@@ -136,7 +138,7 @@ def build_documents(
                 result = future.result()
                 if not isinstance(result, dict) or result.get("status") not in {
                     "REACHABLE", "INVALID_URL", "HTTP_ERROR", "NON_HTML",
-                    "EMPTY_RESPONSE", "TIMEOUT", "NETWORK_ERROR", "INSECURE_REDIRECT",
+                    "EMPTY_RESPONSE", "TIMEOUT", "NETWORK_ERROR", "INSECURE_REDIRECT", "ACCESS_RESTRICTED",
                 }:
                     raise ValueError("website checker returned an invalid result")
                 results[url] = result
@@ -149,6 +151,28 @@ def build_documents(
                     "error": str(error)[:300],
                 }
 
+    checked_time = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    valid_overrides: dict[str, dict[str, Any]] = {}
+    for override in overrides or []:
+        if not isinstance(override, dict):
+            continue
+        identifier = str(override.get("id") or "")
+        method = str(override.get("method") or "")
+        status = str(override.get("status") or "")
+        checked_at = str(override.get("checked_at") or "")
+        if not identifier or method not in {"independent_browser_fetch", "official_directory_listing"}:
+            continue
+        if status not in {"REACHABLE", "DIRECTORY_CONFIRMED"}:
+            continue
+        try:
+            override_time = datetime.fromisoformat(checked_at.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        age = checked_time - override_time
+        if age.total_seconds() < 0 or age.total_seconds() > 72 * 60 * 60:
+            continue
+        valid_overrides[identifier] = override
+
     report_items: list[dict[str, Any]] = []
     published_items: list[dict[str, Any]] = []
     counts: dict[str, int] = {}
@@ -160,17 +184,33 @@ def build_documents(
             "status": "INVALID_URL", "http_status": None,
             "final_url": None, "content_type": None,
         })
+        verification_method = "http_get"
+        website_checked_at = timestamp
+        evidence_url = None
+        override = valid_overrides.get(str(source.get("id") or ""))
+        if result["status"] not in {"REACHABLE", "ACCESS_RESTRICTED"} and override and override.get("url") == url:
+            result = {
+                "status": override["status"],
+                "http_status": None,
+                "final_url": url,
+                "content_type": "text/html",
+            }
+            verification_method = str(override["method"])
+            website_checked_at = str(override["checked_at"])
+            evidence_url = str(override.get("evidence_url") or "") or None
         row = dict(source)
         row.update({
             "website_status": result["status"],
             "website_http_status": result.get("http_status"),
             "website_final_url": result.get("final_url"),
             "website_content_type": result.get("content_type"),
-            "website_checked_at": timestamp,
+            "website_checked_at": website_checked_at,
+            "website_verification_method": verification_method,
+            "website_evidence_url": evidence_url,
         })
         counts[result["status"]] = counts.get(result["status"], 0) + 1
         report_items.append(row)
-        if result["status"] == "REACHABLE":
+        if result["status"] in {"REACHABLE", "ACCESS_RESTRICTED", "DIRECTORY_CONFIRMED"}:
             published_items.append(row)
 
     published_items.sort(key=lambda row: (
@@ -188,21 +228,31 @@ def build_documents(
     published = {
         "schema": "icare.faith_beacons.website_verified.v1",
         "as_of": timestamp,
-        "publication_policy": "Only registered Beacon records whose HTTPS website served a non-empty HTML/XHTML/plain-text response during this check are published in this verified view.",
-        "service_status_notice": "Website reachability does not verify service availability, hours, capacity, intake, eligibility, or physical-site operation.",
-        "counts": {"items": len(published_items), "checked": len(records), "excluded": len(records) - len(published_items)},
+        "publication_policy": "Registered Beacon records are published when their HTTPS website serves readable page content, returns an access-control response from the live host, or has a recent independent-browser/official-directory verification override.",
+        "service_status_notice": "Website status does not verify service availability, hours, capacity, intake, eligibility, or physical-site operation.",
+        "counts": {
+            "items": len(published_items),
+            "checked": len(records),
+            "excluded": len(records) - len(published_items),
+            "reachable": sum(1 for row in published_items if row["website_status"] == "REACHABLE"),
+            "access_restricted": sum(1 for row in published_items if row["website_status"] == "ACCESS_RESTRICTED"),
+            "external_verified": sum(1 for row in published_items if row["website_verification_method"] == "independent_browser_fetch"),
+            "directory_confirmed": sum(1 for row in published_items if row["website_status"] == "DIRECTORY_CONFIRMED"),
+        },
         "items": published_items,
     }
     report = {
         "schema": "icare.faith_beacons.website_verification.v1",
         "as_of": timestamp,
         "source": "site/data/care/faith-beacons.json",
-        "policy": "A reachable website is not evidence of service availability or eligibility. All excluded records and reasons remain visible in this audit report.",
+        "policy": "Website publication status is evidence of a live page, access-controlled host, or recent independent official-directory confirmation only; it is not evidence of service availability or eligibility.",
         "counts": {
             "checked": len(report_items),
             "unique_websites": len(unique_urls),
             "reachable": counts.get("REACHABLE", 0),
-            "excluded": len(report_items) - counts.get("REACHABLE", 0),
+            "access_restricted": counts.get("ACCESS_RESTRICTED", 0),
+            "published": len(published_items),
+            "excluded": len(report_items) - len(published_items),
             **counts,
         },
         "items": report_items,
@@ -229,7 +279,13 @@ def main() -> int:
             raise ValueError("timeout must be 0-60 seconds and workers must be 1-32")
         def bounded_checker(url: str) -> dict[str, Any]:
             return check_website(url, timeout=args.timeout)
-        published, report = build_documents(source["items"], None, checker=bounded_checker, max_workers=args.workers)
+        override_path = root / "site/data/care/website-verification-overrides.json"
+        overrides = json.loads(override_path.read_text(encoding="utf-8")) if override_path.is_file() else []
+        if not isinstance(overrides, list):
+            raise ValueError("Website verification overrides must be a JSON array")
+        published, report = build_documents(
+            source["items"], None, checker=bounded_checker, max_workers=args.workers, overrides=overrides
+        )
         for path, document in ((args.output, published), (args.report, report)):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
