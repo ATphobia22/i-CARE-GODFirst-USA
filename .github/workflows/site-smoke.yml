@@ -8,6 +8,7 @@ on:
       - 'data/registry/**'
       - 'tests/**'
       - 'scripts/national/**'
+      - 'scripts/connectors/**'
       - '.github/workflows/site-smoke.yml'
       - '.github/workflows/community-provider-refresh.yml'
       - 'schemas/community-providers.schema.json'
@@ -85,7 +86,7 @@ jobs:
             site/data/care/faith-beacons.json \
             site/data/state-packages
       - name: Run repository and national builder tests
-        run: python -m pytest -q tests scripts/national
+        run: python -m pytest -q tests scripts/national scripts/connectors/tests
       - name: Publish generated state-funding review queue for inspection
         if: always()
         uses: actions/upload-artifact@v7
