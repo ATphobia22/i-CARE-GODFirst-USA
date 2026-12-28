@@ -691,6 +691,9 @@ test("dashboard map, Beacon list, opportunity deadlines and geographic totals co
     assert.ok(html.includes("tableRows=projection.table"),name+" opportunity table must consume adapter projection");
     assert.ok(html.includes("consumerProjection(oppRows()).agency"),name+" agency deadlines must consume adapter projection");
     assert.ok(html.includes("projection.beaconBar.matched"),name+" Beacon Bar must consume adapter projection");
+    assert.ok(html.includes("consumerProjection(DATA.packages).table"),name+" accessible geography table must consume adapter projection");
+    assert.ok(html.includes("sourceProjection=consumerProjection(DATA.currentSources||[])"),name+" totals must consume the projected source set");
+    assert.ok(html.includes("beaconProjection.totals.matched"),name+" geographic totals must consume the Beacon projection");
     assert.ok(html.includes("geography_scope:h.geography_scope||\"national\""),name+" national agency records must remain visible in local scopes");
     assert.ok(html.includes("preserveChildScope"),name+" child GEOID deep links must preserve their scope while loading the parent state");
     assert.ok(html.includes("consumerProjection(DATA.currentSources).map"),name+" map source layer must consume adapter projection");

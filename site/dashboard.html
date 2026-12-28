@@ -516,9 +516,19 @@ function totals(){let s=0,h=0,c=0;for(const p of DATA.packages){s+=p.source_coun
 function renderStats(){
  const t=totals(),query=sharedConsumerQuery();
  const beaconProjection=consumerProjection(DATA.faithBeacons||[]);
+ const sourceProjection=consumerProjection(DATA.currentSources||[]);
  const agencyProjection=consumerProjection(oppRows());
- $("#livebadge").innerHTML="Live Integrations<br><b>✓ "+t.sources.toLocaleString()+" registered sources</b><br><b>✓ "+t.hv.toLocaleString()+" human-verified beacons</b><br><b>✓ Grants.gov discovery</b><br><span class='small'>Geographic scope: "+esc(query.place.name||query.place.geoid||"United States")+"</span><br><span class='small'>Beacon Bar: "+beaconProjection.beaconBar.matched+" matched / "+beaconProjection.totals.available+" available</span><br><span class='small'>Agency lane: "+agencyProjection.agency.length+" matched opportunities</span>";
- $("#stats").innerHTML=[["52","States + DC + PR"],["3,222","Counties / equivalents"],["32,333","Places"],["36,421","Townships / subdivisions"],[t.sources.toLocaleString(),"Registered sources"],[t.hv.toLocaleString(),"Human-verified beacons"],["1,306","Grant Matrix records (incl. 362 state programs)"],["52 / 52","Complete state packages"]].map(x=>'<div class="card"><div class="stat">'+x[0]+'</div>'+x[1]+'</div>').join("");
+ const scopeName=query.place.name||query.place.geoid||"United States";
+ $("#livebadge").innerHTML="National registry<br><b>"+t.sources.toLocaleString()+" registered sources</b><br><b>"+t.hv.toLocaleString()+" human-verified beacons</b><br><span class='small'>Current scope: "+esc(scopeName)+"</span><br><span class='small'>Beacon Bar: "+beaconProjection.beaconBar.matched+" matched / "+beaconProjection.totals.available+" available</span><br><span class='small'>Source records: "+sourceProjection.map.length+" matched</span><br><span class='small'>Agency opportunities: "+agencyProjection.agency.length+" matched</span>";
+ $("#stats").innerHTML=[
+  [beaconProjection.totals.available.toLocaleString(),"Beacon records available"],
+  [beaconProjection.totals.geographic.toLocaleString(),"Beacon records in this geography"],
+  [beaconProjection.totals.matched.toLocaleString(),"Beacon records matching filters"],
+  [sourceProjection.map.length.toLocaleString(),"Source records matching filters"],
+  [agencyProjection.agency.length.toLocaleString(),"Agency opportunities matching filters"],
+  [agencyProjection.totals.available.toLocaleString(),"Agency opportunities available"],
+  [query.place.type,"Geographic scope"]
+ ].map(x=>'<div class="card"><div class="stat">'+x[0]+'</div>'+x[1]+'</div>').join("");
  const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
  $("#lastsync").textContent="Last sync: "+(checked?new Date(checked).toLocaleString():"UNAVAILABLE");
  const cov=DATA.coverage,summary=cov&&cov.summary&&cov.summary.bands&&Array.isArray(cov.states)?cov.summary:null;
@@ -533,8 +543,10 @@ function buildSelectors(){
  $("#catfilter").innerHTML='<option value="">All categories</option>'+[...cats].sort().map(c=>'<option>'+c+"</option>").join("");
 }
 function renderStateTable(filter=""){
- $("#statetable tbody").innerHTML=DATA.packages.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name))
- .map(p=>"<tr><td>"+esc(p.name)+"</td><td>"+p.county_count+"</td><td>"+p.source_count+"</td><td>"+((p.verification_counts||{}).human_verified||0)+'</td><td><a href="#'+p.code+'" data-state="'+p.code+'">Open</a></td></tr>').join("");
+ const projection=consumerProjection(DATA.packages);
+ const rows=projection.table.filter(p=>(p.name||"").toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name));
+ const scope=projection.query.place.name||projection.query.place.geoid||"United States";
+ $("#statetable tbody").innerHTML=rows.length?rows.map(p=>"<tr><td>"+esc(p.name)+"</td><td>"+p.county_count+"</td><td>"+p.source_count+"</td><td>"+((p.verification_counts||{}).human_verified||0)+'</td><td><a href="#'+p.code+'" data-state="'+p.code+'">Open</a></td></tr>').join(""):'<tr><td colspan="5">No state-package rows at '+esc(scope)+' scope. County, place and subdivision records are not replaced with statewide totals.</td></tr>';
  document.querySelectorAll("[data-state]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();selectState(a.dataset.state)}));
 }
 const LH_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd75e" d="M12 2l1.8 3.2H10.2L12 2zm-2.4 4.6h4.8l.7 3H9l.6-3zM9.4 11h5.2l1 9H8.4l1-9zm-6-5l4.6 1.8-.7 1.7L3.4 6zm18 0l-4.7 3.5-.7-1.7L20.6 6z"/></svg>';
@@ -646,6 +658,7 @@ async function selectState(code,updateHash=true){
  $("#ovh").innerHTML=esc(p.name)+" ("+p.code+") — i-CARE State Dashboard "+'<span class="pill hv">✓ Complete package</span>';
  $("#sideinfo").textContent=p.name+" · "+p.county_count+" counties · "+p.source_count+" sources";
  try{const d=await jget("data/state-packages/"+p.code+"/sources.json");DATA.currentSources=d.sources||[]}catch(e){DATA.currentSources=[]}
+ renderStats();renderStateTable($("#statesearch")?.value||"");
  renderBeacons(activeBeaconRows(),p.name+" verified Beacons");renderDeadlines();renderSources(p);refreshStateStyles();drawLights();zoomToCurrent();
 }
 function activeBeaconRows(){return consumerProjection(DATA.faithBeacons||[]).list}
