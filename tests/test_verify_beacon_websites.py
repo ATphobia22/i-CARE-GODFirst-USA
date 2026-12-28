@@ -63,6 +63,24 @@ class BeaconWebsiteVerificationTests(unittest.TestCase):
         self.assertEqual(published["counts"]["access_restricted"], 1)
         self.assertEqual(report["counts"]["published"], 1)
 
+    def test_current_official_page_index_evidence_can_publish_an_unfetchable_site(self):
+        records = [{"id": "a", "url": "https://a.example.org/"}]
+        def checker(url, timeout=12):
+            return {"status": "NETWORK_ERROR", "http_status": None, "final_url": None, "content_type": None}
+        overrides = [{
+            "id": "a",
+            "url": "https://a.example.org/",
+            "status": "OFFICIAL_PAGE_CONFIRMED",
+            "checked_at": "2026-12-28T11:00:00Z",
+            "method": "search_indexed_official_page",
+            "evidence_url": "https://a.example.org/about",
+        }]
+        published, report = MODULE.build_documents(
+            records, "2026-12-28T12:00:00Z", checker=checker, max_workers=1, overrides=overrides
+        )
+        self.assertEqual(published["items"][0]["website_status"], "OFFICIAL_PAGE_CONFIRMED")
+        self.assertEqual(report["counts"]["official_page_confirmed"], 1)
+
     def test_expired_independent_browser_override_does_not_publish(self):
         records = [{"id": "a", "name": "Stale override", "url": "https://a.example.org/"}]
         def checker(url, timeout=12):
