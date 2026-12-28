@@ -155,7 +155,8 @@
         "county",
         "county_fips",
         "precision",
-        "note"
+        "note",
+        "county_candidates"
       ],
       "properties": {
         "status": {
@@ -191,6 +192,48 @@
         },
         "note": {
           "type": "string"
+        },
+        "county_candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "state",
+              "county",
+              "county_fips",
+              "land_overlap_ratio"
+            ],
+            "properties": {
+              "state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "county": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "county_fips": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9]{5}$"
+              },
+              "land_overlap_ratio": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          }
         }
       }
     },

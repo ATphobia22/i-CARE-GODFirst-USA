@@ -21,7 +21,7 @@ The service tags on IMLS, HRSA, workforce, and housing records currently include
 1. Preserve ZIP codes as five-character strings, including leading zeros.
 2. Prefer the quarterly HUD–USPS ZIP-to-county/tract crosswalk for postal geography and retain all overlap ratios and release vintage.
 3. Use Census ZCTA centroids only as an explicitly approximate fallback. A ZCTA is a statistical geography, not a USPS delivery boundary.
-4. Preserve every candidate county when a ZIP crosses county boundaries. Rank by residential address ratio where available; never silently equate the largest land-area overlap with a resident's legal service jurisdiction.
+4. Preserve every candidate county when a ZIP crosses county boundaries. The current Census fallback publishes each county's land-overlap share and uses the largest overlap only as the primary display county. It does not claim residential-address weighting or a resident's legal service jurisdiction.
 5. Resolve the state, DC, Puerto Rico, or territory from authoritative crosswalk fields. If no defensible geography is available, return an explicit unresolved state and direct official referral links instead of guessing.
 6. Ask for county/municipality only when a provider's service boundary cannot be resolved from the ZIP. Do not require a street address for ordinary discovery.
 

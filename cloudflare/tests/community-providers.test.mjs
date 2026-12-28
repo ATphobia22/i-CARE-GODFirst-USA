@@ -7,7 +7,7 @@ const snapshot = {
   schema: "icare.community_providers.v1",
   generated_at: "2026-12-27T00:00:00.000Z",
   sources: { imls_pls: { status: "OBSERVED", as_of: "FY2024" }, hrsa_health_centers: { status: "OBSERVED", as_of: "2026-09-02" } },
-  zip_centroids: { "47620": { lat: 37.932, lon: -87.895, state: "IN", precision: "CENSUS_ZCTA_CENTROID" } },
+  zip_centroids: { "47620": { lat: 37.932, lon: -87.895, state: "IN", precision: "CENSUS_ZCTA_CENTROID", county: "Warrick County", county_fips: "18163", county_candidates: [{ state: "IN", county: "Warrick County", county_fips: "18163", land_overlap_ratio: 0.714286 }, { state: "IN", county: "Posey County", county_fips: "18129", land_overlap_ratio: 0.285714 }] } },
   providers: [
     { id: "imls:IN001", name: "Posey County Public Library", category: "library", state: "IN", zip: "47620", lat: 37.932, lon: -87.895, address: "100 Main St", city: "Mount Vernon", phone: "8125550100", source_url: "https://www.imls.gov/", source_id: "imls-pls-fy2024", verification_status: "SOURCE_DATASET_MATCH", contact_status: "NOT_INDEPENDENTLY_CONFIRMED", availability_status: "UNKNOWN", services: ["library-access", "digital-access"] },
     { id: "hrsa:IN002", name: "Community Health Center", category: "health-center", state: "IN", zip: "47620", lat: 38.0, lon: -87.9, address: "200 Oak St", city: "Mount Vernon", phone: "8125550101", source_url: "https://data.hrsa.gov/", source_id: "hrsa-health-centers", verification_status: "SOURCE_DATASET_MATCH", contact_status: "NOT_INDEPENDENTLY_CONFIRMED", availability_status: "UNKNOWN", services: ["primary-care"] },
@@ -23,6 +23,23 @@ test("ZIP search returns nearby providers ordered by distance and service catego
   assert.equal(result.body.filters.zip, "47620");
   assert.equal(result.body.items[0].availability_status, "UNKNOWN");
   assert.equal(result.body.provider_availability_verified, false);
+});
+
+test("ZIP county-service matching checks every Census county overlap, not only the largest county", () => {
+  const copy = {
+    ...snapshot,
+    providers: [...snapshot.providers, {
+      id: "caa:posey", name: "Posey County Community Action", category: "community-action",
+      state: "IN", zip: null, lat: null, lon: null, service_counties: ["Posey County"],
+      source_url: "https://example.gov/", source_id: "test-caa", services: ["community-action"]
+    }]
+  };
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620&network=basic-needs"), copy);
+  const provider = result.body.items.find((item) => item.id === "caa:posey");
+  assert.ok(provider);
+  assert.equal(provider.match_type, "COUNTY_SERVICE_AREA");
+  assert.equal(provider.distance_miles, null);
+  assert.deepEqual(result.body.geography.county_candidates.map((item) => item.county), ["Warrick County", "Posey County"]);
 });
 
 test("service network filters map to provider service categories", () => {
@@ -81,7 +98,7 @@ test("provider search publishes normalized national counts and source freshness"
   assert.equal(result.body.dataset_counts.providers, snapshot.providers.length);
   assert.equal(result.body.dataset_counts.providers_loaded, snapshot.providers.length);
   assert.ok(result.body.dataset_counts.jurisdictions >= 1);
-  assert.equal(result.body.dataset_counts.counties, new Set(Object.values(snapshot.zip_centroids).map(item => String(item.county_fips || "")).filter(value => /^\d{5}$/.test(value))).size);
+  assert.equal(result.body.dataset_counts.counties, new Set(Object.values(snapshot.zip_centroids).flatMap(item => (item.county_candidates || [{ county_fips: item.county_fips }]).map(candidate => String(candidate.county_fips || ""))).filter(value => /^\d{5}$/.test(value))).size);
   for (const source of Object.values(result.body.source_freshness)) {
     assert.equal(typeof source.status, "string");
     assert.ok(Object.hasOwn(source, "as_of"));

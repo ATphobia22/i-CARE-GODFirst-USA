@@ -14,6 +14,7 @@ import time
 import hashlib
 import io
 import json
+import math
 import re
 import sys
 import traceback
@@ -1086,10 +1087,11 @@ def read_hrsa_workbook(payload: bytes, source_url: str, source_as_of: str) -> li
         raise RuntimeError("HRSA workbook had no rows matching the expected health-center schema")
     return providers
 
-def read_zcta_county_crosswalk(payload: bytes) -> dict[str, dict[str, str]]:
+def read_zcta_county_crosswalk(payload: bytes) -> dict[str, dict[str, Any]]:
+    """Retain every county overlap; largest land overlap is display-only primary geography."""
     raw = payload.decode("utf-8-sig", errors="replace")
     reader = csv.DictReader(io.StringIO(raw), delimiter="|")
-    selected: dict[str, tuple[float, dict[str, str]]] = {}
+    grouped: dict[str, dict[str, tuple[float, dict[str, str]]]] = {}
     for row in reader:
         zip_code = re.sub(r"[^0-9]", "", str(row.get("GEOID_ZCTA5_20", "")))
         county_fips = re.sub(r"[^0-9]", "", str(row.get("GEOID_COUNTY_20", "")))
@@ -1101,11 +1103,31 @@ def read_zcta_county_crosswalk(payload: bytes) -> dict[str, dict[str, str]]:
         try:
             overlap = float(row.get("AREALAND_PART") or 0)
         except (TypeError, ValueError):
-            overlap = 0.0
-        value = {"state": state, "county_fips": county_fips, "county": str(row.get("NAMELSAD_COUNTY_20") or "").strip()}
-        if zip_code not in selected or overlap > selected[zip_code][0]:
-            selected[zip_code] = (overlap, value)
-    return {zip_code: value for zip_code, (_, value) in selected.items()}
+            continue
+        if not math.isfinite(overlap) or overlap < 0:
+            continue
+        county = str(row.get("NAMELSAD_COUNTY_20") or "").strip()
+        value = {"state": state, "county_fips": county_fips, "county": county}
+        counties = grouped.setdefault(zip_code, {})
+        previous = counties.get(county_fips)
+        counties[county_fips] = (overlap + (previous[0] if previous else 0.0), value)
+    selected: dict[str, dict[str, Any]] = {}
+    for zip_code, county_rows in grouped.items():
+        total_land_overlap = sum(overlap for overlap, _ in county_rows.values())
+        candidates = [{
+            **value,
+            "land_overlap": round(overlap, 3),
+            "land_overlap_ratio": round(overlap / total_land_overlap, 6) if total_land_overlap > 0 else 0.0,
+        } for overlap, value in county_rows.values()]
+        candidates.sort(key=lambda item: (-item["land_overlap"], item["county_fips"]))
+        if candidates:
+            selected[zip_code] = {
+                **candidates[0],
+                "county_assignment": "LARGEST_LAND_OVERLAP_APPROXIMATION",
+                "county_candidates": candidates,
+            }
+    return selected
+
 
 def read_zcta_centroids(payload: bytes) -> dict[str, dict[str, float | str]]:
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
@@ -1426,7 +1448,7 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
     return {
         "schema": "icare.community_providers.v1",
         "generated_at": stamp,
-        "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk; multi-county ZCTAs are assigned to the county with the largest land-area overlap. NCAP local Community Action offices retain the published locator coordinates. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas; a nearby office is not proof of service-area eligibility.",
+        "geography_method": "Census 2026 ZCTA internal-point centroid joined by five-digit ZIP, plus Census 2020 ZCTA-to-county relationship crosswalk. All county overlaps and land-area shares are retained; the largest-overlap county is a display-only primary value, not a legal resident jurisdiction. NCAP local Community Action offices retain published locator coordinates. ZCTAs approximate USPS ZIP geography and are not exact postal delivery areas; a nearby office is not proof of service-area eligibility.",
         "provider_status_policy": "SOURCE_DATASET_MATCH confirms source inclusion only. Contact details are not independently confirmed. Availability is UNKNOWN and eligibility is NOT_ASSESSED.",
         "sources": {
             "imls_pls": {"status": "OBSERVED", "source_url": imls_url, "as_of": "FY2024", "records": len(libraries), "dataset": "Public Libraries Survey FY2024 Outlet public-use file"},

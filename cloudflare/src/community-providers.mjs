@@ -236,7 +236,11 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     let distance = null;
     if (hasCentroid && provider.lat !== null && provider.lon !== null) distance = haversineMiles(centroid.lat, centroid.lon, provider.lat, provider.lon);
     else if (provider.zip === zip) distance = 0;
-    const countyMatch = Boolean(centroid?.county && provider.service_counties.includes(centroid.county));
+    const countyCandidates = Array.isArray(centroid?.county_candidates) && centroid.county_candidates.length
+      ? centroid.county_candidates
+      : (centroid?.county ? [{ state: centroid.state || null, county_fips: centroid.county_fips || null, county: centroid.county, land_overlap_ratio: null }] : []);
+    const zipCountyNames = new Set(countyCandidates.map((item) => String(item.county || "").trim().toLocaleLowerCase()).filter(Boolean));
+    const countyMatch = provider.service_counties.some((name) => zipCountyNames.has(String(name || "").trim().toLocaleLowerCase()));
     const stateMatch = Boolean(centroid?.state && provider.service_states.includes(centroid.state));
     if ((distance !== null && distance <= radius) || countyMatch || stateMatch) providers.push({ ...provider, distance_miles: hasCentroid && distance !== null ? Math.round(distance * 10) / 10 : null, match_type: stateMatch ? "STATEWIDE_REFERRAL" : (countyMatch ? "COUNTY_SERVICE_AREA" : (provider.zip === zip ? "EXACT_ZIP" : "RADIUS")) });
   }
@@ -246,7 +250,7 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     as_of: source.as_of || source.retrieved_at || null,
     records: Number.isInteger(source.records) ? source.records : 0,
   }]));
-  const countyCodes = new Set(Object.values(snapshot.zip_centroids).map((item) => String(item.county_fips || "")).filter((value) => /^\d{5}$/.test(value)));
+  const countyCodes = new Set(Object.values(snapshot.zip_centroids).flatMap((item) => (Array.isArray(item.county_candidates) && item.county_candidates.length ? item.county_candidates.map((candidate) => String(candidate.county_fips || "")) : [String(item.county_fips || "")])).filter((value) => /^\d{5}$/.test(value)));
   const jurisdictionCodes = new Set([
     ...Object.values(snapshot.zip_centroids).map((item) => String(item.state || "")),
     ...snapshot.providers.map((item) => String(item.state || "")),
@@ -267,7 +271,7 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     source_freshness: sourceFreshness,
     dataset_counts: datasetCounts,
     filters: { zip, radius, state: state || centroid?.state || null, network: network || null, service: service || null, q: q || null },
-    geography: { status: hasCentroid ? "OBSERVED" : (providers.length ? "PARTIAL" : "UNAVAILABLE"), method: "CENSUS_ZCTA_CENTROID", state: centroid?.state || null, county: centroid?.county || null, county_fips: centroid?.county_fips || null, precision: centroid?.precision || "EXACT_ZIP_MATCH_ONLY", note: hasCentroid ? "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions." : "No Census ZCTA centroid exists for this ZIP; only exact ZIP matches are returned and no distance is inferred." },
+    geography: { status: hasCentroid ? "OBSERVED" : (providers.length ? "PARTIAL" : "UNAVAILABLE"), method: "CENSUS_ZCTA_CENTROID", state: centroid?.state || null, county: centroid?.county || null, county_fips: centroid?.county_fips || null, county_candidates: countyCandidates.map((item) => ({ state: item.state || null, county: item.county || null, county_fips: item.county_fips || null, land_overlap_ratio: Number.isFinite(Number(item.land_overlap_ratio)) ? Number(item.land_overlap_ratio) : null })), precision: centroid?.precision || "EXACT_ZIP_MATCH_ONLY", note: hasCentroid ? "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions. County candidates are Census land-overlap relationships, not resident-address or legal service-jurisdiction determinations." : "No Census ZCTA centroid exists for this ZIP; only exact ZIP matches are returned and no distance is inferred." },
     total: providers.length, limit, offset,
     items: providers.slice(offset, offset + limit),
     local_referral_links: LOCAL_REFERRAL_LINKS,
