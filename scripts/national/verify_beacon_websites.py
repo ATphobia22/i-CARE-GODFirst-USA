@@ -68,8 +68,9 @@ def check_website(
             )
             payload = response.read(READ_LIMIT)
     except urllib.error.HTTPError as error:
+        status = "ACCESS_RESTRICTED" if int(error.code) in {401, 403, 429, 509} else "HTTP_ERROR"
         return {
-            "status": "HTTP_ERROR",
+            "status": status,
             "http_status": int(error.code),
             "final_url": error.geturl() or url,
             "content_type": error.headers.get_content_type() if error.headers else None,
