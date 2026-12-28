@@ -253,6 +253,8 @@ def build_documents(
             "access_restricted": counts.get("ACCESS_RESTRICTED", 0),
             "published": len(published_items),
             "excluded": len(report_items) - len(published_items),
+            "external_verified": sum(1 for row in published_items if row["website_verification_method"] == "independent_browser_fetch"),
+            "directory_confirmed": counts.get("DIRECTORY_CONFIRMED", 0),
             **counts,
         },
         "items": report_items,
