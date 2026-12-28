@@ -99,7 +99,29 @@ try {
   assert.match(countyProjection.search, /place=18129/);
   assert.match(countyProjection.search, /placeType=county/);
 
-  console.log("Browser consumer contract passed: state and county GEOID changes update map/list/table/agency projections and deep links.");
+  await page.goto(origin + "/source-search.html?q=health&jurisdiction=IN", {
+    waitUntil: "domcontentloaded",
+    timeout: 30000
+  });
+  await page.waitForFunction(() =>
+    document.querySelectorAll("#source-search-results .source-result").length > 0,
+    { timeout: 15000 }
+  );
+  const sourceSearch = await page.evaluate(() => ({
+    query: new URLSearchParams(location.search).get("q"),
+    jurisdiction: new URLSearchParams(location.search).get("jurisdiction"),
+    hits: [...document.querySelectorAll("#source-search-results .source-result")].map((node) => ({
+      name: node.querySelector("h2 a")?.textContent || "",
+      href: node.querySelector("h2 a")?.href || "",
+      jurisdiction: node.querySelector(".source-result-meta")?.textContent || ""
+    }))
+  }));
+  assert.equal(sourceSearch.query, "health");
+  assert.equal(sourceSearch.jurisdiction, "IN");
+  assert.ok(sourceSearch.hits.some((hit) => hit.name === "Indiana Department of Health"));
+  assert.ok(sourceSearch.hits.every((hit) => hit.href.startsWith("https://")));
+
+  console.log("Browser consumer contract passed: shared GEOID projections, deep links and national source search.");
 } finally {
   if (browser) await browser.close();
   server.kill("SIGTERM");
