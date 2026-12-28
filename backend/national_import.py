@@ -65,6 +65,57 @@ def county_rows(root: Path, import_sha: str) -> list[tuple[Any, ...]]:
     return rows
 
 
+def place_rows(root: Path, import_sha: str, valid_states: set[str],
+               valid_counties: set[str]) -> list[tuple[Any, ...]]:
+    rows: list[tuple[Any, ...]] = []
+    for path in sorted((root / "site/data/national").glob("*/places.json")):
+        document = read_json(path)
+        source_url = str(document.get("source", {}).get("url") or "")
+        as_of = str(document.get("as_of") or "UNAVAILABLE")
+        if document.get("status") != "AVAILABLE":
+            continue
+        for item in document.get("records", []):
+            geoid = str(item.get("geoid") or "")
+            state = geoid[:2]
+            if len(geoid) != 7 or not geoid.isdigit() or state not in valid_states:
+                continue
+            county = str(item.get("county_geoid") or "")
+            county_geoid = county if county in valid_counties else None
+            lat, lon = item.get("lat"), item.get("lon")
+            rows.append((geoid, state, county_geoid, state, str(item["name"]),
+                str(item.get("lsad") or ""), str(item.get("funcstat") or ""),
+                str(item.get("ansi_code") or ""), lat, lon, lon, lat,
+                item.get("land_area_sqmi"), item.get("water_area_sqmi"),
+                source_url, as_of, import_sha))
+    if len(rows) < 10000:
+        raise ValueError(f"National Census place import is incomplete: {len(rows)}")
+    return rows
+
+
+def subdivision_rows(root: Path, import_sha: str, valid_states: set[str],
+                     valid_counties: set[str]) -> list[tuple[Any, ...]]:
+    rows: list[tuple[Any, ...]] = []
+    for path in sorted((root / "site/data/national").glob("*/subdivisions.json")):
+        document = read_json(path)
+        source_url = str(document.get("source", {}).get("url") or "")
+        as_of = str(document.get("as_of") or "UNAVAILABLE")
+        if document.get("status") != "AVAILABLE":
+            continue
+        for item in document.get("records", []):
+            geoid = str(item.get("geoid") or "")
+            state, county = geoid[:2], geoid[:5]
+            if len(geoid) != 10 or not geoid.isdigit() or state not in valid_states or county not in valid_counties:
+                continue
+            lat, lon = item.get("lat"), item.get("lon")
+            rows.append((geoid, state, county, county, str(item["name"]),
+                str(item.get("funcstat") or ""), str(item.get("ansi_code") or ""),
+                lat, lon, lon, lat, item.get("land_area_sqmi"),
+                item.get("water_area_sqmi"), source_url, as_of, import_sha))
+    if len(rows) < 20000:
+        raise ValueError(f"National Census county-subdivision import is incomplete: {len(rows)}")
+    return rows
+
+
 def zip_rows(document: dict[str, Any], import_sha: str, valid_states: set[str],
              valid_counties: set[str]) -> list[tuple[Any, ...]]:
     rows: list[tuple[Any, ...]] = []
@@ -140,8 +191,10 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
     states_path = root / "site/data/national/states.json"
     acf_path = root / "data/community/acf-csbg-state-territory-contacts.json"
     county_paths = sorted((root / "site/data/national").glob("*/counties.json"))
+    place_paths = sorted((root / "site/data/national").glob("*/places.json"))
+    subdivision_paths = sorted((root / "site/data/national").glob("*/subdivisions.json"))
     digest = hashlib.sha256()
-    for path in [provider_path, zip_path, manifest_path, states_path, acf_path, *county_paths]:
+    for path in [provider_path, zip_path, manifest_path, states_path, acf_path, *county_paths, *place_paths, *subdivision_paths]:
         digest.update(path.name.encode("utf-8"))
         digest.update(path.read_bytes())
     import_sha = digest.hexdigest()
@@ -152,6 +205,8 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
     counties = county_rows(root, import_sha)
     valid_states = {row[0] for row in jurisdictions}
     valid_counties = {row[0] for row in counties}
+    places = place_rows(root, import_sha, valid_states, valid_counties)
+    subdivisions = subdivision_rows(root, import_sha, valid_states, valid_counties)
     zips = zip_rows(zip_document, import_sha, valid_states, valid_counties)
     providers, services = provider_rows(snapshot, zip_document.get("zip_centroids", {}), valid_states, valid_counties, import_sha)
     if len(providers) < 40000:
@@ -185,6 +240,27 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
           latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,centroid=EXCLUDED.centroid,land_area_sqmi=EXCLUDED.land_area_sqmi,
           water_area_sqmi=EXCLUDED.water_area_sqmi,source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,
           import_sha256=EXCLUDED.import_sha256""", counties)
+        execute_many(db, """INSERT INTO national_places(
+          geoid,state_code,county_geoid,parent_geoid,name,lsad,functional_status,ansi_code,latitude,longitude,
+          centroid,land_area_sqmi,water_area_sqmi,source_url,source_as_of,import_sha256)
+          VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography,
+          %s,%s,%s,%s,%s)
+          ON CONFLICT(geoid) DO UPDATE SET state_code=EXCLUDED.state_code,county_geoid=EXCLUDED.county_geoid,
+          parent_geoid=EXCLUDED.parent_geoid,name=EXCLUDED.name,lsad=EXCLUDED.lsad,
+          functional_status=EXCLUDED.functional_status,ansi_code=EXCLUDED.ansi_code,
+          latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,centroid=EXCLUDED.centroid,
+          land_area_sqmi=EXCLUDED.land_area_sqmi,water_area_sqmi=EXCLUDED.water_area_sqmi,
+          source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,import_sha256=EXCLUDED.import_sha256""", places)
+        execute_many(db, """INSERT INTO national_county_subdivisions(
+          geoid,state_code,county_geoid,parent_geoid,name,functional_status,ansi_code,latitude,longitude,
+          centroid,land_area_sqmi,water_area_sqmi,source_url,source_as_of,import_sha256)
+          VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography,
+          %s,%s,%s,%s,%s)
+          ON CONFLICT(geoid) DO UPDATE SET state_code=EXCLUDED.state_code,county_geoid=EXCLUDED.county_geoid,
+          parent_geoid=EXCLUDED.parent_geoid,name=EXCLUDED.name,functional_status=EXCLUDED.functional_status,
+          ansi_code=EXCLUDED.ansi_code,latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,
+          centroid=EXCLUDED.centroid,land_area_sqmi=EXCLUDED.land_area_sqmi,water_area_sqmi=EXCLUDED.water_area_sqmi,
+          source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,import_sha256=EXCLUDED.import_sha256""", subdivisions)
         execute_many(db, """INSERT INTO national_zip_geographies(zip_code,state_code,county_geoid,county_name,county_fips,latitude,longitude,centroid,precision,source_url,source_as_of,import_sha256)
           VALUES(%s,%s,%s,%s,%s,%s,%s,ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography,%s,%s,%s,%s)
           ON CONFLICT(zip_code) DO UPDATE SET state_code=EXCLUDED.state_code,county_geoid=EXCLUDED.county_geoid,
@@ -213,9 +289,12 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
           evidence_status=EXCLUDED.evidence_status,import_sha256=EXCLUDED.import_sha256,updated_at=now()""", source_rows)
         db.execute("UPDATE community_providers SET is_published=FALSE WHERE import_sha256<>%s", (import_sha,))
         db.execute("DELETE FROM national_zip_geographies WHERE import_sha256<>%s", (import_sha,))
+        db.execute("DELETE FROM national_places WHERE import_sha256<>%s", (import_sha,))
+        db.execute("DELETE FROM national_county_subdivisions WHERE import_sha256<>%s", (import_sha,))
         db.execute("UPDATE national_data_imports SET status='COMPLETED',completed_at=now() WHERE import_sha256=%s", (import_sha,))
     return {"status": "COMPLETED", "import_sha256": import_sha, "jurisdictions": len(jurisdictions),
-            "counties": len(counties), "zips": len(zips), "providers": len(providers), "services": len(services)}
+            "counties": len(counties), "places": len(places), "subdivisions": len(subdivisions),
+            "zips": len(zips), "providers": len(providers), "services": len(services)}
 
 
 def main() -> int:
