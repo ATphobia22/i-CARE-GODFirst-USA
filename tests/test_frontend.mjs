@@ -212,6 +212,7 @@ test("dashboard map and core registry initialize before optional Beacon data", (
   assert.ok(start >= 0 && end > start);
   const load = dashboardRuntimeScript.slice(start, end);
   assert.ok(load.includes("Promise.allSettled"));
+  assert.ok(load.indexOf("initMap()") < load.indexOf("Promise.allSettled"));
   assert.ok(load.indexOf("initMap()") < load.indexOf("loadFaithBeacons()"));
   assert.ok(!load.includes("faith-beacons.json"));
   assert.ok(dashboardRuntimeScript.includes("DATA.faithBeacons.length?DATA.faithBeacons"));
