@@ -22,7 +22,7 @@ body{color:var(--gf-ink);line-height:1.5}
 .gf-brand small{display:block;color:var(--gf-muted);font-size:11px;font-weight:600;letter-spacing:.03em;margin-top:3px}
 .gf-search{display:flex;gap:6px;min-width:0}
 .gf-search input,.gf-search select,.gf-place{min-height:44px;border:1px solid #737373;border-radius:4px;background:#fff;color:var(--gf-ink);padding:8px 10px;font:inherit;font-size:14px}
-.gf-search input{width:100%;min-width:80px}
+.gf-place{display:flex;align-items:center;text-decoration:none}.gf-search input{width:100%;min-width:80px}
 .gf-search button{min-height:44px;background:var(--gf-blue);color:#fff;border:2px solid var(--gf-blue);border-radius:4px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
 .gf-place-wrap{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--gf-muted)}
 .gf-service-nav{background:#f5f6f7;border-bottom:1px solid var(--gf-line);padding:0 16px}
