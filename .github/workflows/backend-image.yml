@@ -59,21 +59,52 @@ jobs:
             org.opencontainers.image.title=i-CARE GODFirst USA National PostGIS API
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Trigger configured production deployment and record deployment boundary
+      - name: Trigger Render source deployment and verify national readiness
         env:
           DEPLOY_HOOK: ${{ secrets.BACKEND_DEPLOY_HOOK }}
+          NATIONAL_BACKEND_URL: ${{ vars.NATIONAL_BACKEND_URL }}
         run: |
+          set -euo pipefail
           {
-            echo "### National backend image"
-            echo "- Image: ${{ env.IMAGE_NAME }}:${{ github.sha }}"
+            echo "### National backend release"
+            echo "- Published image: ${{ env.IMAGE_NAME }}:${{ github.sha }}"
             echo "- Source commit: ${{ github.sha }}"
-            if [ -n "${DEPLOY_HOOK:-}" ]; then
-              curl --fail --silent --show-error --max-time 30 \
-                --request POST "$DEPLOY_HOOK" \
-                --header "Content-Type: application/json" \
-                --data '{"image":"${{ env.IMAGE_NAME }}:${{ github.sha }}","commit":"${{ github.sha }}"}'
-              echo "- Deployment hook: invoked; verify the hosting provider's deployment and /readyz."
-            else
-              echo "- Deployment hook: not configured; image published, but no production service was changed."
-            fi
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "${DEPLOY_HOOK:-}" ] || [ -z "${NATIONAL_BACKEND_URL:-}" ]; then
+            echo "::warning::BACKEND_DEPLOY_HOOK and NATIONAL_BACKEND_URL are required for a live Render deployment. The immutable image was published, but no production cutover was performed."
+            exit 0
+          fi
+          case "$NATIONAL_BACKEND_URL" in
+            https://*) ;;
+            *) echo "::error::NATIONAL_BACKEND_URL must use HTTPS"; exit 1 ;;
+          esac
+          curl --fail --silent --show-error --max-time 30 --request POST "$DEPLOY_HOOK"
+          echo "- Render deployment hook: invoked." >> "$GITHUB_STEP_SUMMARY"
+          ready=0
+          for attempt in $(seq 1 36); do
+            if curl --fail --silent --show-error --max-time 15 "${NATIONAL_BACKEND_URL%/}/readyz" > "$RUNNER_TEMP/national-ready.json"; then
+              if python - <<'PY'
+          import json
+          from pathlib import Path
+          ready = json.loads(Path(__import__("os").environ["RUNNER_TEMP"], "national-ready.json").read_text())
+          counts = ready.get("national_counts", {})
+          assert ready.get("status") == "ready", ready
+          assert counts.get("jurisdictions") == 56, ready
+          assert counts.get("places", 0) >= 10000, ready
+          assert counts.get("subdivisions", 0) >= 20000, ready
+          assert ready.get("latest_import", {}).get("status") == "COMPLETED", ready
+          assert "POSTGIS" in ready.get("postgis_version", "").upper(), ready
+          print(json.dumps({"status": ready["status"], "national_counts": counts,
+                            "latest_import": ready["latest_import"],
+                            "postgis_version": ready["postgis_version"]}, sort_keys=True))
+          PY
+              then
+                ready=1
+                break
+              fi
+            fi
+            echo "National API not ready after attempt $attempt; waiting 10 seconds."
+            sleep 10
+          done
+          test "$ready" -eq 1 || { echo "::error::Render deploy did not reach national PostGIS readiness."; exit 1; }
+          echo "- Live readiness: **passed** at $NATIONAL_BACKEND_URL/readyz." >> "$GITHUB_STEP_SUMMARY"
