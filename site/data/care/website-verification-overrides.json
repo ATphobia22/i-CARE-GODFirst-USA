@@ -464,6 +464,14 @@
     "checked_at": "2026-12-28T19:56:00Z"
   },
   {
+    "id": "beacon2-de-nami-delaware",
+    "url": "https://www.namidelaware.org",
+    "status": "OFFICIAL_PAGE_CONFIRMED",
+    "checked_at": "2026-12-28T20:12:00Z",
+    "method": "search_indexed_official_page",
+    "evidence_url": "https://www.namidelaware.org/"
+  },
+  {
     "id": "beacon2-fl-cair-florida",
     "url": "https://www.cair.com/cair-offices-florida/",
     "status": "REACHABLE",
