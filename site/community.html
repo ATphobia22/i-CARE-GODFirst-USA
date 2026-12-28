@@ -35,6 +35,48 @@ main{max-width:1120px;margin:22px auto;padding:0 16px}.panel,.resource{backgroun
 <div id="provider-results" aria-live="polite"><h3>Nearby organizations</h3><p class="muted">Enter a ZIP code to search the national public-provider dataset.</p></div>
 </section>
 <section class="panel"><h2>Local referral entry points</h2><div id="local" class="grid"><p>Enter a ZIP code to show national referral entry points.</p></div></section>
+<section class="panel" aria-labelledby="beacon-submit-title">
+<h2 id="beacon-submit-title">Share a community Beacon</h2>
+<p>Organizations, churches, ministries, nonprofits and public-service partners may submit publicly listed services. Submissions are not published until two independent reviewers confirm the organization, source and service details. Assistance is never conditioned on religious participation.</p>
+<form id="beacon-submit" class="filters">
+<div><label for="beacon-name">Organization name</label><input id="beacon-name" name="organization_name" maxlength="160" required></div>
+<div><label for="beacon-type">Organization type</label><select id="beacon-type" name="organization_type"><option value="nonprofit">Nonprofit</option><option value="church">Church or ministry</option><option value="public_agency">Public agency</option><option value="public_facility">Public facility</option><option value="community_organization">Community organization</option></select></div>
+<div><label for="beacon-url">Official website</label><input id="beacon-url" name="website_url" type="url" placeholder="https://" maxlength="1000" required></div>
+<div><label for="beacon-state">State or territory</label><select id="beacon-state" name="jurisdiction_code" required><option value="">Choose jurisdiction</option></select></div>
+<div><label for="beacon-zip">ZIP code</label><input id="beacon-zip" name="zip_code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5"></div>
+<div><label for="beacon-address">Public street address (optional)</label><input id="beacon-address" name="facility_address" maxlength="240"></div>
+<div><label for="beacon-service">Primary service</label><select id="beacon-service" name="service"><option value="food">Food</option><option value="utilities">Utilities</option><option value="housing">Housing</option><option value="shelter">Shelter</option><option value="employment">Employment</option><option value="job-training">Job training</option><option value="reentry">Reentry</option><option value="education">Education</option><option value="literacy">Literacy</option><option value="digital-access">Digital access</option><option value="health">Health</option><option value="behavioral-health">Behavioral health</option><option value="family-support">Family support</option><option value="community-action">Community Action</option><option value="transportation">Transportation</option><option value="childcare">Childcare</option><option value="other">Other</option></select></div>
+<div class="wide"><label for="beacon-description">Public service description</label><textarea id="beacon-description" name="description" maxlength="600" rows="3"></textarea></div>
+<div class="wide"><button type="submit">Submit Beacon for verification</button><output id="beacon-submit-status" aria-live="polite"></output></div>
+</form>
+<p class="meta">Do not submit resident names, personal contact details, case notes, diagnoses, income documents or other sensitive information. A submitted organization is not a verified provider, and service availability remains unknown until directly confirmed.</p>
+</section>
+<section class="panel" aria-labelledby="facility-optin-title">
+<h2 id="facility-optin-title">Public facility opt-in</h2>
+<p>A public library, school, municipal facility or other public-service location may request a separate facility listing with an authorized representative's attestation.</p>
+<form id="facility-optin" class="filters">
+<div><label for="facility-name">Facility name</label><input id="facility-name" name="organization_name" maxlength="160" required></div>
+<div><label for="facility-url">Official facility website</label><input id="facility-url" name="website_url" type="url" maxlength="1000" required></div>
+<div><label for="facility-state">Jurisdiction</label><select id="facility-state" name="jurisdiction_code" required><option value="">Choose jurisdiction</option></select></div>
+<div><label for="facility-zip">ZIP code</label><input id="facility-zip" name="zip_code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required></div>
+<div class="wide"><label for="facility-address">Public physical address</label><input id="facility-address" name="facility_address" maxlength="240" required></div>
+<div class="wide"><label for="facility-attestation">Authority attestation</label><textarea id="facility-attestation" name="authority_attestation" maxlength="400" required>I am authorized to request this public facility listing.</textarea></div>
+<div class="wide"><button type="submit">Request public facility listing</button><output id="facility-optin-status" aria-live="polite"></output></div>
+</form>
+</section>
+<section class="panel" aria-labelledby="gap-survey-title">
+<h2 id="gap-survey-title">Report an unmet community service need</h2>
+<p>Share an aggregate service-gap signal. This survey does not collect personal stories or identify residents; reports are reviewed and only published in groups of at least three.</p>
+<form id="service-gap-survey" class="filters">
+<div><label for="gap-state">Jurisdiction</label><select id="gap-state" name="jurisdiction_code" required><option value="">Choose jurisdiction</option></select></div>
+<div><label for="gap-zip">ZIP code</label><input id="gap-zip" name="zip_code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required></div>
+<div><label for="gap-service">Service category</label><select id="gap-service" name="service_category"><option value="food">Food</option><option value="utilities">Utilities</option><option value="housing">Housing</option><option value="shelter">Shelter</option><option value="employment">Employment</option><option value="health">Health</option><option value="childcare">Childcare</option><option value="transportation">Transportation</option></select></div>
+<div><label for="gap-level">Observed gap</label><select id="gap-level" name="gap_level"><option value="LOW">Low</option><option value="MODERATE">Moderate</option><option value="HIGH">High</option><option value="CRITICAL">Critical</option></select></div>
+<div><label for="gap-method">Collection method</label><select id="gap-method" name="source_method"><option value="COMMUNITY_SURVEY">Community survey</option><option value="PUBLIC_MEETING">Public meeting</option><option value="AGENCY_ASSESSMENT">Agency assessment</option></select></div>
+<div><button type="submit">Submit service-gap report</button><output id="gap-survey-status" aria-live="polite"></output></div>
+</form>
+</section>
+<section class="panel"><h2>Crisis Watch — reviewed public notices</h2><p>Public notices are sourced from approved public authorities and appear here only after editorial review. Crisis Watch does not score people, communities or individuals.</p><div id="crisis-watch-items" aria-live="polite"><p>Loading reviewed public notices…</p></div></section>
 <section class="panel notice"><strong>Privacy and dignity:</strong> This public directory does not ask for names, diagnoses, immigration status, income documents or case details. Do not submit sensitive personal information through this page. Any future intake workflow must use a separately secured system with explicit consent, data minimization and access controls.</section>
 <section class="panel"><h2>Optional Christian encouragement</h2><p>This separate page shares a Christian reflection about love, mercy, grace and hope. Reading it or skipping it has no effect on assistance.</p><p><a href="hope.html">Open optional hope and encouragement</a></p></section>
 </main>
@@ -92,7 +134,15 @@ function renderProviders(data){
 function renderLocal(items){$("local").innerHTML=items.map(x=>'<article class="network"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><a href="'+esc(safeUrl(x.url))+'" target="_blank" rel="noopener noreferrer">Open referral resource ↗</a></article>').join("")||'<p>Enter a ZIP code to display referral entry points.</p>';}
 async function search(event){if(event)event.preventDefault();const zip=$("zip").value.trim();if(zip&&!/^\d{5}$/.test(zip)){$("status").textContent="Enter a valid five-digit ZIP code.";return;}const p=new URLSearchParams();if($("q").value.trim())p.set("q",$("q").value.trim());if($("network").value)p.set("network",$("network").value);if($("state").value)p.set("state",$("state").value);if(zip)p.set("zip",zip);$("status").textContent="Searching official resources and nearby organizations…";$("results").innerHTML="";$("provider-results").innerHTML="<h3>Nearby organizations</h3><p class=\"muted\">Searching…</p>";try{let providers=null;if(zip){const pp=new URLSearchParams({zip:zip,radius:$("radius").value});if($("q").value.trim())pp.set("q",$("q").value.trim());if($("network").value)pp.set("network",$("network").value);if($("service").value)pp.set("service",$("service").value);if($("state").value)pp.set("state",$("state").value);providers=await get("/api/community/providers?"+pp.toString());if(!$("state").value&&providers.geography&&providers.geography.state)p.set("state",providers.geography.state);}const data=await get("/api/community/resources?"+p.toString());renderResources(data);if(providers){renderProviders(providers);renderLocal(providers.local_referral_links||data.local_referral_links||[]);}else{$("provider-results").innerHTML='<h3>Nearby organizations</h3><p class="muted">Enter a ZIP code to search the national public-provider dataset.</p>';renderLocal(data.local_referral_links||[]);}}catch(e){$("status").textContent=e.message+"; use the direct 211, HUD and HRSA links above.";}}
 async function init(){STATES.forEach(s=>{const o=document.createElement("option");o.value=s[0];o.textContent=s[1];$("state").append(o);});try{const [n,h]=await Promise.all([get("/api/community/networks"),get("/api/community/health")]);renderNetworks(n.items);$("version").textContent=" API "+h.version+" · "+h.reference_resources+" reference resources.";await search();}catch(e){$("networks").textContent="Network data is temporarily unavailable."; $("status").textContent=e.message;}}
-$("search").addEventListener("submit",search);init();
+function fillJurisdictions(){["beacon-state","facility-state","gap-state"].forEach(id=>STATES.forEach(s=>{const option=document.createElement("option");option.value=s[0];option.textContent=s[1];$(id).append(option);}));}
+async function submitJson(path,payload,statusId){const output=$(statusId);const button=output.parentElement.querySelector("button");button.disabled=true;output.textContent="Submitting for review…";try{const response=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.detail||"Submission could not be saved");output.textContent=(result.message||result.status)+(result.reference?" · Reference "+result.reference:"");return true;}catch(error){output.textContent=error.message||"Submission failed";return false;}finally{button.disabled=false;}}
+function wireNationalForms(){
+ $("beacon-submit").addEventListener("submit",async event=>{event.preventDefault();const f=event.currentTarget;const p=Object.fromEntries(new FormData(f));p.services=[p.service];delete p.service;const ok=await submitJson("/api/community/submissions",p,"beacon-submit-status");if(ok)f.reset();});
+ $("facility-optin").addEventListener("submit",async event=>{event.preventDefault();const f=event.currentTarget;const p=Object.fromEntries(new FormData(f));p.facility_opt_in=true;const ok=await submitJson("/api/community/facility-opt-in",p,"facility-optin-status");if(ok)f.reset();});
+ $("service-gap-survey").addEventListener("submit",async event=>{event.preventDefault();const f=event.currentTarget;const p=Object.fromEntries(new FormData(f));const ok=await submitJson("/api/community/service-gap-surveys",p,"gap-survey-status");if(ok)f.reset();});
+}
+async function loadCrisisWatch(){const root=$("crisis-watch-items");try{const data=await get("/api/community/crisis-watch");if(!data.items.length){root.textContent="No reviewed public notices are currently published.";return;}root.innerHTML=data.items.map(item=>'<article class="resource"><h3>'+esc(item.title)+'</h3><p>'+esc(item.summary)+'</p><p class="meta">'+esc(item.jurisdiction_code)+' · '+esc(item.published_at.slice(0,10))+' · source '+esc(item.source_id)+'</p><a href="'+esc(safeUrl(item.source_url))+'" target="_blank" rel="noopener noreferrer">Open primary source</a></article>').join("");}catch(error){root.textContent="Reviewed notices are temporarily unavailable.";}}
+fillJurisdictions();wireNationalForms();loadCrisisWatch();$("search").addEventListener("submit",search);init();
 })();
 </script>
 </body>

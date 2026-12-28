@@ -80,3 +80,12 @@ test("CORS is restricted to the published i-CARE origins", async () => {
   const denied = await handleCommunityRequest(new Request("https://worker.test/api/community/health", { headers: { Origin: "https://attacker.example" } }));
   assert.equal(denied.headers.get("access-control-allow-origin"), null);
 });
+
+test("active service Beacon, facility opt-in, review and Crisis Watch routes are wired", async () => {
+  const paths = ["/api/community/submissions","/api/community/facility-opt-in","/api/community/service-gap-surveys","/api/community/crisis-watch/ingest","/api/community/review-queue","/api/community/reviews","/api/community/beacons","/api/community/facilities","/api/community/crisis-watch","/api/community/service-gaps"];
+  for (const path of paths) {
+    const method = path.endsWith("/review-queue") || path.endsWith("/beacons") || path.endsWith("/facilities") || path === "/api/community/crisis-watch" || path.endsWith("/service-gaps") ? "GET" : "POST";
+    const response = await handleCommunityRequest(new Request("https://worker.test" + path, { method }), {});
+    assert.notEqual(response, null, path + " must be routed by the active Worker");
+  }
+});

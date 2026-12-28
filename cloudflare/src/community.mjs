@@ -3,6 +3,7 @@
 // It intentionally stores no beneficiary PII and never decides eligibility.
 import { STATE_FIPS, STATE_NAMES, normalizeState } from "./connectors.mjs";
 import { handleCommunityProvidersRequest, handleCommunityProviderCorrectionsRequest, handleCommunityProviderStatusReviewRequest } from "./community-providers.mjs";
+import { handleCommunityWorkflowRequest } from "./community-workflows.mjs";
 
 export const COMMUNITY_VERSION = "1.3.0";
 export const COMMUNITY_NETWORKS = Object.freeze([
@@ -142,6 +143,8 @@ export async function handleCommunityRequest(request, env = {}) {
     if (["https://tri-state-grant-matrix.pages.dev", "https://atphobia22.github.io"].includes(origin)) headers["access-control-allow-origin"] = origin;
     return new Response(null, { status: 204, headers });
   }
+  const workflow = await handleCommunityWorkflowRequest(request, env);
+  if (workflow) return workflow;
   if (url.pathname === "/api/community/providers/corrections" || url.pathname === "/v1/community/providers/corrections") {
     return handleCommunityProviderCorrectionsRequest(request, env);
   }
