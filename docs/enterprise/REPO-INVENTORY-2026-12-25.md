@@ -33,7 +33,7 @@ scripts/ 27, docs/ 26, backend/ 19, cloudflare/ 13, .github/ 8, tests/ 6, schema
   api.usaspending.gov, api.sam.gov already registered.
 
 ## Liveness + routing
-Stratified 168 entries/166 URLs, all 52 states + federal, all 14 categories:
+Stratified 168 entries/166 URLs, all 50 states + DC + Puerto Rico + federal, all 14 categories:
 136 pass (81%), 19 blocked/auth 403 (bot wall, not dead), 13 hard failures labeled
 (404: IL broadband, OH energy/broadband; 400 UT open data; 503 WY governor;
 unreachable GA/PR/WY hosts may be egress filtering — browser tiebreaker before calling dead).
