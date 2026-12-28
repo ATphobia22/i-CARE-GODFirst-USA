@@ -36,7 +36,7 @@ corrected baseline, recorded in `site/data/state-packages/index.json`
 
 | Layer | Count | Evidence |
 | --- | --- | --- |
-| State packages (52 states/DC/PR) | **52 / 52 complete** | `data/state-packages/index.json` `count: 52`, as_of 2026-12-26 |
+| State packages (52 U.S. jurisdictions (50 states + DC + Puerto Rico)) | **52 / 52 complete** | `data/state-packages/index.json` `count: 52`, as_of 2026-12-26 |
 | Registered sources | **2,112** | Sum of per-package `source_count` = 2,112 (recomputed 2026-12-26) |
 | Human-verified beacons | **1,661** | Sum of `verification_counts.human_verified` = 1,661 (recomputed 2026-12-26) |
 | Counties & county-equivalents | 3,222 | Census 2024 Gazetteer registry (`data/national/`) |
@@ -47,7 +47,7 @@ corrected baseline, recorded in `site/data/state-packages/index.json`
 | Curated catalog (verified-depth subset) | 101 programs, 9 counties | `data/catalog.json` (as_of 2026-12-19); federal + IN/IL/KY scope tags are data truth, not a service boundary |
 | Jurisdiction picker (worked example) | 120 units | Worker `/readyz`: `jurisdictions: 120`, as_of 2026-12-24 |
 | Nonprofit/.edu entries | 201 | Platform index (2026-12-25 verification) |
-| Coverage scores | 52 states, mean 95.2 | `coverage-scores.json` (sibling verification 2026-12-26) |
+| Coverage scores | 52 jurisdictions, mean 95.2 | `coverage-scores.json` (sibling verification 2026-12-26) |
 
 Counts belong to different layers and are never merged into one number.
 Spot checks 2026-12-26: IN package 92 counties / 33 sources (25
