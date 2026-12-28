@@ -512,7 +512,7 @@ function pillarLabel(s){const p=pillarOf(s);return p.length?p.map(x=>({love:"❤
 fetch("data/care/love-grace-mercy-tags.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{PILLARMAP=d.category_map;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}).catch(()=>{const f=$("#pillarfilter");if(f)f.style.display="none"});
 function totals(){let s=0,h=0,c=0;for(const p of DATA.packages){s+=p.source_count||0;h+=(p.verification_counts||{}).human_verified||0;c+=p.county_count||0}return{sources:s,hv:h,counties:c}}
 function renderStats(){const t=totals();
- $("#livebadge").innerHTML="Live Integrations<br><b>✓ "+t.sources.toLocaleString()+" registered sources</b><br><b>✓ "+t.hv.toLocaleString()+" human-verified beacons</b><br><b>✓ Grants.gov discovery</b>";
+ const query=sharedConsumerQuery();\n $("#livebadge").innerHTML="Live Integrations<br><b>✓ "+t.sources.toLocaleString()+" registered sources</b><br><b>✓ "+t.hv.toLocaleString()+" human-verified beacons</b><br><b>✓ Grants.gov discovery</b><br><span class=\\"small\\">Geographic scope: "+esc(query.place.name||query.place.geoid||"United States")+" · query-driven results</span>";
  $("#stats").innerHTML=[["52","States + DC + PR"],["3,222","Counties / equivalents"],["32,333","Places"],["36,421","Townships / subdivisions"],[t.sources.toLocaleString(),"Registered sources"],[t.hv.toLocaleString(),"Human-verified beacons"],["1,306","Grant Matrix records (incl. 362 state programs)"],["52 / 52","Complete state packages"]].map(x=>'<div class="card"><div class="stat">'+x[0]+'</div>'+x[1]+'</div>').join("");
  const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
  $("#lastsync").textContent="Last sync: "+(checked?new Date(checked).toLocaleString():"UNAVAILABLE");
@@ -613,7 +613,7 @@ function drawLights(){
   }
  }else if(DATA.current&&DATA.currentSources.length){
   const rec=stateRec(DATA.current);
-  DATA.currentSources.filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR))).forEach((s,i)=>{
+  consumerProjection(DATA.currentSources).map.filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR))).forEach((s,i)=>{
    if(!rec)return;const j=jitter(s.id||s.name,i);n++;
    const cls={human_verified:"hv",connected:"conn",listed:"list",unavailable:"unav"}[s.verification_level]||"list";
    L.marker(dispPt(DATA.current,rec.lat+j[0],rec.lon+j[1]),{icon:lhIcon(cls),title:s.name,keyboard:true})
