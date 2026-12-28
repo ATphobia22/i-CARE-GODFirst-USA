@@ -34,6 +34,43 @@ class BeaconWebsiteVerificationTests(unittest.TestCase):
                          {"a": "REACHABLE", "b": "HTTP_ERROR", "c": "INVALID_URL"})
         self.assertEqual(published["items"][0]["website_checked_at"], "2026-12-28T12:00:00Z")
 
+    def test_recent_independent_browser_verification_overrides_a_bot_block(self):
+        records = [{"id": "a", "name": "Bot blocked", "url": "https://a.example.org/"}]
+
+        def checker(url, timeout=12):
+            return {"status": "HTTP_ERROR", "http_status": 403, "final_url": url, "content_type": "text/html"}
+
+        overrides = [{
+            "id": "a",
+            "url": "https://a.example.org/",
+            "status": "REACHABLE",
+            "checked_at": "2026-12-28T11:00:00Z",
+            "method": "independent_browser_fetch",
+        }]
+        published, report = MODULE.build_documents(
+            records, "2026-12-28T12:00:00Z", checker=checker, max_workers=1, overrides=overrides
+        )
+        self.assertEqual([row["id"] for row in published["items"]], ["a"])
+        self.assertEqual(published["items"][0]["website_verification_method"], "independent_browser_fetch")
+        self.assertEqual(report["counts"]["external_verified"], 1)
+
+    def test_expired_independent_browser_override_does_not_publish(self):
+        records = [{"id": "a", "name": "Stale override", "url": "https://a.example.org/"}]
+        def checker(url, timeout=12):
+            return {"status": "NETWORK_ERROR", "http_status": None, "final_url": None, "content_type": None}
+        overrides = [{
+            "id": "a",
+            "url": "https://a.example.org/",
+            "status": "REACHABLE",
+            "checked_at": "2026-12-20T12:00:00Z",
+            "method": "independent_browser_fetch",
+        }]
+        published, report = MODULE.build_documents(
+            records, "2026-12-28T12:00:00Z", checker=checker, max_workers=1, overrides=overrides
+        )
+        self.assertEqual(published["items"], [])
+        self.assertEqual(report["items"][0]["website_status"], "NETWORK_ERROR")
+
     def test_duplicate_official_urls_are_checked_once_and_reused(self):
         calls = []
 
