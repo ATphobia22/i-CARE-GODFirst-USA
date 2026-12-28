@@ -11,7 +11,7 @@ function database(rows) {
             async all() {
               assert.match(sql, /review_status='APPROVED'/);
               assert.match(sql, /expires_at>\?/);
-              assert.deepEqual(args, ["47620", "2026-12-28T00:00:00.000Z"]);
+              assert.deepEqual(args, ["IN", "2026-12-28T00:00:00.000Z"]);
               return { results: rows };
             }
           };
@@ -28,6 +28,7 @@ test("approved unexpired Beacons join national provider search with Census ZIP c
     city: "Mount Vernon",
     facility_address: "100 Main Street",
     services: ["food", "utilities"],
+    pillar: "love",
     public_contact_phone: "812-555-0100"
   };
   const result = await loadApprovedCommunityBeacons(database([{
@@ -42,6 +43,8 @@ test("approved unexpired Beacons join national provider search with Census ZIP c
   assert.equal(result.providers[0].geocode_precision, "CENSUS_ZCTA_CENTROID");
   assert.equal(result.providers[0].availability_status, "UNKNOWN");
   assert.equal(result.providers[0].verification_status, "COMMUNITY_SUBMISSION_TWO_REVIEWER_APPROVED");
+  assert.equal(result.providers[0].pillar, "love");
+  assert.equal(result.providers[0].map_pin_status, "CENSUS_ZCTA_CENTROID_NOT_FACILITY_COORDINATE");
 });
 
 test("unresolved or jurisdiction-mismatched ZIP geography is never fabricated", async () => {
