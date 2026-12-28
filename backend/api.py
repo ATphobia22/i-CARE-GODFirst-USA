@@ -4,6 +4,7 @@ import hmac
 import json
 import os
 import re
+from typing import Any
 from datetime import date, datetime, timedelta, timezone
 from fastapi import FastAPI, HTTPException, Header, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -316,8 +317,8 @@ def national_providers(
                     raise HTTPException(404, "Census state GEOID not found")
                 if selected_scope["state_code"] != geography["state_code"]:
                     raise HTTPException(400, "Selected state GEOID does not match the ZIP geography")
-                scope_sql = "p.state_code=%s"
-                scope_params = (selected_scope["state_code"],)
+                scope_sql = "(p.state_code=%s OR p.service_states @> jsonb_build_array(%s))"
+                scope_params = (selected_scope["state_code"], selected_scope["state_code"])
             elif len(geoid) == 5:
                 selected_scope = db.execute(
                     "SELECT geoid,name,state_code,'county' AS type FROM national_counties WHERE geoid=%s",
