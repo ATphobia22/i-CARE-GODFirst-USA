@@ -638,8 +638,7 @@ async function selectState(code,updateHash=true){
  try{const d=await jget("data/state-packages/"+p.code+"/sources.json");DATA.currentSources=d.sources||[]}catch(e){DATA.currentSources=[]}
  renderBeacons(activeBeaconRows(),p.name+" verified Beacons");renderDeadlines();renderSources(p);refreshStateStyles();drawLights();zoomToCurrent();
 }
-function beaconUrlKey(value){try{const u=new URL(value);u.hash="";u.pathname=u.pathname.replace(/\/+$/,"")||"/";return u.origin.toLowerCase()+u.pathname+u.search}catch(error){return String(value||"").trim().replace(/\/+$/,"").toLowerCase()}}
-function activeBeaconRows(){if(!DATA.faithBeacons.length)return[];if(!DATA.current)return DATA.faithBeacons;const verified=new Set(DATA.faithBeacons.map(s=>beaconUrlKey(s.url)));return(DATA.currentSources||[]).filter(s=>verified.has(beaconUrlKey(s.url)))}
+function activeBeaconRows(){return DATA.current?DATA.faithBeacons.filter(s=>s.state===DATA.current):DATA.faithBeacons}
 function activeBeaconTitle(){return DATA.current?(pkg(DATA.current)?.name||DATA.current)+" website-verified Beacons":(DATA.faithBeacons.length?"National website-verified Beacons":"Verified Beacon publication unavailable")}
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
