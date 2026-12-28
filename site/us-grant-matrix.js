@@ -7,7 +7,6 @@
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const WORKER = "https://tri-state-grants-api.atphobia22.workers.dev";
 
 let index = null, federal = null, stateCache = new Map(), shown = 24;
 
@@ -113,7 +112,7 @@ async function render() {
 async function workerStatus(scope) {
   if (scope.length !== 2 || scope === "US") return;
   try {
-    const r = await fetch(`${WORKER}/v1/usa/${scope}/opportunities?limit=1`);
+    const r = await GODFirstApi.request(`/v1/usa/${scope}/opportunities?limit=1`);
     if (r.ok) {
       const d = await r.json();
       $("#usgm-summary").textContent +=
