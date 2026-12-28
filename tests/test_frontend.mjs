@@ -61,6 +61,13 @@ function extractInlineScripts(markup) {
 
   return scripts;
 }
+const dashboardRuntimeScripts = extractInlineScripts(dashboardPage);
+const dashboardRuntimeScript = dashboardRuntimeScripts.find(script =>
+  script.includes("async function load(){") && script.includes("function initMap(){")
+);
+assert.ok(dashboardRuntimeScript, "Expected the national dashboard runtime script");
+new vm.Script(dashboardRuntimeScript, { filename: "site/index.html#dashboard-runtime" });
+
 const inlineScripts = extractInlineScripts(page);
 const catalogAppSource = inlineScripts.find(script => script.includes("let catalog=null"));
 const nationalAppSource = inlineScripts.find(script => script.includes("All-state catalog tools"));
@@ -198,6 +205,18 @@ async function createApp() {
   await new Promise(done => setImmediate(done));
   return { elements, tabs, requests, downloads, alerts, blobs, errors, context, stored, windowListeners };
 }
+
+test("dashboard map and core registry initialize before optional Beacon data", () => {
+  const start = dashboardRuntimeScript.indexOf("async function load(){");
+  const end = dashboardRuntimeScript.indexOf("async function loadOptionalDashboardData", start);
+  assert.ok(start >= 0 && end > start);
+  const load = dashboardRuntimeScript.slice(start, end);
+  assert.match(load, /Promise\\.allSettled/);
+  assert.ok(load.indexOf("initMap()") < load.indexOf("loadFaithBeacons()"));
+  assert.doesNotMatch(load, /faith-beacons\\.json/);
+  assert.match(dashboardRuntimeScript, /DATA\\.faithBeacons\\.length\\?DATA\\.faithBeacons/);
+  assert.match(dashboardRuntimeScript, /https:\\/\\/tri-state-grants-api\\.atphobia22\\.workers\\.dev\\/readyz/);
+});
 
 test("inline script extraction handles uppercase tags and script attributes", () => {
   const markup = '<SCRIPT defer>window.uppercase = true;</SCRIPT \t\n data-extra="1"><script type="text/javascript">window.attributed = true;</script>';
