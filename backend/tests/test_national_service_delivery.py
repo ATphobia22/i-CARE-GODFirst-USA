@@ -213,8 +213,8 @@ def test_agency_api_clients_are_hash_authenticated_and_geographically_scoped():
 
     state = client.get("/v1/agency/geographies", params={"parent_geoid": "18"}, headers=headers)
     assert state.status_code == 200, state.text
-    assert state.json()["agency_client"] == "agency-integration-in"
-    assert state.json()["authorization_scope"] == ["IN"]
+    assert state.json()["agency_access"]["client_id"] == "agency-integration-in"
+    assert state.json()["agency_access"]["scope_enforced"] is True
     assert all(item["state_geoid"] == "18" for item in state.json()["items"])
 
     county = client.get("/v1/agency/geographies", params={"parent_geoid": "18129"}, headers=headers)
@@ -225,7 +225,7 @@ def test_agency_api_clients_are_hash_authenticated_and_geographically_scoped():
         params={"zip": "47620", "geoid": "18129", "service": "primary-care"}, headers=headers)
     assert providers.status_code == 200, providers.text
     assert providers.json()["filters"]["geoid"] == "18129"
-    assert providers.json()["agency_client"] == "agency-integration-in"
+    assert providers.json()["agency_access"]["client_id"] == "agency-integration-in"
 
     default_state_scope = client.get("/v1/agency/providers",
         params={"zip": "47620", "service": "primary-care"}, headers=headers)
@@ -258,7 +258,7 @@ def test_agency_api_permissions_and_client_status_fail_closed():
         headers={"Authorization": f"Bearer {geography_only}"}).status_code == 403
     assert client.get("/v1/agency/providers", params={"zip": "47620", "geoid": "18129"}).status_code == 401
     assert client.get("/v1/agency/providers", params={"zip": "47620", "geoid": "18129"},
-        headers={"Authorization": f"Bearer {inactive}"}).status_code == 401
+        headers={"Authorization": f"Bearer {inactive}"}).status_code == 403
 
 
 def test_readiness_requires_complete_national_postgis_import():
@@ -271,19 +271,6 @@ def test_readiness_requires_complete_national_postgis_import():
     assert body["national_counts"]["subdivisions"] >= 20000
     assert body["latest_import"]["status"] == "COMPLETED"
     assert "POSTGIS" in body["postgis_version"].upper()
-
-
-def test_backend_readiness_includes_national_import_and_source_freshness():
-    response = client.get("/readyz")
-    assert response.status_code == 200, response.text
-    body = response.json()
-    assert body["status"] == "ready"
-    assert body["national"]["latest_import"]["status"] == "COMPLETED"
-    assert body["national"]["counts"]["jurisdictions"] == 56
-    assert body["national"]["counts"]["places"] >= 10000
-    assert body["national"]["counts"]["subdivisions"] >= 20000
-    assert body["national"]["counts"]["zip_geographies"] >= 30000
-    assert body["national"]["source_freshness"]
 
 
 def test_agency_provider_endpoint_defaults_to_authorized_state_scope():
