@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 import httpx
 from .storage import connect, BASE
 from .bootstrap import seed, setup
+from .national_import import import_national_snapshot
 
 GRANTS_ENDPOINT="https://api.grants.gov/v1/api/search2"
 KEYWORDS=("flood mitigation","water infrastructure","community facilities","rural broadband")
@@ -137,6 +138,15 @@ def once():
     setup()
     with connect() as db:
         seed(db)
+    try:
+        national_result = import_national_snapshot()
+        print("National Census/provider snapshot", national_result["status"],
+              "places", national_result.get("places", 0),
+              "subdivisions", national_result.get("subdivisions", 0),
+              "providers", national_result.get("providers", 0))
+    except Exception as error:
+        print("National Census/provider snapshot import failed",
+              type(error).__name__, str(error)[:200])
     with httpx.Client(timeout=httpx.Timeout(18.0,connect=7.0),headers={"User-Agent":AGENT},
                       limits=httpx.Limits(max_connections=4)) as client:
         for origin,operation in (("Grants.gov search2",sync_grants),("Approved source monitor",monitor_sources)):
