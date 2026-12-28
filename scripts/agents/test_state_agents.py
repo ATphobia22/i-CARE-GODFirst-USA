@@ -33,9 +33,13 @@ class TestAgents(unittest.TestCase):
         self.assertGreater(idx["docs"], 700)
         shard = load("site/data/search/IN.json")
         self.assertEqual(len(shard["docs"]), len(shard["vectors"]))
-        self.assertEqual(set(shard["vocab"]), set(shard["idf"]))
-        self.assertTrue(all(value > 0 for value in shard["idf"].values()))
         self.assertIn(shard["model"], ("tfidf-v1", "all-MiniLM-L6-v2"))
+        if shard["model"] == "tfidf-v1":
+            self.assertEqual(set(shard["vocab"]), set(shard["idf"]))
+            self.assertTrue(all(value > 0 for value in shard["idf"].values()))
+        else:
+            self.assertIsNone(shard["vocab"])
+            self.assertIsNone(shard["idf"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
