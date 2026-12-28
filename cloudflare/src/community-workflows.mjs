@@ -102,6 +102,10 @@ async function limited(binding, request) {
   const key = request.headers.get("CF-Connecting-IP") || "unknown-client";
   try { return (await binding.limit({ key })).success === true; } catch { return false; }
 }
+function reviewerConfigurationAvailable(env) {
+  return [env.COMMUNITY_REVIEWER_ONE_TOKEN,env.COMMUNITY_REVIEWER_TWO_TOKEN,env.COMMUNITY_REVIEW_ADMIN_TOKEN]
+    .some((token) => typeof token === "string" && token.length >= 32);
+}
 function reviewer(request, env) {
   if (request.headers.has("Origin")) return null;
   const auth = request.headers.get("Authorization") || "";
@@ -178,6 +182,7 @@ async function listPublic(env,itemType,limit=100) {
 }
 async function review(request,env) {
   if(request.method!=="POST") return responseProblem("Review requires POST",405);
+  if(!reviewerConfigurationAvailable(env)) return responseProblem("Reviewer credentials are not configured",503);
   const actor=reviewer(request,env);
   if(!actor) return responseProblem("Authenticated server-side reviewer token required",401);
   if(!env.GRANTS_DB||typeof env.GRANTS_DB.batch!=="function") return responseProblem("Review storage is unavailable",503);
@@ -219,7 +224,8 @@ export async function handleCommunityWorkflowRequest(request,env={}) {
     if(request.method!=="GET") result=responseProblem("Review queue requires GET",405);
     else{
       const actor=reviewer(request,env);
-      if(!actor)result=responseProblem("Authenticated server-side reviewer token required",401);
+      if(!reviewerConfigurationAvailable(env))result=responseProblem("Reviewer credentials are not configured",503);
+      else if(!actor)result=responseProblem("Authenticated server-side reviewer token required",401);
       else if(!env.GRANTS_DB)result=responseProblem("Review storage is unavailable",503);
       else{
         const rows=await env.GRANTS_DB.prepare("SELECT id,item_type,jurisdiction_code,zip_code,item_json,review_status,created_at FROM community_workflow_items WHERE review_status='PENDING_REVIEW' ORDER BY created_at ASC LIMIT 100").all();
