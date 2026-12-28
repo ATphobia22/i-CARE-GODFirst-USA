@@ -242,6 +242,9 @@ def connector_records(conn_dir: Path, as_of: date) -> tuple[list[dict], list[str
         for it in items:
             if not isinstance(it, dict) or not (it.get("title") or it.get("name")):
                 continue
+            record_type = (it.get("extra") or {}).get("record_type") if isinstance(it.get("extra"), dict) else None
+            if record_type and record_type != "funding_opportunity":
+                continue  # award history and geography metadata are evidence, never grant opportunities
             close = parse_close(it.get("close_date") or it.get("closeDate"))
             out.append({
                 "id": f"connector:{path.stem}:{it.get('id') or it.get('title')}",
