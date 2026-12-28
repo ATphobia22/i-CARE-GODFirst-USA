@@ -73,7 +73,7 @@ There are two valid Worker deployment routes. Enable only one:
 
 Do not enable both lanes: duplicate deployments waste free build minutes and can race D1 migrations. Never put API tokens in files, chat or commit messages. Configure them only in GitHub repository secrets.
 
-The GitHub Actions deploy job is intentionally gated while the opt-in variable is false. The live API has been checked separately and is responding. Repository access cannot reveal private Cloudflare dashboard build settings or secrets, so the active dashboard deployment lane cannot be independently confirmed from GitHub alone.
+The active Worker deployment lane is Cloudflare Workers Builds (Git integration), not the GitHub Actions deploy job. The repository check named “Workers Builds: tri-state-grants-api” completed successfully for main commit 901de6767cfdd3fef66dd365df64db35c481e147, and the Cloudflare Pages check completed successfully for the subsequent national-data publication. The GitHub Actions deploy job is intentionally skipped because its opt-in variable is false. Keep it false while Workers Builds is active; enabling both would duplicate deployments and could race D1 migrations. The GitHub Actions verification job remains active for dependency audit, tests and Wrangler dry-run. The Workers Builds and Pages check results are the evidence for the configured production deployment lanes.
 
 ### Configuration and observability
 
