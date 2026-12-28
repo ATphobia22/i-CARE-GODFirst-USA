@@ -315,3 +315,30 @@ def test_agency_provider_endpoint_defaults_to_authorized_state_scope():
         or bool(authorized_counties.intersection(item.get("service_counties") or []))
         for item in body["items"]
     )
+
+
+def test_backend_worker_refresh_cycle_reconciles_national_snapshot_without_network(monkeypatch):
+    from backend import worker
+
+    imports = []
+    monkeypatch.setattr(worker, "import_national_snapshot", lambda: (
+        imports.append("imported") or {
+            "status": "SKIPPED_UNCHANGED", "places": 31000,
+            "subdivisions": 35000, "providers": 45000
+        }))
+    monkeypatch.setattr(worker, "sync_grants", lambda client, db, run_id: (0, 0, 0))
+    monkeypatch.setattr(worker, "monitor_sources", lambda client, db, run_id: (0, 0, 0))
+
+    class NoNetworkClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc_value, traceback):
+            return False
+
+    monkeypatch.setattr(worker.httpx, "Client", NoNetworkClient)
+    worker.once()
+    assert imports == ["imported"]
