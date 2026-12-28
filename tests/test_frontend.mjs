@@ -613,3 +613,18 @@ test("brand shell enforces the exact charter, non-government disclosure, and no-
   assert.ok(serviceWorker.includes('"./brand-system.css"'));
   assert.ok(serviceWorker.includes('"./brand-shell.js"'));
 });
+
+test("shared place state is URL-backed, validated, deep-linkable and handles browser history", () => {
+  const source = readFileSync(resolve(root, "site/place-state.js"), "utf8");
+  assert.doesNotThrow(() => new vm.Script(source, {filename:"place-state.js"}));
+  assert.ok(source.includes("URLSearchParams") || source.includes("new URL"));
+  assert.ok(source.includes("popstate"));
+  assert.ok(source.includes("GODFirstPlaceState"));
+  assert.ok(source.includes("parentGeoids"));
+  assert.ok(source.includes("setFilters"));
+  assert.ok(serviceWorker.includes('"./place-state.js"'));
+  for (const name of ["404.html","apply.html","care.html","catalog.html","community.html","dashboard.html","help.html","hope.html","index.html","lighthouses.html","privacy.html","terms.html","us-grant-matrix.html"]) {
+    const html = readFileSync(resolve(root,"site",name),"utf8");
+    assert.ok(html.includes("./place-state.js"), name+" must load canonical place state");
+  }
+});
