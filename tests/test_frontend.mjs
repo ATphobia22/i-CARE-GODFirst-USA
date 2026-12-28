@@ -18,6 +18,7 @@ const recordRegistry = JSON.parse(readFileSync(resolve(root, "site/data/public-r
 const recordAudit = JSON.parse(readFileSync(resolve(root, "site/data/public-records-audit.json"), "utf8"));
 const recordSource = readFileSync(resolve(root, "site/public-records.js"), "utf8");
 const apiClientSource = readFileSync(resolve(root, "site/api-client.js"), "utf8");
+const backendClientSource = readFileSync(resolve(root, "site/backend-client.js"), "utf8");
 const grantMatrixSource = readFileSync(resolve(root, "site/us-grant-matrix.js"), "utf8");
 const jurisdictionSource = readFileSync(resolve(root, "site/jurisdictions.js"), "utf8");
 const jurisdictionsData = JSON.parse(readFileSync(resolve(root, "site/data/jurisdictions.json"), "utf8"));
@@ -211,6 +212,10 @@ async function createApp() {
 test("all dynamic frontend consumers route through the single validated backend configuration", () => {
   new vm.Script(apiClientSource, { filename: "site/api-client.js" });
   assert.match(dashboardPage, /<script src="\.\/api-client\.js"><\/script>/);
+  assert.match(page, /<script src="\.\/api-client\.js"><\/script>/);
+  assert.match(backendClientSource, /window\.GODFirstApi/);
+  assert.match(backendClientSource, /api\.get\(/);
+  assert.doesNotMatch(backendClientSource, /fetch\(api\s*\+/);
   assert.match(communityPage, /<script src="\.\/api-client\.js"><\/script>/);
   assert.match(readFileSync(resolve(root, "site/us-grant-matrix.html"), "utf8"), /<script src="\.\/api-client\.js"><\/script>/);
   assert.match(grantMatrixSource, /GODFirstApi\.request\(/);
