@@ -4,15 +4,11 @@ Operations runbook for the national platform: **ATphobia22/i-CARE-GODFirst-USA**
 live at <https://tri-state-grant-matrix.pages.dev/> (dashboard is the homepage
 `/`; grant catalog & tools at `/catalog`).
 
-> **Provenance.** Adapted 2026-12-26 from `docs/FULL-APP-README.md` in the
-> source repo **ATphobia22/I-CARE-GODFirst** (the FastAPI/SQLite full app:
-> quick start, Alembic migrations, seed, tests, Docker, verify-live curl
-> checklist, deploy, rollback, flood-gauge mapping, known limits), rewritten
-> to USA-platform truth. Where the source described a nine-county /
-> GitHub-Pages world, this runbook describes what actually runs today:
-> Cloudflare Pages + Worker + D1 for all 50 states + DC + Puerto Rico (52 U.S. jurisdictions), with the Docker
-> backends kept as self-host/reference paths. Nothing here claims a deploy
-> that has not happened.
+> **Provenance.** This runbook describes the Cloudflare Free production
+> architecture: Pages + Worker + D1. Older FastAPI/PostgreSQL and FastAPI/SQLite
+> implementations remain in the repository as historical engineering
+> references only; they are not production dependencies, deployment targets,
+> or supported runtime alternatives for this project.
 
 **Guardrails (every route below):** technology informs people; it never
 silently governs them — human authority remains final. Listed / connected /
@@ -27,12 +23,12 @@ belong in this repo, in chat, or in logs.
 | Layer | What | Where |
 | --- | --- | --- |
 | Site + dashboard | `site/` static HTML/JS/JSON shards; homepage `/` is the full-map national dashboard (`site/index.html`, mirrored at `site/dashboard.html`); tools at `site/catalog.html` | Cloudflare Pages `tri-state-grant-matrix.pages.dev` |
-| API | Worker `tri-state-grants-api` (`cloudflare/`, v2.3.0 live; v2.4.0 national APIs staged 2026-12-26) | `tri-state-grants-api.atphobia22.workers.dev` |
-| Database | D1 binding `GRANTS_DB`, database `tri-state-grant-matrix`, migrations in `cloudflare/migrations/` | Cloudflare D1 |
-| Data shards | `site/data/` — state packages (52), national geography, US Grant Matrix (944 records), catalog (101 curated), discovery, criteria, alerts | Served by Pages; Worker reads snapshots with fallback |
-| Reference backend A | `backend/` + root `compose.yaml` — PostgreSQL/FastAPI nine-county service. **Committed and tested as code; NOT publicly deployed** (needs a server, database, approved HTTPS domain) | Self-host only |
-| Reference backend B | Source full app (FastAPI + SQLite/Alembic, 61 beacons / 216 directory rows Nov-2026 snapshot, live USGS/NWS) | Self-host / Docker only |
-| Automation | `.github/workflows/` — cloudflare verify/deploy, monitor, public-records, site-smoke, usa-source-refresh, backend | GitHub Actions |
+| API | Worker `tri-state-grants-api` (`cloudflare/`, v2.4.x national snapshot APIs and D1-backed community workflows) | `tri-state-grants-api.atphobia22.workers.dev` |
+| Database | D1 binding `GRANTS_DB`, database `tri-state-grant-matrix`, ordered migrations in `cloudflare/migrations/` | Cloudflare D1 |
+| Data shards | `site/data/` — national geography, provider, grant, official-source, stewardship and search shards | Served by Pages; Worker reads bounded snapshots |
+| Community workflows | Resident submissions, two-reviewer moderation, audit trail, facility opt-in, Crisis Watch and approved Beacon provider overlay | Worker + D1 only |
+| Historical backend source | `backend/` FastAPI/PostgreSQL and archived FastAPI/SQLite implementations; not built or deployed in the Cloudflare Free production path | Reference only |
+| Automation | `.github/workflows/` — Cloudflare verification/deploy, Pages publication, national source refresh, steward rotation, data QA | GitHub Actions |
 
 Do **not** re-enable GitHub Pages for this repo; the site lives on
 Cloudflare Pages. Static hosting cannot run either Python backend.
@@ -143,36 +139,12 @@ ruff check . && mypy backend && python -m pytest tests/ -q
 python scripts/validate-seed.py
 ```
 
-CI mirrors these: `cloudflare.yml` (Worker check/test/dry-run, deploy only
-when switched on — below), `site-smoke.yml`, `backend.yml` (temporary
-PostgreSQL 17), `monitor.yml`, `public-records.yml`,
-`usa-source-refresh.yml`. A green check against a mock proves the mock;
-live claims need the verify-live checklist below and, for visuals, a real
-phone-width render.
-
-## Docker (backend reference / self-host)
-
-Docker is **not** the production path for the public site (Pages + Worker
-is). It is the owned, zero-lock-in self-host path for the backends.
-
-Reference backend A (root `compose.yaml`: PostgreSQL/pgvector + API +
-worker + optional Caddy `public` profile):
-
-```bash
-cp backend/.env.example .env   # set POSTGRES_PASSWORD + SYNC_ADMIN_TOKEN (names only here)
-docker compose up --build -d db api worker
-curl http://127.0.0.1:8000/readyz   # expect ready, 9 counties, ≥101 programs
-docker compose logs --tail 100 worker
-docker compose exec -T db pg_dump -U grantmatrix -d grantmatrix -Fc > grantmatrix.backup
-```
-
-API binds `127.0.0.1:8000`; the database port is not published. Never
-remove the `postgres_data` volume before a tested backup exists.
-
-Reference backend B (source `Dockerfile`/`docker-compose.yml`):
-multi-stage `python:3.12-slim`, non-root user `icare`, entrypoint
-`alembic upgrade head && seed && uvicorn` on port 8000, SQLite on the
-`icare-data` named volume.
+CI mirrors these: `cloudflare.yml` (Worker migration/test/dry-run and
+selected deployment lane), `site-smoke.yml`, `monitor.yml`,
+`public-records.yml`, `usa-source-refresh.yml`, and the steward rotation
+workflows. Historical backend tests may remain as isolated regression
+coverage, but they do not provision or deploy a backend service. A green
+build is not proof of a live release; use the verify-live checklist below.
 
 ```bash
 docker compose up -d --build
@@ -205,16 +177,15 @@ containers before claiming it.
      (tests + dry-run) and safe to merge.
 3. **D1:** `npm run d1:migrate` then `npm run d1:seed` (both inside
    `npm run deploy`). Cron trigger `15 */6 * * *` is in `wrangler.jsonc`.
-4. **Self-host backends:** Docker routes above, behind a TLS reverse proxy
-   (Caddy profile or nginx), `CORS_ORIGINS`/`PUBLIC_ORIGINS` set to the
-   public origin, only the proxy reaching port 8000. Do not point
-   `site/data/backend.json` at a self-hosted API until its HTTPS endpoint
-   is independently verified.
-5. **Rollback:** site/Worker — redeploy the previous commit/build; D1 —
-   restore from export (migrations are not auto-reversed); reference
-   backend B — previous image/checkout, `alembic downgrade -1` **before**
-   old code if a migration must roll back, DB file untouched by code
-   rollback; bad seed — re-seed from the previous snapshot or restore.
+4. **Community moderation:** keep resident submissions disabled until two
+   distinct reviewer tokens, reviewer IDs and explicit jurisdiction scopes
+   are provisioned in the Cloudflare Worker environment. The D1 workflow
+   itself is the publication source of truth; no PostgreSQL synchronization
+   service is involved.
+5. **Rollback:** use Cloudflare Worker deployment history for a previous
+   known-good Worker version and Pages deployment history for a previous
+   static artifact. Keep D1 and its migration history intact; migrations are
+   forward-only. Restore data only from a tested D1 export/backup.
 
 ## Verify-live checklist
 
@@ -339,8 +310,9 @@ GitHub tokens when the work is done.
   published one; connector snapshots absent = reported, not faked.
 - Pipeline/draft data are browser-local (per state in catalog tools);
   export JSON/Markdown before clearing browser data or switching devices.
-- Reference backends are not publicly deployed; Docker paths are
-  self-host/reference until an owner-provisioned host exists.
+- FastAPI/PostgreSQL and FastAPI/SQLite source trees are retained as
+  historical references and isolated regression targets; they are not part
+  of the Cloudflare Free production runtime.
 - Lighthouse assessments are historical (Nov 2026) and incomplete by
   design; unscored candidates stay null-scored.
 
