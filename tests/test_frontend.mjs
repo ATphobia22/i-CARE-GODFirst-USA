@@ -563,4 +563,10 @@ test("community assistance page is included in the first-install offline precach
   assert.ok(serviceWorker.includes('"./community.html"'));
   assert.ok(serviceWorker.includes('"./data/national/states.json"'));
   assert.ok(serviceWorker.includes('"./data/national/sources/index.json"'));
+  const assetStart = serviceWorker.indexOf("ASSETS=[");
+  const assetEnd = serviceWorker.indexOf("];", assetStart);
+  assert.ok(assetStart >= 0 && assetEnd > assetStart);
+  const assetSource = serviceWorker.slice(assetStart + "ASSETS=[".length, assetEnd);
+  const assetPaths = [...assetSource.matchAll(/"([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(assetPaths).size, assetPaths.length, "Cache.addAll must not receive duplicate URLs");
 });
