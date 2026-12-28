@@ -13,15 +13,12 @@ CREATE TABLE IF NOT EXISTS community_workflow_items (
     CHECK (review_status IN ('PENDING_REVIEW','APPROVED','REJECTED')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   published_at TEXT,
-  expires_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now','+90 days')),
   UNIQUE (source_id, source_url)
 );
 CREATE INDEX IF NOT EXISTS community_workflow_queue
   ON community_workflow_items(review_status, item_type, created_at DESC);
 CREATE INDEX IF NOT EXISTS community_workflow_public
   ON community_workflow_items(item_type, review_status, jurisdiction_code, created_at DESC);
-CREATE INDEX IF NOT EXISTS community_workflow_expiry
-  ON community_workflow_items(item_type, review_status, expires_at);
 CREATE INDEX IF NOT EXISTS community_workflow_zip
   ON community_workflow_items(zip_code, item_type, review_status);
 CREATE TABLE IF NOT EXISTS community_workflow_reviews (

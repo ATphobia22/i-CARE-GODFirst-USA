@@ -17,3 +17,16 @@ DROP TRIGGER IF EXISTS community_beacon_publications_no_update ON community_beac
 CREATE TRIGGER community_beacon_publications_no_update BEFORE UPDATE ON community_beacon_publications FOR EACH ROW EXECUTE FUNCTION prevent_community_beacon_publication_mutation();
 DROP TRIGGER IF EXISTS community_beacon_publications_no_delete ON community_beacon_publications;
 CREATE TRIGGER community_beacon_publications_no_delete BEFORE DELETE ON community_beacon_publications FOR EACH ROW EXECUTE FUNCTION prevent_community_beacon_publication_mutation();
+
+DROP TRIGGER IF EXISTS community_beacon_publications_no_truncate ON community_beacon_publications;
+CREATE TRIGGER community_beacon_publications_no_truncate
+BEFORE TRUNCATE ON community_beacon_publications
+FOR EACH STATEMENT EXECUTE FUNCTION prevent_community_beacon_publication_mutation();
+DROP TRIGGER IF EXISTS national_audit_events_no_truncate ON national_audit_events;
+CREATE TRIGGER national_audit_events_no_truncate
+BEFORE TRUNCATE ON national_audit_events
+FOR EACH STATEMENT EXECUTE FUNCTION prevent_national_audit_mutation();
+DROP TRIGGER IF EXISTS community_provider_service_status_no_truncate ON community_provider_service_status;
+CREATE TRIGGER community_provider_service_status_no_truncate
+BEFORE TRUNCATE ON community_provider_service_status
+FOR EACH STATEMENT EXECUTE FUNCTION prevent_national_audit_mutation();
