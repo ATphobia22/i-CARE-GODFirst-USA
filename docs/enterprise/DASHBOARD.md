@@ -61,3 +61,11 @@ Verified programmatically 2026-12-25: 52/52 state shards have 14 entries
 (12–14 registered beacons each), geography counts present for every
 state, no placeholder/stub text, no bare "Verified", name exactly
 "i-CARE GODFirst Edition", CSP intact, 375px layout.
+
+## Current date and time
+
+The shared dashboard header includes a live local date/time clock and the browser's resolved IANA time-zone name. It formats the date and time with `Intl.DateTimeFormat`, updates once per second, and does not send location or timezone data to the backend. The clock is a display convenience; server-side source timestamps remain UTC and retain their own source-specific time zones.
+
+## Beacon website publication
+
+The website verifier checks all 752 registered records and writes both a complete audit report and a separately filtered public view. The public view distinguishes readable HTTPS pages, access-restricted live hosts, official-page/directory confirmations, and (after a transient failure) `LAST_KNOWN_GOOD` records whose last successful check is no older than 72 hours. The last-known-good state retains the current failed-check reason and timestamp; it does not claim a current successful request or service availability. Permanent 404s, insecure redirects and expired evidence remain excluded. Website reachability never means open intake, capacity, eligibility, hours or a verified physical site.
