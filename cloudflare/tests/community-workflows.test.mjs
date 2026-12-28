@@ -211,8 +211,10 @@ const enabledWorkflowEnv = (db, overrides = {}) => ({
   COMMUNITY_SUBMISSIONS_ENABLED: "true",
   COMMUNITY_REVIEWER_ONE_TOKEN: "reviewer-one-secret-value-000000000000",
   COMMUNITY_REVIEWER_ONE_ID: "reviewer-one",
+  COMMUNITY_REVIEWER_ONE_JURISDICTIONS: "IN",
   COMMUNITY_REVIEWER_TWO_TOKEN: "reviewer-two-secret-value-000000000000",
   COMMUNITY_REVIEWER_TWO_ID: "reviewer-two",
+  COMMUNITY_REVIEWER_TWO_JURISDICTIONS: "IN",
   COMMUNITY_SUBMISSION_LIMITER: { async limit() { return { success:true }; } },
   ...overrides
 });
@@ -296,4 +298,20 @@ test("sensitive resident fields are rejected regardless of camelCase or punctuat
   });
   assert.equal(result.ok,false);
   assert.match(result.error,/personal|case|sensitive/i);
+});
+
+
+test("reviewer decisions are restricted to the reviewer's configured jurisdictions", async () => {
+  const db = new WorkflowD1();
+  const env = enabledWorkflowEnv(db, {
+    COMMUNITY_REVIEWER_ONE_JURISDICTIONS: "IL",
+    COMMUNITY_REVIEWER_TWO_JURISDICTIONS: "IN"
+  });
+  const submitted = await submitBeacon(env);
+  assert.equal(submitted.status, 202);
+  const { reference } = await submitted.json();
+  const outOfScope = await reviewBeacon(env, reference, env.COMMUNITY_REVIEWER_ONE_TOKEN);
+  assert.equal(outOfScope.status, 403);
+  const inScope = await reviewBeacon(env, reference, env.COMMUNITY_REVIEWER_TWO_TOKEN);
+  assert.equal(inScope.status, 201);
 });
