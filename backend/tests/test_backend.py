@@ -160,9 +160,14 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
                           (provider_id,)).fetchone()
     with connect() as db:
         provider_debug = db.execute("""SELECT p.provider_id,p.zip_code,p.state_code,p.source_id,p.is_published,
+            p.location IS NOT NULL AS has_location,
+            p.zip_code=z.zip_code AS exact_zip_match,
+            CASE WHEN p.location IS NULL THEN FALSE ELSE ST_DWithin(p.location,z.centroid,25*1609.344) END AS radius_match,
             bp.expires_at,bp.expires_at>now() AS publication_active
-            FROM community_providers p LEFT JOIN community_beacon_publications bp ON bp.provider_id=p.provider_id
-            WHERE p.provider_id=%s""", (provider_id,)).fetchone()
+            FROM community_providers p
+            JOIN national_zip_geographies z ON z.zip_code=%s
+            LEFT JOIN community_beacon_publications bp ON bp.provider_id=p.provider_id
+            WHERE p.provider_id=%s""", (geography["zip_code"],provider_id)).fetchone()
     national_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"limit":100})
     assert national_search.status_code == 200, national_search.text
     search_body = national_search.json()
@@ -172,6 +177,7 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
     assert provider_debug["source_id"] == "community-beacon"
     assert provider_debug["is_published"] is True
     assert provider_debug["publication_active"] is True
+    assert provider_debug["exact_zip_match"] or provider_debug["radius_match"], dict(provider_debug)
     assert any(item["id"] == provider_id for item in search_body["items"]), {
         "zip": geography["zip_code"], "provider": dict(provider_debug),
         "geography": search_body.get("geography"), "total": search_body.get("total"),
