@@ -56,11 +56,10 @@
   if(search) search.addEventListener("submit",()=>{const data=new FormData(search);setQuery(data.get("q"),data.get("scope"))});
   const placeLink=document.querySelector(".gf-place");
   const paint=()=>{
-    if(!placeLink)return;
     const p=state.place;
-    placeLink.textContent=p.name||(p.type==="nation"?"United States":p.geoid||"Choose a place");
-    placeLink.setAttribute("aria-label","Current place scope: "+placeLink.textContent+". Open dashboard place selector.");
-    placeLink.href="./index.html#state";
+    if(placeLink){placeLink.textContent=p.name||(p.type==="nation"?"United States":p.geoid||"Choose a place");placeLink.setAttribute("aria-label","Current place scope: "+placeLink.textContent+". Open dashboard place selector.");placeLink.href="./index.html#state";}
+    const crumb=document.querySelector(".gf-place-crumb ol");
+    if(crumb){const label=p.name||(p.type==="nation"?"United States":p.geoid||"Unresolved place");if(p.type==="nation"){crumb.innerHTML='<li><a href="./index.html">United States</a></li>';}else{crumb.innerHTML='<li><a href="./index.html">United States</a></li><li><span aria-current="location"></span></li>';crumb.querySelector("[aria-current=location]").textContent=label;}}
   };
   subscribe(paint);paint();
 })();
