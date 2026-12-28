@@ -3,7 +3,7 @@
 // until two distinct authenticated reviewers approve them.
 const ORIGINS = new Set(["https://tri-state-grant-matrix.pages.dev", "https://atphobia22.github.io"]);
 const JURISDICTIONS = new Set(["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","PR","AS","GU","MP","VI"]);
-const SENSITIVE_KEYS = new Set(["resident_name","beneficiary_name","case_notes","diagnosis","ssn","social_security_number","immigration_status","income_documents","medical_record","personal_email","personal_phone","narrative"]);
+const SENSITIVE_KEYS = new Set(["residentname","beneficiaryname","clientname","patientname","applicantname","casenotes","diagnosis","ssn","socialsecuritynumber","immigrationstatus","incomedocuments","medicalrecord","personalemail","personalphone","narrative"]);
 const SERVICE_CODES = new Set(["food","utilities","housing","shelter","rental-assistance","energy-assistance","employment","job-training","reentry","education","literacy","digital-access","health","behavioral-health","family-support","victim-support","transportation","legal-aid","childcare","elder-services","disability-support","community-action","other"]);
 const GAP_LEVELS = new Set(["LOW","MODERATE","HIGH","CRITICAL"]);
 const text = (value, max) => typeof value === "string" && value.trim().length > 0 && value.trim().length <= max && !/[\u0000-\u001f\u007f]/.test(value);
@@ -290,7 +290,7 @@ export async function handleCommunityWorkflowRequest(request,env={}) {
   else if(path==="/api/community/service-gaps"||path==="/v1/community/service-gaps"){
     if(!env.GRANTS_DB)result=responseProblem("Survey aggregation is unavailable",503);
     else{
-      const rows=await env.GRANTS_DB.prepare("SELECT jurisdiction_code,zip_code,json_extract(item_json,'$.service_category') AS service_category,json_extract(item_json,'$.gap_level') AS gap_level,COUNT(*) AS reports FROM community_workflow_items WHERE item_type='SERVICE_GAP_SURVEY' AND review_status='APPROVED' GROUP BY jurisdiction_code,zip_code,service_category,gap_level ORDER BY reports DESC LIMIT 500").all();
+      const rows=await env.GRANTS_DB.prepare("SELECT jurisdiction_code,zip_code,json_extract(item_json,'$.service_category') AS service_category,json_extract(item_json,'$.gap_level') AS gap_level,COUNT(*) AS reports FROM community_workflow_items WHERE item_type='SERVICE_GAP_SURVEY' AND review_status='APPROVED' AND expires_at>? GROUP BY jurisdiction_code,zip_code,service_category,gap_level ORDER BY reports DESC LIMIT 500").bind(new Date().toISOString()).all();
       result={status:200,body:{items:rows.results||[],privacy:"AGGREGATE_ONLY",minimum_group_size:3,disclosure:"Counts below three are suppressed."}};
       result.body.items=result.body.items.filter(row=>row.reports>=3);
     }
