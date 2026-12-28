@@ -1,3 +1,5 @@
+> **Current deployment boundary — 2026-12-28:** production is Cloudflare Free only (Pages + Worker + D1). No Render, VPS, external PostgreSQL or FastAPI runtime is part of production. The `backend/` PostgreSQL/PostGIS and historical FastAPI/SQLite trees are retained as reference/test code only. The former Beacon synchronization outbox has been retired; D1 is the sole mutable system of record for community workflows.
+
 # i-CARE GODFirst Edition — Build Report (through 2026-12-26)
 
 **Platform:** ATphobia22/i-CARE-GODFirst-USA · live
