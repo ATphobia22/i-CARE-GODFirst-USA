@@ -141,7 +141,6 @@ class WorkflowD1 {
   constructor() {
     this.items = new Map();
     this.reviews = [];
-    this.outbox = [];
   }
   prepare(sql) {
     const db = this;
@@ -199,14 +198,7 @@ class WorkflowD1 {
           item.published_at = "2026-12-28T00:00:00.000Z";
           item.expires_at = "2027-03-28T00:00:00.000Z";
         }
-      } else if (sql.startsWith("INSERT OR IGNORE INTO community_beacon_sync_outbox")) {
-        const itemId = args[1];
-        const item = this.items.get(itemId);
-        if (item?.review_status === "APPROVED") this.outbox.push({
-          id:args[0],workflow_item_id:itemId,
-          carriesIndependentEvidence:sql.includes("'review_evidence'") && sql.includes("evidence_url")
-        });
-      }
+
     }
   }
 }
@@ -269,8 +261,9 @@ test("two distinct reviewer approvals are required before Beacon publication", a
   const second = await reviewBeacon(env,reference,env.COMMUNITY_REVIEWER_TWO_TOKEN);
   assert.equal(second.status,201);
   assert.equal((await second.json()).status,"APPROVED");
-  assert.equal(db.outbox.length,1);
-  assert.equal(db.outbox[0].carriesIndependentEvidence,true);
+  assert.equal(db.items.get(reference).review_status,"APPROVED");
+  assert.equal(db.reviews.filter((entry)=>entry.item_id===reference && entry.decision==="APPROVE").length,2);
+  assert.equal(db.outbox,undefined);
 });
 
 test("administrator credentials cannot substitute for an independent reviewer approval", async () => {
