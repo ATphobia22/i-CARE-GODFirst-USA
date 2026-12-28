@@ -16,16 +16,22 @@
    "state": "IN",
    "state_fips": "18",
    "category": "grants_spoc",
-   "name": "Official HHS July 2026 SPOC list opened/read: INDIANA entry = Director of Federa",
-   "url": "https://www.in.gov/sba/grants/state-agency-grant-opportunities/",
+   "name": "Indiana State Budget Agency — EO 12372 State Point of Contact",
+   "url": "https://www.in.gov/sba/grants/Federal-Grants-Resources/eo-12372spoc/",
    "domain": "www.in.gov",
-   "official": false,
-   "discovered_via": "OMB/HHS EO 12372 SPOC list (July 2026) + 9-county catalog",
-   "verified_live_date": "2026-12-25",
+   "official": true,
+   "discovered_via": "Official White House July 2026 EO 12372 SPOC list and Indiana State Budget Agency EO 12372 guidance, opened 2026-12-28",
+   "verified_live_date": "2026-12-28",
    "verification_level": "human_verified",
-   "notes": "Indiana heading appears on July 2026 SPOC list but entity details were not captured in fetched text, so no SPOC URL asserted. Already in 9-county catalog resources: 'Indiana state grant opportunities' https://www.in.gov/sba/grants/state-agency-grant-opportunities/ (state grant listings, not confirmed SPOC). Listed/connected only - not proof of verified facilities, coverage, or eligibility. | 2026-12-25 completion pass: Official HHS July 2026 SPOC list opened/read: INDIANA entry = Director of Federal Grants Policy and Management, Indiana State Budget Agency, Indianapolis. Opened SBA 'State Agency Grant Opportunities' page confirming agency grants portal. URL added as corrected/confirmed.",
-   "purpose": "Indiana heading appears on July 2026 SPOC list but entity details were not captured in fetched text, so no SPOC URL asserted. Already in 9-county catalog resources: 'Indiana state grant opportunities' https://www.in.gov/sba/grants/state-agency-grant-opportunities/ (state grant listings, not confirmed SPOC). Listed/connected only - not proof of verified facilities, coverage, or eligibility.",
-   "as_of": "2026-12-25"
+   "notes": "Primary-source correction 2026-12-28: the White House July 2026 SPOC list identifies Luke Kenworthy, Director of Federal Grants Policy and Management, Indiana State Budget Agency, 200 West Washington Street, Room 212, Indianapolis, IN 46204; phone (317) 234-2079; email LKenworthy@sba.IN.gov. Indiana SBA's official EO 12372 guidance describes the state review process. This record identifies the SPOC and links to official guidance; it does not establish applicant eligibility or imply that non-state entities must undergo Indiana state review.",
+   "purpose": "Indiana's official State Point of Contact for federal intergovernmental review under EO 12372. State agencies use the Indiana SBA process; non-state entities are not required to submit applications to Indiana SBA for review.",
+   "as_of": "2026-12-25",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "official SPOC identity, role, contact and EO 12372 process only",
+    "evidence": "White House July 2026 Intergovernmental Review SPOC List identifies Indiana State Budget Agency contact; Indiana SBA EO 12372 page describes state agency and non-state entity compliance."
+   }
   },
   {
    "id": "us-in-emergency-management",
