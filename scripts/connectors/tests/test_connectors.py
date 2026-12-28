@@ -17,6 +17,9 @@ from base import ConnectorError, parse_date  # noqa: E402
 from generic import GenericAdapter  # noqa: E402
 from grants_gov import GrantsGovAdapter  # noqa: E402
 from openfema import OpenFemaAdapter  # noqa: E402
+from usaspending import USASpendingAdapter  # noqa: E402
+from census_tigerweb import CensusTIGERwebAdapter  # noqa: E402
+from run_refresh import build_adapter, connector_config
 from run_refresh import refresh  # noqa: E402
 
 
@@ -135,7 +138,46 @@ class TestRunRefresh(unittest.TestCase):
         reasons = " ".join(s["reason"] for s in report["skipped"])
         self.assertIn("not-connected", reasons)
         self.assertTrue(report["ran"][0]["dry_run"])
+        self.assertEqual(len(report["source_status"]), 5)
+        self.assertEqual({item["status"] for item in report["source_status"]}, {"DRY_RUN", "NOT_CONNECTED"})
 
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestNationalReferenceAdapters(unittest.TestCase):
+    def test_usaspending_award_is_observation_not_open_grant(self):
+        adapter = USASpendingAdapter()
+        rows = adapter.normalize({"results": [{
+            "Award ID": "CONT_AWD_123_0000_0000",
+            "Recipient Name": "Example County",
+            "Award Amount": 125000,
+            "Start Date": "2026-01-01",
+            "End Date": "2027-01-01",
+            "Awarding Agency": "U.S. Department of Agriculture",
+            "Award Type": "Grant",
+            "Description": "Historical rural development award",
+            "Place of Performance State Code": "IN",
+            "Place of Performance State Name": "Indiana"
+        }]})
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["extra"]["record_type"], "award_observation")
+        self.assertEqual(rows[0]["extra"]["recipient"], "Example County")
+        self.assertIs(rows[0]["eligibility_verified"], False)
+        self.assertEqual(rows[0]["status"], "historical_award")
+
+    def test_census_tigerweb_metadata_is_reference_only(self):
+        adapter = CensusTIGERwebAdapter()
+        rows = adapter.normalize({"mapName":"State_County","currentVersion":11.5,"layers":[
+            {"id":0,"name":"States","geometryType":"esriGeometryPolygon"},
+            {"id":1,"name":"Counties","geometryType":"esriGeometryPolygon"}
+        ]})
+        self.assertEqual(rows[0]["extra"]["record_type"], "reference_metadata")
+        self.assertEqual(len(rows[0]["extra"]["layers"]), 2)
+        self.assertIs(rows[0]["eligibility_verified"], False)
+
+    def test_registry_connector_config_selects_authorized_adapters(self):
+        usa = connector_config({"source_id":"us-fed-usaspending","connector":"usaspending","base_url":"https://api.usaspending.gov/api/v2/","auth_type":"none"})
+        census = connector_config({"source_id":"us-fed-census-acs-tiger","connector":"census","base_url":"https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/","auth_type":"none"})
+        self.assertEqual(type(build_adapter(usa)).__name__, "USASpendingAdapter")
+        self.assertEqual(type(build_adapter(census)).__name__, "CensusTIGERwebAdapter")
