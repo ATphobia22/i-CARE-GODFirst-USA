@@ -268,6 +268,96 @@ def national_coverage():
             "eligibility_verified": False, "availability_verified": False}
 
 
+def authenticate_agency(authorization: str | None, permission: str):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Agency bearer authentication required")
+    token = authorization[7:].strip()
+    if len(token) < 32 or len(token) > 512:
+        raise HTTPException(401, "Invalid agency credentials")
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with connect() as db:
+        client = db.execute(
+            "SELECT client_id,agency_name,jurisdiction_codes,permissions,is_active "
+            "FROM agency_api_clients WHERE token_sha256=%s",
+            (token_hash,)
+        ).fetchone()
+    if not client:
+        raise HTTPException(401, "Invalid agency credentials")
+    if not client["is_active"]:
+        raise HTTPException(403, "Agency API client is disabled")
+    if permission not in client["permissions"]:
+        raise HTTPException(403, "Agency API permission denied")
+    return dict(client)
+
+
+def agency_scope_state(db, geoid: str) -> str:
+    if len(geoid) == 2:
+        row = db.execute("SELECT code FROM national_jurisdictions WHERE fips=%s", (geoid,)).fetchone()
+    elif len(geoid) == 5:
+        row = db.execute("SELECT state_code AS code FROM national_counties WHERE geoid=%s", (geoid,)).fetchone()
+    elif len(geoid) == 7:
+        row = db.execute("SELECT state_code AS code FROM national_places WHERE geoid=%s", (geoid,)).fetchone()
+    elif len(geoid) == 10:
+        row = db.execute("SELECT state_code AS code FROM national_county_subdivisions WHERE geoid=%s", (geoid,)).fetchone()
+    else:
+        row = None
+    if not row:
+        raise HTTPException(404, "Census GEOID not found")
+    return str(row["code"]).strip()
+
+
+@app.get("/v1/agency/geographies")
+def agency_geographies(
+    parent_geoid: str = Query(..., pattern=r"^(?:[0-9]{2}|[0-9]{5})$"),
+    authorization: str | None = Header(default=None),
+):
+    client = authenticate_agency(authorization, "geographies:read")
+    with connect() as db:
+        state_code = agency_scope_state(db, parent_geoid)
+    if state_code not in client["jurisdiction_codes"]:
+        raise HTTPException(403, "Agency client is not authorized for this Census jurisdiction")
+    result = national_geographies(parent_geoid)
+    return {**result, "agency_access": {
+        "client_id": client["client_id"], "agency_name": client["agency_name"],
+        "authorized_state": state_code, "scope_enforced": True
+    }}
+
+
+@app.get("/v1/agency/providers")
+def agency_providers(
+    zip_code: str = Query(..., alias="zip", pattern=r"^[0-9]{5}$"),
+    radius_miles: int = Query(25, ge=5, le=100, alias="radius"),
+    service: str = Query("", max_length=80),
+    network: str = Query("", max_length=40),
+    state: str = Query("", pattern=r"^$|^[A-Za-z]{2}$"),
+    geoid: str = Query("", pattern=r"^$|^(?:[0-9]{2}|[0-9]{5}|[0-9]{7}|[0-9]{10})$"),
+    q: str = Query("", max_length=120),
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0, le=10000),
+    authorization: str | None = Header(default=None),
+):
+    client = authenticate_agency(authorization, "providers:read")
+    with connect() as db:
+        geography = db.execute(
+            "SELECT state_code FROM national_zip_geographies WHERE zip_code=%s",
+            (zip_code,)
+        ).fetchone()
+        if not geography:
+            raise HTTPException(404, "ZIP geography is not available for agency scope authorization")
+        zip_state = str(geography["state_code"]).strip()
+        selected_state = agency_scope_state(db, geoid) if geoid else zip_state
+    if zip_state not in client["jurisdiction_codes"] or selected_state not in client["jurisdiction_codes"]:
+        raise HTTPException(403, "Agency client is not authorized for this ZIP or Census GEOID")
+    result = national_providers(
+        zip_code=zip_code, radius_miles=radius_miles, service=service, network=network,
+        state=state, geoid=geoid, q=q, limit=limit, offset=offset
+    )
+    return {**result, "agency_access": {
+        "client_id": client["client_id"], "agency_name": client["agency_name"],
+        "authorized_state": selected_state, "scope_enforced": True
+    }}
+
+
 @app.get("/v1/national/providers")
 def national_providers(
     zip_code: str = Query(..., alias="zip", pattern=r"^[0-9]{5}$"),
