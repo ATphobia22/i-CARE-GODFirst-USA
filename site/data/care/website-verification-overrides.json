@@ -48,6 +48,14 @@
     "evidence_url": "https://www.diocesetucson.org/"
   },
   {
+    "id": "beacon-az-navajo-nation",
+    "url": "https://www.navajo-nsn.gov/",
+    "status": "OFFICIAL_PAGE_CONFIRMED",
+    "checked_at": "2026-12-28T20:10:00Z",
+    "method": "search_indexed_official_page",
+    "evidence_url": "https://www.navajo-nsn.gov/"
+  },
+  {
     "id": "beacon-ca-islamic-center-of-southern-california",
     "url": "https://icsconline.org/",
     "status": "REACHABLE",
@@ -114,7 +122,7 @@
   {
     "id": "beacon-ks-american-legion-department-of-kansas",
     "url": "https://kansaslegion.org/",
-    "status": "DIRECTORY_CONFIRMED",
+    "status": "OFFICIAL_PAGE_CONFIRMED",
     "method": "search_indexed_official_page",
     "evidence_url": "https://kansaslegion.org/",
     "checked_at": "2026-12-28T19:56:00Z"
@@ -174,6 +182,14 @@
     "checked_at": "2026-12-28T19:52:00Z",
     "method": "independent_browser_fetch",
     "evidence_url": "https://www.bostoncatholic.org/"
+  },
+  {
+    "id": "beacon-mi-boys-girls-clubs-of-southeastern-michigan",
+    "url": "https://bgcsm.org/",
+    "status": "OFFICIAL_PAGE_CONFIRMED",
+    "checked_at": "2026-12-28T20:10:00Z",
+    "method": "search_indexed_official_page",
+    "evidence_url": "https://bgcsm.org/about-us/"
   },
   {
     "id": "beacon-mo-st-louis-area-foodbank",
@@ -256,6 +272,14 @@
     "evidence_url": "https://www.catholicreno.org/"
   },
   {
+    "id": "beacon-ny-the-new-york-public-library",
+    "url": "https://www.nypl.org/",
+    "status": "OFFICIAL_PAGE_CONFIRMED",
+    "checked_at": "2026-12-28T20:10:00Z",
+    "method": "search_indexed_official_page",
+    "evidence_url": "https://visitorcenter.nypl.org/"
+  },
+  {
     "id": "beacon-oh-columbus-metropolitan-library",
     "url": "https://columbuslibrary.org",
     "status": "REACHABLE",
@@ -290,7 +314,7 @@
   {
     "id": "beacon-ok-ywca-oklahoma-city",
     "url": "https://www.ywcaokc.org/",
-    "status": "DIRECTORY_CONFIRMED",
+    "status": "OFFICIAL_PAGE_CONFIRMED",
     "method": "search_indexed_official_page",
     "evidence_url": "https://www.ywcaokc.org/",
     "checked_at": "2026-12-28T19:56:00Z"
