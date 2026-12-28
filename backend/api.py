@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 from datetime import date, datetime, timezone
 from fastapi import FastAPI, HTTPException, Header, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -266,7 +267,11 @@ def national_providers(
             s.intake_status AS verified_intake_status,s.capacity_status AS verified_capacity_status,
             s.verification_method AS service_verification_method,s.verified_at AS service_verified_at,
             s.expires_at AS service_status_expires_at,s.evidence_url AS service_status_evidence_url,
-            s.reviewer_id AS service_status_reviewer,COUNT(*) OVER() AS total_count
+            s.reviewer_id AS service_status_reviewer,
+            bp.published_at AS community_beacon_published_at,
+            bp.expires_at AS community_beacon_expires_at,
+            jsonb_array_length(bp.reviewer_ids) AS community_beacon_reviewer_count,
+            COUNT(*) OVER() AS total_count
             FROM national_zip_geographies z
             JOIN community_providers p ON p.is_published AND (
               p.zip_code=z.zip_code OR (p.location IS NOT NULL AND ST_DWithin(p.location,z.centroid,%s)) OR
@@ -276,6 +281,7 @@ def national_providers(
                 SELECT 1 FROM community_beacon_publications bp
                 WHERE bp.provider_id=p.provider_id AND bp.expires_at>now()))
             LEFT JOIN national_counties c ON c.geoid=p.county_geoid
+            LEFT JOIN community_beacon_publications bp ON bp.provider_id=p.provider_id
             LEFT JOIN LATERAL (
               SELECT intake_status,capacity_status,verification_method,verified_at,expires_at,evidence_url,reviewer_id
               FROM community_provider_service_status x WHERE x.provider_id=p.provider_id AND x.expires_at>now()
@@ -301,6 +307,17 @@ def national_providers(
         services = list(item.get("services") or [])
         item["service_offerings"] = services
         item["verification_status"] = item.get("verification_status") or "SOURCE_DATASET_MATCH"
+        if item.get("source_id") == "community-beacon":
+            item["community_review"] = {
+                "status": "APPROVED",
+                "independent_reviewer_count": item.pop("community_beacon_reviewer_count"),
+                "published_at": typed_date(item.pop("community_beacon_published_at")),
+                "expires_at": typed_date(item.pop("community_beacon_expires_at")),
+            }
+        else:
+            item.pop("community_beacon_reviewer_count", None)
+            item.pop("community_beacon_published_at", None)
+            item.pop("community_beacon_expires_at", None)
         item["referral_instructions"] = REFERRAL_INSTRUCTIONS.get(item["category"],
             "Use the official source contact to ask which services are currently offered and how to begin intake.")
         verified = bool(item.get("verified_intake_status"))
@@ -322,7 +339,7 @@ def national_providers(
                       "evidence": "CATEGORY_BASED_ROUTING", "confirmed": False} for code in services]
         item["service_delivery"] = {
             "offerings": offerings,
-            "contact": {"status": "PUBLISHED_BY_SOURCE_NOT_INDEPENDENTLY_CONFIRMED" if any(item.get(k) for k in ("phone","email","website")) else "NO_DIRECT_CONTACT_PUBLISHED",
+            "contact": {"status": item.get("contact_status") or ("PUBLISHED_BY_SOURCE_NOT_INDEPENDENTLY_CONFIRMED" if any(item.get(k) for k in ("phone","email","website")) else "NO_DIRECT_CONTACT_PUBLISHED"),
                         "phone": item.get("phone"), "email": item.get("email"), "website": item.get("website"),
                         "official_source": item["source_url"]},
             "availability": {"status": item["availability_status"],
@@ -417,7 +434,7 @@ def publish_community_beacon(payload: CommunityBeaconPublication,
     website = str(payload.website_url)
     if not website.startswith("https://"):
         raise HTTPException(422, "Official website must use HTTPS")
-    if payload.public_contact_email and not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", payload.public_contact_email):
+    if payload.public_contact_email and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", payload.public_contact_email):
         raise HTTPException(422, "Public contact email is invalid")
     if payload.public_contact_phone and not re.fullmatch(r"[+0-9(). xX-]{7,40}", payload.public_contact_phone):
         raise HTTPException(422, "Public contact phone is invalid")

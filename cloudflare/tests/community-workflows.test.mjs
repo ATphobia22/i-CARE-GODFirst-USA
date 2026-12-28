@@ -135,3 +135,141 @@ test("nested personal identifiers and free-text narrative fields are rejected", 
   });
   assert.equal(narrative.ok, false);
 });
+
+
+class WorkflowD1 {
+  constructor() {
+    this.items = new Map();
+    this.reviews = [];
+    this.outbox = [];
+  }
+  prepare(sql) {
+    const db = this;
+    return {
+      sql,
+      bind(...args) {
+        return {
+          sql, args,
+          async first() {
+            if (sql.includes("FROM community_workflow_items WHERE id=?")) {
+              const item = db.items.get(args[0]);
+              if (!item) return null;
+              if (sql.includes("SELECT review_status")) return { review_status: item.review_status };
+              return item;
+            }
+            return null;
+          },
+          async all() {
+            if (sql.includes("FROM community_workflow_items") && sql.includes("item_type=?")) {
+              return { results: [...db.items.values()].filter((item) =>
+                item.item_type === args[0] && item.review_status === "APPROVED" &&
+                (!item.expires_at || Date.parse(item.expires_at) > Date.now())) };
+            }
+            return { results: [] };
+          },
+          async run() { return { success: true }; }
+        };
+      }
+    };
+  }
+  async batch(statements) {
+    for (const statement of statements) {
+      const { sql, args } = statement;
+      if (sql.startsWith("INSERT INTO community_workflow_items")) {
+        const [id,item_type,jurisdiction_code,zip_code,item_json,submitter_id] = args;
+        this.items.set(id, { id,item_type,jurisdiction_code,zip_code,item_json,submitter_id,
+          review_status:"PENDING_REVIEW",created_at:"2026-12-28T00:00:00.000Z",published_at:null,expires_at:null });
+      } else if (sql.startsWith("INSERT INTO community_workflow_reviews")) {
+        const [id,item_id,reviewer_id,reviewer_role,decision,evidence_url,notes] = args;
+        if (this.reviews.some((row) => row.item_id === item_id && row.reviewer_id === reviewer_id)) {
+          throw new Error("duplicate reviewer");
+        }
+        this.reviews.push({ id,item_id,reviewer_id,reviewer_role,decision,evidence_url,notes });
+      } else if (sql.startsWith("UPDATE community_workflow_items")) {
+        const item = this.items.get(args[args.length - 1]);
+        const reviews = this.reviews.filter((row) => row.item_id === item.id);
+        if (reviews.some((row) => row.decision === "REJECT")) item.review_status = "REJECTED";
+        else if (reviews.filter((row) => row.decision === "APPROVE" && row.reviewer_role === "reviewer").length >= 2) {
+          item.review_status = "APPROVED";
+          item.published_at = "2026-12-28T00:00:00.000Z";
+          item.expires_at = "2027-03-28T00:00:00.000Z";
+        }
+      } else if (sql.startsWith("INSERT OR IGNORE INTO community_beacon_sync_outbox")) {
+        const itemId = args[1];
+        const item = this.items.get(itemId);
+        if (item?.review_status === "APPROVED") this.outbox.push({ id:args[0],workflow_item_id:itemId });
+      }
+    }
+  }
+}
+
+const enabledWorkflowEnv = (db, overrides = {}) => ({
+  GRANTS_DB: db,
+  COMMUNITY_SUBMISSIONS_ENABLED: "true",
+  COMMUNITY_REVIEWER_ONE_TOKEN: "reviewer-one-secret-value-000000000000",
+  COMMUNITY_REVIEWER_ONE_ID: "reviewer-one",
+  COMMUNITY_REVIEWER_TWO_TOKEN: "reviewer-two-secret-value-000000000000",
+  COMMUNITY_REVIEWER_TWO_ID: "reviewer-two",
+  COMMUNITY_SUBMISSION_LIMITER: { async limit() { return { success:true }; } },
+  ...overrides
+});
+
+async function submitBeacon(env) {
+  return handleCommunityWorkflowRequest(new Request("https://worker.test/api/community/submissions", {
+    method:"POST", headers:{"content-type":"application/json"},
+    body:JSON.stringify({
+      organization_name:"Community Food Network", website_url:"https://example.org/",
+      jurisdiction_code:"IN", zip_code:"47620", services:["food","utilities"],
+      public_contact_phone:"812-555-0100", public_contact_email:"referrals@example.org"
+    })
+  }),env);
+}
+
+async function reviewBeacon(env, itemId, token, decision = "APPROVE") {
+  return handleCommunityWorkflowRequest(new Request("https://worker.test/api/community/reviews", {
+    method:"POST", headers:{"content-type":"application/json",authorization:"Bearer "+token},
+    body:JSON.stringify({item_id:itemId,decision,evidence_url:"https://example.org/verification",notes:"Official organization information reviewed."})
+  }),env);
+}
+
+test("submitter identity cannot be used as reviewer identity", async () => {
+  const db = new WorkflowD1();
+  const initialEnv = enabledWorkflowEnv(db);
+  const submitted = await submitBeacon(initialEnv);
+  assert.equal(submitted.status,202);
+  const submission = await submitted.json();
+  const env = enabledWorkflowEnv(db,{
+    COMMUNITY_REVIEWER_ONE_ID:submission.submitter_reference
+  });
+  const response = await reviewBeacon(env,submission.reference,env.COMMUNITY_REVIEWER_ONE_TOKEN);
+  assert.equal(response.status,403);
+});
+
+test("two distinct reviewer approvals are required before Beacon publication", async () => {
+  const db = new WorkflowD1();
+  const env = enabledWorkflowEnv(db);
+  const submitted = await submitBeacon(env);
+  assert.equal(submitted.status,202);
+  const { reference } = await submitted.json();
+  const first = await reviewBeacon(env,reference,env.COMMUNITY_REVIEWER_ONE_TOKEN);
+  assert.equal(first.status,201);
+  assert.equal((await first.json()).status,"PENDING_REVIEW");
+  const duplicate = await reviewBeacon(env,reference,env.COMMUNITY_REVIEWER_ONE_TOKEN);
+  assert.equal(duplicate.status,409);
+  const second = await reviewBeacon(env,reference,env.COMMUNITY_REVIEWER_TWO_TOKEN);
+  assert.equal(second.status,201);
+  assert.equal((await second.json()).status,"APPROVED");
+  assert.equal(db.outbox.length,1);
+});
+
+test("administrator credentials cannot substitute for an independent reviewer approval", async () => {
+  const db = new WorkflowD1();
+  const env = enabledWorkflowEnv(db,{
+    COMMUNITY_REVIEW_ADMIN_TOKEN:"community-admin-secret-value-000000000",
+    COMMUNITY_REVIEW_ADMIN_ID:"community-admin"
+  });
+  const submitted = await submitBeacon(env);
+  const { reference } = await submitted.json();
+  const response = await reviewBeacon(env,reference,env.COMMUNITY_REVIEW_ADMIN_TOKEN);
+  assert.equal(response.status,403);
+});

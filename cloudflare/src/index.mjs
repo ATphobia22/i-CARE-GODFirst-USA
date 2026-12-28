@@ -5,6 +5,7 @@ import archive from "../../site/data/public-record-sources.json" with { type: "j
 import { createHandler, importPublishedAudits } from "./handler.mjs";
 import { handleCommunityRequest } from "./community.mjs";
 import { handleCommunityWorkflowRequest } from "./community-workflows.mjs";
+import { flushCommunityBeaconOutbox } from "./community-beacon-sync.mjs";
 
 const handler = createHandler({ catalog, archive, jurisdictions });
 
@@ -13,6 +14,12 @@ async function dispatch(request, env, ctx) {
   if (/^\/(?:api|v1)\/community(?:\/|$)/.test(pathname)) {
     const workflow = await handleCommunityWorkflowRequest(request, env);
     if (workflow) {
+      if ((pathname === "/api/community/reviews" || pathname === "/v1/community/reviews") &&
+          workflow.status === 201 && ctx?.waitUntil) {
+        ctx.waitUntil(flushCommunityBeaconOutbox(env).catch((error) => {
+          console.error(JSON.stringify({ event: "community_beacon_sync_failed", error: error?.name || "Error" }));
+        }));
+      }
       if (request.method === "HEAD") return new Response(null, { status: workflow.status, headers: workflow.headers });
       return workflow;
     }
@@ -34,6 +41,9 @@ export default {
     return dispatch(request, env, ctx);
   },
   scheduled(controller, env, ctx) {
-    return handler.scheduled(controller, env, ctx);
+    handler.scheduled(controller, env, ctx);
+    ctx.waitUntil(flushCommunityBeaconOutbox(env).catch((error) => {
+      console.error(JSON.stringify({ event: "community_beacon_sync_failed", error: error?.name || "Error" }));
+    }));
   },
 };

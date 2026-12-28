@@ -53,18 +53,25 @@ export function validateCommunityWorkflowItem(itemType, input) {
   if (!JURISDICTIONS.has(jurisdiction)) return { ok:false, error:"A supported state, DC or territory jurisdiction code is required" };
   const zip = input.zip_code == null || input.zip_code === "" ? null : String(input.zip_code);
   if (zip !== null && !/^\d{5}$/.test(zip)) return { ok:false, error:"ZIP code must contain five digits" };
+  if ((itemType === "SERVICE_BEACON" || itemType === "PUBLIC_FACILITY_OPT_IN") && !zip) {
+    return { ok:false, error:"A five-digit ZIP code is required for geographic provider matching" };
+  }
   if (itemType === "SERVICE_BEACON" || itemType === "PUBLIC_FACILITY_OPT_IN") {
     const name = String(input.organization_name || "").trim();
     const website = String(input.website_url || "").trim();
     if (!text(name, 160) || !https(website)) return { ok:false, error:"Organization name and an official HTTPS website are required" };
     const services = input.services == null ? [] : input.services;
     if (!Array.isArray(services) || services.length > 20 || services.some((code) => typeof code !== "string" || !SERVICE_CODES.has(code))) return { ok:false, error:"Services must use the published service taxonomy" };
+    const description = text(input.description,600) ? input.description.trim() : "";
+    if (/(?:\\b\\d{3}-\\d{2}-\\d{4}\\b|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|\\b(?:my case|my diagnosis|my income|i am|i'm|resident|patient|client)\\b)/i.test(description)) {
+      return { ok:false, error:"Description must contain organization-level service information, not personal or case details" };
+    }
     const value = {
       item_type:itemType, organization_name:name, organization_type:String(input.organization_type || "community_organization").slice(0,60),
       website_url:new URL(website).href, jurisdiction_code:jurisdiction, zip_code:zip,
       facility_address:text(input.facility_address,240) ? input.facility_address.trim() : null,
       city:text(input.city,100) ? input.city.trim() : null,
-      services:[...new Set(services)], description:text(input.description,600) ? input.description.trim() : "",
+      services:[...new Set(services)], description,
       public_contact_phone:text(input.public_contact_phone,40) ? input.public_contact_phone.trim() : null,
       public_contact_email:text(input.public_contact_email,160) ? input.public_contact_email.trim() : null,
       verification_status:"SUBMITTED_NOT_VERIFIED", review_status:"PENDING_REVIEW",
@@ -74,7 +81,7 @@ export function validateCommunityWorkflowItem(itemType, input) {
     if (itemType === "PUBLIC_FACILITY_OPT_IN") {
       if (input.facility_opt_in !== true || !text(input.authority_attestation,400) || !value.facility_address) return { ok:false, error:"Facility opt-in requires a physical address, affirmative opt-in and representative authority attestation" };
       value.facility_opt_in = true;
-      value.authority_attestation = input.authority_attestation.trim();
+      value.authority_attestation = true;
     }
     return { ok:true, value };
   }
@@ -105,6 +112,15 @@ async function audit(db, itemId, eventType, actorId, payload) {
   const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2,"0")).join("");
   return db.prepare("INSERT INTO community_workflow_audit (id,item_id,event_type,actor_id,event_json,event_sha256) VALUES (?,?,?,?,?,?)")
     .bind(eventId,itemId,eventType,actorId,eventJson,hash);
+}
+async function conditionalAudit(db,itemId,eventType,actorId,payload) {
+  const eventId = crypto.randomUUID();
+  const event = { event_id:eventId, item_id:itemId, event_type:eventType, actor_id:actorId, payload };
+  const eventJson = JSON.stringify(event);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(eventJson));
+  const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2,"0")).join("");
+  return db.prepare("INSERT INTO community_workflow_audit (id,item_id,event_type,actor_id,event_json,event_sha256) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM community_workflow_items WHERE id=? AND review_status=?)")
+    .bind(eventId,itemId,eventType,actorId,eventJson,hash,itemId,eventType);
 }
 async function limited(binding, request) {
   if (!binding || typeof binding.limit !== "function") return false;
@@ -208,7 +224,7 @@ async function listPublic(env,itemType,limit=100) {
   const expiryClause = itemType === "SERVICE_BEACON"
     ? " AND expires_at IS NOT NULL AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')" : "";
   const rows=await env.GRANTS_DB.prepare("SELECT id,item_json,created_at,published_at,expires_at FROM community_workflow_items WHERE item_type=? AND review_status='APPROVED'" + expiryClause + " ORDER BY published_at DESC LIMIT ?").bind(itemType,limit).all();
-  return {status:200,body:{items:(rows.results||[]).map(row=>({id:row.id,...JSON.parse(row.item_json),created_at:row.created_at,published_at:row.published_at,expires_at:row.expires_at||null})),review_status:"APPROVED_ONLY",human_review_required:true,beacon_validity_days:itemType==="SERVICE_BEACON"?90:undefined}};
+  return {status:200,body:{items:(rows.results||[]).map(row=>({id:row.id,...JSON.parse(row.item_json),review_status:"APPROVED",verification_status:"COMMUNITY_SUBMISSION_TWO_REVIEWER_APPROVED",created_at:row.created_at,published_at:row.published_at,expires_at:row.expires_at||null})),review_status:"APPROVED_ONLY",human_review_required:true,beacon_validity_days:itemType==="SERVICE_BEACON"?90:undefined}};
 }
 async function review(request,env) {
   if(request.method!=="POST") return responseProblem("Review requires POST",405);
@@ -233,7 +249,11 @@ async function review(request,env) {
         .bind(reviewId,itemId,actor.id,actor.role,decision,reviewPayload.evidence_url,notes),
       await audit(env.GRANTS_DB,itemId,"REVIEW_RECORDED",actor.id,reviewPayload),
       env.GRANTS_DB.prepare("UPDATE community_workflow_items SET review_status=CASE WHEN EXISTS (SELECT 1 FROM community_workflow_reviews WHERE item_id=? AND decision='REJECT') THEN 'REJECTED' WHEN (SELECT COUNT(*) FROM community_workflow_reviews WHERE item_id=? AND decision='APPROVE' AND reviewer_role='reviewer')>=2 THEN 'APPROVED' ELSE 'PENDING_REVIEW' END, published_at=CASE WHEN (SELECT COUNT(*) FROM community_workflow_reviews WHERE item_id=? AND decision='APPROVE' AND reviewer_role='reviewer')>=2 AND NOT EXISTS (SELECT 1 FROM community_workflow_reviews WHERE item_id=? AND decision='REJECT') THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') ELSE published_at END, expires_at=CASE WHEN (SELECT COUNT(*) FROM community_workflow_reviews WHERE item_id=? AND decision='APPROVE' AND reviewer_role='reviewer')>=2 AND NOT EXISTS (SELECT 1 FROM community_workflow_reviews WHERE item_id=? AND decision='REJECT') THEN strftime('%Y-%m-%dT%H:%M:%fZ','now','+90 days') ELSE expires_at END WHERE id=? AND review_status='PENDING_REVIEW'")
-        .bind(itemId,itemId,itemId,itemId,itemId,itemId,itemId)
+        .bind(itemId,itemId,itemId,itemId,itemId,itemId,itemId),
+      await conditionalAudit(env.GRANTS_DB,itemId,"PUBLISHED",actor.id,{decision:"APPROVE",workflow_item_id:itemId}),
+      await conditionalAudit(env.GRANTS_DB,itemId,"REJECTED",actor.id,{decision:"REJECT",workflow_item_id:itemId}),
+      env.GRANTS_DB.prepare("INSERT OR IGNORE INTO community_beacon_sync_outbox (id,workflow_item_id,payload_json) SELECT ?,w.id,json_object('workflow_id',w.id,'approval_status','APPROVED','submitter_id',w.submitter_id,'reviewer_ids',json((SELECT json_group_array(reviewer_id) FROM community_workflow_reviews WHERE item_id=w.id AND decision='APPROVE' AND reviewer_role='reviewer')),'organization_name',json_extract(w.item_json,'$.organization_name'),'website_url',json_extract(w.item_json,'$.website_url'),'jurisdiction_code',w.jurisdiction_code,'zip_code',w.zip_code,'facility_address',json_extract(w.item_json,'$.facility_address'),'city',json_extract(w.item_json,'$.city'),'public_contact_phone',json_extract(w.item_json,'$.public_contact_phone'),'public_contact_email',json_extract(w.item_json,'$.public_contact_email'),'services',json(json_extract(w.item_json,'$.services')),'published_at',w.published_at,'expires_at',w.expires_at) FROM community_workflow_items w WHERE w.id=? AND w.item_type='SERVICE_BEACON' AND w.review_status='APPROVED' AND w.expires_at IS NOT NULL")
+        .bind(crypto.randomUUID(),itemId)
     ]);
   }catch{return responseProblem("Review could not be saved; duplicate reviewer decisions are not permitted",409);}
   const updated=await env.GRANTS_DB.prepare("SELECT review_status FROM community_workflow_items WHERE id=?").bind(itemId).first();
