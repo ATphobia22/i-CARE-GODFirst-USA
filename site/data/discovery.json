@@ -1,6 +1,6 @@
 {
   "flood mitigation": {
-    "checked": "2026-12-27T18:29:16.520554+00:00",
+    "checked": "2026-12-28T22:09:24.269486+00:00",
     "hits": [
       {
         "id": "364124",
@@ -155,7 +155,7 @@
     ]
   },
   "water infrastructure": {
-    "checked": "2026-12-27T18:29:16.875735+00:00",
+    "checked": "2026-12-28T22:09:29.732996+00:00",
     "hits": [
       {
         "id": "364474",
@@ -310,7 +310,7 @@
     ]
   },
   "community facilities": {
-    "checked": "2026-12-27T18:29:17.217032+00:00",
+    "checked": "2026-12-28T22:09:34.849628+00:00",
     "hits": [
       {
         "id": "359701",
@@ -465,7 +465,7 @@
     ]
   },
   "rural broadband": {
-    "checked": "2026-12-27T18:29:17.537309+00:00",
+    "checked": "2026-12-28T22:09:37.677528+00:00",
     "hits": [
       {
         "id": "364018",
@@ -564,14 +564,14 @@
         "closeDate": ""
       },
       {
-        "id": "364198",
-        "title": "FY27 Guidelines for Brownfield Assessment Grants (Community-wide Assessment Grants)",
+        "id": "364200",
+        "title": "FY27 Guidelines for Brownfield Assessment Grants (Community-wide Assessment Grants for States and Tribes)",
         "agency": "Environmental Protection Agency",
         "closeDate": "01/28/2027"
       },
       {
-        "id": "364200",
-        "title": "FY27 Guidelines for Brownfield Assessment Grants (Community-wide Assessment Grants for States and Tribes)",
+        "id": "364198",
+        "title": "FY27 Guidelines for Brownfield Assessment Grants (Community-wide Assessment Grants)",
         "agency": "Environmental Protection Agency",
         "closeDate": "01/28/2027"
       },
