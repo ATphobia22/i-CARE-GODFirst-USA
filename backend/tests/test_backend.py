@@ -165,11 +165,18 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
             WHERE p.provider_id=%s""", (provider_id,)).fetchone()
     national_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"limit":100})
     assert national_search.status_code == 200, national_search.text
-    assert any(item["id"] == provider_id for item in national_search.json()["items"]), {
-        "zip": geography["zip_code"], "provider": dict(provider_debug) if provider_debug else None,
-        "geography": national_search.json().get("geography"),
-        "total": national_search.json().get("total"),
-        "first_items": national_search.json().get("items", [])[:3],
+    search_body = national_search.json()
+    assert provider_debug is not None
+    assert provider_debug["zip_code"].strip() == geography["zip_code"].strip()
+    assert provider_debug["state_code"].strip() == "IN"
+    assert provider_debug["source_id"] == "community-beacon"
+    assert provider_debug["is_published"] is True
+    assert provider_debug["publication_active"] is True
+    assert any(item["id"] == provider_id for item in search_body["items"]), {
+        "zip": geography["zip_code"], "provider": dict(provider_debug),
+        "geography": search_body.get("geography"), "total": search_body.get("total"),
+        "limit": search_body.get("limit"), "item_count": len(search_body.get("items", [])),
+        "ids": [item.get("id") for item in search_body.get("items", [])],
     }
     service_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"service":"food","limit":100})
     assert service_search.status_code == 200, service_search.text
