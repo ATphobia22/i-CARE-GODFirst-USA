@@ -17,9 +17,11 @@ export function queryVector(query, vocabulary, idf = {}) {
   }
   const weighted = new Map();
   let normSquared = 0;
+  const idfByIndex = new Map(Object.entries(vocabulary).map(([token, index]) => [
+    index, Number(idf[token] ?? 1)
+  ]));
   for (const [index, count] of counts) {
-    const token = Object.keys(vocabulary).find((word) => vocabulary[word] === index);
-    const inverseFrequency = Number(idf[token] ?? 1);
+    const inverseFrequency = idfByIndex.get(index) ?? 1;
     if (!Number.isFinite(inverseFrequency) || inverseFrequency <= 0) continue;
     const weight = (1 + Math.log(count)) * inverseFrequency;
     weighted.set(String(index), weight);
