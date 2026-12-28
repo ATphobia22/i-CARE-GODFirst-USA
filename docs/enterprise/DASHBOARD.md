@@ -9,7 +9,7 @@ complete working page wired to live registry data. No mock data, no stubs.
 | Reference panel | Implementation |
 |---|---|
 | Header + Live Integrations badge | Counts computed from `sources/index.json` at load |
-| Left sidebar + state selector | All 52 states/DC/PR from Census `states.json`; default Indiana, `#GA` deep link works for every state |
+| Left sidebar + state selector | All 50 states + DC + Puerto Rico (52 U.S. jurisdictions) from Census `states.json`; default Indiana, `#GA` deep link works for every state |
 | One Front Door 911/988/211 | tel: cards; 988 (SAMHSA/FCC) and 211 (United Way) facts verified 2026-12-25 |
 | Verified Beacon Locations | Registry beacons per state with per-entry verification level; "Human-verified" only where a person checked the official source |
 | Grants.gov Live Opportunities | Real `data/discovery.json` snapshot, deduplicated, status computed from close date, last-checked shown |
@@ -42,7 +42,7 @@ The reference image was a design reference only — the platform is for
 **all states in the repo**, not Georgia. Dashboard now lands on a
 **National Overview** (totals, all-52 jurisdiction grid, federal beacons,
 opportunities first, coverage matrix for every state). Every one of the
-52 states/DC/PR gets the same complete dashboard view from real data:
+50 states + DC + Puerto Rico (52 U.S. jurisdictions) gets the same complete dashboard view from real data:
 geography counts (Census manifest: counties/places/subdivisions),
 registry beacons with Love/Grace/Mercy + verification levels, grant
 pathways & deadlines, project pipeline counts, crisis watch
