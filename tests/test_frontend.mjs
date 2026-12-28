@@ -568,6 +568,9 @@ test("community assistance page is included in the first-install offline precach
   assert.ok(serviceWorker.includes('"./community.html"'));
   assert.ok(serviceWorker.includes('"./data/national/states.json"'));
   assert.ok(serviceWorker.includes('"./data/national/sources/index.json"'));
+  assert.ok(serviceWorker.includes('"./data/care/faith-beacons.json"'));
+  assert.ok(serviceWorker.includes('"./data/care/verified-beacons.json"'));
+  assert.ok(serviceWorker.includes('"./data/care/website-verification.json"'));
   const assetStart = serviceWorker.indexOf("ASSETS=[");
   const assetEnd = serviceWorker.indexOf("];", assetStart);
   assert.ok(assetStart >= 0 && assetEnd > assetStart);
