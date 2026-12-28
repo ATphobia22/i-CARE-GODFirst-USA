@@ -628,3 +628,25 @@ test("shared place state is URL-backed, validated, deep-linkable and handles bro
     assert.ok(html.includes("./place-state.js"), name+" must load canonical place state");
   }
 });
+
+test("Census geography resolver loads state, county, place and subdivision records with explicit parent hierarchy", async () => {
+  const source = readFileSync(resolve(root,"site/geography.js"),"utf8");
+  const context = {window:{},URL,Map,Set,Promise,fetch:async url=>{
+    const key=String(url);
+    if(key.endsWith("data/national/states.json"))return {ok:true,json:async()=>({records:[{geoid:"18",type:"state",name:"Indiana",usps:"IN",shards:{counties:"18/counties.json",places:"18/places.json",subdivisions:"18/subdivisions.json"}}]})};
+    if(key.endsWith("data/national/18/counties.json"))return {ok:true,json:async()=>({records:[{geoid:"18001",type:"county_equivalent",name:"Adams County",parent_geoid:"18",state_geoid:"18"}]})};
+    if(key.endsWith("data/national/18/places.json"))return {ok:true,json:async()=>({records:[{geoid:"1800140",type:"place",name:"Sample CDP",parent_geoid:"18",state_geoid:"18"}]})};
+    if(key.endsWith("data/national/18/subdivisions.json"))return {ok:true,json:async()=>({records:[{geoid:"1800105914",type:"county_subdivision",name:"Blue Creek township",parent_geoid:"18001",county_geoid:"18001",state_geoid:"18"}]})};
+    throw new Error("Unexpected geography URL "+key);
+  }};
+  vm.runInNewContext(source,context,{filename:"geography.js"});
+  const api=context.window.GODFirstGeography;
+  assert.ok(api);
+  const township=await api.resolve("1800105914","subdivision");
+  assert.equal(township.name,"Blue Creek township");
+  assert.equal(township.parent.geoid,"18001");
+  assert.equal(township.parent.parent.geoid,"18");
+  assert.equal((await api.resolve("18001","county")).name,"Adams County");
+  assert.equal((await api.resolve("1800140","place")).name,"Sample CDP");
+  assert.equal((await api.resolve("18","state")).name,"Indiana");
+});
