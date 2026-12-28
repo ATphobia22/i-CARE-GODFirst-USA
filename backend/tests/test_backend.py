@@ -125,6 +125,10 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
         "approval_status": "APPROVED",
         "submitter_id": "submitter-001",
         "reviewer_ids": ["reviewer-001", "reviewer-002"],
+        "review_evidence": [
+            {"reviewer_id":"reviewer-001","evidence_url":"https://example.org/verification-a"},
+            {"reviewer_id":"reviewer-002","evidence_url":"https://example.org/verification-b"},
+        ],
         "organization_name": "Community Food Network",
         "website_url": "https://example.org/",
         "jurisdiction_code": "IN",
