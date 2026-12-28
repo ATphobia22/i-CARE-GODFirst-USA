@@ -4,10 +4,10 @@ import hmac
 import json
 import os
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from fastapi import FastAPI, HTTPException, Header, Query
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 from .storage import connect
 
 app = FastAPI(title="Tri-State Grant Matrix API", version="1.0.0",
@@ -404,8 +404,7 @@ class CommunityBeaconPublication(BaseModel):
     published_at: datetime
     expires_at: datetime
 
-    class Config:
-        extra = "forbid"
+    model_config = ConfigDict(extra="forbid")
 
 
 @app.post("/v1/internal/community/beacons", include_in_schema=False)
@@ -428,11 +427,10 @@ def publish_community_beacon(payload: CommunityBeaconPublication,
     if published.tzinfo is None or expires.tzinfo is None:
         raise HTTPException(422, "Publication timestamps must include a timezone")
     now = datetime.now(timezone.utc)
-    from datetime import timedelta
     if published > now or expires <= now or expires > published + timedelta(days=90):
         raise HTTPException(422, "Beacon publication must be current and expire within 90 days")
     website = str(payload.website_url)
-    if not website.startswith("https://"):
+    if not website.startswith("https://") or payload.website_url.username or payload.website_url.password:
         raise HTTPException(422, "Official website must use HTTPS")
     if payload.public_contact_email and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", payload.public_contact_email):
         raise HTTPException(422, "Public contact email is invalid")

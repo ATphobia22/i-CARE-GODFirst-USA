@@ -117,6 +117,9 @@ def test_grants_gov_discovery_mock_with_real_postgres(client):
 def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval(client, monkeypatch):
     from datetime import datetime, timedelta, timezone
     monkeypatch.setenv("COMMUNITY_BEACON_SYNC_TOKEN", "b" * 48)
+    with connect() as db:
+        geography = db.execute("SELECT zip_code FROM national_zip_geographies WHERE state_code='IN' ORDER BY zip_code LIMIT 1").fetchone()
+    assert geography is not None
     payload = {
         "workflow_id": "f7c9c5b8-6b0e-4e4f-9a6d-9b7f7c7a4d10",
         "approval_status": "APPROVED",
@@ -125,7 +128,7 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
         "organization_name": "Community Food Network",
         "website_url": "https://example.org/",
         "jurisdiction_code": "IN",
-        "zip_code": "47620",
+        "zip_code": geography["zip_code"],
         "facility_address": "100 Main Street",
         "city": "Mount Vernon",
         "public_contact_phone": "812-555-0100",
@@ -149,7 +152,7 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
         assert provider["availability_status"] == "UNKNOWN"
         assert provider["contact_status"] == "PUBLISHED_BY_SUBMITTER_NOT_INDEPENDENTLY_CONFIRMED"
         assert db.execute("SELECT 1 FROM community_beacon_publications WHERE provider_id=%s", (provider_id,)).fetchone()
-    national_search = client.get("/v1/national/providers", params={"zip":"47620","service":"food"})
+    national_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"service":"food"})
     assert national_search.status_code == 200, national_search.text
     published = next(item for item in national_search.json()["items"] if item["id"] == provider_id)
     assert published["verification_status"] == "COMMUNITY_SUBMISSION_TWO_REVIEWER_APPROVED"
