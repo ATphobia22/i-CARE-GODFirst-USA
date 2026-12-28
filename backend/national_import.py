@@ -65,7 +65,7 @@ def county_rows(root: Path, import_sha: str) -> list[tuple[Any, ...]]:
     return rows
 
 
-def place_rows(root: Path, import_sha: str, valid_states: set[str],
+def place_rows(root: Path, import_sha: str, state_codes: dict[str, str],
                valid_counties: set[str]) -> list[tuple[Any, ...]]:
     rows: list[tuple[Any, ...]] = []
     for path in sorted((root / "site/data/national").glob("*/places.json")):
@@ -77,12 +77,12 @@ def place_rows(root: Path, import_sha: str, valid_states: set[str],
         for item in document.get("records", []):
             geoid = str(item.get("geoid") or "")
             state = geoid[:2]
-            if len(geoid) != 7 or not geoid.isdigit() or state not in valid_states:
+            if len(geoid) != 7 or not geoid.isdigit() or state not in state_codes:
                 continue
             county = str(item.get("county_geoid") or "")
             county_geoid = county if county in valid_counties else None
             lat, lon = item.get("lat"), item.get("lon")
-            rows.append((geoid, state, county_geoid, state, str(item["name"]),
+            rows.append((geoid, state_codes[state], county_geoid, state, str(item["name"]),
                 str(item.get("lsad") or ""), str(item.get("funcstat") or ""),
                 str(item.get("ansi_code") or ""), lat, lon, lon, lat,
                 item.get("land_area_sqmi"), item.get("water_area_sqmi"),
@@ -92,7 +92,7 @@ def place_rows(root: Path, import_sha: str, valid_states: set[str],
     return rows
 
 
-def subdivision_rows(root: Path, import_sha: str, valid_states: set[str],
+def subdivision_rows(root: Path, import_sha: str, state_codes: dict[str, str],
                      valid_counties: set[str]) -> list[tuple[Any, ...]]:
     rows: list[tuple[Any, ...]] = []
     for path in sorted((root / "site/data/national").glob("*/subdivisions.json")):
@@ -104,10 +104,10 @@ def subdivision_rows(root: Path, import_sha: str, valid_states: set[str],
         for item in document.get("records", []):
             geoid = str(item.get("geoid") or "")
             state, county = geoid[:2], geoid[:5]
-            if len(geoid) != 10 or not geoid.isdigit() or state not in valid_states or county not in valid_counties:
+            if len(geoid) != 10 or not geoid.isdigit() or state not in state_codes or county not in valid_counties:
                 continue
             lat, lon = item.get("lat"), item.get("lon")
-            rows.append((geoid, state, county, county, str(item["name"]),
+            rows.append((geoid, state_codes[state], county, county, str(item["name"]),
                 str(item.get("funcstat") or ""), str(item.get("ansi_code") or ""),
                 lat, lon, lon, lat, item.get("land_area_sqmi"),
                 item.get("water_area_sqmi"), source_url, as_of, import_sha))
@@ -203,10 +203,11 @@ def import_national_snapshot(root: Path | None = None) -> dict[str, Any]:
     zip_document = read_gzip_json(zip_path)
     jurisdictions = jurisdiction_rows(root, import_sha)
     counties = county_rows(root, import_sha)
-    valid_states = {row[0] for row in jurisdictions}
+    state_codes = {row[1]: row[0] for row in jurisdictions}
+    valid_states = set(state_codes.values())
     valid_counties = {row[0] for row in counties}
-    places = place_rows(root, import_sha, valid_states, valid_counties)
-    subdivisions = subdivision_rows(root, import_sha, valid_states, valid_counties)
+    places = place_rows(root, import_sha, state_codes, valid_counties)
+    subdivisions = subdivision_rows(root, import_sha, state_codes, valid_counties)
     zips = zip_rows(zip_document, import_sha, valid_states, valid_counties)
     providers, services = provider_rows(snapshot, zip_document.get("zip_centroids", {}), valid_states, valid_counties, import_sha)
     if len(providers) < 40000:
