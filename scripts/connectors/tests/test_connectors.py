@@ -7,6 +7,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -165,6 +166,15 @@ class TestNationalReferenceAdapters(unittest.TestCase):
         self.assertEqual(rows[0]["extra"]["recipient"], "Example County")
         self.assertIs(rows[0]["eligibility_verified"], False)
         self.assertEqual(rows[0]["status"], "historical_award")
+
+    def test_usaspending_request_includes_required_award_type_codes(self):
+        adapter = USASpendingAdapter()
+        with patch("usaspending.http_post_json", return_value={"results": []}) as request:
+            adapter.fetch({"start_date": "2026-01-01", "end_date": "2026-12-28", "limit": 20})
+        payload = request.call_args.args[1]
+        self.assertIn("award_type_codes", payload["filters"])
+        self.assertIn("04", payload["filters"]["award_type_codes"])
+        self.assertEqual(payload["limit"], 20)
 
     def test_census_tigerweb_metadata_is_reference_only(self):
         adapter = CensusTIGERwebAdapter()
