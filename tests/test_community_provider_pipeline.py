@@ -173,7 +173,7 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertNotEqual(first["id"], second["id"])
 
     def test_zcta_county_crosswalk_retains_all_candidates_and_land_overlap_shares(self):
-        data = "GEOID_ZCTA5_20|GEOID_COUNTY_20|NAMELSAD_COUNTY_20|AREALAND_PART\\n47620|18129|Posey County|100\\n47620|18163|Warrick County|250\\n"
+        data = "GEOID_ZCTA5_20|GEOID_COUNTY_20|NAMELSAD_COUNTY_20|AREALAND_PART\n47620|18129|Posey County|100\n47620|18163|Warrick County|250\n"
         result = MODULE.read_zcta_county_crosswalk(data.encode("utf-8"))
         self.assertEqual(result["47620"]["state"], "IN")
         self.assertEqual(result["47620"]["county_fips"], "18163")
