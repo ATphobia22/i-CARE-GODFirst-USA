@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 from .storage import connect
 
 app = FastAPI(title="Tri-State Grant Matrix API", version="1.0.0",
-    description="Read-only public grant discovery, provenance and nine-county coverage. Discoveries are not eligibility determinations.")
+    description="National and nine-county public discovery, Census GEOID hierarchy, scoped agency reads and provenance. Discoveries are not eligibility determinations.")
 ORIGINS = [v.strip().rstrip("/") for v in os.getenv("PUBLIC_ORIGINS","https://tri-state-grant-matrix.pages.dev,https://atphobia22.github.io").split(",") if v.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET"], allow_headers=["Content-Type","Authorization"])
 
@@ -35,14 +35,43 @@ def health():
 def ready():
     try:
         with connect() as db:
-            n=db.execute("SELECT count(*) AS n FROM counties").fetchone()["n"]
-            p=db.execute("SELECT count(*) AS n FROM programs").fetchone()["n"]
-        if n!=9 or p<100:
-            raise HTTPException(503, detail="Nine-county catalog is not seeded")
-        return {"status":"ready","counties":n,"programs":p}
-    except HTTPException: raise
+            county_count = db.execute("SELECT count(*) AS n FROM counties").fetchone()["n"]
+            program_count = db.execute("SELECT count(*) AS n FROM programs").fetchone()["n"]
+            counts, latest, freshness = national_dataset_metadata(db)
+            postgis_version = db.execute("SELECT PostGIS_Full_Version() AS version").fetchone()["version"]
+        minimums = {
+            "jurisdictions": 56,
+            "counties": 3000,
+            "places": 10000,
+            "subdivisions": 20000,
+            "zip_geographies": 30000,
+            "providers": 40000,
+            "sources": 5,
+        }
+        incomplete = {key: {"actual": counts.get(key, 0), "minimum": minimum}
+                      for key, minimum in minimums.items()
+                      if counts.get(key, 0) < minimum}
+        if county_count != 9 or program_count < 100 or incomplete:
+            raise HTTPException(503, detail={
+                "message": "National catalog or PostGIS service-delivery import is incomplete",
+                "legacy_counties": county_count, "legacy_programs": program_count,
+                "national_coverage_gaps": incomplete
+            })
+        if not latest or latest["status"] != "COMPLETED":
+            raise HTTPException(503, detail="No completed national PostGIS import is available")
+        latest_import = {key: typed_date(value) for key, value in dict(latest).items()}
+        return {
+            "status": "ready",
+            "legacy": {"counties": county_count, "programs": program_count},
+            "national_counts": counts,
+            "latest_import": latest_import,
+            "source_freshness": freshness,
+            "postgis_version": postgis_version,
+        }
+    except HTTPException:
+        raise
     except Exception:
-        raise HTTPException(503, detail="Database unavailable")
+        raise HTTPException(503, detail="Database or national PostGIS readiness check failed")
 
 @app.get("/v1/counties")
 def counties():
