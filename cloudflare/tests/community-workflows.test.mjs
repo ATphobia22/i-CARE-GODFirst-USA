@@ -277,7 +277,8 @@ test("administrator credentials cannot substitute for an independent reviewer ap
   const db = new WorkflowD1();
   const env = enabledWorkflowEnv(db,{
     COMMUNITY_REVIEW_ADMIN_TOKEN:"community-admin-secret-value-000000000",
-    COMMUNITY_REVIEW_ADMIN_ID:"community-admin"
+    COMMUNITY_REVIEW_ADMIN_ID:"community-admin",
+    COMMUNITY_REVIEW_ADMIN_JURISDICTIONS:"IN"
   });
   const submitted = await submitBeacon(env);
   const { reference } = await submitted.json();
