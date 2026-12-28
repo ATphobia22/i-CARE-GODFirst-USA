@@ -255,3 +255,63 @@ jobs:
               "eligibility_verified": False,
           }, sort_keys=True))
           PY
+
+  live_smoke:
+    needs: verify
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wait for Cloudflare Workers Builds and verify live API plus D1 routes
+        env:
+          API_ORIGIN: https://tri-state-grants-api.atphobia22.workers.dev
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 24 --retry-delay 5 --retry-connrefused "$API_ORIGIN/healthz" > "$RUNNER_TEMP/icare-health.json"
+          for route in readyz version api/usa/states api/usa/research/ledger api/community/health api/community/beacons api/community/facilities api/community/crisis-watch api/community/service-gaps; do
+            curl --fail --silent --show-error "$API_ORIGIN/$route" > "$RUNNER_TEMP/$(echo "$route" | tr '/' '_').json"
+          done
+          REVIEW_HTTP=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$API_ORIGIN/api/community/review-queue")
+          case "$REVIEW_HTTP" in
+            401|503) ;;
+            *) echo "::error::Unauthenticated reviewer queue returned unexpected HTTP $REVIEW_HTTP"; exit 1 ;;
+          esac
+          python - "$RUNNER_TEMP" "$REVIEW_HTTP" <<'PY'
+          import json, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          review_http = int(sys.argv[2])
+          def load(name):
+              return json.loads((root / name).read_text())
+          ready = load("readyz.json")
+          version = load("version.json")
+          states = load("api_usa_states.json")
+          ledger = load("api_usa_research_ledger.json")
+          community = load("api_community_health.json")
+          beacons = load("api_community_beacons.json")
+          facilities = load("api_community_facilities.json")
+          crisis = load("api_community_crisis-watch.json")
+          gaps = load("api_community_service-gaps.json")
+          assert ready.get("status") == "ready", ready
+          assert version.get("source_version") == "2.4.0", version
+          assert isinstance(states.get("items"), list) and len(states["items"]) >= 52, states
+          assert ledger.get("eligibility_verified") is False, ledger
+          assert community.get("status") == "ready" and community.get("networks", 0) >= 1, community
+          for name, payload in (("beacons", beacons), ("facilities", facilities), ("crisis_watch", crisis), ("service_gaps", gaps)):
+              assert isinstance(payload.get("items"), list), (name, payload)
+          print(json.dumps({
+              "api_status": ready["status"],
+              "worker_version": version["source_version"],
+              "state_packages": len(states["items"]),
+              "community_networks": community["networks"],
+              "beacons": len(beacons["items"]),
+              "facilities": len(facilities["items"]),
+              "crisis_watch": len(crisis["items"]),
+              "service_gaps": len(gaps["items"]),
+              "review_queue_unauthenticated_http": review_http,
+              "eligibility_verified": False
+          }, sort_keys=True))
+          PY
