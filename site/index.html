@@ -472,7 +472,7 @@ async function loadOptionalDashboardData(){
 }
 async function loadFaithBeacons(){
  try{const data=await jget("data/care/verified-beacons.json");if(!data||data.schema!=="icare.faith_beacons.website_verified.v1"||!Array.isArray(data.items))throw new Error("Verified Beacon publication is missing or invalid");DATA.faithBeacons=data.items;DATA.beaconWebsiteAsOf=data.as_of||null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}
- catch(error){$("#beaconlist").innerHTML="<p>National Beacon snapshot UNAVAILABLE. State package records remain available when a jurisdiction is selected.</p>"}
+ catch(error){$("#beaconlist").innerHTML="<p>Verified national Beacon publication unavailable. Records without current website evidence are intentionally not displayed.</p>"}
 }
 async function refreshLiveIntegrations(){
  const el=$("#livebadge"),t=totals();el.innerHTML="Live Integrations<br><b>"+t.sources.toLocaleString()+" registered sources</b><br><span>Checking live API health…</span>";
