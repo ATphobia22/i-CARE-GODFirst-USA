@@ -274,11 +274,12 @@ def national_providers(
     service: str = Query("", max_length=80),
     network: str = Query("", max_length=40),
     state: str = Query("", pattern=r"^$|^[A-Za-z]{2}$"),
+    geoid: str = Query("", pattern=r"^$|^(?:[0-9]{2}|[0-9]{5}|[0-9]{7}|[0-9]{10})$"),
     q: str = Query("", max_length=120),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0, le=10000),
 ):
-    service, network, state, q = service.strip().lower(), network.strip().lower(), state.strip().upper(), q.strip()
+    service, network, state, geoid, q = service.strip().lower(), network.strip().lower(), state.strip().upper(), geoid.strip(), q.strip()
     if radius_miles not in {5, 10, 25, 50, 100}:
         raise HTTPException(400, "Radius must be 5, 10, 25, 50 or 100 miles")
     if network and network not in COMMUNITY_NETWORK_CATEGORIES:
@@ -293,7 +294,7 @@ def national_providers(
             return {"schema": "icare.community_providers.v1", "status": "UNAVAILABLE",
                 "generated_at": latest["completed_at"] if latest else None, "source_freshness": freshness,
                 "dataset_counts": counts,
-                "filters": {"zip": zip_code, "radius": radius_miles, "state": state or None,
+                "filters": {"zip": zip_code, "radius": radius_miles, "state": state or None, "geoid": geoid or None,
                             "network": network or None, "service": service or None, "q": q or None},
                 "geography": {"status": "UNAVAILABLE", "method": "CENSUS_ZCTA_CENTROID",
                     "state": None, "county": None, "county_fips": None, "precision": "UNAVAILABLE",
@@ -302,8 +303,45 @@ def national_providers(
                 "local_referral_links": NATIONAL_REFERRALS, "provider_availability_verified": False,
                 "eligibility_verified": False,
                 "notice": "No local provider match is available for this ZIP. Use the official referral links to reach a local navigator."}
+        scope_sql = "TRUE"
+        scope_params: tuple[Any, ...] = ()
+        selected_scope = None
+        if geoid:
+            if len(geoid) == 2:
+                selected_scope = db.execute(
+                    "SELECT fips AS geoid,code AS state_code,name,'state' AS type FROM national_jurisdictions WHERE fips=%s",
+                    (geoid,)
+                ).fetchone()
+                if not selected_scope:
+                    raise HTTPException(404, "Census state GEOID not found")
+                if selected_scope["state_code"] != geography["state_code"]:
+                    raise HTTPException(400, "Selected state GEOID does not match the ZIP geography")
+                scope_sql = "p.state_code=%s"
+                scope_params = (selected_scope["state_code"],)
+            elif len(geoid) == 5:
+                selected_scope = db.execute(
+                    "SELECT geoid,name,state_code,'county' AS type FROM national_counties WHERE geoid=%s",
+                    (geoid,)
+                ).fetchone()
+                if not selected_scope:
+                    raise HTTPException(404, "Census county GEOID not found")
+                if geography["county_geoid"] != geoid:
+                    raise HTTPException(400, "Selected county GEOID does not match the ZIP geography")
+                scope_sql = "(p.county_geoid=%s OR p.service_counties @> jsonb_build_array(%s) OR p.service_states @> jsonb_build_array(%s))"
+                scope_params = (geoid, selected_scope["name"], selected_scope["state_code"])
+            else:
+                table = "national_places" if len(geoid) == 7 else "national_county_subdivisions"
+                selected_scope = db.execute(
+                    f"SELECT geoid,name,state_code,'{ 'place' if len(geoid) == 7 else 'county_subdivision' }' AS type FROM {table} WHERE geoid=%s",
+                    (geoid,)
+                ).fetchone()
+                if not selected_scope:
+                    raise HTTPException(404, "Census place or county-subdivision GEOID not found")
+                raise HTTPException(409, "Place and subdivision filtering requires authoritative Census boundary polygons; centroid-only membership is not inferred")
         if state and state != geography["state_code"]:
             raise HTTPException(400, "Selected state does not match the ZIP geography")
+        if selected_scope and selected_scope["type"] == "state" and state and state != selected_scope["state_code"]:
+            raise HTTPException(400, "Selected state filter conflicts with the GEOID scope")
         if service and not db.execute("SELECT 1 FROM community_provider_services WHERE service_code=%s LIMIT 1", (service,)).fetchone():
             raise HTTPException(400, "Unknown service code")
         rows = db.execute("""SELECT p.provider_id AS id,p.name,p.category,p.state_code AS state,
@@ -343,13 +381,14 @@ def national_providers(
               AND (%s::text[] IS NULL OR p.category=ANY(%s::text[]))
               AND (%s='' OR (p.name||' '||coalesce(p.city,'')||' '||p.category||' '||p.services::text) ILIKE ('%%'||%s||'%%'))
               AND (%s='' OR p.state_code=%s)
+              AND """ + scope_sql + """
             ORDER BY CASE WHEN p.service_states @> jsonb_build_array(z.state_code) THEN 0
                           WHEN p.service_counties @> jsonb_build_array(z.county_name) THEN 1
                           WHEN p.zip_code=z.zip_code THEN 2 ELSE 3 END,
                      distance_miles NULLS LAST,p.name
             LIMIT %s OFFSET %s""",
             (radius_miles*1609.344,service,service,zip_code,service,service,category_filter,category_filter,
-             q,q,state,state,limit,offset)).fetchall()
+             q,q,state,state,*scope_params,limit,offset)).fetchall()
     total = int(rows[0]["total_count"]) if rows else 0
     items = []
     for row in rows:
@@ -405,8 +444,9 @@ def national_providers(
         "generated_at": latest["completed_at"] if latest else None, "source_freshness": freshness,
         "dataset_counts": counts,
         "filters": {"zip": zip_code, "radius": radius_miles, "state": geography["state_code"],
-                    "network": network or None, "service": service or None, "q": q or None},
+                    "geoid": geoid or None, "network": network or None, "service": service or None, "q": q or None},
         "geography": {"status": "OBSERVED", "method": "CENSUS_ZCTA_CENTROID",
+            "selected_scope": dict(selected_scope) if selected_scope else None,
             "state": geography["state_code"], "county": geography["county_name"], "county_fips": geography["county_geoid"],
             "precision": geography["precision"],
             "note": "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions."},
