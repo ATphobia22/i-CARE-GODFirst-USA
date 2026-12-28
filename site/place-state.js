@@ -61,5 +61,7 @@
     const crumb=document.querySelector(".gf-place-crumb ol");
     if(crumb){const label=p.name||(p.type==="nation"?"United States":p.geoid||"Unresolved place");if(p.type==="nation"){crumb.innerHTML='<li><a href="./index.html">United States</a></li>';}else{crumb.innerHTML='<li><a href="./index.html">United States</a></li><li><span aria-current="location"></span></li>';crumb.querySelector("[aria-current=location]").textContent=label;}}
   };
-  subscribe(paint);paint();
+  subscribe((next,source)=>{paint();if(source==="history"){const selector=document.getElementById("statesel");if(selector&&next.place.type==="state"&&selector.value!==next.place.geoid){selector.value=next.place.geoid;if(typeof window.selectState==="function")window.selectState(next.place.geoid,false);}else if(selector&&next.place.type==="nation"&&selector.value){selector.value="";if(typeof window.selectState==="function")window.selectState("",false);}}});
+  const initialSelector=document.getElementById("statesel");
+  if(initialSelector&&initialSelector.value&&!state.place.geoid){const code=initialSelector.value;const option=initialSelector.selectedOptions?.[0];setPlace({geoid:({AL:"01",AK:"02",AZ:"04",AR:"05",CA:"06",CO:"08",CT:"09",DE:"10",DC:"11",FL:"12",GA:"13",HI:"15",ID:"16",IL:"17",IN:"18",IA:"19",KS:"20",KY:"21",LA:"22",ME:"23",MD:"24",MA:"25",MI:"26",MN:"27",MS:"28",MO:"29",MT:"30",NE:"31",NV:"32",NH:"33",NJ:"34",NM:"35",NY:"36",NC:"37",ND:"38",OH:"39",OK:"40",OR:"41",PA:"42",RI:"44",SC:"45",SD:"46",TN:"47",TX:"48",UT:"49",VT:"50",VA:"51",WA:"53",WV:"54",WI:"55",WY:"56"}[code]||code),type:"state",name:option?.textContent?.replace(/\\s*\\([A-Z]{2}\\)\\s*$/,"").trim()||code,parentGeoids:[]});}else paint();
 })();
