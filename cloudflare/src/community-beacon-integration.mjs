@@ -32,15 +32,23 @@ function categoryFor(services) {
   return "social-service";
 }
 
-export async function loadApprovedCommunityBeacons(db, snapshot, zipCode, now = new Date()) {
+export async function loadApprovedCommunityBeacons(db, snapshot, zipCode, now = new Date(), jurisdictions = []) {
   if (!db || typeof db.prepare !== "function") return { status: "NOT_CONFIGURED", providers: [], excluded_unresolved_geography: 0 };
   if (!snapshot || !snapshot.zip_centroids || !/^[0-9]{5}$/.test(String(zipCode || ""))) {
     return { status: "UNAVAILABLE", providers: [], excluded_unresolved_geography: 0 };
   }
+  const target = snapshot.zip_centroids[String(zipCode)];
+  if (!target || !/^[A-Z]{2}$/.test(String(target.state || "").toUpperCase())) {
+    return { status: "UNAVAILABLE", providers: [], excluded_unresolved_geography: 0 };
+  }
+  const states = [...new Set((Array.isArray(jurisdictions) ? jurisdictions : []).map((code) => String(code).toUpperCase()).filter((code) => /^[A-Z]{2}$/.test(code)))];
+  if (!states.includes(String(target.state).toUpperCase())) states.unshift(String(target.state).toUpperCase());
+  const boundedStates = states.slice(0, 12);
+  const placeholders = boundedStates.map(() => "?").join(",");
   try {
     const result = await db.prepare(
-      "SELECT id, jurisdiction_code, zip_code, item_json, published_at, expires_at FROM community_workflow_items WHERE item_type='SERVICE_BEACON' AND review_status='APPROVED' AND zip_code=? AND expires_at>? ORDER BY published_at DESC LIMIT 100"
-    ).bind(String(zipCode), now.toISOString()).all();
+      "SELECT id, jurisdiction_code, zip_code, item_json, published_at, expires_at FROM community_workflow_items WHERE item_type='SERVICE_BEACON' AND review_status='APPROVED' AND jurisdiction_code IN (" + placeholders + ") AND expires_at>? ORDER BY published_at DESC LIMIT 500"
+    ).bind(...boundedStates, now.toISOString()).all();
     const providers = [];
     let excluded = 0;
     for (const row of result.results || []) {
@@ -78,6 +86,11 @@ export async function loadApprovedCommunityBeacons(db, snapshot, zipCode, now = 
         source_url: item.website_url,
         source_as_of: row.published_at,
         services,
+        pillar: item.pillar || "all",
+        faith_participation_policy: item.faith_participation_policy || "VOLUNTARY_ONLY",
+        service_access_policy: item.service_access_policy || "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT",
+        location_verification_status: "SUBMITTED_ADDRESS_NOT_INDEPENDENTLY_CONFIRMED",
+        map_pin_status: "CENSUS_ZCTA_CENTROID_NOT_FACILITY_COORDINATE",
         referral_instructions: "Community-submitted organization listing approved by two independent reviewers. Contact the organization directly to confirm service scope, intake, eligibility, hours and capacity before relying on this referral.",
         verification_status: "COMMUNITY_SUBMISSION_TWO_REVIEWER_APPROVED",
         contact_status: "PUBLISHED_BY_SUBMITTER_NOT_INDEPENDENTLY_CONFIRMED",
