@@ -352,6 +352,7 @@ def national_providers(
             "eligibility": {"status": item["eligibility_status"], "decision_owner": "SERVICE_PROVIDER_OR_ADMINISTERING_AGENCY"},
             "referral_instructions": item["referral_instructions"],
         }
+        items.append(item)
     return {"schema": "icare.community_providers.v1", "status": "OBSERVED",
         "generated_at": latest["completed_at"] if latest else None, "source_freshness": freshness,
         "dataset_counts": counts,
