@@ -652,3 +652,26 @@ test("Census geography resolver loads state, county, place and subdivision recor
   assert.equal((await api.resolve("1800140","place")).name,"Sample CDP");
   assert.equal((await api.resolve("18","state")).name,"Indiana");
 });
+
+test("consumer adapter applies one geographic and filter query consistently to map, list, table, totals, Beacon Bar and agency lane", () => {
+  const source=readFileSync(resolve(root,"site/consumer-adapter.js"),"utf8");
+  const context={window:{},URL,Map,Set,Date,Number,String,Array,Object};
+  vm.runInNewContext(source,context,{filename:"consumer-adapter.js"});
+  const api=context.window.GODFirstConsumers;
+  assert.ok(api);
+  const query={place:{geoid:"18001",type:"county",parentGeoids:["18"]},filters:{category:"food_bank",verification:"human_verified"},view:"table",record:"b1"};
+  const records=[
+    {id:"b1",state_geoid:"18",county_geoid:"18001",category:"food_bank",verification_level:"human_verified"},
+    {id:"b2",state_geoid:"18",county_geoid:"18003",category:"food_bank",verification_level:"human_verified"},
+    {id:"b3",state_geoid:"18",county_geoid:"18001",category:"shelter",verification_level:"human_verified"},
+    {id:"b4",state_geoid:"18",category:"food_bank",verification_level:"human_verified"}
+  ];
+  const result=api.project({query,records,dimensions:["map","list","table","agency"]});
+  for(const dimension of ["map","list","table","agency"])assert.deepEqual(Array.from(result[dimension],x=>x.id),["b1"]);
+  assert.equal(result.totals.matched,1);
+  assert.equal(result.beaconBar.matched,1);
+  assert.equal(result.selected.id,"b1");
+  assert.equal(result.totals.unlocated,1);
+  assert.equal(api.matchesGeography(records[3],query.place),false);
+  assert.equal(api.matchesGeography(records[0],query.place),true);
+});
