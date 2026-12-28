@@ -648,7 +648,7 @@ function activeBeaconTitle(){return DATA.current?(pkg(DATA.current)?.name||DATA.
 function sharedConsumerQuery(){
  const shared=window.GODFirstPlaceState?.get?.()||{};
  const place=shared.place||{geoid:"",type:"nation",parentGeoids:[]};
- return {place,view:shared.view||"list",record:shared.record||"",query:shared.query||"",scope:shared.scope||"all",filters:{...(shared.filters||{}),category:$("#catfilter")?.value||"",verification:$("#verfilter")?.value||"",pillar:PILLAR||""}};
+ return {place,view:shared.view||"list",record:shared.record||"",query:shared.query||"",scope:shared.scope||"all",filters:{...(shared.filters||{}),category:$("#catfilter")?.value||"",verification:$("#verfilter")?.value||""}};
 }
 function consumerProjection(records){
  const adapter=window.GODFirstConsumers;
@@ -720,8 +720,8 @@ function buildPacket(){
 $("#statesel").addEventListener("change",e=>selectState(e.target.value));
 $("#statesearch").addEventListener("input",e=>renderStateTable(e.target.value));
 document.querySelectorAll("#pillarfilter button").forEach(b=>b.addEventListener("click",()=>{PILLAR=b.dataset.pillar;document.querySelectorAll("#pillarfilter button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())}));
-$("#catfilter").addEventListener("change",()=>{drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())});
-$("#verfilter").addEventListener("change",()=>{drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())});
+$("#catfilter").addEventListener("change",()=>{window.GODFirstPlaceState?.setFilters({category:$("#catfilter").value});drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())});
+$("#verfilter").addEventListener("change",()=>{window.GODFirstPlaceState?.setFilters({verification:$("#verfilter").value});drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())});
 function toggle(id,layer){const b=$(id),on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);
  if(map&&layer){if(on)layer.addTo(map);else map.removeLayer(layer)}}
 $("#lyrStates").addEventListener("click",()=>toggle("#lyrStates",stateLayer));
