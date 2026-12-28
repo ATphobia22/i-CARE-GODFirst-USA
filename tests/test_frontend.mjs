@@ -580,10 +580,9 @@ test("community assistance page is included in the first-install offline precach
 });
 
 test("every public page loads the shared GODFirst brand tokens and global shell", () => {
-  const fs = await import("node:fs");
   const pages = ["404.html", "apply.html", "care.html", "catalog.html", "community.html", "dashboard.html", "help.html", "hope.html", "index.html", "lighthouses.html", "privacy.html", "terms.html", "us-grant-matrix.html"];
   for (const name of pages) {
-    const html = fs.readFileSync(resolve(root, "site", name), "utf8");
+    const html = readFileSync(resolve(root, "site", name), "utf8");
     assert.ok(html.includes("./brand-system.css"), name + " must load shared design tokens");
     assert.ok(html.includes("./brand-shell.js"), name + " must load the shared shell");
   }
