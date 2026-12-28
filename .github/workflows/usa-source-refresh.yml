@@ -13,6 +13,11 @@
 name: USA source refresh
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/connectors/**'
+      - '.github/workflows/usa-source-refresh.yml'
   schedule:
     # Every 6 hours, offset from the top of the hour to avoid the
     # scheduler rush. Times are UTC.
