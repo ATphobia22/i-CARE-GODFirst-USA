@@ -7,15 +7,19 @@ function fakeDatabase(rows) {
   return {
     updates,
     prepare(sql) {
-      return {
+      const statement = {
+        sql,
+        async first() { return { count: rows.filter((row) => row.status === "PENDING").length }; },
         bind(...args) {
           return {
+            sql, args,
             async all() { return { results: rows }; },
             async first() { return { count: rows.filter((row) => row.status === "PENDING").length }; },
             async run() { updates.push({ sql, args }); return { success: true }; }
           };
         }
       };
+      return statement;
     }
   };
 }

@@ -35,7 +35,7 @@ test("public facility opt-in requires an explicit representative attestation", (
   });
   assert.equal(incomplete.ok, false);
   const complete = validateCommunityWorkflowItem("PUBLIC_FACILITY_OPT_IN", {
-    organization_name: "Public Library", website_url: "https://library.gov", jurisdiction_code: "IN",
+    organization_name: "Public Library", website_url: "https://library.gov", jurisdiction_code: "IN", zip_code: "47620",
     facility_address: "100 Main Street", facility_opt_in: true,
     authority_attestation: "I am authorized to request this public listing."
   });
