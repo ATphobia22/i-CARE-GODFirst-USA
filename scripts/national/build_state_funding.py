@@ -2,7 +2,7 @@
 """Build the state funding programs dataset (i-CARE GODFirst Edition).
 
 Source of truth: data/registry/state-funding-source.json — 367 state
-funding programs researched 2026-12-26 across all 52 states/DC/PR
+funding programs researched 2026-12-26 across all 50 states + DC + Puerto Rico (52 U.S. jurisdictions)
 (6-8 per jurisdiction; 294 human_verified, 73 listed). A source
 catalog / successful page open is never proof of eligibility,
 coverage, deadlines, or amounts; missing deadline = UNAVAILABLE
