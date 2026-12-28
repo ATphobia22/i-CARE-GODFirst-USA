@@ -649,10 +649,14 @@ async function selectState(code,updateHash=true){
 }
 function activeBeaconRows(){return consumerProjection(DATA.faithBeacons||[]).list}
 function activeBeaconTitle(){return DATA.current?(pkg(DATA.current)?.name||DATA.current)+" website-verified Beacons":(DATA.faithBeacons.length?"National website-verified Beacons":"Verified Beacon publication unavailable")}
+let consumerQueryCache=null;
 function sharedConsumerQuery(){
+ if(consumerQueryCache)return consumerQueryCache;
  const shared=window.GODFirstPlaceState?.get?.()||{};
  const place=shared.place||{geoid:"",type:"nation",parentGeoids:[]};
- return {place,view:shared.view||"list",record:shared.record||"",query:shared.query||"",scope:shared.scope||"all",filters:{...(shared.filters||{}),category:shared.filters?.category??$("#catfilter")?.value??"",verification:shared.filters?.verification??$("#verfilter")?.value??"",pillar:shared.filters?.pillar??PILLAR}};
+ const filters=Object.freeze({...(shared.filters||{}),category:shared.filters?.category??$("#catfilter")?.value??"",verification:shared.filters?.verification??$("#verfilter")?.value??"",pillar:shared.filters?.pillar??PILLAR});
+ consumerQueryCache=Object.freeze({place,view:shared.view||"list",record:shared.record||"",query:shared.query||"",scope:shared.scope||"all",filters});
+ return consumerQueryCache;
 }
 function consumerProjection(records){
  const adapter=window.GODFirstConsumers;
@@ -784,7 +788,7 @@ $("#setclose").addEventListener("click",()=>{const s={theme:$("#settheme").value
  $("#settings").close()});
 if(store.get("icare-settings",{}).lights===false)$("#lyrLights").setAttribute("aria-pressed","false");
 window.selectState=selectState;
-window.addEventListener("godfirst:place-state",()=>{const query=sharedConsumerQuery();PILLAR=query.filters.pillar||PILLAR;drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle());renderOpps();renderDeadlines();renderStats();renderStateTable($("#statesearch")?.value||"");});
+window.addEventListener("godfirst:place-state",()=>{consumerQueryCache=null;const query=sharedConsumerQuery();PILLAR=query.filters.pillar||PILLAR;drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle());renderOpps();renderDeadlines();renderStats();renderStateTable($("#statesearch")?.value||"");});
 load();
 </script>
 <script src="./brand-shell.js" defer></script>

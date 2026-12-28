@@ -681,6 +681,8 @@ test("consumer adapter applies one geographic and filter query consistently to m
 test("dashboard map, Beacon list, opportunity deadlines and geographic totals consume the shared query", () => {
   for(const name of ["index.html","dashboard.html"]){
     const html=readFileSync(resolve(root,"site",name),"utf8");
+    assert.ok(html.includes("let consumerQueryCache=null"),name+" must cache one query snapshot for every consumer");
+    assert.ok(html.includes("consumerQueryCache=null;const query=sharedConsumerQuery()"),name+" must invalidate the snapshot on geographic state changes");
     assert.ok(html.includes("function sharedConsumerQuery()"),name+" must derive one shared query");
     assert.ok(html.includes("consumerProjection(DATA.faithBeacons||[])"),name+" Beacon layer must consume adapter projection");
     assert.ok(html.includes("const projection=consumerProjection(oppRows())"),name+" opportunity list must consume adapter projection");
