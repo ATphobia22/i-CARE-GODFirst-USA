@@ -120,6 +120,7 @@ def build_documents(
     checker: Callable[..., dict[str, Any]] = check_website,
     max_workers: int = DEFAULT_WORKERS,
     overrides: list[dict[str, Any]] | None = None,
+    previous_published: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Return a verified publication list and a complete auditable check report."""
     if not isinstance(records, list):
@@ -174,6 +175,13 @@ def build_documents(
             continue
         valid_overrides[identifier] = override
 
+    previous_by_id: dict[str, dict[str, Any]] = {}
+    previous_items = previous_published.get("items", []) if isinstance(previous_published, dict) else []
+    if isinstance(previous_items, list):
+        for previous in previous_items:
+            if isinstance(previous, dict) and previous.get("id") and previous.get("url"):
+                previous_by_id[str(previous["id"])] = previous
+
     report_items: list[dict[str, Any]] = []
     published_items: list[dict[str, Any]] = []
     counts: dict[str, int] = {}
@@ -188,7 +196,10 @@ def build_documents(
         verification_method = "http_get"
         website_checked_at = timestamp
         evidence_url = None
-        override = valid_overrides.get(str(source.get("id") or ""))
+        last_check_status = None
+        last_check_at = None
+        identifier = str(source.get("id") or "")
+        override = valid_overrides.get(identifier)
         if result["status"] not in {"REACHABLE", "ACCESS_RESTRICTED"} and override and override.get("url") == url:
             result = {
                 "status": override["status"],
@@ -199,6 +210,30 @@ def build_documents(
             verification_method = str(override["method"])
             website_checked_at = str(override["checked_at"])
             evidence_url = str(override.get("evidence_url") or "") or None
+        elif result["status"] in {"TIMEOUT", "NETWORK_ERROR", "CHECK_ERROR"} or (
+            result["status"] == "HTTP_ERROR" and int(result.get("http_status") or 0) >= 500
+        ):
+            previous = previous_by_id.get(identifier)
+            if previous and previous.get("url") == url and previous.get("website_status") in {
+                "REACHABLE", "DIRECTORY_CONFIRMED", "OFFICIAL_PAGE_CONFIRMED"
+            }:
+                try:
+                    previous_time = datetime.fromisoformat(str(previous.get("website_checked_at") or "").replace("Z", "+00:00"))
+                    age_seconds = (checked_time - previous_time).total_seconds()
+                except ValueError:
+                    age_seconds = -1
+                if 0 <= age_seconds <= 72 * 60 * 60:
+                    last_check_status = str(result["status"])
+                    last_check_at = timestamp
+                    website_checked_at = previous_time.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+                    evidence_url = str(previous.get("website_evidence_url") or previous.get("website_final_url") or url)
+                    result = {
+                        "status": "LAST_KNOWN_GOOD",
+                        "http_status": result.get("http_status"),
+                        "final_url": previous.get("website_final_url") or url,
+                        "content_type": previous.get("website_content_type") or "text/html",
+                    }
+                    verification_method = "last_known_good_within_72h"
         row = dict(source)
         row.update({
             "website_status": result["status"],
@@ -208,10 +243,12 @@ def build_documents(
             "website_checked_at": website_checked_at,
             "website_verification_method": verification_method,
             "website_evidence_url": evidence_url,
+            "website_last_check_status": last_check_status,
+            "website_last_check_at": last_check_at,
         })
         counts[result["status"]] = counts.get(result["status"], 0) + 1
         report_items.append(row)
-        if result["status"] in {"REACHABLE", "ACCESS_RESTRICTED", "DIRECTORY_CONFIRMED", "OFFICIAL_PAGE_CONFIRMED"}:
+        if result["status"] in {"REACHABLE", "ACCESS_RESTRICTED", "DIRECTORY_CONFIRMED", "OFFICIAL_PAGE_CONFIRMED", "LAST_KNOWN_GOOD"}:
             published_items.append(row)
 
     published_items.sort(key=lambda row: (
@@ -229,8 +266,8 @@ def build_documents(
     published = {
         "schema": "icare.faith_beacons.website_verified.v1",
         "as_of": timestamp,
-        "publication_policy": "Registered Beacon records are published when their HTTPS website serves readable page content, returns an access-control response from the live host, or has a recent independent-browser, official-directory, or indexed-official-page verification override.",
-        "service_status_notice": "Website status does not verify service availability, hours, capacity, intake, eligibility, or physical-site operation.",
+        "publication_policy": "Registered Beacon records are published when their HTTPS website serves readable page content, returns an access-control response from the live host, has a recent independent official-page confirmation, or has a prior successful check within a 72-hour grace period after a transient timeout/network/server error. Last-known-good records are explicitly labeled and are not represented as a successful current check.",
+        "service_status_notice": "Website status does not verify service availability, hours, capacity, intake, eligibility, or physical-site operation. LAST_KNOWN_GOOD means the latest check failed transiently and the last successful check is no more than 72 hours old.",
         "counts": {
             "items": len(published_items),
             "checked": len(records),
@@ -240,6 +277,7 @@ def build_documents(
             "external_verified": sum(1 for row in published_items if row["website_verification_method"] == "independent_browser_fetch"),
             "directory_confirmed": sum(1 for row in published_items if row["website_status"] == "DIRECTORY_CONFIRMED"),
             "official_page_confirmed": sum(1 for row in published_items if row["website_status"] == "OFFICIAL_PAGE_CONFIRMED"),
+            "last_known_good": sum(1 for row in published_items if row["website_status"] == "LAST_KNOWN_GOOD"),
         },
         "items": published_items,
     }
@@ -258,6 +296,7 @@ def build_documents(
             "external_verified": sum(1 for row in published_items if row["website_verification_method"] == "independent_browser_fetch"),
             "directory_confirmed": counts.get("DIRECTORY_CONFIRMED", 0),
             "official_page_confirmed": counts.get("OFFICIAL_PAGE_CONFIRMED", 0),
+            "last_known_good": counts.get("LAST_KNOWN_GOOD", 0),
             **counts,
         },
         "items": report_items,
@@ -288,8 +327,14 @@ def main() -> int:
         overrides = json.loads(override_path.read_text(encoding="utf-8")) if override_path.is_file() else []
         if not isinstance(overrides, list):
             raise ValueError("Website verification overrides must be a JSON array")
+        previous_published = {}
+        if args.output.is_file():
+            previous_published = json.loads(args.output.read_text(encoding="utf-8"))
+            if previous_published.get("schema") != "icare.faith_beacons.website_verified.v1" or not isinstance(previous_published.get("items"), list):
+                raise ValueError("Existing verified Beacon publication has an invalid schema")
         published, report = build_documents(
-            source["items"], None, checker=bounded_checker, max_workers=args.workers, overrides=overrides
+            source["items"], None, checker=bounded_checker, max_workers=args.workers,
+            overrides=overrides, previous_published=previous_published
         )
         for path, document in ((args.output, published), (args.report, report)):
             path.parent.mkdir(parents=True, exist_ok=True)
