@@ -66,6 +66,11 @@ def ready():
             "national_counts": counts,
             "latest_import": latest_import,
             "source_freshness": freshness,
+            "national": {
+                "counts": counts,
+                "latest_import": latest_import,
+                "source_freshness": freshness,
+            },
             "postgis_version": postgis_version,
         }
     except HTTPException:
@@ -472,6 +477,14 @@ def national_providers(
             raise HTTPException(400, "Selected state does not match the ZIP geography")
         if selected_scope and selected_scope["type"] == "state" and state and state != selected_scope["state_code"]:
             raise HTTPException(400, "Selected state filter conflicts with the GEOID scope")
+        authorized_counties = []
+        if selected_scope and selected_scope["type"] == "state":
+            authorized_counties = [dict(row) for row in db.execute(
+                "SELECT geoid,name FROM national_counties WHERE state_code=%s ORDER BY name,geoid",
+                (selected_scope["state_code"],)
+            ).fetchall()]
+        elif selected_scope and selected_scope["type"] == "county":
+            authorized_counties = [{"geoid": selected_scope["geoid"], "name": selected_scope["name"]}]
         if service and not db.execute("SELECT 1 FROM community_provider_services WHERE service_code=%s LIMIT 1", (service,)).fetchone():
             raise HTTPException(400, "Unknown service code")
         rows = db.execute("""SELECT p.provider_id AS id,p.name,p.category,p.state_code AS state,
@@ -577,6 +590,7 @@ def national_providers(
                     "geoid": geoid or None, "network": network or None, "service": service or None, "q": q or None},
         "geography": {"status": "OBSERVED", "method": "CENSUS_ZCTA_CENTROID",
             "selected_scope": dict(selected_scope) if selected_scope else None,
+            "authorized_counties": authorized_counties,
             "state": geography["state_code"], "county": geography["county_name"], "county_fips": geography["county_geoid"],
             "precision": geography["precision"],
             "note": "ZIP Code Tabulation Areas approximate USPS ZIP geography; distances are straight-line estimates, not driving directions."},
