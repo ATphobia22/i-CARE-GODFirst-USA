@@ -317,7 +317,7 @@ def national_providers(
                     raise HTTPException(404, "Census state GEOID not found")
                 if selected_scope["state_code"] != geography["state_code"]:
                     raise HTTPException(400, "Selected state GEOID does not match the ZIP geography")
-                scope_sql = "(p.state_code=%s OR p.service_states @> jsonb_build_array(%s))"
+                scope_sql = "(p.state_code=%s OR p.service_states @> jsonb_build_array(%s::text))"
                 scope_params = (selected_scope["state_code"], selected_scope["state_code"])
             elif len(geoid) == 5:
                 selected_scope = db.execute(
@@ -328,7 +328,7 @@ def national_providers(
                     raise HTTPException(404, "Census county GEOID not found")
                 if geography["county_geoid"] != geoid:
                     raise HTTPException(400, "Selected county GEOID does not match the ZIP geography")
-                scope_sql = "(p.county_geoid=%s OR p.service_counties @> jsonb_build_array(%s) OR p.service_states @> jsonb_build_array(%s))"
+                scope_sql = "(p.county_geoid=%s OR p.service_counties @> jsonb_build_array(%s::text) OR p.service_states @> jsonb_build_array(%s::text))"
                 scope_params = (geoid, selected_scope["name"], selected_scope["state_code"])
             else:
                 table = "national_places" if len(geoid) == 7 else "national_county_subdivisions"
