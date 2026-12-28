@@ -193,10 +193,58 @@ def national_jurisdictions():
     return {"schema": "icare.national_jurisdictions.v1", "count": len(rows), "items": list(rows)}
 
 
+@app.get("/v1/national/geographies")
+def national_geographies(parent_geoid: str = Query(..., pattern=r"^(?:[0-9]{2}|[0-9]{5})$")):
+    """Resolve Census GEOID parent/child relationships without inferring eligibility."""
+    with connect() as db:
+        if len(parent_geoid) == 2:
+            parent = db.execute(
+                "SELECT fips AS geoid,name,jurisdiction_type AS type,source_url,source_as_of "
+                "FROM national_jurisdictions WHERE fips=%s", (parent_geoid,)
+            ).fetchone()
+            if not parent:
+                raise HTTPException(404, "Census state or jurisdiction GEOID not found")
+            items = db.execute("""SELECT geoid,name,'county' AS type,state_code,
+                    parent_geoid,source_url,source_as_of FROM (
+                  SELECT geoid,name,state_code,state_code AS parent_geoid,source_url,source_as_of
+                    FROM national_counties WHERE state_code=%s
+                  UNION ALL
+                  SELECT geoid,name,state_code,parent_geoid,source_url,source_as_of
+                    FROM national_places WHERE state_code=%s
+                ) geography ORDER BY name,geoid""", (parent_geoid, parent_geoid)).fetchall()
+            normalized = []
+            for item in items:
+                row = dict(item)
+                if len(row["geoid"].strip()) == 7:
+                    row["type"] = "place"
+                row["state_geoid"] = parent_geoid
+                normalized.append(row)
+        else:
+            parent = db.execute(
+                "SELECT geoid,name,'county' AS type,state_code AS state_geoid,source_url,source_as_of "
+                "FROM national_counties WHERE geoid=%s", (parent_geoid,)
+            ).fetchone()
+            if not parent:
+                raise HTTPException(404, "Census county GEOID not found")
+            normalized = [dict(row) for row in db.execute(
+                """SELECT geoid,name,'county_subdivision' AS type,state_code AS state_geoid,
+                          parent_geoid,source_url,source_as_of
+                   FROM national_county_subdivisions WHERE parent_geoid=%s ORDER BY name,geoid""",
+                (parent_geoid,)
+            ).fetchall()]
+    return {"schema": "icare.census_geography_hierarchy.v1",
+            "parent": dict(parent), "count": len(normalized), "items": normalized,
+            "source": "U.S. Census Bureau 2024 Gazetteer Files",
+            "eligibility_verified": False,
+            "notice": "GEOID hierarchy establishes geographic identity only; it does not establish program, provider, applicant, or project eligibility."}
+
+
 def national_dataset_metadata(db):
     counts = db.execute("""SELECT
         (SELECT count(*) FROM national_jurisdictions) AS jurisdictions,
         (SELECT count(*) FROM national_counties) AS counties,
+        (SELECT count(*) FROM national_places) AS places,
+        (SELECT count(*) FROM national_county_subdivisions) AS subdivisions,
         (SELECT count(*) FROM national_zip_geographies) AS zip_geographies,
         (SELECT count(*) FROM community_providers p WHERE p.is_published AND
           (p.source_id <> 'community-beacon' OR EXISTS (
