@@ -1,0 +1,538 @@
+[
+  {
+    "id": "beacon-ak-archdiocese-of-anchorage-juneau",
+    "url": "https://www.aoaj.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.aoaj.org/"
+  },
+  {
+    "id": "beacon-ak-catholic-diocese-of-fairbanks",
+    "url": "https://www.dioceseoffairbanks.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.dioceseoffairbanks.org/"
+  },
+  {
+    "id": "beacon-al-alabama-baptist-state-board-of-missions",
+    "url": "https://alsbom.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://alsbom.org/"
+  },
+  {
+    "id": "beacon-al-birmingham-public-library",
+    "url": "https://www.cobpl.org/",
+    "status": "REACHABLE",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.cobpl.org/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon-al-catholic-diocese-of-birmingham-in-alabama",
+    "url": "https://bhmdiocese.org/our-mission",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://bhmdiocese.org/our-mission"
+  },
+  {
+    "id": "beacon-az-diocese-of-tucson",
+    "url": "https://www.diocesetucson.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.diocesetucson.org/"
+  },
+  {
+    "id": "beacon-ca-islamic-center-of-southern-california",
+    "url": "https://icsconline.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://icsconline.org/"
+  },
+  {
+    "id": "beacon-ca-los-angeles-public-library",
+    "url": "https://www.lapl.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.lapl.org/"
+  },
+  {
+    "id": "beacon-de-modern-maturity-center",
+    "url": "https://www.modern-maturity.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.modern-maturity.org/"
+  },
+  {
+    "id": "beacon-ga-covenant-house-georgia",
+    "url": "https://covenanthousega.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://covenanthousega.org/"
+  },
+  {
+    "id": "beacon-hi-roman-catholic-diocese-of-honolulu",
+    "url": "https://catholichawaii.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://catholichawaii.org/"
+  },
+  {
+    "id": "beacon-ia-ymca-of-greater-des-moines",
+    "url": "https://www.ymca.org/locations/ymca-greater-des-moines-iowa",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.ymca.org/locations/ymca-greater-des-moines-iowa"
+  },
+  {
+    "id": "beacon-id-treasure-valley-family-ymca",
+    "url": "https://www.ymcatvidaho.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.ymcatvidaho.org/"
+  },
+  {
+    "id": "beacon-in-archdiocese-of-indianapolis",
+    "url": "https://archindy.org",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://archindy.org"
+  },
+  {
+    "id": "beacon-ks-american-legion-department-of-kansas",
+    "url": "https://kansaslegion.org/",
+    "status": "DIRECTORY_CONFIRMED",
+    "method": "search_indexed_official_page",
+    "evidence_url": "https://kansaslegion.org/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon-ks-archdiocese-of-kansas-city-in-kansas",
+    "url": "https://archkck.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://archkck.org/"
+  },
+  {
+    "id": "beacon-ks-jewish-community-center-of-greater-kansas-city",
+    "url": "https://www.thejkc.org/",
+    "status": "REACHABLE",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.thejkc.org/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon-ky-catholic-archdiocese-of-louisville",
+    "url": "https://www.archlou.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.archlou.org/"
+  },
+  {
+    "id": "beacon-ky-st-vincent-de-paul-louisville",
+    "url": "https://www.svdplou.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.svdplou.org/"
+  },
+  {
+    "id": "beacon-ky-the-healing-place-louisville",
+    "url": "https://thehealingplace.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://thehealingplace.org/"
+  },
+  {
+    "id": "beacon-la-archdiocese-of-new-orleans",
+    "url": "https://www.arch-no.org/history",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.arch-no.org/history"
+  },
+  {
+    "id": "beacon-ma-archdiocese-of-boston",
+    "url": "https://www.bostoncatholic.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.bostoncatholic.org/"
+  },
+  {
+    "id": "beacon-mo-st-louis-area-foodbank",
+    "url": "https://stlfoodbank.org/find-food/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://stlfoodbank.org/find-food/"
+  },
+  {
+    "id": "beacon-ms-catholic-diocese-of-jackson",
+    "url": "https://jacksondiocese.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://jacksondiocese.org/"
+  },
+  {
+    "id": "beacon-mt-diocese-of-helena",
+    "url": "https://diocesehelena.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://diocesehelena.org/"
+  },
+  {
+    "id": "beacon-nc-ymca-of-the-triangle",
+    "url": "https://ymcatriangle.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://ymcatriangle.org/"
+  },
+  {
+    "id": "beacon-nd-diocese-of-fargo",
+    "url": "https://www.fargodiocese.net/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.fargodiocese.net/"
+  },
+  {
+    "id": "beacon-nm-archdiocese-of-santa-fe",
+    "url": "https://archdiosf.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://archdiosf.org/"
+  },
+  {
+    "id": "beacon-nv-archdiocese-of-las-vegas",
+    "url": "https://lvcatholic.org/parishfinder",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://lvcatholic.org/parishfinder"
+  },
+  {
+    "id": "beacon-nv-boys-girls-club-of-truckee-meadows",
+    "url": "https://bgctm.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://bgctm.org/"
+  },
+  {
+    "id": "beacon-nv-diocese-of-reno",
+    "url": "https://www.catholicreno.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.catholicreno.org/"
+  },
+  {
+    "id": "beacon-oh-columbus-metropolitan-library",
+    "url": "https://columbuslibrary.org",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://columbuslibrary.org"
+  },
+  {
+    "id": "beacon-oh-jewish-federation-of-cleveland",
+    "url": "https://www.jewishcleveland.org",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.jewishcleveland.org"
+  },
+  {
+    "id": "beacon-ok-boys-girls-clubs-of-oklahoma-county",
+    "url": "https://www.bgcokc.org/about-us/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.bgcokc.org/about-us/"
+  },
+  {
+    "id": "beacon-ok-catholic-charities-of-the-archdiocese-of-oklahoma-city",
+    "url": "https://www.catholiccharitiesok.org/about-us",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.catholiccharitiesok.org/about-us"
+  },
+  {
+    "id": "beacon-ok-ywca-oklahoma-city",
+    "url": "https://www.ywcaokc.org/",
+    "status": "DIRECTORY_CONFIRMED",
+    "method": "search_indexed_official_page",
+    "evidence_url": "https://www.ywcaokc.org/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon-or-archdiocese-of-portland-in-oregon",
+    "url": "https://archdpdx.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://archdpdx.org/"
+  },
+  {
+    "id": "beacon-sc-richland-library",
+    "url": "https://www.richlandlibrary.com/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.richlandlibrary.com/"
+  },
+  {
+    "id": "beacon-sc-south-carolina-christian-action-council",
+    "url": "https://scchristianactioncouncil.org/",
+    "status": "REACHABLE",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://scchristianactioncouncil.org/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon-tn-catholic-diocese-of-nashville",
+    "url": "https://dioceseofnashville.com/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://dioceseofnashville.com/"
+  },
+  {
+    "id": "beacon-tn-nashville-public-library",
+    "url": "https://library.nashville.gov/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://library.nashville.gov/"
+  },
+  {
+    "id": "beacon-tn-tennessee-western-kentucky-conference-umc",
+    "url": "https://twkumc.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://twkumc.org/"
+  },
+  {
+    "id": "beacon-tx-archdiocese-of-galveston-houston",
+    "url": "https://www.archgh.org/about-us",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.archgh.org/about-us"
+  },
+  {
+    "id": "beacon-ut-catholic-diocese-of-salt-lake-city",
+    "url": "https://www.dioslc.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.dioslc.org/"
+  },
+  {
+    "id": "beacon-ut-united-jewish-federation-of-utah",
+    "url": "https://www.shalomutah.org/",
+    "status": "REACHABLE",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.shalomutah.org/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon-va-feed-more",
+    "url": "https://feedmore.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://feedmore.org/"
+  },
+  {
+    "id": "beacon-wa-muslim-association-of-puget-sound",
+    "url": "https://www.mapsredmond.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.mapsredmond.org/"
+  },
+  {
+    "id": "beacon-wv-boys-girls-club-of-parkersburg",
+    "url": "https://bgcparkersburg.org/s",
+    "status": "DIRECTORY_CONFIRMED",
+    "method": "official_directory_listing",
+    "evidence_url": "https://wvfirst.org/awardee/boys-and-girls-club-of-parkersburg/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon-wy-boys-girls-club-of-southeast-wyoming",
+    "url": "https://bgcsew.org/s/",
+    "status": "REACHABLE",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://bgcsew.org/s/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon-wy-catholic-charities-of-wyoming",
+    "url": "https://charitieswyoming.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://charitieswyoming.org/"
+  },
+  {
+    "id": "beacon-wy-diocese-of-cheyenne",
+    "url": "https://dcwy.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://dcwy.org/"
+  },
+  {
+    "id": "beacon2-ak-sitka-mutual-aid-network",
+    "url": "https://www.sitkawild.org/sitka_mutual_aid",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.sitkawild.org/sitka_mutual_aid"
+  },
+  {
+    "id": "beacon2-al-nami-alabama",
+    "url": "https://namialabama.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://namialabama.org/"
+  },
+  {
+    "id": "beacon2-az-center-for-jewish-philanthropy-of-greater-phoenix",
+    "url": "https://phoenixcjp.org/",
+    "status": "REACHABLE",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://phoenixcjp.org/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon2-fl-cair-florida",
+    "url": "https://www.cair.com/cair-offices-florida/",
+    "status": "REACHABLE",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.cair.com/cair-offices-florida/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon2-ga-cair-georgia",
+    "url": "https://cairgeorgia.com",
+    "status": "DIRECTORY_CONFIRMED",
+    "method": "official_directory_listing",
+    "evidence_url": "https://www.cair.com/about_cair/cair-chapters/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon2-ky-cair-kentucky",
+    "url": "https://cairkentucky.com",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://cairkentucky.com"
+  },
+  {
+    "id": "beacon2-mi-jewish-federation-of-metropolitan-detroit",
+    "url": "https://jewishdetroit.org/",
+    "status": "REACHABLE",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://jewishdetroit.org/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon2-nj-cair-new-jersey",
+    "url": "https://nj.cair.com",
+    "status": "DIRECTORY_CONFIRMED",
+    "method": "official_directory_listing",
+    "evidence_url": "https://www.cair.com/about_cair/cair-chapters/",
+    "checked_at": "2026-12-28T19:56:00Z"
+  },
+  {
+    "id": "beacon2-or-nami-oregon",
+    "url": "https://namior.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://namior.org/"
+  },
+  {
+    "id": "beacon2-tx-nami-texas",
+    "url": "https://namitexas.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://namitexas.org/"
+  },
+  {
+    "id": "beacon2-va-nami-virginia",
+    "url": "https://namivirginia.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://namivirginia.org/"
+  },
+  {
+    "id": "beacon2-wi-nami-wisconsin",
+    "url": "https://namiwisconsin.org/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://namiwisconsin.org/"
+  },
+  {
+    "id": "pkg-az-tribal-arizona-des-office-of-tribal-relations",
+    "url": "https://des.az.gov/about/office-of-tribal-relations/overview",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://des.az.gov/about/office-of-tribal-relations/overview"
+  },
+  {
+    "id": "pkg-az-veterans-arizona-department-of-veterans-services",
+    "url": "https://dvs.az.gov/about",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://dvs.az.gov/about"
+  },
+  {
+    "id": "pkg-md-food-bank-maryland-food-bank",
+    "url": "https://mdfoodbank.org/find-food/",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://mdfoodbank.org/find-food/"
+  },
+  {
+    "id": "pkg-mi-veterans-michigan-veterans-affairs-agency-mvaa",
+    "url": "https://www.michigan.gov/mvaa",
+    "status": "REACHABLE",
+    "checked_at": "2026-12-28T19:52:00Z",
+    "method": "independent_browser_fetch",
+    "evidence_url": "https://www.michigan.gov/mvaa"
+  }
+]
