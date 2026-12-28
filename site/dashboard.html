@@ -429,7 +429,7 @@ body.reduced *{transition:none!important;animation:none!important}
 "use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let DATA={states:[],packages:[],sourcesIndex:null,discovery:{},catalog:null,criteria:null,current:"",currentSources:[],federal:[],coverage:null,faithBeacons:[]};
+let DATA={states:[],packages:[],sourcesIndex:null,discovery:{},catalog:null,criteria:null,current:"",currentSources:[],federal:[],coverage:null,faithBeacons:[],beaconWebsiteAsOf:null};
 let map,stateLayer,lightLayer,baseLayer,locateMarker;
 const US_BOUNDS=[[18.6,-126.8],[50.2,-64.2]],CONUS_BOUNDS=[[23.5,-126],[50.5,-65]];
 /* Albers-style inset display transform: AK/HI/PR scaled+translated into inset
@@ -471,7 +471,7 @@ async function loadOptionalDashboardData(){
  await refreshLiveIntegrations();
 }
 async function loadFaithBeacons(){
- try{const data=await jget("data/care/faith-beacons.json");DATA.faithBeacons=data&&Array.isArray(data.items)?data.items:[];renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}
+ try{const data=await jget("data/care/verified-beacons.json");if(!data||data.schema!=="icare.faith_beacons.website_verified.v1"||!Array.isArray(data.items))throw new Error("Verified Beacon publication is missing or invalid");DATA.faithBeacons=data.items;DATA.beaconWebsiteAsOf=data.as_of||null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}
  catch(error){$("#beaconlist").innerHTML="<p>National Beacon snapshot UNAVAILABLE. State package records remain available when a jurisdiction is selected.</p>"}
 }
 async function refreshLiveIntegrations(){
@@ -616,15 +616,15 @@ async function selectState(code,updateHash=true){
  $("#ovh").innerHTML=esc(p.name)+" ("+p.code+") — i-CARE State Dashboard "+'<span class="pill hv">✓ Complete package</span>';
  $("#sideinfo").textContent=p.name+" · "+p.county_count+" counties · "+p.source_count+" sources";
  try{const d=await jget("data/state-packages/"+p.code+"/sources.json");DATA.currentSources=d.sources||[]}catch(e){DATA.currentSources=[]}
- renderBeacons(DATA.currentSources,p.name+" beacons");renderDeadlines();renderSources(p);refreshStateStyles();drawLights();zoomToCurrent();
+ renderBeacons(activeBeaconRows(),p.name+" verified Beacons");renderDeadlines();renderSources(p);refreshStateStyles();drawLights();zoomToCurrent();
 }
-function activeBeaconRows(){return DATA.current?(DATA.currentSources||[]):(DATA.faithBeacons.length?DATA.faithBeacons:DATA.federal.slice(0,14))}
-function activeBeaconTitle(){return DATA.current?(pkg(DATA.current)?.name||DATA.current)+" beacons":(DATA.faithBeacons.length?"National community Beacons":"Federal reference Beacons — national snapshot unavailable")}
+function beaconUrlKey(value){try{const u=new URL(value);u.hash="";u.pathname=u.pathname.replace(/\\/+$/,"")||"/";return u.origin.toLowerCase()+u.pathname+u.search}catch(error){return String(value||"").trim().replace(/\\/+$/,"").toLowerCase()}}\nfunction activeBeaconRows(){if(!DATA.faithBeacons.length)return[];if(!DATA.current)return DATA.faithBeacons;const verified=new Set(DATA.faithBeacons.map(s=>beaconUrlKey(s.url)));return(DATA.currentSources||[]).filter(s=>verified.has(beaconUrlKey(s.url)))}
+function activeBeaconTitle(){return DATA.current?(pkg(DATA.current)?.name||DATA.current)+" beacons":(DATA.faithBeacons.length?"National website-verified Beacons":"Verified Beacon publication unavailable")}
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
  const filtered=sourceRows.filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR)));
  const rows=filtered.slice(0,30),untagged=sourceRows.filter(s=>!pillarOf(s).length).length;
- $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">Showing "+rows.length+" of "+filtered.length+" matching records · "+untagged+" untagged (UNAVAILABLE pillar, shown under All only)</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+'<br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
+ $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">Showing "+rows.length+" of "+filtered.length+" matching records · "+untagged+" untagged (UNAVAILABLE pillar, shown under All only) · websites checked "+esc(DATA.beaconWebsiteAsOf||"date unavailable")+" · service availability not verified</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+'<br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+"</p>").join("");
 }
