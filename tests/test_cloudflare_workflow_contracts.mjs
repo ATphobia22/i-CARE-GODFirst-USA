@@ -41,15 +41,16 @@ test("Worker bundle verification triggers when imported jurisdiction data change
 });
 
 
-test("Worker deploy applies D1 schema and seed before official Wrangler Action v4", () => {
-  const migration = workerWorkflow.indexOf("name: Apply remote D1 migrations");
-  const seed = workerWorkflow.indexOf("name: Generate and apply deterministic D1 seed");
-  const deploy = workerWorkflow.indexOf("uses: cloudflare/wrangler-action@v4");
-  assert.ok(migration >= 0 && seed > migration && deploy > seed);
-  assert.ok(workerWorkflow.includes("command: deploy"));
-  assert.ok(workerWorkflow.includes("workingDirectory: cloudflare"));
-  assert.ok(workerWorkflow.includes("apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}"));
-  assert.ok(workerWorkflow.includes("accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"));
+test("Worker deploy applies the ordered D1 migrations and deterministic seed before Wrangler CLI deployment", () => {
+  const migration = workerWorkflow.indexOf("name: Apply remote D1 migrations and deterministic seed");
+  const deploy = workerWorkflow.indexOf("name: Deploy Worker");
+  assert.ok(migration >= 0 && deploy > migration);
+  assert.ok(workerWorkflow.includes("npx wrangler d1 migrations apply GRANTS_DB --remote"));
+  assert.ok(workerWorkflow.includes("npx wrangler d1 execute GRANTS_DB --remote --file=generated/seed.sql"));
+  assert.ok(workerWorkflow.includes("run: npx wrangler deploy"));
+  assert.ok(workerWorkflow.includes("CLOUDFLARE_API_TOKEN"));
+  assert.ok(workerWorkflow.includes("CLOUDFLARE_ACCOUNT_ID"));
+  assert.ok(workerWorkflow.includes("vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS == 'true'"));
 });
 
 test("Worker observability redacts query strings before logs and traces are stored", () => {
