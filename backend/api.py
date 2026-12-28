@@ -198,7 +198,10 @@ def national_dataset_metadata(db):
         (SELECT count(*) FROM national_jurisdictions) AS jurisdictions,
         (SELECT count(*) FROM national_counties) AS counties,
         (SELECT count(*) FROM national_zip_geographies) AS zip_geographies,
-        (SELECT count(*) FROM community_providers WHERE is_published) AS providers,
+        (SELECT count(*) FROM community_providers p WHERE p.is_published AND
+          (p.source_id <> 'community-beacon' OR EXISTS (
+             SELECT 1 FROM community_beacon_publications bp
+             WHERE bp.provider_id=p.provider_id AND bp.expires_at>now()))) AS providers,
         (SELECT count(*) FROM national_sources) AS sources""").fetchone()
     latest = db.execute("""SELECT import_sha256,status,started_at,completed_at
         FROM national_data_imports ORDER BY started_at DESC LIMIT 1""").fetchone()
