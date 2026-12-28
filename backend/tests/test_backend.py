@@ -155,9 +155,19 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
     with connect() as db:
         assert db.execute("SELECT 1 FROM community_provider_services WHERE provider_id=%s AND service_code='food'",
                           (provider_id,)).fetchone()
+    with connect() as db:
+        provider_debug = db.execute("""SELECT p.provider_id,p.zip_code,p.state_code,p.source_id,p.is_published,
+            bp.expires_at,bp.expires_at>now() AS publication_active
+            FROM community_providers p LEFT JOIN community_beacon_publications bp ON bp.provider_id=p.provider_id
+            WHERE p.provider_id=%s""", (provider_id,)).fetchone()
     national_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"]})
     assert national_search.status_code == 200, national_search.text
-    assert any(item["id"] == provider_id for item in national_search.json()["items"]), national_search.json()
+    assert any(item["id"] == provider_id for item in national_search.json()["items"]), {
+        "zip": geography["zip_code"], "provider": dict(provider_debug) if provider_debug else None,
+        "geography": national_search.json().get("geography"),
+        "total": national_search.json().get("total"),
+        "first_items": national_search.json().get("items", [])[:3],
+    }
     service_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"service":"food"})
     assert service_search.status_code == 200, service_search.text
     published = next(item for item in service_search.json()["items"] if item["id"] == provider_id)
