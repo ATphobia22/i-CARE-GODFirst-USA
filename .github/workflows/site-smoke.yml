@@ -9,6 +9,8 @@ on:
       - 'data/states/**'
       - 'tests/**'
       - 'scripts/national/**'
+      - 'scripts/agents/**'
+      - 'site/data/search/**'
       - 'scripts/connectors/**'
       - '.github/workflows/site-smoke.yml'
       - '.github/workflows/community-provider-refresh.yml'
@@ -106,8 +108,14 @@ jobs:
             evidence/state-funding-reopen-2026-12-27/review-queue.json \
             site/data/care/faith-beacons.json \
             site/data/state-packages
+      - name: Rebuild and validate national sparse search shards
+        run: |
+          python scripts/agents/build_search_index.py
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            git diff --exit-code -- site/data/search
+          fi
       - name: Run repository and national builder tests
-        run: python -m pytest -q tests scripts/national scripts/connectors/tests
+        run: python -m pytest -q tests scripts/national scripts/connectors/tests scripts/agents
       - name: Publish generated state-funding review queue for inspection
         if: always()
         uses: actions/upload-artifact@v7
@@ -139,6 +147,7 @@ jobs:
           python scripts/national/build_state_funding.py --root .
           python scripts/national/build_faith_beacon_index.py
           python scripts/national/build_state_funding_review_queue.py
+          python scripts/agents/build_search_index.py
       - name: Commit derived data only when content changed
         run: |
           git config user.name "github-actions[bot]"
@@ -146,6 +155,7 @@ jobs:
           git add data/registry/state-funding.json site/data/state-funding
           git add evidence/state-funding-reopen-2026-12-27/review-queue.json site/data/care/faith-beacons.json
           git add -A site/data/state-packages
+          git add -A site/data/search
           if git diff --cached --quiet; then
             echo "Generated artifacts already match canonical inputs."
             exit 0
