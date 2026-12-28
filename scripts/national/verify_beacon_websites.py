@@ -11,7 +11,6 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import json
-import re
 import sys
 import urllib.error
 import urllib.request
@@ -19,7 +18,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlparse
 
-USER_AGENT = "i-CARE-GODFirst-USA-BeaconWebsiteVerifier/1.0 (+https://github.com/ATphobia22/i-CARE-GODFirst-USA)"
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 READ_LIMIT = 65536
 DEFAULT_TIMEOUT = 12.0
 DEFAULT_WORKERS = 16
@@ -50,7 +49,10 @@ def check_website(
         url,
         headers={
             "User-Agent": USER_AGENT,
-            "Accept": "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
             "Range": f"bytes=0-{READ_LIMIT - 1}",
         },
         method="GET",
@@ -83,7 +85,9 @@ def check_website(
             "error": str(error)[:300],
         }
 
-    if status < 200 or status >= 400:
+    if urlparse(str(final_url)).scheme.lower() != "https":
+        result_status = "INSECURE_REDIRECT"
+    elif status < 200 or status >= 400:
         result_status = "HTTP_ERROR"
     elif content_type not in {"text/html", "application/xhtml+xml", "text/plain"}:
         result_status = "NON_HTML"
@@ -132,7 +136,7 @@ def build_documents(
                 result = future.result()
                 if not isinstance(result, dict) or result.get("status") not in {
                     "REACHABLE", "INVALID_URL", "HTTP_ERROR", "NON_HTML",
-                    "EMPTY_RESPONSE", "TIMEOUT", "NETWORK_ERROR",
+                    "EMPTY_RESPONSE", "TIMEOUT", "NETWORK_ERROR", "INSECURE_REDIRECT",
                 }:
                     raise ValueError("website checker returned an invalid result")
                 results[url] = result
