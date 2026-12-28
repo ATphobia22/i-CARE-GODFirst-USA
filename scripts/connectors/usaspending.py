@@ -36,7 +36,14 @@ class USASpendingAdapter(BaseAdapter):
             raise ConnectorError("USAspending date filters must be YYYY-MM-DD") from exc
         if end_date < start_date:
             raise ConnectorError("USAspending end_date must not precede start_date")
-        filters = options.get("filters") or {"time_period": [{"start_date": start, "end_date": end}]}
+        filters = dict(options.get("filters") or {})
+        filters.setdefault("award_type_codes", [
+            "02", "03", "04", "05", "06", "07", "08", "09", "10", "11",
+            "F001", "F002", "F003", "F004", "F005", "F006", "F007", "F008", "F009", "F010",
+        ])
+        filters.setdefault("time_period", [{"start_date": start, "end_date": end}])
+        if not isinstance(filters["award_type_codes"], list) or not filters["award_type_codes"]:
+            raise ConnectorError("USAspending award_type_codes must be a non-empty list")
         payload = {
             "filters": filters,
             "fields": FIELDS,
