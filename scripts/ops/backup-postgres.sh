@@ -27,7 +27,7 @@ docker compose exec -T db pg_dump --format=custom --no-owner --no-acl --username
 test -s "$temporary_dump"
 age --recipient "$BACKUP_AGE_RECIPIENT" --output "$archive" "$temporary_dump"
 chmod 600 "$archive"
-age --decrypt --identity "$HOME/.config/icare-godfirst/backup-identity.txt" "$archive" | pg_restore --list >/dev/null
+age --decrypt --identity "$HOME/.config/icare-godfirst/backup-identity.txt" "$archive" | docker compose exec -T db pg_restore --list >/dev/null
 
 if [[ -n "${BACKUP_RCLONE_REMOTE:-}" ]]; then
   command -v rclone >/dev/null || { echo "BACKUP_RCLONE_REMOTE is set but rclone is not installed." >&2; exit 1; }
