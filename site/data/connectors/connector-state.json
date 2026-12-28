@@ -1,14 +1,24 @@
 {
   "us-fed-fema-grants-mitigation": {
-    "last_checked": "2026-12-27T13:35:27Z",
+    "last_checked": "2026-12-28T17:25:40Z",
     "status": "ok",
     "record_count": 25,
     "connector_type": "openfema"
   },
   "us-fed-grants-gov-search": {
-    "last_checked": "2026-12-28T06:54:30Z",
+    "last_checked": "2026-12-28T17:25:40Z",
     "status": "ok",
     "record_count": 25,
     "connector_type": "grants_gov"
+  },
+  "us-fed-census-acs-tiger": {
+    "last_checked": "2026-12-28T17:25:40Z",
+    "status": "ok",
+    "record_count": 1,
+    "connector_type": "census"
+  },
+  "us-fed-usaspending": {
+    "last_attempt": "2026-12-28T17:25:42Z",
+    "last_error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"detail\":\"Missing value: 'filters|award_type_codes' is a required field\"}"
   }
 }

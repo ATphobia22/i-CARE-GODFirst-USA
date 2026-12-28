@@ -1,0 +1,20 @@
+{
+  "source_id": "us-fed-census-acs-tiger",
+  "SourceURL": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer?f=pjson",
+  "VerifiedAt": "2026-12-28T17:25:40Z",
+  "Notes": "Census TIGERweb geography service metadata. Geography reference only; boundaries and ZCTAs are not USPS delivery routes or eligibility determinations.",
+  "evidence_label": "OBSERVED",
+  "eligibility_verified": false,
+  "record_count": 1,
+  "evidence": [
+    {
+      "source_id": "us-fed-census-acs-tiger",
+      "SourceURL": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer",
+      "VerifiedAt": "2026-12-28T17:25:40Z",
+      "Notes": "Census TIGERweb geography service metadata. Geography reference only; boundaries and ZCTAs are not USPS delivery routes or eligibility determinations.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "census-tigerweb-state-county-metadata"
+    }
+  ]
+}

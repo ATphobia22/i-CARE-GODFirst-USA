@@ -1,8 +1,20 @@
 {
   "schema": "tristate.connector-refresh-report.v1",
-  "ran_at": "2026-12-28T06:54:29Z",
+  "ran_at": "2026-12-28T17:25:39Z",
   "dry_run": false,
   "ran": [
+    {
+      "source_id": "us-fed-census-acs-tiger",
+      "connector_type": "census",
+      "count": 1,
+      "snapshot": "site/data/connectors/us-fed-census-acs-tiger.json"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "connector_type": "openfema",
+      "count": 25,
+      "snapshot": "site/data/connectors/us-fed-fema-grants-mitigation.json"
+    },
     {
       "source_id": "us-fed-grants-gov-search",
       "connector_type": "grants_gov",
@@ -18,10 +30,6 @@
     {
       "source_id": "us-fed-arc",
       "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
-    },
-    {
-      "source_id": "us-fed-census-acs-tiger",
-      "reason": "not-connected: connector 'census' is not run by this runner (grants_gov/openfema/generic_* only)"
     },
     {
       "source_id": "us-fed-data-gov",
@@ -70,10 +78,6 @@
     {
       "source_id": "us-fed-fcc-usac-universal-service",
       "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "reason": "not-due: last_checked 2026-12-27T13:35:27Z, interval 24.0h"
     },
     {
       "source_id": "us-fed-great-lakes-authority",
@@ -134,10 +138,6 @@
     {
       "source_id": "us-fed-usa-gov-agency-directory",
       "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
-    },
-    {
-      "source_id": "us-fed-usaspending",
-      "reason": "not-connected: connector 'usaspending' is not run by this runner (grants_gov/openfema/generic_* only)"
     },
     {
       "source_id": "us-fed-usda-rural-development",
@@ -3060,10 +3060,3840 @@
       "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
     }
   ],
-  "errors": [],
+  "errors": [
+    {
+      "source_id": "us-fed-usaspending",
+      "connector_type": "usaspending",
+      "error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"detail\":\"Missing value: 'filters|award_type_codes' is a required field\"}"
+    }
+  ],
+  "source_status": [
+    {
+      "source_id": "us-ak-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ak-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-al-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ar-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-az-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ca-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-co-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ct-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-dc-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-de-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-americorps",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-arc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-census-acs-tiger",
+      "connector_type": "census",
+      "status": "OK",
+      "record_count": 1,
+      "snapshot": "site/data/connectors/us-fed-census-acs-tiger.json"
+    },
+    {
+      "source_id": "us-fed-data-gov",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-delta-regional-authority",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-denali-commission",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-dept-of-education-grants",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-doe-funding",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-doi-grants",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-dol-grants",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-dot-discretionary-grants",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-eda",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-eo-12372-spoc-directory",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-epa-grants-srf",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-fcc-usac-universal-service",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "connector_type": "openfema",
+      "status": "OK",
+      "record_count": 25,
+      "snapshot": "site/data/connectors/us-fed-fema-grants-mitigation.json"
+    },
+    {
+      "source_id": "us-fed-grants-gov-search",
+      "connector_type": "grants_gov",
+      "status": "OK",
+      "record_count": 25,
+      "snapshot": "site/data/connectors/us-fed-grants-gov-search.json"
+    },
+    {
+      "source_id": "us-fed-great-lakes-authority",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-hhs-grants",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-hrsa-grants",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-hud-grants-cdbg",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-imls-grants",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-nea-grants",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-neh-grants",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-northern-border-regional-commission",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-ntia-broadband-bead",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-sam-gov-assistance-listings",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: auth='api_key' requires credentials/manual step; snapshot connectors read no credentials"
+    },
+    {
+      "source_id": "us-fed-sba-funding",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-southeast-crescent-regional-commission",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-southwest-border-regional-commission",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-treasury-cdfi-fund",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-usa-gov-agency-directory",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "connector_type": "usaspending",
+      "status": "ERROR",
+      "error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"detail\":\"Missing value: 'filters|award_type_codes' is a required field\"}"
+    },
+    {
+      "source_id": "us-fed-usda-rural-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fl-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-dbhdd-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ga-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-hi-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ia-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-id-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-il-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-in-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ks-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ky-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-la-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ma-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-md-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-me-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mi-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mn-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mo-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ms-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-mt-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nc-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nd-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ne-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nh-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nj-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nm-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-nv-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ny-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-oh-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ok-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-or-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pa-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-pr-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ri-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sc-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-sd-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tn-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-tx-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-ut-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-va-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-vt-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wa-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wi-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wv-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-agriculture",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-broadband",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-economic-development",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-education",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-emergency-management",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-energy",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-environment-water",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-governor-legislature",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-grants-spoc",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-health-human-services",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-housing-community",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-library-archives",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-open-data",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-wy-transportation",
+      "status": "NOT_CONNECTED",
+      "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    }
+  ],
   "summary": {
-    "ran": 1,
-    "skipped": 762,
-    "errors": 0
+    "ran": 3,
+    "skipped": 759,
+    "errors": 1
   }
 }

@@ -1,0 +1,387 @@
+{
+  "schema": "tristate.connector-snapshot.v1",
+  "source_id": "us-fed-census-acs-tiger",
+  "SourceURL": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer?f=pjson",
+  "VerifiedAt": "2026-12-28T17:25:40Z",
+  "Notes": "Census TIGERweb geography service metadata. Geography reference only; boundaries and ZCTAs are not USPS delivery routes or eligibility determinations.",
+  "evidence_label": "OBSERVED",
+  "eligibility_verified": false,
+  "record_count": 1,
+  "records": [
+    {
+      "opportunity_id": "census-tigerweb-state-county-metadata",
+      "title": "Census TIGERweb State and County geography service metadata",
+      "agency": "U.S. Census Bureau",
+      "close_date": null,
+      "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer",
+      "jurisdiction_code": "US",
+      "source_id": "us-fed-census-acs-tiger",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "open_date": null,
+      "status": "reference_metadata",
+      "extra": {
+        "record_type": "reference_metadata",
+        "service_name": "States and Counties",
+        "current_version": 11.5,
+        "layers": [
+          {
+            "layer_id": 0,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 1,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 2,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 3,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 4,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 5,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 6,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 7,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 8,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 9,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 10,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 11,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 12,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 13,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 14,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 15,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 16,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 17,
+            "name": "ACS 2026",
+            "geometry_type": null
+          },
+          {
+            "layer_id": 18,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 19,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 20,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 21,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 22,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 23,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 24,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 25,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 26,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 27,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 28,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 29,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 30,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 31,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 32,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 33,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 34,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 35,
+            "name": "ACS 2025",
+            "geometry_type": null
+          },
+          {
+            "layer_id": 36,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 37,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 38,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 39,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 40,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 41,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 42,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 43,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 44,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 45,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 46,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 47,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 48,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 49,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 50,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 51,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 52,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 53,
+            "name": "Census 2020",
+            "geometry_type": null
+          },
+          {
+            "layer_id": 54,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 55,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 56,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 57,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 58,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 59,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 60,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 61,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 62,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 63,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 64,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 65,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 66,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 67,
+            "name": "Counties",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 68,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 69,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          },
+          {
+            "layer_id": 70,
+            "name": "States",
+            "geometry_type": "esriGeometryPolygon"
+          }
+        ]
+      }
+    }
+  ]
+}
