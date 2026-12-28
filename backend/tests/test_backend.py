@@ -152,9 +152,15 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
         assert provider["availability_status"] == "UNKNOWN"
         assert provider["contact_status"] == "PUBLISHED_BY_SUBMITTER_NOT_INDEPENDENTLY_CONFIRMED"
         assert db.execute("SELECT 1 FROM community_beacon_publications WHERE provider_id=%s", (provider_id,)).fetchone()
-    national_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"service":"food"})
+    with connect() as db:
+        assert db.execute("SELECT 1 FROM community_provider_services WHERE provider_id=%s AND service_code='food'",
+                          (provider_id,)).fetchone()
+    national_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"]})
     assert national_search.status_code == 200, national_search.text
-    published = next(item for item in national_search.json()["items"] if item["id"] == provider_id)
+    assert any(item["id"] == provider_id for item in national_search.json()["items"]), national_search.json()
+    service_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"service":"food"})
+    assert service_search.status_code == 200, service_search.text
+    published = next(item for item in service_search.json()["items"] if item["id"] == provider_id)
     assert published["verification_status"] == "COMMUNITY_SUBMISSION_TWO_REVIEWER_APPROVED"
     assert published["community_review"]["independent_reviewer_count"] == 2
     assert published["availability_status"] == "UNKNOWN"
