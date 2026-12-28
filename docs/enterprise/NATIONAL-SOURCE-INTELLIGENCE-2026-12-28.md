@@ -121,3 +121,27 @@ The source classes have different authority and freshness:
 - https://libguides.fdlp.gov/us-executive-departments
 - https://www.ssa.gov/employer/othgov.htm
 - https://2017-2021.state.gov/selected-u-s-government-information-web-sites/
+
+## Additional DOJ, grant, spending, and Indiana geospatial sources
+
+The deeper review identified several more directly actionable first-party resources:
+
+- [DOJ component directory](https://www.justice.gov/agencies/chart) and its [text organizational chart](https://www.justice.gov/agencies/organizational-chart-text-version) distinguish DOJ components such as OJP, COPS, OVW, Civil Rights, U.S. Attorneys and victim-witness programs. This is useful for mapping the responsible administering office rather than attaching every justice topic to the DOJ homepage.
+- [DOJ crime-victim help](https://www.justice.gov/action-center/find-help-and-information-crime-victims) provides hotlines, Spanish-language information and links to victim-witness programs in each U.S. Attorney's Office. The [OVC Directory of Crime Victim Services](https://ovc.ojp.gov/directory-crime-victim-services/search) supports searches by geography, victimization and service. OVC states that provider-submitted records are the responsibility of the submitting provider and does not endorse individual listings. Treat this as a high-sensitivity referral pathway; do not mirror protected shelter addresses or imply emergency dispatch.
+- [DOJ Office of Justice Programs current funding opportunities](https://www.ojp.gov/funding/explore/current-funding-opportunities) lists open notices and distinct Grants.gov and JustGrants deadlines. [OVW funding opportunities](https://www.justice.gov/ovw/funding-opportunities) and [COPS grants](https://cops.usdoj.gov/grants) are separate program channels. Keep forecasts, posted notices, amendments, and closed opportunities distinct. A cross-agency annual plan is a planning artifact, not proof that a notice is open.
+- [Grants.gov Search2 API](https://www.grants.gov/api/common/search2) documents an unauthenticated JSON search; the documented POST endpoint is `https://api.grants.gov/v1/api/search2`. The [daily XML extract index](https://www.grants.gov/xml-extract) can seed incremental opportunity refreshes. Preserve the Grants.gov opportunity ID and number, agency, status, document type, Assistance Listing number, opening/closing dates, and the direct notice URL. Always re-open the notice before publishing a deadline.
+- [USAspending API v2 documentation](https://api.usaspending.gov/docs/endpoints) provides public endpoints for agency, award, spending and bulk-download queries without authentication. Award obligations and prior recipients are historical funding context, not current grant opportunities, available balances, provider quality or eligibility.
+- [Indiana Find an Agency](https://www.in.gov/core/find_agency.html) and the [State Information Center](https://www.in.gov/idoa/state-information-center/) provide official state routing and human contact options. [Indiana 211](https://www.in.gov/fssa/indiana-211/) remains the stronger human-services referral source for local service discovery.
+- [Indiana GIS Data Harvest](https://www.in.gov/gis/geoinsights/posts/data-harvest/) describes the 2025 geospatial release published March 20, 2026, including address points, a state geocoder, administrative boundaries, road centerlines and parcel services. The state recommends the annually refreshed web services. These are jurisdiction/geography inputs, not service coverage evidence.
+
+### Integration design details
+
+**Grant opportunity identity:** use the native Grants.gov opportunity ID/number and preserve all deadlines separately. DOJ examples demonstrate that Grants.gov submission and JustGrants submission can have different deadlines and time zones. The platform should display both rather than a single ambiguous “due date.”
+
+**Victim-service records:** treat provider-submitted data as unendorsed, retain the original OVC link, and present a direct handoff. Avoid reproducing sensitive location details. A directory record is not a confirmed intake appointment.
+
+**Spending context:** label USAspending records as awards/obligations with fiscal year and last-updated date. Do not conflate award obligations with cash paid, remaining funds, or currently open opportunities.
+
+**Indiana spatial inputs:** use current administrative boundary layers to map jurisdictional relationships. Keep service-area polygons or provider-verified service ZIPs distinct from Census/state centroid approximations. A geographic join is an administrative association, not proof that a resident qualifies for a program.
+
+**API credential handling:** Grants.gov Search2 and USAspending public endpoints do not require credentials according to their documentation. GovInfo API requires an api.data.gov key. Keep GovInfo credentials in a server-side secret store, never in browser JavaScript, static JSON, or the service-worker cache.
