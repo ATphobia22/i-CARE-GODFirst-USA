@@ -20,7 +20,7 @@ def test_routing_metadata():
 
 def test_dashboard_core_initializes_without_waiting_for_optional_beacon_snapshot():
     idx = read("site/index.html")
-    load = idx.split("async function load(){", 1)[1].split("\n let PILLAR", 1)[0]
+    load = idx.split("async function load(){", 1)[1].split("\nasync function loadOptionalDashboardData", 1)[0]
     assert "Promise.allSettled" in load
     assert "initMap();" in load
     assert "faith-beacons.json" not in load.split("initMap();", 1)[0]
@@ -29,6 +29,6 @@ def test_dashboard_core_initializes_without_waiting_for_optional_beacon_snapshot
 
 def test_national_beacon_registry_and_worker_health_are_rendered_independently():
     idx = read("site/index.html")
-    assert "renderBeacons(DATA.faithBeacons" in idx
+    assert "DATA.faithBeacons.length?DATA.faithBeacons" in idx\n    assert "activeBeaconRows()" in idx
     assert "/readyz" in idx
     assert "/api/community/health" in idx
