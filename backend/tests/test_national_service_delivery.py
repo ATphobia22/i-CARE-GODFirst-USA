@@ -190,3 +190,66 @@ def test_agency_api_keys_are_hash_only_and_disabled_clients_fail_closed():
     denied = client.get("/v1/agency/providers", headers={"Authorization": "Bearer " + token},
                         params={"zip": "47620"})
     assert denied.status_code == 403
+
+
+def _register_agency_client(client_id, jurisdictions, permissions, active=True):
+    token = f"{client_id}-server-secret-token-value-000000000000"
+    digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with connect() as db:
+        db.execute("""INSERT INTO agency_api_clients
+            (client_id,agency_name,token_sha256,jurisdiction_codes,permissions,is_active)
+            VALUES(%s,%s,%s,%s,%s,%s)
+            ON CONFLICT(client_id) DO UPDATE SET agency_name=EXCLUDED.agency_name,
+              token_sha256=EXCLUDED.token_sha256,jurisdiction_codes=EXCLUDED.jurisdiction_codes,
+              permissions=EXCLUDED.permissions,is_active=EXCLUDED.is_active,updated_at=now()""",
+            (client_id, f"Test {client_id}", digest, jurisdictions, permissions, active))
+    return token, digest
+
+
+def test_agency_api_clients_are_hash_authenticated_and_geographically_scoped():
+    token, digest = _register_agency_client(
+        "agency-integration-in", ["IN"], ["providers:read", "geographies:read"])
+    headers = {"Authorization": f"Bearer {token}"}
+
+    state = client.get("/v1/agency/geographies", params={"parent_geoid": "18"}, headers=headers)
+    assert state.status_code == 200, state.text
+    assert state.json()["agency_client"] == "agency-integration-in"
+    assert state.json()["authorization_scope"] == ["IN"]
+    assert all(item["state_geoid"] == "18" for item in state.json()["items"])
+
+    county = client.get("/v1/agency/geographies", params={"parent_geoid": "18129"}, headers=headers)
+    assert county.status_code == 200, county.text
+    assert all(item["type"] == "county_subdivision" for item in county.json()["items"])
+
+    providers = client.get("/v1/agency/providers",
+        params={"zip": "47620", "geoid": "18129", "service": "primary-care"}, headers=headers)
+    assert providers.status_code == 200, providers.text
+    assert providers.json()["filters"]["geoid"] == "18129"
+    assert providers.json()["agency_client"] == "agency-integration-in"
+
+    assert client.get("/v1/agency/geographies", params={"parent_geoid": "17"}, headers=headers).status_code == 403
+    assert client.get("/v1/agency/providers",
+        params={"zip": "47620", "geoid": "17059"}, headers=headers).status_code == 403
+
+    with connect() as db:
+        stored = db.execute("SELECT token_sha256 FROM agency_api_clients WHERE client_id=%s",
+                            ("agency-integration-in",)).fetchone()
+    assert stored["token_sha256"].strip() == digest
+    assert token not in stored["token_sha256"]
+
+
+def test_agency_api_permissions_and_client_status_fail_closed():
+    provider_only, _ = _register_agency_client(
+        "agency-provider-only", ["IN"], ["providers:read"])
+    geography_only, _ = _register_agency_client(
+        "agency-geography-only", ["IN"], ["geographies:read"])
+    inactive, _ = _register_agency_client(
+        "agency-inactive", ["IN"], ["providers:read", "geographies:read"], active=False)
+
+    assert client.get("/v1/agency/geographies", params={"parent_geoid": "18"},
+        headers={"Authorization": f"Bearer {provider_only}"}).status_code == 403
+    assert client.get("/v1/agency/providers", params={"zip": "47620", "geoid": "18129"},
+        headers={"Authorization": f"Bearer {geography_only}"}).status_code == 403
+    assert client.get("/v1/agency/providers", params={"zip": "47620", "geoid": "18129"}).status_code == 401
+    assert client.get("/v1/agency/providers", params={"zip": "47620", "geoid": "18129"},
+        headers={"Authorization": f"Bearer {inactive}"}).status_code == 401
