@@ -16,6 +16,7 @@
     return Object.freeze(value);
   };
   function normalizeQuery(query = {}) {
+    if (Object.isFrozen(query) && Object.isFrozen(query.place) && Object.isFrozen(query.filters)) return query;
     const place = query.place && typeof query.place === "object" ? query.place : {};
     const filters = query.filters && typeof query.filters === "object" ? query.filters : {};
     return freeze({
@@ -50,7 +51,7 @@
   }
   function matchesGeography(record, place = {}) {
     const id = clean(place.geoid), type = clean(place.type) || "nation";
-    if (!id || type === "nation") return true;
+    if (!id || type === "nation" || record.geography_scope === "national" || record.geography === "national") return true;
     const values = geoValues(record);
     if (!values.size) return false;
     if (values.has(id)) return true;

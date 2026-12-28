@@ -483,7 +483,7 @@ async function load(){
  const hash=(location.hash||"").replace("#","").toUpperCase(),home=store.get("icare-settings",{}).home||"";
  const geoidToPostal={"01":"AL","02":"AK","04":"AZ","05":"AR","06":"CA","08":"CO","09":"CT","10":"DE","11":"DC","12":"FL","13":"GA","15":"HI","16":"ID","17":"IL","18":"IN","19":"IA","20":"KS","21":"KY","22":"LA","23":"ME","24":"MD","25":"MA","26":"MI","27":"MN","28":"MS","29":"MO","30":"MT","31":"NE","32":"NV","33":"NH","34":"NJ","35":"NM","36":"NY","37":"NC","38":"ND","39":"OH","40":"OK","41":"OR","42":"PA","44":"RI","45":"SC","46":"SD","47":"TN","48":"TX","49":"UT","50":"VT","51":"VA","53":"WA","54":"WV","55":"WI","56":"WY"};
  const urlPlace=new URLSearchParams(location.search).get("place"),urlType=new URLSearchParams(location.search).get("placeType");
- const requestedState=urlPlace&&urlType==="state"?(geoidToPostal[urlPlace]||""):hash;
+ const requestedState=urlPlace&&urlType!=="nation"?(geoidToPostal[urlPlace.slice(0,2)]||""):hash;
  await selectState(pkg(requestedState)?requestedState:(pkg(home)?home:""),false);
  if(unavailable.length)$("#ovtext").textContent="Some national datasets are temporarily unavailable: "+unavailable.join(", ")+". Other dashboard modules remain available where their data loads. One Front Door: 911 · 988 · 211.";
  void loadOptionalDashboardData();void loadFaithBeacons();void refreshLiveIntegrations();
@@ -666,7 +666,7 @@ function renderBeacons(list,title){
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+"</p>").join("");
 }
-function oppRows(){const seen=new Map();for(const[k,v]of Object.entries(DATA.discovery))for(const h of(v.hits||[]))if(!seen.has(h.id))seen.set(h.id,{...h,topic:k});
+function oppRows(){const seen=new Map();for(const[k,v]of Object.entries(DATA.discovery))for(const h of(v.hits||[]))if(!seen.has(h.id))seen.set(h.id,{...h,topic:k,geography_scope:h.geography_scope||"national"});
  return[...seen.values()].sort((a,b)=>new Date(a.closeDate)-new Date(b.closeDate))}
 function status(close){const d=(new Date(close)-Date.now())/864e5;return d<0?'<span class="pill unav">Closed</span>':d<=45?'<span class="pill conn">Closing soon</span>':'<span class="pill hv">Open</span>'}
 function renderOpps(){const projection=consumerProjection(oppRows());const rows=projection.list.slice(0,25),tableRows=projection.table.slice(0,25);

@@ -690,6 +690,7 @@ test("dashboard map, Beacon list, opportunity deadlines and geographic totals co
   }
 });
 
+
 test("changing geographic scope reprojects map, list, table, totals, Beacon Bar and agency consumers from one query snapshot", () => {
   const source=readFileSync(resolve(root,"site/consumer-adapter.js"),"utf8");
   const context={window:{},URL,Map,Set,Date,Number,String,Array,Object};
@@ -703,18 +704,22 @@ test("changing geographic scope reprojects map, list, table, totals, Beacon Bar 
   let place={geoid:"18001",type:"county",parentGeoids:["18"]};
   const consumers=api.create(
     ()=>({place,filters:{category:"food_bank"},view:"table"}),
-    {map:records,list:records,table:records,totals:records,beaconBar:records,agency:records}
+    {map:records,list:records,table:records,agency:records}
   );
   const first=consumers.snapshot();
-  for(const name of ["map","list","table","totals","beaconBar","agency"]) {
+  assert.equal(first.query,first.dimensions.map.query,"all consumers share the exact same immutable query object");
+  for(const name of ["map","list","table","agency"]) {
     assert.deepEqual(Array.from(first.dimensions[name][name],row=>row.id),["county-a"],name+" must use county A");
     assert.equal(first.dimensions[name].totals.matched,1,name+" totals must match the same scope");
+    assert.equal(first.dimensions[name].beaconBar.matched,1,name+" Beacon Bar must match the same scope");
   }
   place={geoid:"18003",type:"county",parentGeoids:["18"]};
   const second=consumers.snapshot();
-  for(const name of ["map","list","table","totals","beaconBar","agency"]) {
+  assert.equal(second.query,second.dimensions.map.query);
+  for(const name of ["map","list","table","agency"]) {
     assert.deepEqual(Array.from(second.dimensions[name][name],row=>row.id),["county-b"],name+" must move to county B");
     assert.equal(second.dimensions[name].totals.matched,1,name+" totals must move with the scope");
+    assert.equal(second.dimensions[name].beaconBar.matched,1,name+" Beacon Bar must move with the scope");
   }
   assert.equal(first.query.place.geoid,"18001");
   assert.equal(second.query.place.geoid,"18003");
