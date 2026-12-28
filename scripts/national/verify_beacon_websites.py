@@ -160,7 +160,7 @@ def build_documents(
         method = str(override.get("method") or "")
         status = str(override.get("status") or "")
         checked_at = str(override.get("checked_at") or "")
-        if not identifier or method not in {"independent_browser_fetch", "official_directory_listing"}:
+        if not identifier or method not in {"independent_browser_fetch", "official_directory_listing", "search_indexed_official_page"}:
             continue
         if status not in {"REACHABLE", "DIRECTORY_CONFIRMED"}:
             continue
