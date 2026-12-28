@@ -13,10 +13,10 @@ This runbook describes the existing Pages + Workers + D1 architecture, its free-
 |---|---|---|---|
 | Static application | Cloudflare Pages, repository directory site/ | Dashboard, grant matrix, community directory, map UI, CSS, JavaScript, GeoJSON and published snapshots | Static requests are free and unlimited on Pages. Keep static navigation and map files out of Worker execution. |
 | API runtime | Cloudflare Worker tri-state-grants-api, source directory cloudflare/ | /api/community/*, /api/usa/*, /v1/*, readiness/version endpoints and scheduled imports | Only dynamic API requests invoke the Worker. Keep national data in published static snapshots and load bounded state shards. |
-| Operational database | D1 binding GRANTS_DB | Grant catalog support, bounded audits, connector evidence and relational runtime records | Keep reads indexed and bounded; do not copy the complete public national provider snapshot into D1. |
+| Operational database | D1 binding GRANTS_DB | Mutable catalog support, source-audit evidence, resident submissions, independent reviewer decisions, Crisis Watch and approved Beacon records | D1 is the single mutable system of record. Keep reads indexed and bounded; do not copy the national public provider/geography snapshots into D1. |
 | National public data | site/data/ and site/data/community/ | State packages, county/jurisdiction geography, grant indexes, source registries, provider snapshots and map data | Publish deterministic artifacts from GitHub Actions; Worker reads only required published artifacts. |
 
-The static frontend and API are intentionally separate Cloudflare services. Do not migrate the Pages frontend into the Worker or enable Worker-first handling for every path merely to combine deployments. Pages static delivery is the cheaper path for high-volume read-only UI traffic.
+The static frontend and API are intentionally separate Cloudflare services. The D1 database is the only production transactional database: community submissions, reviewer decisions, audit events and approved Beacon publication are persisted and queried in D1 directly. There is no production PostgreSQL/FastAPI sync target or Beacon outbox. National public geography, provider and grant datasets remain immutable/versioned Pages snapshots. Do not migrate the Pages frontend into the Worker or enable Worker-first handling for every path merely to combine deployments. Pages static delivery is the cheaper path for high-volume read-only UI traffic.
 
 ## 2. Routes and data contracts
 
@@ -69,57 +69,15 @@ The production Pages artifact is the site/ directory from main. It is a static a
 There are two valid Worker deployment routes. Enable only one:
 
 1. Cloudflare Workers Builds: configure Git integration for production branch main, root directory cloudflare and deploy command npm run deploy. If this route is connected, keep the GitHub Actions deployment switch off.
-2. GitHub Actions: set repository variable CLOUDFLARE_DEPLOY_VIA_ACTIONS=true and add repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Scope the token to the target account and Workers deployment permissions. The workflow audits dependencies, runs unit tests and a Wrangler dry-run, applies D1 migrations, generates/applies the deterministic seed, deploys with the official cloudflare/wrangler-action@v4 and verifies live endpoints.
+2. GitHub Actions: set repository variable CLOUDFLARE_DEPLOY_VIA_ACTIONS=true and add repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Scope the token to the target account and minimum Workers + D1 permissions. The workflow audits dependencies, runs unit tests and a Wrangler dry-run, applies D1 migrations, generates/applies the deterministic seed, deploys with Wrangler CLI and verifies live endpoints.
 
 Do not enable both lanes: duplicate deployments waste free build minutes and can race D1 migrations. Never put API tokens in files, chat or commit messages. Configure them only in GitHub repository secrets.
 
-The active Worker deployment lane is Cloudflare Workers Builds (Git integration), not the GitHub Actions deploy job. The repository check named “Workers Builds: tri-state-grants-api” completed successfully for main commit 901de6767cfdd3fef66dd365df64db35c481e147, and the Cloudflare Pages check completed successfully for the subsequent national-data publication. The GitHub Actions deploy job is intentionally skipped because its opt-in variable is false. Keep it false while Workers Builds is active; enabling both would duplicate deployments and could race D1 migrations. The GitHub Actions verification job remains active for dependency audit, tests and Wrangler dry-run. The Workers Builds and Pages check results are the evidence for the configured production deployment lanes.
-
-### Configuration and observability
-
-Treat cloudflare/wrangler.jsonc as the source of truth for Worker configuration. Keep the compatibility date current. Source maps are enabled, logs and sampled traces are configured, and query-string redaction is enabled so ZIP/filter query values are not retained in request URLs in observability data. Keep trace sampling modest to avoid unnecessary telemetry volume.
-
-Worker-generated JSON responses set their own CORS, cache and security headers in code. Pages site/_headers applies to static assets; Cloudflare documents that _headers does not apply to responses generated by Worker code.
-
-## 5. Post-deploy verification
-
-Run this from a shell with curl and Python installed:
-
-    API="https://tri-state-grants-api.atphobia22.workers.dev"
-    SITE="https://tri-state-grant-matrix.pages.dev"
-    curl -fsS "$API/readyz" | python -m json.tool
-    curl -fsS "$API/version" | python -m json.tool
-    curl -fsS "$API/api/community/health" | python -m json.tool
-    curl -fsS "$API/api/usa/states" | python -c 'import json,sys; d=json.load(sys.stdin); print({"total":d.get("total"),"totals":d.get("totals")})'
-    curl -fsS "$API/api/usa/counties?state_fips=18" | python -c 'import json,sys; d=json.load(sys.stdin); print({"state":d.get("state"),"total":d.get("total")})'
-    curl -fsS "$API/api/community/providers?zip=47620&radius=25" | python -c 'import json,sys; d=json.load(sys.stdin); print({"dataset_counts":d.get("dataset_counts"),"geography":d.get("geography"),"matches":d.get("total")})'
-    curl -fsSI "$SITE/community.html"
-    curl -fsSI "$SITE/data/us-states.geojson"
-
-Contract checks, not permanent hard-coded data totals:
-- /readyz reports status ready and no warnings.
-- /api/usa/states returns 52 state/DC/PR packages.
-- Indiana county geography returns 92 county-equivalents.
-- Community health reports five networks; provider availability and eligibility verification remain false until independently verified.
-- Provider responses report separate national providers and query-local providers_loaded counts.
-- ZIP searches explain that Census ZCTAs approximate USPS ZIP geography.
-
-A green GitHub Actions build is necessary but not sufficient: repeat external checks after a production deployment. A skipped deploy job is not a failed build and is not proof of a new deployment; inspect the production API itself.
-
-## 6. Release safety and rollback
-
-- Deploy Worker code from the same commit that passed syntax, unit tests, dependency audit and Wrangler dry-run.
-- Apply D1 migrations before deploying code that expects the new schema. Keep migrations forward-compatible; do not overwrite or delete user/audit data during normal deployment.
-- Keep only one automatic Worker deployment route active.
-- For a failed release, use Worker Deployments/Versions history in the Cloudflare dashboard to roll back to a retained successful version, then verify /readyz, /version and affected API routes.
-- Restore a known-good static release through Pages deployment history if static content is at fault.
-- Investigate D1 daily row quota failures before retrying. Add indexes, bound results, avoid full scans and keep dataset refreshes in scheduled snapshot builders rather than request-time loops.
-
-## 7. Security and privacy invariants
-
-- Public provider and grant endpoints remain read-only except explicitly protected correction/status-review routes.
-- Do not collect beneficiary names, diagnoses, immigration status, identity documents, case narratives or other sensitive personal data in public search.
-- No directory match is an award, eligibility decision or service guarantee.
-- Restrict CORS to published site origins. Keep API credentials in GitHub/Cloudflare secrets.
-- Do not log query strings or disable security headers to make an integration pass.
-- Do not enable a paid Cloudflare feature to solve a workload that can be handled through bounded snapshots, static delivery, pagination, caching or indexing.
+The GitHub Actions deployment job is opt-in and remains skipped unless
+`CLOUDFLARE_DEPLOY_VIA_ACTIONS=true`. The repository alone cannot prove
+whether Workers Builds auto-deploy is connected in the Cloudflare account.
+Before changing the switch, inspect Workers & Pages → tri-state-grants-api
+→ Settings → Builds and deployments. If Workers Builds is active, leave the
+Actions switch false. If GitHub Actions is selected, pause Workers Builds
+first. A verification-only Actions run is not evidence of a new production
+deployment..
