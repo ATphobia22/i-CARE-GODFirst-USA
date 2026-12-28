@@ -4,7 +4,7 @@ Updated 2026-12-26. Canonical repo ATphobia22/i-CARE-GODFirst-USA, site
 https://tri-state-grant-matrix.pages.dev/ (dashboard is homepage), Worker
 tri-state-grants-api (v2.3.0 live; v2.4.0 national APIs staged in this change).
 
-Truth baseline: 52/52 state packages complete (corrected source baseline was
+Truth baseline: 52/52 jurisdiction packages complete (corrected source baseline was
 11 complete / 9 partial-stub / 32 missing; ledger rows never equaled packages),
 2,112 sources, 1,661 human-verified (identity/category only), 1,306 matrix records.
 Every state, community, and family is home; faith is charter, never a service gate.
