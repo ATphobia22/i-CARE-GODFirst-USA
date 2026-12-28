@@ -163,7 +163,7 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
         assert db.execute("SELECT 1 FROM community_provider_services WHERE provider_id=%s AND service_code='food'",
                           (provider_id,)).fetchone()
     with connect() as db:
-        provider_debug = db.execute("""SELECT p.provider_id,p.zip_code,p.state_code,p.source_id,p.is_published,
+        provider_debug = db.execute("""SELECT p.provider_id,p.name,p.category,p.services,p.zip_code,p.state_code,p.source_id,p.is_published,
             p.location IS NOT NULL AS has_location,
             p.zip_code=z.zip_code AS exact_zip_match,
             CASE WHEN p.location IS NULL THEN FALSE ELSE ST_DWithin(p.location,z.centroid,25*1609.344) END AS radius_match,
@@ -179,6 +179,7 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
     assert provider_debug["zip_code"].strip() == geography["zip_code"].strip()
     assert provider_debug["state_code"].strip() == "IN"
     assert provider_debug["source_id"] == "community-beacon"
+    assert provider_debug["name"] == "Community Food Network"
     assert provider_debug["is_published"] is True
     assert provider_debug["publication_active"] is True
     assert provider_debug["exact_zip_match"] or provider_debug["radius_match"], dict(provider_debug)
