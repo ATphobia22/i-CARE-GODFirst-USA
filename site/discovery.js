@@ -7,7 +7,7 @@
   try{
     const live=await window.grantBackend?.getDiscovery?.();
     if(Array.isArray(live)&&live.length){
-      mode="PostgreSQL-backed official Grants.gov search cache";
+      mode="Cloudflare Worker + D1 official Grants.gov discovery cache";
       for(const hit of live)results.set(String(hit.id),hit);
     }
   }catch{/* Keep static fallback. */}
