@@ -585,7 +585,7 @@ function drawLights(){
     .bindPopup("🗼 <strong>"+esc(code)+" — "+items.length+" "+esc(label)+" source records</strong><br><span class='small'>State-centroid summary only. These are not physical church or facility coordinates; identity/category evidence is not service verification.</span><ul>"+links+"</ul>")
     .addTo(lightLayer);
   }
- } }else if(DATA.current&&DATA.currentSources.length){
+ }else if(DATA.current&&DATA.currentSources.length){
   const rec=stateRec(DATA.current);
   DATA.currentSources.filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR))).forEach((s,i)=>{
    if(!rec)return;const j=jitter(s.id||s.name,i);n++;
