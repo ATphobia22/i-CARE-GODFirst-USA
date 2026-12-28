@@ -26,11 +26,11 @@ An optional administrator may be configured with `COMMUNITY_REVIEW_ADMIN_TOKEN`,
 - Duplicate reviewer decisions are rejected by the database uniqueness constraint.
 - A Beacon is not published until two distinct reviewer identities with the reviewer role approve it.
 - A rejection prevents publication.
-- Approved Beacon publication is handed to the FastAPI national backend through the authenticated sync outbox; the backend independently checks ZIP-to-state consistency and the two-reviewer evidence envelope.
+- Approved Beacon publication remains in the D1 system of record. The public provider adapter reads the approved, unexpired D1 item directly and joins it to the published Census ZIP/ZCTA centroid shard. No external backend or synchronization outbox is used.
 - Public read APIs expose approved, unexpired records only.
 
 Jurisdiction scope controls who may review a workflow record. It does not certify applicant eligibility, provider availability, service capacity, or legal authority. Those determinations remain with the responsible agency or service provider.
 
-## Operational verification
+## System-of-record boundary\n\nD1 is the single production database for submission, reviewer decision, publication status and audit evidence. The static Pages snapshots are the public source for national provider/geography reference data. The former external PostgreSQL/FastAPI outbox was removed by D1 migration 0009.\n\n## Operational verification
 
 After setting the Worker secrets, run the Cloudflare workflow tests and verify the live review queue with a reviewer token from each scope. Confirm that an in-scope queue returns only matching jurisdiction codes and that an out-of-scope review attempt returns 403. Do not print tokens or include them in logs, test artifacts, issues, or repository files.
