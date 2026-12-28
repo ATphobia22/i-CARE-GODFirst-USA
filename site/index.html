@@ -496,8 +496,8 @@ async function loadOptionalDashboardData(){
  await refreshLiveIntegrations();
 }
 async function loadFaithBeacons(){
- try{const data=await jget("data/care/verified-beacons.json");if(!data||data.schema!=="icare.faith_beacons.website_verified.v1"||!Array.isArray(data.items))throw new Error("Verified Beacon publication is missing or invalid");DATA.faithBeacons=data.items;DATA.beaconWebsiteAsOf=data.as_of||null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}
- catch(error){$("#beaconlist").innerHTML="<p>Verified national Beacon publication unavailable. Records without current website evidence are intentionally not displayed.</p>"}
+ try{const data=await jget("data/care/verified-beacons.json");if(!data||data.schema!=="icare.faith_beacons.website_verified.v1"||!Array.isArray(data.items))throw new Error("Verified Beacon publication is missing or invalid");DATA.faithBeacons=data.items;DATA.beaconWebsiteAsOf=data.as_of||null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights();renderStats()}
+ catch(error){$("#beaconlist").innerHTML="<p>Verified national Beacon publication unavailable. Records without current website evidence are intentionally not displayed.</p>";renderStats()}
 }
 async function refreshLiveIntegrations(){
  const el=$("#livebadge"),t=totals();el.innerHTML="Live Integrations<br><b>"+t.sources.toLocaleString()+" registered sources</b><br><span>Checking live API health…</span>";
@@ -654,7 +654,7 @@ function sharedConsumerQuery(){
  if(consumerQueryCache)return consumerQueryCache;
  const shared=window.GODFirstPlaceState?.get?.()||{};
  const place=shared.place||{geoid:"",type:"nation",parentGeoids:[]};
- const filters=Object.freeze({...(shared.filters||{}),category:shared.filters?.category??$("#catfilter")?.value??"",verification:shared.filters?.verification??$("#verfilter")?.value??"",pillar:shared.filters?.pillar??PILLAR});
+ const pillar=shared.filters?.pillar??PILLAR;if(pillar)PILLAR=pillar;const filters=Object.freeze({...(shared.filters||{}),category:shared.filters?.category??$("#catfilter")?.value??"",verification:shared.filters?.verification??$("#verfilter")?.value??"",pillar});
  consumerQueryCache=Object.freeze({place,view:shared.view||"list",record:shared.record||"",query:shared.query||"",scope:shared.scope||"all",filters});
  return consumerQueryCache;
 }

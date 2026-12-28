@@ -676,6 +676,8 @@ test("consumer adapter applies one geographic and filter query consistently to m
   assert.equal(result.totals.unlocated,1);
   assert.equal(api.matchesGeography(records[3],query.place),false);
   assert.equal(api.matchesGeography(records[0],query.place),true);
+  const national=api.project({query:{place:query.place,filters:{}},records:[{id:"national-grant",geography_scope:"national"}],dimensions:["agency"]});
+  assert.deepEqual(Array.from(national.agency,row=>row.id),["national-grant"],"national agency opportunities remain available inside a local geography");
 });
 
 test("dashboard map, Beacon list, opportunity deadlines and geographic totals consume the shared query", () => {
