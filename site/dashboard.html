@@ -429,7 +429,7 @@ body.reduced *{transition:none!important;animation:none!important}
 "use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let DATA={states:[],packages:[],sourcesIndex:null,discovery:{},catalog:null,criteria:null,current:"",currentSources:[],federal:[],coverage:null};
+let DATA={states:[],packages:[],sourcesIndex:null,discovery:{},catalog:null,criteria:null,current:"",currentSources:[],federal:[],coverage:null,faithBeacons:[]};
 let map,stateLayer,lightLayer,baseLayer,locateMarker;
 const US_BOUNDS=[[18.6,-126.8],[50.2,-64.2]],CONUS_BOUNDS=[[23.5,-126],[50.5,-65]];
 /* Albers-style inset display transform: AK/HI/PR scaled+translated into inset
@@ -449,20 +449,36 @@ function vlabel(v){return {human_verified:'<span class="pill hv">✓ Human-verif
 function pkg(code){return DATA.packages.find(p=>p.code===code)}
 function stateRec(code){return DATA.states.find(s=>s.usps===code)}
 async function load(){
- try{
-  const [states,pkgs,srcIdx,disc,cat,crit,fed,cov,faith]=await Promise.all([
-   jget("data/national/states.json"),jget("data/state-packages/index.json"),
-   jget("data/national/sources/index.json").catch(()=>null),
-   jget("data/discovery.json").catch(()=>({})),jget("data/catalog.json").catch(()=>null),
-   jget("data/criteria.json").catch(()=>null),jget("data/national/sources/federal.json").catch(()=>null),jget("data/coverage-scores.json").catch(()=>null),jget("data/care/faith-beacons.json").catch(()=>null)]);
-  DATA.states=states.records||[];DATA.packages=pkgs.packages||[];DATA.sourcesIndex=srcIdx;
-  DATA.discovery=disc||{};DATA.catalog=cat;DATA.criteria=crit;
-  DATA.federal=(fed&&(fed.entries||fed.sources||fed.records))||[];DATA.coverage=cov;DATA.faithBeacons=(faith&&Array.isArray(faith.items))?faith.items:[];
-  buildSelectors();renderStats();renderStateTable();renderOpps();renderER();initMap();
-  const hash=(location.hash||"").replace("#","").toUpperCase();
-  const home=store.get("icare-settings",{}).home||"";
-  await selectState(pkg(hash)?hash:(pkg(home)?home:""),false);
- }catch(e){$("#ovtext").innerHTML="Data UNAVAILABLE right now ("+esc(e.message)+"). One Front Door still works: 911 · 988 · 211."}
+ const core=await Promise.allSettled([jget("data/national/states.json"),jget("data/state-packages/index.json")]);
+ const states=core[0].status==="fulfilled"?core[0].value:null,packages=core[1].status==="fulfilled"?core[1].value:null;
+ DATA.states=states&&Array.isArray(states.records)?states.records:[];DATA.packages=packages&&Array.isArray(packages.packages)?packages.packages:[];
+ const unavailable=[];if(!states||!Array.isArray(states.records))unavailable.push("national geography registry");if(!packages||!Array.isArray(packages.packages))unavailable.push("state package registry");
+ buildSelectors();renderStats();renderStateTable();renderOpps();renderER();
+ try{initMap()}catch(error){$("#mapstatus").textContent="Map initialization UNAVAILABLE ("+esc(error.message)+") — use the accessible state list below."}
+ const hash=(location.hash||"").replace("#","").toUpperCase(),home=store.get("icare-settings",{}).home||"";
+ await selectState(pkg(hash)?hash:(pkg(home)?home:""),false);
+ if(unavailable.length)$("#ovtext").textContent="Some national datasets are temporarily unavailable: "+unavailable.join(", ")+". Other dashboard modules remain available where their data loads. One Front Door: 911 · 988 · 211.";
+ void loadOptionalDashboardData();void loadFaithBeacons();void refreshLiveIntegrations();
+}
+async function loadOptionalDashboardData(){
+ const results=await Promise.allSettled([jget("data/national/sources/index.json"),jget("data/discovery.json"),jget("data/catalog.json"),jget("data/criteria.json"),jget("data/national/sources/federal.json"),jget("data/coverage-scores.json")]);
+ const value=(index,fallback)=>results[index].status==="fulfilled"?results[index].value:fallback;
+ DATA.sourcesIndex=value(0,null);DATA.discovery=value(1,{})||{};DATA.catalog=value(2,null);DATA.criteria=value(3,null);
+ const federal=value(4,null);DATA.federal=(federal&&(federal.entries||federal.sources||federal.records))||[];DATA.coverage=value(5,null);
+ renderStats();renderOpps();renderDeadlines();if(DATA.current)renderSources(pkg(DATA.current));else renderSources(null);
+ await refreshLiveIntegrations();
+}
+async function loadFaithBeacons(){
+ try{const data=await jget("data/care/faith-beacons.json");DATA.faithBeacons=data&&Array.isArray(data.items)?data.items:[];renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}
+ catch(error){$("#beaconlist").innerHTML="<p>National Beacon snapshot UNAVAILABLE. State package records remain available when a jurisdiction is selected.</p>"}
+}
+async function refreshLiveIntegrations(){
+ const el=$("#livebadge"),t=totals();el.innerHTML="Live Integrations<br><b>"+t.sources.toLocaleString()+" registered sources</b><br><span>Checking live API health…</span>";
+ const results=await Promise.allSettled([jget("https://tri-state-grants-api.atphobia22.workers.dev/readyz"),jget("https://tri-state-grants-api.atphobia22.workers.dev/api/community/health")]);
+ const worker=results[0].status==="fulfilled"?results[0].value:null,community=results[1].status==="fulfilled"?results[1].value:null;
+ const workerStatus=worker&&worker.status==="ready"?"READY":"UNAVAILABLE",communityStatus=community&&community.status==="ready"?"READY":"UNAVAILABLE";
+ const networkCount=community&&Number.isFinite(community.networks)?community.networks:0;
+ el.innerHTML="Live Integrations<br><b>"+t.sources.toLocaleString()+" registered sources</b><br><b>"+t.hv.toLocaleString()+" human-verified records</b><br><span>Grant API: "+workerStatus+"</span><br><span>Community API: "+communityStatus+(communityStatus==="READY"?" · "+networkCount+" networks":"")+"</span>";
 }
 let PILLAR="",PILLARMAP=null;
 function pillarOf(s){if(s.pillar)return[s.pillar];const m=PILLARMAP&&PILLARMAP[s.category];return m?[m.primary,m.secondary].filter(Boolean):[]}
@@ -474,9 +490,8 @@ function renderStats(){const t=totals();
  $("#stats").innerHTML=[["52","States + DC + PR"],["3,222","Counties / equivalents"],["32,333","Places"],["36,421","Townships / subdivisions"],[t.sources.toLocaleString(),"Registered sources"],[t.hv.toLocaleString(),"Human-verified beacons"],["1,306","Grant Matrix records (incl. 362 state programs)"],["52 / 52","Complete state packages"]].map(x=>'<div class="card"><div class="stat">'+x[0]+'</div>'+x[1]+'</div>').join("");
  const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
  $("#lastsync").textContent="Last sync: "+(checked?new Date(checked).toLocaleString():"UNAVAILABLE");
- const cov=DATA.coverage;
- $("#coverageinfo").innerHTML=cov?("<p><strong>"+cov.summary.bands.Covered+" Covered · "+cov.summary.bands.Thin+" Thin · "+(cov.summary.bands.Gap||0)+" Gap</strong> · mean score "+cov.summary.mean+"/100 across 52 jurisdictions.</p><p class='small'>Score = 14 core categories, credit human-verified 1.0 / connected 0.75 / listed 0.5 / unavailable 0. Source-evidence triage only — never proof of facilities, coverage or eligibility. <a href='data/coverage-scores.json'>coverage-scores.json</a></p><p class='small mut'>Thinnest: "+cov.states.slice().sort((a,b)=>a.score-b.score).slice(0,5).map(r=>esc(r.name)+" "+r.score+" ("+r.band+")").join(" · ")+"</p>")
- :"<p>Coverage scores UNAVAILABLE right now — nothing invented.</p>";
+  const cov=DATA.coverage,summary=cov&&cov.summary&&cov.summary.bands&&Array.isArray(cov.states)?cov.summary:null;
+  $("#coverageinfo").innerHTML=summary?("<p><strong>"+(summary.bands.Covered||0)+" Covered · "+(summary.bands.Thin||0)+" Thin · "+(summary.bands.Gap||0)+" Gap</strong> · mean score "+summary.mean+"/100 across "+cov.states.length+" jurisdictions.</p><p class='small'>Score = 14 core categories, credit human-verified 1.0 / connected 0.75 / listed 0.5 / unavailable 0. Source-evidence triage only — never proof of facilities, coverage or eligibility. <a href='data/coverage-scores.json'>coverage-scores.json</a></p><p class='small mut'>Thinnest: "+cov.states.slice().sort((a,b)=>a.score-b.score).slice(0,5).map(r=>esc(r.name)+" "+r.score+" ("+r.band+")").join(" · ")+"</p>"):"<p>Coverage scores UNAVAILABLE right now — nothing invented.</p>";
 }
 function buildSelectors(){
  const opts=DATA.packages.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<option value="'+p.code+'">'+esc(p.name)+" ("+p.code+")</option>").join("");
@@ -513,7 +528,7 @@ function initMap(){
  if(!window.L){$("#mapstatus").textContent="Map library UNAVAILABLE — use the accessible state list below.";return}
  map=L.map("map",{scrollWheelZoom:true,worldCopyJump:false,minZoom:2,maxZoom:16,zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:90,
   maxBounds:[[12,-140],[58,-52]],maxBoundsViscosity:.85,zoomControl:true,attributionControl:true});
- fitUS();setBasemap($("#basemap").value);
+ fitUS();setBasemap($("#basemap").value);drawLights();
  $("#mapplaces").innerHTML=DATA.packages.map(p=>'<option value="'+esc(p.name)+' ('+p.code+')"></option>').join("");
  jget("data/us-states.geojson").then(g=>{
   stateLayer=L.geoJSON(dispGeo(g),{style:stateStyle,
@@ -531,8 +546,8 @@ function initMap(){
    if(BIG.includes(c))
     l.bindTooltip(c,{permanent:true,direction:"center",className:"state-label",interactive:false})});
   if($("#lyrStates").getAttribute("aria-pressed")!=="true")map.removeLayer(stateLayer);
-  drawLights();zoomToCurrent(false);
- }).catch(e=>{$("#mapstatus").textContent="State boundaries UNAVAILABLE ("+e.message+") — state list below still works."});
+  drawLights();zoomToCurrent(false);if(map)map.invalidateSize();
+ }).catch(e=>{$("#mapstatus").textContent="State boundaries UNAVAILABLE ("+e.message+") — lighthouse summaries and the accessible state list remain available."});
 }
 function zoomToCurrent(animate=true){if(!map)return;
  if(!DATA.current){fitUS();return}
@@ -593,19 +608,22 @@ async function selectState(code,updateHash=true){
  if(!DATA.current){DATA.currentSources=[];
   $("#ovh").innerHTML='United States — i-CARE Dashboard <span class="pill hv">All 52 packages complete</span>';
   $("#sideinfo").textContent="All states · every family is home";
-  renderBeacons(DATA.federal.slice(0,14),"Federal beacons (select a state for its package)");
+  renderBeacons(activeBeaconRows(),activeBeaconTitle());
   renderDeadlines();renderSources(null);refreshStateStyles();drawLights();zoomToCurrent();return}
- const p=pkg(DATA.current);
+ const p=pkg(DATA.current);if(!p){DATA.current="";$("#statesel").value="";renderBeacons(activeBeaconRows(),activeBeaconTitle());renderSources(null);return}
  $("#ovh").innerHTML=esc(p.name)+" ("+p.code+") — i-CARE State Dashboard "+'<span class="pill hv">✓ Complete package</span>';
  $("#sideinfo").textContent=p.name+" · "+p.county_count+" counties · "+p.source_count+" sources";
  try{const d=await jget("data/state-packages/"+p.code+"/sources.json");DATA.currentSources=d.sources||[]}catch(e){DATA.currentSources=[]}
  renderBeacons(DATA.currentSources,p.name+" beacons");renderDeadlines();renderSources(p);refreshStateStyles();drawLights();zoomToCurrent();
 }
+function activeBeaconRows(){return DATA.current?(DATA.currentSources||[]):(DATA.faithBeacons.length?DATA.faithBeacons:DATA.federal.slice(0,14))}
+function activeBeaconTitle(){return DATA.current?(pkg(DATA.current)?.name||DATA.current)+" beacons":(DATA.faithBeacons.length?"National community Beacons":"Federal reference Beacons — national snapshot unavailable")}
 function renderBeacons(list,title){
- const cat=$("#catfilter").value,ver=$("#verfilter").value;
- const rows=(list||[]).filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR))).slice(0,30);const untagged=(list||[]).filter(s=>!pillarOf(s).length).length;
- $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">"+rows.length+" shown · "+untagged+" untagged (UNAVAILABLE pillar, shown under All only)</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+'<br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
- const crisis=(list||[]).filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
+ const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
+ const filtered=sourceRows.filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR)));
+ const rows=filtered.slice(0,30),untagged=sourceRows.filter(s=>!pillarOf(s).length).length;
+ $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\\"small mut\\">Showing "+rows.length+" of "+filtered.length+" matching records · "+untagged+" untagged (UNAVAILABLE pillar, shown under All only)</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+'<br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
+ const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+"</p>").join("");
 }
 function oppRows(){const seen=new Map();for(const[k,v]of Object.entries(DATA.discovery))for(const h of(v.hits||[]))if(!seen.has(h.id))seen.set(h.id,{...h,topic:k});
@@ -665,9 +683,9 @@ function buildPacket(){
 /* events */
 $("#statesel").addEventListener("change",e=>selectState(e.target.value));
 $("#statesearch").addEventListener("input",e=>renderStateTable(e.target.value));
-document.querySelectorAll("#pillarfilter button").forEach(b=>b.addEventListener("click",()=>{PILLAR=b.dataset.pillar;document.querySelectorAll("#pillarfilter button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));drawLights();renderBeacons(DATA.currentSources.length?DATA.currentSources:DATA.federal.slice(0,14),DATA.current?pkg(DATA.current).name+" beacons":"Federal beacons")}));
-$("#catfilter").addEventListener("change",()=>{drawLights();renderBeacons(DATA.currentSources.length?DATA.currentSources:DATA.federal.slice(0,14),DATA.current?pkg(DATA.current).name+" beacons":"Federal beacons")});
-$("#verfilter").addEventListener("change",()=>{drawLights();renderBeacons(DATA.currentSources.length?DATA.currentSources:DATA.federal.slice(0,14),DATA.current?pkg(DATA.current).name+" beacons":"Federal beacons")});
+document.querySelectorAll("#pillarfilter button").forEach(b=>b.addEventListener("click",()=>{PILLAR=b.dataset.pillar;document.querySelectorAll("#pillarfilter button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())}));
+$("#catfilter").addEventListener("change",()=>{drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())});
+$("#verfilter").addEventListener("change",()=>{drawLights();renderBeacons(activeBeaconRows(),activeBeaconTitle())});
 function toggle(id,layer){const b=$(id),on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);
  if(map&&layer){if(on)layer.addTo(map);else map.removeLayer(layer)}}
 $("#lyrStates").addEventListener("click",()=>toggle("#lyrStates",stateLayer));
