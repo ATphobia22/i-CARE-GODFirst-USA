@@ -216,6 +216,14 @@
     "evidence_url": "https://www.fargodiocese.net/"
   },
   {
+    "id": "beacon-ne-heartland-hope-mission",
+    "url": "https://heartlandhopemission.org/",
+    "status": "DIRECTORY_CONFIRMED",
+    "checked_at": "2026-12-28T20:06:00Z",
+    "method": "official_directory_listing",
+    "evidence_url": "https://search.ne211.org/search/d21dc153-7951-5a4a-af12-55f9e817d932"
+  },
+  {
     "id": "beacon-nm-archdiocese-of-santa-fe",
     "url": "https://archdiosf.org/",
     "status": "REACHABLE",
