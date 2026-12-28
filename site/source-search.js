@@ -38,7 +38,8 @@ function renderResults(results) {
     article.className = "source-result";
     const heading = document.createElement("h2");
     const link = document.createElement("a");
-    const url = new URL(result.url);
+    let url;
+    try { url = new URL(result.url); } catch { continue; }
     if (url.protocol !== "https:") continue;
     link.href = url.href;
     link.target = "_blank";
