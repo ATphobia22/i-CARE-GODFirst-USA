@@ -449,12 +449,14 @@ function vlabel(v){return {human_verified:'<span class="pill hv">✓ Human-verif
 function pkg(code){return DATA.packages.find(p=>p.code===code)}
 function stateRec(code){return DATA.states.find(s=>s.usps===code)}
 async function load(){
+ try{initMap()}catch(error){$("#mapstatus").textContent="Map initialization UNAVAILABLE ("+esc(error.message)+") — use the accessible state list below."}
  const core=await Promise.allSettled([jget("data/national/states.json"),jget("data/state-packages/index.json")]);
  const states=core[0].status==="fulfilled"?core[0].value:null,packages=core[1].status==="fulfilled"?core[1].value:null;
  DATA.states=states&&Array.isArray(states.records)?states.records:[];DATA.packages=packages&&Array.isArray(packages.packages)?packages.packages:[];
  const unavailable=[];if(!states||!Array.isArray(states.records))unavailable.push("national geography registry");if(!packages||!Array.isArray(packages.packages))unavailable.push("state package registry");
  buildSelectors();renderStats();renderStateTable();renderOpps();renderER();
- try{initMap()}catch(error){$("#mapstatus").textContent="Map initialization UNAVAILABLE ("+esc(error.message)+") — use the accessible state list below."}
+ $("#mapplaces").innerHTML=DATA.packages.map(p=>'<option value="'+esc(p.name)+' ('+p.code+')"></option>').join("");
+ refreshStateStyles();drawLights();
  const hash=(location.hash||"").replace("#","").toUpperCase(),home=store.get("icare-settings",{}).home||"";
  await selectState(pkg(hash)?hash:(pkg(home)?home:""),false);
  if(unavailable.length)$("#ovtext").textContent="Some national datasets are temporarily unavailable: "+unavailable.join(", ")+". Other dashboard modules remain available where their data loads. One Front Door: 911 · 988 · 211.";
@@ -483,7 +485,7 @@ async function refreshLiveIntegrations(){
 let PILLAR="",PILLARMAP=null;
 function pillarOf(s){if(s.pillar)return[s.pillar];const m=PILLARMAP&&PILLARMAP[s.category];return m?[m.primary,m.secondary].filter(Boolean):[]}
 function pillarLabel(s){const p=pillarOf(s);return p.length?p.map(x=>({love:"❤️ Love",grace:"🕊️ Grace",mercy:"🌿 Mercy"}[x])).join(" · "):"UNAVAILABLE"}
-fetch("data/care/love-grace-mercy-tags.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{PILLARMAP=d.category_map}).catch(()=>{const f=$("#pillarfilter");if(f)f.style.display="none"});
+fetch("data/care/love-grace-mercy-tags.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{PILLARMAP=d.category_map;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}).catch(()=>{const f=$("#pillarfilter");if(f)f.style.display="none"});
 function totals(){let s=0,h=0,c=0;for(const p of DATA.packages){s+=p.source_count||0;h+=(p.verification_counts||{}).human_verified||0;c+=p.county_count||0}return{sources:s,hv:h,counties:c}}
 function renderStats(){const t=totals();
  $("#livebadge").innerHTML="Live Integrations<br><b>✓ "+t.sources.toLocaleString()+" registered sources</b><br><b>✓ "+t.hv.toLocaleString()+" human-verified beacons</b><br><b>✓ Grants.gov discovery</b>";
