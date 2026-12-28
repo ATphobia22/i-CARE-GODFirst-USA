@@ -736,4 +736,6 @@ test("changing geographic scope reprojects map, list, table, totals, Beacon Bar 
   assert.equal(first.query.place.geoid,"18001");
   assert.equal(second.query.place.geoid,"18003");
   assert.ok(Object.isFrozen(second.query));
+  assert.equal(api.missingScopeEvidence(records[1],{geoid:"18001",type:"county",parentGeoids:["18"]}),false,"a record with a known different county GEOID is located, not unlocated");
+  assert.equal(api.missingScopeEvidence({id:"state-only",state_geoid:"18"},{geoid:"18001",type:"county",parentGeoids:["18"]}),true,"a state-only record lacks county-level evidence");
 });
