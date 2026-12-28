@@ -52,7 +52,7 @@ test("approved unexpired Beacons join national provider search with Census ZIP c
 test("unresolved or jurisdiction-mismatched ZIP geography is never fabricated", async () => {
   const item = { organization_name: "Example", website_url: "https://example.org", services: ["food"] };
   const result = await loadApprovedCommunityBeacons(database([{
-    id: "beacon-2", jurisdiction_code: "IN", zip_code: "47620",
+    id: "beacon-2", jurisdiction_code: "IN", zip_code: "99999",
     item_json: JSON.stringify(item), published_at: "2026-12-27T12:00:00.000Z",
     expires_at: "2027-03-27T00:00:00.000Z"
   }]), { zip_centroids: { "47620": { state: "IN", lat: 37, lon: -87 } } },
