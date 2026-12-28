@@ -131,22 +131,34 @@ async function limited(binding, request) {
   const key = request.headers.get("CF-Connecting-IP") || "unknown-client";
   try { return (await binding.limit({ key })).success === true; } catch { return false; }
 }
+function jurisdictionScope(value) {
+  if (typeof value !== "string") return null;
+  const codes = value.split(",").map((code) => code.trim().toUpperCase());
+  if (codes.length < 1 || codes.length > JURISDICTIONS.size ||
+      codes.some((code) => !JURISDICTIONS.has(code)) ||
+      new Set(codes).size !== codes.length) return null;
+  return codes;
+}
 function reviewerConfigurationAvailable(env) {
   const tokenOne = env.COMMUNITY_REVIEWER_ONE_TOKEN;
   const tokenTwo = env.COMMUNITY_REVIEWER_TWO_TOKEN;
   const idOne = String(env.COMMUNITY_REVIEWER_ONE_ID || "");
   const idTwo = String(env.COMMUNITY_REVIEWER_TWO_ID || "");
+  const scopeOne = jurisdictionScope(env.COMMUNITY_REVIEWER_ONE_JURISDICTIONS);
+  const scopeTwo = jurisdictionScope(env.COMMUNITY_REVIEWER_TWO_JURISDICTIONS);
   if (typeof tokenOne !== "string" || tokenOne.length < 32 ||
       typeof tokenTwo !== "string" || tokenTwo.length < 32 || tokenOne === tokenTwo ||
       !/^[A-Za-z0-9._:-]{2,80}$/.test(idOne) ||
-      !/^[A-Za-z0-9._:-]{2,80}$/.test(idTwo) || idOne === idTwo) return false;
+      !/^[A-Za-z0-9._:-]{2,80}$/.test(idTwo) || idOne === idTwo ||
+      !scopeOne || !scopeTwo) return false;
   const adminToken = env.COMMUNITY_REVIEW_ADMIN_TOKEN;
   if (adminToken !== undefined && adminToken !== "") {
     const adminId = String(env.COMMUNITY_REVIEW_ADMIN_ID || "");
+    const adminScope = jurisdictionScope(env.COMMUNITY_REVIEW_ADMIN_JURISDICTIONS);
     if (typeof adminToken !== "string" || adminToken.length < 32 ||
         adminToken === tokenOne || adminToken === tokenTwo ||
         !/^[A-Za-z0-9._:-]{2,80}$/.test(adminId) ||
-        adminId === idOne || adminId === idTwo) return false;
+        adminId === idOne || adminId === idTwo || !adminScope) return false;
   }
   return true;
 }
@@ -156,15 +168,20 @@ function reviewer(request, env) {
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!reviewerConfigurationAvailable(env)) return null;
   const options = [
-    { token:env.COMMUNITY_REVIEWER_ONE_TOKEN, id:env.COMMUNITY_REVIEWER_ONE_ID, role:"reviewer" },
-    { token:env.COMMUNITY_REVIEWER_TWO_TOKEN, id:env.COMMUNITY_REVIEWER_TWO_ID, role:"reviewer" },
-    ...(env.COMMUNITY_REVIEW_ADMIN_TOKEN ? [{ token:env.COMMUNITY_REVIEW_ADMIN_TOKEN, id:env.COMMUNITY_REVIEW_ADMIN_ID, role:"admin" }] : [])
+    { token:env.COMMUNITY_REVIEWER_ONE_TOKEN, id:env.COMMUNITY_REVIEWER_ONE_ID,
+      jurisdictions:jurisdictionScope(env.COMMUNITY_REVIEWER_ONE_JURISDICTIONS), role:"reviewer" },
+    { token:env.COMMUNITY_REVIEWER_TWO_TOKEN, id:env.COMMUNITY_REVIEWER_TWO_ID,
+      jurisdictions:jurisdictionScope(env.COMMUNITY_REVIEWER_TWO_JURISDICTIONS), role:"reviewer" },
+    ...(env.COMMUNITY_REVIEW_ADMIN_TOKEN ? [{
+      token:env.COMMUNITY_REVIEW_ADMIN_TOKEN, id:env.COMMUNITY_REVIEW_ADMIN_ID,
+      jurisdictions:jurisdictionScope(env.COMMUNITY_REVIEW_ADMIN_JURISDICTIONS), role:"admin"
+    }] : [])
   ];
   for (const candidate of options) {
     if (typeof candidate.token !== "string" || candidate.token.length < 32 || candidate.token.length !== token.length) continue;
     let mismatch = 0;
     for (let i=0;i<token.length;i++) mismatch |= token.charCodeAt(i) ^ candidate.token.charCodeAt(i);
-    if (mismatch === 0) return { id:candidate.id, role:candidate.role || "reviewer" };
+    if (mismatch === 0) return { id:candidate.id, role:candidate.role || "reviewer", jurisdictions:candidate.jurisdictions || [] };
   }
   return null;
 }
@@ -240,8 +257,11 @@ async function review(request,env) {
   const body=parsed.value, itemId=String(body.item_id||"").trim(), decision=String(body.decision||"").toUpperCase();
   const evidence=String(body.evidence_url||"").trim(), notes=String(body.notes||"").trim();
   if(!/^[0-9a-f-]{36}$/i.test(itemId)||!["APPROVE","REJECT"].includes(decision)||!https(evidence)||notes.length>1000) return responseProblem("Item, decision, HTTPS evidence and bounded notes are required",400);
-  const item=await env.GRANTS_DB.prepare("SELECT id,item_type,review_status,item_json,submitter_id FROM community_workflow_items WHERE id=?").bind(itemId).first();
+  const item=await env.GRANTS_DB.prepare("SELECT id,item_type,review_status,item_json,submitter_id,jurisdiction_code FROM community_workflow_items WHERE id=?").bind(itemId).first();
   if(!item) return responseProblem("Workflow item not found",404);
+  if(!actor.jurisdictions.includes(String(item.jurisdiction_code || "").trim().toUpperCase())) {
+    return responseProblem("Reviewer is not authorized for this jurisdiction",403);
+  }
   if(item.review_status!=="PENDING_REVIEW") return responseProblem("Only pending items may be reviewed",409);
   if(actor.id === item.submitter_id) return responseProblem("A submitter cannot review or approve their own submission",403);
   if(decision === "APPROVE" && actor.role !== "reviewer") return responseProblem("Administrator credentials cannot substitute for either independent reviewer approval",403);
@@ -284,8 +304,15 @@ export async function handleCommunityWorkflowRequest(request,env={}) {
       else if(!actor)result=responseProblem("Authenticated server-side reviewer token required",401);
       else if(!env.GRANTS_DB)result=responseProblem("Review storage is unavailable",503);
       else{
-        const rows=await env.GRANTS_DB.prepare("SELECT id,item_type,jurisdiction_code,zip_code,item_json,review_status,created_at FROM community_workflow_items WHERE review_status='PENDING_REVIEW' ORDER BY created_at ASC LIMIT 100").all();
-        result={status:200,body:{reviewer_id:actor.id,items:(rows.results||[]).map(row=>({id:row.id,item_type:row.item_type,jurisdiction_code:row.jurisdiction_code,zip_code:row.zip_code,item:JSON.parse(row.item_json),review_status:row.review_status,created_at:row.created_at}))}};
+        const scope = actor.jurisdictions;
+        const placeholders = scope.map(() => "?").join(",");
+        const rows=await env.GRANTS_DB.prepare(
+          "SELECT id,item_type,jurisdiction_code,zip_code,item_json,review_status,created_at " +
+          "FROM community_workflow_items WHERE review_status='PENDING_REVIEW' " +
+          "AND jurisdiction_code IN (" + placeholders + ") ORDER BY created_at ASC LIMIT 100"
+        ).bind(...scope).all();
+        result={status:200,body:{reviewer_id:actor.id,jurisdictions:scope,
+          items:(rows.results||[]).map(row=>({id:row.id,item_type:row.item_type,jurisdiction_code:row.jurisdiction_code,zip_code:row.zip_code,item:JSON.parse(row.item_json),review_status:row.review_status,created_at:row.created_at}))}};
       }
     }
   }else if(path==="/api/community/beacons"||path==="/v1/community/beacons") result=await listPublic(env,"SERVICE_BEACON");
