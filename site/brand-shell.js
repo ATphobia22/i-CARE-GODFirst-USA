@@ -28,6 +28,9 @@
     signals.innerHTML = '<a class="gf-signal" href="./lighthouses.html"><span class="gf-signal-mark"></span><span><strong>Source-backed listings</strong><br>Verify each source before acting</span></a><a class="gf-signal" href="./index.html#deadlines"><span class="gf-signal-mark gold"></span><span><strong>Deadline awareness</strong><br>Check current agency notices</span></a><a class="gf-signal" href="./lighthouses.html#data-proof"><span class="gf-signal-mark gray"></span><span><strong>Evidence &amp; freshness</strong><br>See status, vintage and updates</span></a>';
     const charter = document.createElement("p");
     charter.className = "gf-charter"; charter.textContent = CHARTER;
+    const breadcrumb = document.createElement("nav");
+    breadcrumb.className = "gf-place-crumb"; breadcrumb.setAttribute("aria-label","Geographic breadcrumb");
+    breadcrumb.innerHTML = '<ol><li><a href="./index.html">United States</a></li></ol>';
     const footer = document.createElement("footer");
     footer.className = "gf-footer";
     footer.innerHTML = '<div class="gf-footer-inner"><div><p><strong>i-CARE GODFirst USA</strong> · Independent community information platform</p><p class="gf-footer-policy">' + NO_BELIEF_GATE + '</p><small>Not a government agency. Government agencies retain authority over eligibility, awards, deadlines and services. Confirm details with the awarding agency.</small><p><small>Operator: i-CARE GODFirst USA project · GPL-3.0</small></p></div><nav class="gf-footer-links" aria-label="Footer"><a href="./help.html">Help &amp; accessibility</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a><a href="./lighthouses.html">Sources &amp; proof</a><a href="./community.html#corrections">Corrections</a><a href="https://www.gnu.org/licenses/gpl-3.0.html" rel="noopener noreferrer">GPL-3.0</a></nav></div>';
@@ -38,6 +41,7 @@
     body.insertBefore(nav, header.nextSibling);
     body.insertBefore(signals, nav.nextSibling);
     body.insertBefore(charter, signals.nextSibling);
+    body.insertBefore(breadcrumb, charter.nextSibling);
     const main = document.querySelector("main");
     if (main && !main.id) main.id = "main-content";
     if (main) main.setAttribute("tabindex","-1");
