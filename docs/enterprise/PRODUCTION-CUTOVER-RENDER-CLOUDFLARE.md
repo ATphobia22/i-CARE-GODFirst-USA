@@ -14,7 +14,6 @@ After adding a payment method to the connected Render workspace, open the Render
 
 - Blueprint: `i-CARE GODFirst USA National Backend`
 - Blueprint ID: `exs-dcpecamc6qcc73b29250`
-- Dashboard: https://dashboard.render.com/blueprints/exs-dcpecamc6qcc73b29250
 
 Review and apply the plan. It creates only:
 
