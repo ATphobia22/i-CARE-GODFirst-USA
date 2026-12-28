@@ -1,5 +1,5 @@
 {
   "schema": "tristate.backend-config.v1",
   "api_base_url": "https://tri-state-grants-api.atphobia22.workers.dev",
-  "notes": "Public Cloudflare Worker and D1 verified on 2026-11-23: /readyz returned status ready, 9 counties, 101 programs; county API and source registry accessible. Read-only API; browser falls back to static audited data on failure. Does not imply NOFO eligibility verification."
+  "notes": "Cloudflare Worker API origin for optional dynamic reads. The 2026-11-23 verification observed the earlier 9-county, 101-program baseline; it is historical evidence, not a claim of current national coverage. Static audited data remains the fallback. Does not imply NOFO eligibility verification."
 }
