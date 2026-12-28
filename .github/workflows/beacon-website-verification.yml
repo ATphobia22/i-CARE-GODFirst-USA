@@ -1,0 +1,66 @@
+name: Verify and publish live Beacon websites
+
+on:
+  schedule:
+    - cron: "41 17 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/national/verify_beacon_websites.py"
+      - "site/data/care/faith-beacons.json"
+      - ".github/workflows/beacon-website-verification.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beacon-website-verification
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify official Beacon websites
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Run website verification regression tests
+        run: python -m pytest -q tests/test_verify_beacon_websites.py
+      - name: Check every registered Beacon website and build the verified public view
+        run: python scripts/national/verify_beacon_websites.py --workers 24 --timeout 10
+      - name: Validate verified publication and complete audit report
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          source = json.loads(Path("site/data/care/faith-beacons.json").read_text(encoding="utf-8"))
+          published = json.loads(Path("site/data/care/verified-beacons.json").read_text(encoding="utf-8"))
+          report = json.loads(Path("site/data/care/website-verification.json").read_text(encoding="utf-8"))
+          assert report["counts"]["checked"] == len(source["items"])
+          assert report["counts"]["unique_websites"] > 0
+          assert published["counts"]["items"] == report["counts"]["reachable"]
+          assert published["counts"]["items"] > 0, "Refusing to publish an empty Beacon registry"
+          assert all(row["website_status"] == "REACHABLE" for row in published["items"])
+          assert all(row["website_checked_at"] == published["as_of"] for row in published["items"])
+          assert len({row["id"] for row in published["items"]}) == len(published["items"])
+          print(json.dumps({"checked": report["counts"]["checked"], "reachable": report["counts"]["reachable"], "excluded": report["counts"]["excluded"], "as_of": published["as_of"]}, sort_keys=True))
+          PY
+      - name: Commit current website verification and public Beacon list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/care/verified-beacons.json site/data/care/website-verification.json
+          if git diff --cached --quiet; then
+            echo "Verified Beacon publication is unchanged."
+            exit 0
+          fi
+          git commit -m "data(beacons): publish currently reachable official websites"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
