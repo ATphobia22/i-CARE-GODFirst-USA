@@ -214,7 +214,10 @@ test("dashboard map and core registry initialize before optional Beacon data", (
   assert.ok(load.includes("Promise.allSettled"));
   assert.ok(load.indexOf("initMap()") < load.indexOf("Promise.allSettled"));
   assert.ok(load.indexOf("initMap()") < load.indexOf("loadFaithBeacons()"));
-  assert.ok(!load.includes("faith-beacons.json"));\n  assert.ok(dashboardRuntimeScript.includes("data/care/verified-beacons.json"));\n  assert.ok(dashboardRuntimeScript.includes("website_status"));\n  assert.ok(dashboardRuntimeScript.includes("website-verified Beacons"));
+  assert.ok(!load.includes("faith-beacons.json"));
+  assert.ok(dashboardRuntimeScript.includes("data/care/verified-beacons.json"));
+  assert.ok(dashboardRuntimeScript.includes("website_status"));
+  assert.ok(dashboardRuntimeScript.includes("website-verified Beacons"));
   assert.ok(dashboardRuntimeScript.includes("DATA.faithBeacons.length?DATA.faithBeacons"));
   assert.ok(dashboardRuntimeScript.includes("https://tri-state-grants-api.atphobia22.workers.dev/readyz"));
 });
