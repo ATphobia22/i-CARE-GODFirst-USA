@@ -797,15 +797,15 @@
    "state_fips": "12",
    "category": "faith_community",
    "name": "CAIR Florida",
-   "url": "https://cairflorida.org",
-   "domain": "cairflorida.org",
+   "url": "https://www.cair.com/cair-offices-florida/",
+   "domain": "www.cair.com",
    "official": false,
    "discovered_via": "Beacon round 2 deep search 2026-12-26 association/directory route; CAIR chapters directory",
    "verification_level": "listed",
-   "notes": "CAIR chapters directory | Beacon deep search round 2 2026-12-26: identity/category evidence only — not proof of facilities, coverage, services, hours, or eligibility. All traditions/communities welcome; faith never a service gate.",
+   "notes": "CAIR chapters directory | Beacon deep search round 2 2026-12-26: identity/category evidence only — not proof of facilities, coverage, services, hours, or eligibility. All traditions/communities welcome; faith never a service gate. Current official website URL confirmed 2026-12-28; canonical URL refreshed after independent public-site or official-directory verification.",
    "purpose": "Community beacon (faith community) — CAIR Florida",
    "address": null,
-   "as_of": "2026-12-26"
+   "as_of": "2026-12-28"
   }
  ]
 }
