@@ -271,3 +271,43 @@ def test_readiness_requires_complete_national_postgis_import():
     assert body["national_counts"]["subdivisions"] >= 20000
     assert body["latest_import"]["status"] == "COMPLETED"
     assert "POSTGIS" in body["postgis_version"].upper()
+
+
+def test_backend_readiness_includes_national_import_and_source_freshness():
+    response = client.get("/readyz")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["status"] == "ready"
+    assert body["national"]["latest_import"]["status"] == "COMPLETED"
+    assert body["national"]["counts"]["jurisdictions"] == 56
+    assert body["national"]["counts"]["places"] >= 10000
+    assert body["national"]["counts"]["subdivisions"] >= 20000
+    assert body["national"]["counts"]["zip_geographies"] >= 30000
+    assert body["national"]["source_freshness"]
+
+
+def test_agency_provider_endpoint_defaults_to_authorized_state_scope():
+    token = "agency-default-scope-token-0123456789abcdef"
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with connect() as db:
+        db.execute("""INSERT INTO agency_api_clients
+          (client_id,agency_name,token_sha256,jurisdiction_codes,permissions,is_active)
+          VALUES('ci-state-default-agency','State Default Agency',%s,ARRAY['IN'],ARRAY['providers:read'],TRUE)
+          ON CONFLICT(client_id) DO UPDATE SET token_sha256=EXCLUDED.token_sha256,
+            jurisdiction_codes=EXCLUDED.jurisdiction_codes,permissions=EXCLUDED.permissions,is_active=TRUE""",
+          (token_hash,))
+    response = client.get("/v1/agency/providers", headers={"Authorization": "Bearer " + token},
+                          params={"zip": "47620", "service": "primary-care"})
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["filters"]["geoid"] == "18"
+    assert body["geography"]["selected_scope"]["type"] == "state"
+    assert body["agency_access"]["scope_enforced"] is True
+    assert all(
+        item["state"].strip() == "IN" or "IN" in (item.get("service_states") or [])
+        or any(
+            county["name"] in (item.get("service_counties") or [])
+            for county in body["geography"].get("authorized_counties", [])
+        )
+        for item in body["items"]
+    )
