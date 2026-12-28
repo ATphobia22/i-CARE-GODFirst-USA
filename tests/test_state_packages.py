@@ -21,3 +21,13 @@ def test_manifest_hashes():
     assert len(m)==156
     for rel,h in m.items():
         assert hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()==h
+
+
+def test_indiana_spoc_record_uses_official_primary_source():
+    package = json.loads((ROOT / "data" / "states" / "IN" / "sources.json").read_text(encoding="utf-8"))
+    record = next(item for item in package["sources"] if item["id"] == "us-in-grants-spoc")
+    assert record["category"] == "grants_spoc"
+    assert record["official"] is True
+    assert record["url"] == "https://www.in.gov/sba/grants/Federal-Grants-Resources/eo-12372spoc/"
+    assert record["verification_level"] == "human_verified"
+    assert record["verification"]["scope"] == "official SPOC identity, role, contact and EO 12372 process only"
