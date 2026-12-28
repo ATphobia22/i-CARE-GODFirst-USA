@@ -789,15 +789,15 @@
    "state_fips": "04",
    "category": "faith_community",
    "name": "Center for Jewish Philanthropy of Greater Phoenix",
-   "url": "https://www.jewishphoenix.org",
-   "domain": "www.jewishphoenix.org",
+   "url": "https://phoenixcjp.org/",
+   "domain": "phoenixcjp.org",
    "official": false,
    "discovered_via": "Beacon round 2 deep search 2026-12-26 association/directory route; JFNA directory",
    "verification_level": "listed",
-   "notes": "JFNA directory | Beacon deep search round 2 2026-12-26: identity/category evidence only — not proof of facilities, coverage, services, hours, or eligibility. All traditions/communities welcome; faith never a service gate.",
+   "notes": "JFNA directory | Beacon deep search round 2 2026-12-26: identity/category evidence only — not proof of facilities, coverage, services, hours, or eligibility. All traditions/communities welcome; faith never a service gate. Current official website URL confirmed 2026-12-28; canonical URL refreshed after independent public-site or official-directory verification.",
    "purpose": "Community beacon (faith community) — Center for Jewish Philanthropy of Greater Phoenix",
    "address": null,
-   "as_of": "2026-12-26"
+   "as_of": "2026-12-28"
   },
   {
    "id": "beacon2-az-cair-arizona",
