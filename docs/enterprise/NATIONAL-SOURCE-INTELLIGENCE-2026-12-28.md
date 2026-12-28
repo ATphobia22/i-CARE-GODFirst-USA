@@ -1,0 +1,123 @@
+# National Source Intelligence & Platform Innovation Plan
+
+**Research date:** 2026-12-28  
+**Repository integration target:** `main`  
+**Purpose:** Identify authoritative government, public-information, and faith/community sources that can improve resident access, provider coordination, and agency stewardship.
+
+## Executive findings
+
+The reviewed sources support a stronger model than a static list of links: a **federated, evidence-led service network**. The platform should connect residents to authoritative application/referral destinations, let providers attest to their own service details, and give agencies aggregate operational visibility without turning the platform into an eligibility adjudicator or a substitute government case-management system.
+
+The source classes have different authority and freshness:
+- **Official service directories** (for example, Indiana 211 and Nazarene locator tools) are useful for discovery and referral, but should not be scraped or republished beyond their published terms and permissions.
+- **Official agency indexes and performance reports** are useful for agency identity, contacts, missions, and published performance goals; they are not live benefit-eligibility APIs.
+- **Federal Register and GovInfo** provide regulatory and official-publication signals. FederalRegister.gov itself describes its XML view as an informational prototype and points to GovInfo for the official electronic edition.
+- **Historical reference pages** (the 2017–2021 State Department page) are discovery aids only; every link must be revalidated against a current owner/agency source before being promoted.
+
+## Reviewed authoritative sources
+
+| Source | What it provides | Platform use | Integration status / caveat |
+|---|---|---|---|
+| [Church of the Nazarene](https://nazarene.org/) | Denominational structure, regional and ministry links, including Nazarene Compassionate Ministries (NCM). | Add a faith/community source profile and referral links; use the USA/Canada region and NCM for ministry discovery. | Current official source; denominational affiliation is not a service-quality or eligibility certification. |
+| [Nazarene Compassionate Ministries — approach](https://ncm.org/who-we-are) | Church-led, holistic, child-focused, community-based, and transformational approach; partner network and disaster-response context. | Model locally led, community-informed partnership and sustainable referral practices. | Current organizational description; not a national public-service directory. |
+| [Nazarene Find a Church](https://findachurch.nazarene.org/) and [Find a Compassionate Ministry Center](https://findacmc.nazarene.org/) | Official church/district and compassionate-ministry-center locator workflows with proximity, list, and advanced search. | Offer official locator links and invite verified local organizations to submit/attest to their i-CARE profile. | Locator is JavaScript-driven; no public API/schema was established in this review. Do not scrape or infer an API. |
+| [Nazarene Disaster Response](https://usacanadaregion.org/compassionate-ministries/nazarene-disaster-response) | Disaster preparedness, volunteer mobilization, local church response, long-term recovery and training. | Disaster-mode referrals, volunteer-interest handoff, recovery-resource links, and partner coordination. | Current regional source; actual volunteer rosters and incident assignments require partner authorization. |
+| [U.S. Department of Justice](https://www.justice.gov/) | DOJ mission, components/organizational chart, public action links including victim assistance, and state/local/tribal grant context. | Map DOJ components to relevant community needs, victim-support pathways, civil-rights reporting, and grant source links. | DOJ homepage is current; program-specific eligibility and open funding must be verified on the responsible component's live notice. |
+| [USAGov agency index](https://www.usa.gov/agency-index) | Federal agency names, websites, phone numbers, contacts, addresses, and office-finder links. | Canonical federal agency identity/contact registry and agency-to-program navigation. | Public web directory; no API was established from the reviewed page. Preserve source URL and checked date. |
+| [Performance.gov agencies](https://www.performance.gov/agencies/) | Agency landing pages and links to missions, priority goals, strategic plans, and performance reports. | Agency accountability view: link platform outcomes to published agency goals and reporting cycles. | Official portal; not real-time operational case data. Priority goals update quarterly; strategic objectives/reporting annually. |
+| [Federal Register agencies](https://www.federalregister.gov/agencies) and [developer resources](https://www.federalregister.gov/reader-aids/developer-resources) | Agency taxonomy and REST API/developer documentation; regulatory notices, proposed rules, final rules, and notices. | Policy-change watchlists by agency/topic, public-comment deadlines, grant/program rule change alerts. | FederalRegister.gov says its XML presentation is an informational prototype, not the official legal edition; each document links to official GovInfo material. |
+| [Indiana state government](https://www.in.gov/) | State agency portal and service information. | Indiana pilot for agency-owned referral and program pages. | Root page was not text-extractable in this review; use specific official agency pages rather than inferring content from the homepage. |
+| [Indiana 211 — The Hub](https://www.in.gov/fssa/thehub/indiana-211/) | Statewide resource database, referral line, online search, local resources, staff training, resource classification guide, provider listing requests, data dashboard and data-request process. | High-value model for provider-maintained records, referral taxonomy, navigator workflows, resource printouts, and aggregate demand insights. | Official Indiana FSSA resource; the Hub page links to separate resource systems and data requests. Obtain permission before replicating its database. |
+| [Indiana 211 Programs & Services Guide](https://www.in.gov/fssa/indiana-211/programs-and-services-guide/) | Uses the Inform USA/211 Human Services Indexing System to classify human services across food, shelter, transportation, financial help, justice/legal services, education, protective services, aging/disability and emergencies. | Align i-CARE categories to a recognized human-services taxonomy; keep local platform categories mapped rather than replacing source taxonomy. | Guide page identifies its last update as March 2025; confirm current taxonomy version with Indiana 211/Inform USA before implementation. |
+| [Indiana FSSA Resource Guide](https://www.in.gov/fssa/resource-guide/) | Provider-facing guidance across nine areas of need, with program descriptions, qualification information, applications, child-care search, benefits and local office links. | Provider/agency referral playbooks, program handoff cards, and source-linked qualification checklists. | Eligibility rules can change; link to the live program page and never calculate a final determination from this guide alone. |
+| [GovInfo Developer Hub](https://www.govinfo.gov/developers) and [API documentation](https://api.govinfo.gov/docs/) | Search, package/granule metadata, collections, modified-date discovery, direct content/metadata, RSS, sitemaps, and bulk XML. | Scheduled policy/publication ingestion, official document provenance, version history, and agency rule/appropriation research. | GovInfo API requires an api.data.gov key. Keep the key server-side; use collection last-modified feeds to avoid full re-crawls. |
+| [FDLP U.S. Executive Departments guide](https://libguides.fdlp.gov/us-executive-departments) | Reference overview of 15 executive departments, agencies, and related library research guides. | Secondary cross-check for agency taxonomy and public research links. | Federal Depository Library Program reference guide, not the agency system of record. Reconcile names and URLs against USAGov/agency owners. |
+| [SSA Helpful Government Resources](https://www.ssa.gov/employer/othgov.htm) | Curated links to other government resources, explicitly aimed at employers and tax professionals. | Narrow cross-link discovery for employer/tax workflows. | Not a comprehensive benefits directory; page itself disclaims endorsement. Validate each target with its owner. |
+| [State Department selected government websites (2017–2021 archive)](https://2017-2021.state.gov/selected-u-s-government-information-web-sites/) | Historical list of USA.gov, Data.gov, Grants.gov, DisasterAssistance.gov, Regulations.gov, USAspending.gov and other federal resources. | Discovery seed list for current official replacements and relevant public datasets. | Archived administration-era content; do not treat links, program names, amounts, or descriptions as current without revalidation. |
+
+## High-value feature proposals
+
+### P0 — Trust, safety, and data quality
+
+1. **Service-level verification separate from website checks.** Track `website_status`, `organization_identity_status`, `service_status`, `hours_status`, `capacity_status`, and `eligibility_status` independently. Website reachability must never imply open intake, capacity, or eligibility.
+2. **Source evidence ledger.** Every field records source URL, publisher, retrieved timestamp, effective date (if stated), verification method, confidence, reviewer, and supersession relationship. Keep raw observations immutable; corrections become versioned evidence events.
+3. **Provider attestation and correction workflow.** Give each provider an authenticated, least-privilege profile to confirm address, service area, contact, accessibility, languages, operating hours, and current service status. Require reviewer approval for material public changes.
+4. **Public data-quality and freshness dashboard.** Show records due for review, stale sources, broken links, unresolved identity conflicts, missing service geography, and reviewer backlog. Do not hide failed records; expose honest status and remediation queue.
+5. **Beneficiary protections by design.** Keep religious content optional and separate from service navigation. No religious test, participation requirement, coercive referral, or differential ranking. Provide neutral alternatives and report/appeal paths.
+
+### P1 — Resident access and referral completion
+
+6. **One Front Door needs navigator.** A plain-language, multilingual, accessible flow routes by need, location, urgency, preferred contact, and accessibility requirements. It provides direct official application/referral links and a printable/shareable referral plan; it does not decide eligibility.
+7. **Warm-handoff tracking.** With explicit consent, generate a one-time referral token so the resident can see whether the receiving provider acknowledged the referral. Minimize personal data; allow anonymous discovery without a login.
+8. **Service availability signal.** Providers can publish dated states such as `accepting_referrals`, `waitlist`, `temporarily_unavailable`, `seasonal`, and `call_to_confirm`, with an expiry time and responsible attestor. Never infer these states from website uptime.
+9. **Local resource packet.** Build a printable/downloadable packet with contact details, documents-to-ask-about checklist, official eligibility links, transport/accessibility notes, and source dates. Include phone-first options for users with limited connectivity.
+10. **Disaster response mode.** Combine official incident notices with locally attested shelter, food, water, cooling/heating, charging, cleanup, volunteer, and recovery resources. Show update times and confidence; prioritize official emergency instructions.
+
+### P1 — Agency and provider operations
+
+11. **Agency service-delivery workspace.** Queue referrals, provider corrections, source refresh exceptions, and unresolved cases with owner, due date, audit log, and role-based access. Keep case-management integrations opt-in and governed by agreements.
+12. **Outcome and service-gap analytics.** Aggregate de-identified referral demand, unmet needs, response/acknowledgment times, geographic coverage gaps, and stale-resource rates. Suppress small cells and avoid public provider rankings that punish small or rural organizations.
+13. **Grant-to-mission crosswalk.** Map grants and NOFOs to agency mission, published strategic goals, geography, target populations, allowable activities, deadline, match, reporting burden, and official application portal. Keep eligibility statements source-linked and human-reviewed.
+14. **Policy and deadline change watch.** Use Federal Register notices and GovInfo modified-package/collection feeds to detect relevant rule, notice, appropriations, and guidance changes. Produce an evidence-backed change digest, not automatic legal advice.
+15. **Community partner network.** Use official denominational/community locators as discovery links; let local organizations opt in, attest, and specify service boundaries. Do not assume that every congregation is a service provider.
+
+### P2 — Inclusion, accessibility, and operational maturity
+
+16. **Accessibility and language profile.** Capture step-free access, accessible communication, interpretation, languages, hours, transit, phone/text options, and digital accessibility; allow unknown rather than forcing a false positive.
+17. **Resident feedback with moderation.** Accept structured corrections (wrong phone, moved address, service changed) and optional experience feedback; keep allegations private until reviewed and provide appeal/response processes.
+18. **Agency customer-experience pulse.** Collect voluntary, short post-referral feedback and aggregate it by journey step. Align measures to the public customer-experience and performance-management concepts on Performance.gov.
+19. **Open-data exports and API.** Publish only approved non-sensitive records with stable IDs, schema version, provenance, timestamps, and rate limits. Offer CSV/JSON/GeoJSON and documented API contracts.
+20. **Personalized reminder calendar.** User-controlled reminders for application deadlines, recertification, appointments, and document follow-ups; use calendar export first, then optional connected calendar integration with explicit approval.
+
+## Data integration patterns
+
+- **Use source-owned discovery as the authority.** USAGov and agency pages establish identity/contact; official program pages establish program instructions; provider attestations establish local service facts.
+- **Prefer incremental ingestion.** For GovInfo, use collection modified-date endpoints and package/granule metadata rather than crawling all documents each run. For Federal Register, use the documented REST API and retain the official GovInfo document reference.
+- **Keep API credentials server-side.** Never embed api.data.gov keys, Grants.gov credentials, provider secrets, or email/calendar tokens in static HTML, service-worker caches, logs, or public JSON.
+- **Normalize taxonomy without destroying source semantics.** Map source categories (including Inform USA/211 HSIS) to i-CARE's Love/Grace/Mercy pillars as secondary tags; preserve original category and source label.
+- **Resolve geography explicitly.** Distinguish verified street address, verified service area, postal-code coverage, county coverage, state-only reference, and unknown. Do not geocode a state-only record into a fake physical pin.
+- **Use a deterministic evidence state machine.** `DISCOVERED → IDENTITY_REVIEW → WEBSITE_CHECKED → PROVIDER_ATTESTED → HUMAN_VERIFIED → EXPIRED`. A website check cannot skip identity or provider verification.
+- **Separate public and restricted data.** Public registry fields are organization-level. Referral PII, if ever introduced, belongs in a separate access-controlled system with explicit consent, retention/deletion policies, encryption, audit trails, and incident response.
+- **Respect source terms and operational boundaries.** Do not scrape JavaScript locator backends or replicate Indiana 211 data without authorization; use official links, documented exports/APIs, or a formal data-sharing agreement.
+
+## Suggested implementation sequence
+
+| Priority | Work package | Acceptance criteria |
+|---|---|---|
+| P0 | Evidence and verification model | Every published Beacon has a current URL, method, timestamp, and explicit service-status disclaimer; stale evidence expires automatically. |
+| P0 | Website publication completeness | All 752 source records remain in the audit report; publish only currently reachable, access-restricted-but-live, or independently confirmed official records. Unresolved records remain visible in a remediation queue, not falsely marked verified. |
+| P0 | Provider correction and attestation | Provider submissions are authenticated, versioned, reviewed, auditable, and cannot self-approve elevated verification. |
+| P1 | Indiana 211/Nazarene source partnership | Establish terms/contact and confirm permitted referral, directory, or export use before ingestion; otherwise provide official outbound links only. |
+| P1 | Federal agency/policy registry | USAGov agency index + Performance.gov + Federal Register/GovInfo references normalized with provenance and refresh cadence. |
+| P1 | Resident needs navigator and warm handoff | Keyboard/screen-reader accessible, mobile-first, multilingual-ready, no forced account, consent-based referral token, no automated eligibility decision. |
+| P2 | Agency outcomes and open data | Aggregates are de-identified, small-cell protected, reproducible, and export only approved public data. |
+
+## Explicit exclusions
+
+- Do not label a Beacon “open,” “accepting clients,” “available,” or “eligible” solely because its website responds.
+- Do not treat archived State Department content as a current source of program rules or agency contacts.
+- Do not claim that a directory listing, church locator result, or provider submission is independently human-verified unless the relevant verification process has actually completed.
+- Do not use automated scoring to rank human worth, religious affiliation, deservingness, or access to public assistance.
+- Do not place private resident case details, protected health information, immigration status, or benefit-account credentials in the public registry.
+
+## Primary evidence links
+
+- https://nazarene.org/our-approach/
+- https://ncm.org/who-we-are
+- https://findachurch.nazarene.org/
+- https://findacmc.nazarene.org/
+- https://usacanadaregion.org/compassionate-ministries/nazarene-disaster-response
+- https://www.justice.gov/
+- https://www.usa.gov/agency-index
+- https://www.performance.gov/agencies/
+- https://www.performance.gov/about/faq/
+- https://www.federalregister.gov/agencies
+- https://www.federalregister.gov/reader-aids/developer-resources/rest-api
+- https://www.in.gov/fssa/thehub/indiana-211/
+- https://www.in.gov/fssa/indiana-211/programs-and-services-guide/
+- https://www.in.gov/fssa/resource-guide/
+- https://www.govinfo.gov/developers
+- https://api.govinfo.gov/docs/
+- https://libguides.fdlp.gov/us-executive-departments
+- https://www.ssa.gov/employer/othgov.htm
+- https://2017-2021.state.gov/selected-u-s-government-information-web-sites/
