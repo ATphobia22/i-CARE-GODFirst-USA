@@ -24,8 +24,13 @@ def test_health_and_postgres_readiness(client):
     assert client.get("/healthz").json()["status"]=="alive"
     ready=client.get("/readyz")
     assert ready.status_code==200
-    assert ready.json()["counties"]==9
-    assert ready.json()["programs"]==101
+    body=ready.json()
+    assert body["status"]=="ready"
+    assert body["legacy"]["counties"]==9
+    assert body["legacy"]["programs"]==101
+    assert body["national_counts"]["jurisdictions"]==56
+    assert body["latest_import"]["status"]=="COMPLETED"
+    assert "POSTGIS" in body["postgis_version"].upper()
 
 def test_exact_counties_and_catalog(client):
     data=client.get("/v1/catalog").json()
