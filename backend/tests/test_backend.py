@@ -160,7 +160,7 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
             bp.expires_at,bp.expires_at>now() AS publication_active
             FROM community_providers p LEFT JOIN community_beacon_publications bp ON bp.provider_id=p.provider_id
             WHERE p.provider_id=%s""", (provider_id,)).fetchone()
-    national_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"]})
+    national_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"limit":100})
     assert national_search.status_code == 200, national_search.text
     assert any(item["id"] == provider_id for item in national_search.json()["items"]), {
         "zip": geography["zip_code"], "provider": dict(provider_debug) if provider_debug else None,
@@ -168,7 +168,7 @@ def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval
         "total": national_search.json().get("total"),
         "first_items": national_search.json().get("items", [])[:3],
     }
-    service_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"service":"food"})
+    service_search = client.get("/v1/national/providers", params={"zip":geography["zip_code"],"service":"food","limit":100})
     assert service_search.status_code == 200, service_search.text
     published = next(item for item in service_search.json()["items"] if item["id"] == provider_id)
     assert published["verification_status"] == "COMMUNITY_SUBMISSION_TWO_REVIEWER_APPROVED"
