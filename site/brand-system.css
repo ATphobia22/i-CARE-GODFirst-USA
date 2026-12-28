@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap");
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 :root{
   --gf-navy:#112e51;--gf-blue:#205493;--gf-gold:#fdb81e;--gf-ink:#1b1b1b;
   --gf-muted:#5b616b;--gf-line:#dfe1e2;--gf-open:#2e8540;--gf-forecast:#205493;
