@@ -53,6 +53,24 @@ test("Worker deploy applies the ordered D1 migrations and deterministic seed bef
   assert.ok(workerWorkflow.includes("vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS == 'true'"));
 });
 
+test("production deploy synchronizes reviewer secrets atomically and defaults submissions off", () => {
+  const config = workerWorkflow.slice(workerWorkflow.indexOf("name: Configure D1-backed community workflow credentials safely"));
+  assert.ok(config.includes("secrets.COMMUNITY_REVIEWER_ONE_TOKEN"));
+  assert.ok(config.includes("secrets.COMMUNITY_REVIEWER_TWO_TOKEN"));
+  assert.ok(config.includes("secrets.COMMUNITY_REVIEWER_ONE_ID"));
+  assert.ok(config.includes("secrets.COMMUNITY_REVIEWER_TWO_ID"));
+  assert.ok(config.includes("secrets.COMMUNITY_REVIEWER_ONE_JURISDICTIONS"));
+  assert.ok(config.includes("secrets.COMMUNITY_REVIEWER_TWO_JURISDICTIONS"));
+  assert.ok(config.includes("if (any && !complete)"));
+  assert.ok(config.includes("one[0] === two[0]"));
+  assert.ok(config.includes("one[1] === two[1]"));
+  assert.ok(config.includes('COMMUNITY_SUBMISSIONS_ENABLED: "false"'));
+  assert.ok(config.includes('env.SUBMISSIONS_REQUESTED === "true"'));
+  assert.ok(config.includes('wrangler secret bulk "$RUNNER_TEMP/icare-worker-secrets.json"'));
+  assert.ok(config.includes("rm -f"));
+  assert.ok(config.includes("/api/community/health"));
+});
+
 test("Worker observability redacts query strings before logs and traces are stored", () => {
   assert.ok(wranglerConfig.includes('"redact_query_string": true'));
   assert.ok(wranglerConfig.includes('"logs": {'));
