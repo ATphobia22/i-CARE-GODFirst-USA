@@ -1,0 +1,78 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "national" / "verify_beacon_websites.py"
+SPEC = importlib.util.spec_from_file_location("verify_beacon_websites", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(MODULE)
+
+
+class BeaconWebsiteVerificationTests(unittest.TestCase):
+    def test_only_reachable_official_websites_are_published(self):
+        records = [
+            {"id": "a", "name": "Reachable", "url": "https://a.example.org/"},
+            {"id": "b", "name": "Unavailable", "url": "https://b.example.org/"},
+            {"id": "c", "name": "Invalid", "url": "http://c.example.org/"},
+        ]
+
+        def checker(url, timeout=12):
+            if url.startswith("https://a."):
+                return {"status": "REACHABLE", "http_status": 200, "final_url": url, "content_type": "text/html"}
+            if url.startswith("https://b."):
+                return {"status": "HTTP_ERROR", "http_status": 404, "final_url": url, "content_type": "text/html"}
+            return {"status": "INVALID_URL", "http_status": None, "final_url": None, "content_type": None}
+
+        published, report = MODULE.build_documents(records, "2026-12-28T12:00:00Z", checker=checker, max_workers=2)
+        self.assertEqual([row["id"] for row in published["items"]], ["a"])
+        self.assertEqual(published["counts"]["items"], 1)
+        self.assertEqual(report["counts"]["checked"], 3)
+        self.assertEqual(report["counts"]["reachable"], 1)
+        self.assertEqual(report["counts"]["excluded"], 2)
+        self.assertEqual({row["id"]: row["website_status"] for row in report["items"]},
+                         {"a": "REACHABLE", "b": "HTTP_ERROR", "c": "INVALID_URL"})
+        self.assertEqual(published["items"][0]["website_checked_at"], "2026-12-28T12:00:00Z")
+
+    def test_duplicate_official_urls_are_checked_once_and_reused(self):
+        calls = []
+
+        def checker(url, timeout=12):
+            calls.append(url)
+            return {"status": "REACHABLE", "http_status": 200, "final_url": url, "content_type": "text/html"}
+
+        records = [
+            {"id": "a", "url": "https://shared.example.org/"},
+            {"id": "b", "url": "https://shared.example.org/"},
+        ]
+        published, report = MODULE.build_documents(records, "2026-12-28T12:00:00Z", checker=checker, max_workers=2)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(published["items"]), 2)
+        self.assertEqual(report["counts"]["unique_websites"], 1)
+
+    def test_live_check_rejects_non_html_and_empty_responses(self):
+        class Headers:
+            def get_content_type(self):
+                return "application/octet-stream"
+
+        class Response:
+            status = 200
+            headers = Headers()
+            def geturl(self):
+                return "https://example.org/"
+            def read(self, size=-1):
+                return b"binary"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        result = MODULE.check_website("https://example.org/", opener=lambda request, timeout: Response())
+        self.assertEqual(result["status"], "NON_HTML")
+        self.assertEqual(result["http_status"], 200)
+
+
+if __name__ == "__main__":
+    unittest.main()
