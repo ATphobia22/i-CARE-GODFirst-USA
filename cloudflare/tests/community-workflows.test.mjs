@@ -198,7 +198,7 @@ class WorkflowD1 {
           item.published_at = "2026-12-28T00:00:00.000Z";
           item.expires_at = "2027-03-28T00:00:00.000Z";
         }
-
+      }
     }
   }
 }
