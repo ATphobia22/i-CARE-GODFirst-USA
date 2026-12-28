@@ -227,6 +227,12 @@ def test_agency_api_clients_are_hash_authenticated_and_geographically_scoped():
     assert providers.json()["filters"]["geoid"] == "18129"
     assert providers.json()["agency_client"] == "agency-integration-in"
 
+    default_state_scope = client.get("/v1/agency/providers",
+        params={"zip": "47620", "service": "primary-care"}, headers=headers)
+    assert default_state_scope.status_code == 200, default_state_scope.text
+    assert default_state_scope.json()["filters"]["geoid"] == "18"
+    assert default_state_scope.json()["agency_access"]["authorized_state"] == "IN"
+
     assert client.get("/v1/agency/geographies", params={"parent_geoid": "17"}, headers=headers).status_code == 403
     assert client.get("/v1/agency/providers",
         params={"zip": "47620", "geoid": "17059"}, headers=headers).status_code == 403
