@@ -60,7 +60,7 @@ live Worker remains v2.3.0.
 | Coverage scorecard | 52 jurisdictions; mean 95.2; 47 Covered and 5 Thin under the 14-category source-presence formula |
 
 **Counting rule:** “52 jurisdictions” means 50 states plus DC and Puerto Rico. It
-must not be described as “52 states.” Counts from different layers are not
+must not be described as “50 states + DC + Puerto Rico.” Counts from different layers are not
 interchangeable: 2,112 community/resource entries, 763 connector-registry
 entries, 367 state funding programs, and 1,306 Grant Matrix records describe
 different datasets and must not be added together.
@@ -155,7 +155,7 @@ scoring rubric should be fabricated.
 
 ## Data-quality observations requiring remediation
 
-1. **Jurisdiction wording:** replace “52 states/DC/PR” with “52 U.S.
+1. **Jurisdiction wording:** replace “50 states + DC + Puerto Rico (52 U.S. jurisdictions)” with “52 U.S.
    jurisdictions (50 states + DC + Puerto Rico)” in public copy and metadata.
 2. **SPOC source classification example:** the Indiana `us-in-grants-spoc`
    entry in `data/states/IN/sources.json` is categorized as `grants_spoc`
@@ -223,7 +223,7 @@ scoring rubric should be fabricated.
 
 ### P2 — Operational documentation and handoff
 
-11. Correct “52 states” wording and reconcile README, BUILD_REPORT,
+11. Correct “50 states + DC + Puerto Rico” wording and reconcile README, BUILD_REPORT,
     PROJECT-STATE, NATIONAL-APIS, RUNBOOK, and deployment status.
 12. Continue append-only research/audit ledger events. Before every new
     discovery batch, check canonical IDs, normalized names, official domains,
