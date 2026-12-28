@@ -224,6 +224,10 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
   if (state && centroid?.state && state !== String(centroid.state).toUpperCase()) {
     return { status: 400, body: { detail: "Selected state does not match the state resolved from this ZIP code", zip, resolved_state: centroid.state } };
   }
+  const countyCandidates = Array.isArray(centroid?.county_candidates) && centroid.county_candidates.length
+    ? centroid.county_candidates
+    : (centroid?.county ? [{ state: centroid.state || null, county_fips: centroid.county_fips || null, county: centroid.county, land_overlap_ratio: null }] : []);
+  const zipCountyNames = new Set(countyCandidates.map((item) => String(item.county || "").trim().toLocaleLowerCase()).filter(Boolean));
   const providers = [];
   for (const raw of snapshot.providers) {
     const provider = normalizeProvider(raw);
@@ -236,10 +240,6 @@ export function searchCommunityProviders(params = new URLSearchParams(), snapsho
     let distance = null;
     if (hasCentroid && provider.lat !== null && provider.lon !== null) distance = haversineMiles(centroid.lat, centroid.lon, provider.lat, provider.lon);
     else if (provider.zip === zip) distance = 0;
-    const countyCandidates = Array.isArray(centroid?.county_candidates) && centroid.county_candidates.length
-      ? centroid.county_candidates
-      : (centroid?.county ? [{ state: centroid.state || null, county_fips: centroid.county_fips || null, county: centroid.county, land_overlap_ratio: null }] : []);
-    const zipCountyNames = new Set(countyCandidates.map((item) => String(item.county || "").trim().toLocaleLowerCase()).filter(Boolean));
     const countyMatch = provider.service_counties.some((name) => zipCountyNames.has(String(name || "").trim().toLocaleLowerCase()));
     const stateMatch = Boolean(centroid?.state && provider.service_states.includes(centroid.state));
     if ((distance !== null && distance <= radius) || countyMatch || stateMatch) providers.push({ ...provider, distance_miles: hasCentroid && distance !== null ? Math.round(distance * 10) / 10 : null, match_type: stateMatch ? "STATEWIDE_REFERRAL" : (countyMatch ? "COUNTY_SERVICE_AREA" : (provider.zip === zip ? "EXACT_ZIP" : "RADIUS")) });
