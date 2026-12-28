@@ -30,7 +30,9 @@ def test_dashboard_core_initializes_without_waiting_for_optional_beacon_snapshot
 
 def test_national_beacon_registry_and_worker_health_are_rendered_independently():
     idx = read("site/index.html")
-    assert "DATA.faithBeacons.filter(s=>s.state===DATA.current)" in idx
+    assert "consumerProjection(DATA.faithBeacons||[]).map" in idx
+    assert "consumerProjection(DATA.currentSources).map" in idx
+    assert "function sharedConsumerQuery()" in idx
     assert "data/care/verified-beacons.json" in idx
     assert "activeBeaconRows()" in idx
     assert "/readyz" in idx
