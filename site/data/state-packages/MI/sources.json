@@ -547,22 +547,22 @@
    "state": "MI",
    "state_fips": "26",
    "category": "youth",
-   "name": "Boys & Girls Clubs of Southeastern Michigan",
-   "url": "https://www.bgcsm.org/ways-to-give",
-   "domain": "www.bgcsm.org",
+   "name": "Boys & Girls Clubs of Greater Detroit",
+   "url": "https://bgcsm.org/",
+   "domain": "bgcsm.org",
    "official": false,
    "discovered_via": "browser.search Boys & Girls Clubs query",
    "verified_live_date": null,
    "verification_level": "listed",
-   "notes": "Official page in search results | Beacon deep search 2026-12-25: identity/category evidence only — not proof of facilities, coverage, services, hours, or eligibility. All traditions/communities welcome; faith never a service gate.",
-   "purpose": "Community beacon (youth) — Boys & Girls Clubs of Southeastern Michigan",
+   "notes": "Official page in search results | Beacon deep search 2026-12-25: identity/category evidence only — not proof of facilities, coverage, services, hours, or eligibility. All traditions/communities welcome; faith never a service gate. Organization rebranded as Boys & Girls Clubs of Greater Detroit in 2026; current official website https://bgcsm.org/ confirmed through the organization's current homepage and about page.",
+   "purpose": "Community beacon (youth) — Boys & Girls Clubs of Greater Detroit",
    "address": null,
-   "as_of": "2026-12-25",
+   "as_of": "2026-12-28",
    "verification": {
     "verified_at": "2026-12-25",
     "verifier": "agent-review",
     "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
-    "evidence": "Official page in search results"
+    "evidence": "Official page in search results Rebrand and current official website confirmed 2026-12-28."
    }
   },
   {
