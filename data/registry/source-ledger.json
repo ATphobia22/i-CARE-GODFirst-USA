@@ -3004,6 +3004,17 @@
       "action": "national_repository_audit_checkpoint_created",
       "commit": "6ef31868e7492cc7e18098e926122f1a825dddf4",
       "summary": "Audited canonical repository ATphobia22/i-CARE-GODFirst-USA on main. Recorded verified jurisdiction/source/funding/Lighthouse counts, current workflow evidence, failing stale frontend test harness, 762 skipped connectors, staged national Worker APIs, archived-vs-live workflow distinctions, data-quality findings, and restart/anti-duplication contract in docs/enterprise/REPOSITORY-AUDIT-2026-12-26.md. No runtime code or source records were changed by this audit."
+    },
+    {
+      "event_id": "audit.2026-12-28.067",
+      "timestamp_utc": "2026-12-28T00:00:00Z",
+      "actor": "ChatGPT primary-source reconciliation",
+      "action": "corrected_indiana_eo12372_spoc_source_record",
+      "summary": "Reconciled Indiana's grants SPOC entry against the White House July 2026 official SPOC list and Indiana State Budget Agency EO 12372 guidance. Corrected the canonical URL from the general State Agency Grant Opportunities page to the official EO 12372 guidance page; corrected official status, contact identity and primary-source verification scope. This confirms source identity and intergovernmental-review routing only, not applicant eligibility.",
+      "sources": [
+        "https://www.whitehouse.gov/wp-content/uploads/2026/07/IntergovernmentalReviewSPOC_List_2026.pdf",
+        "https://www.in.gov/sba/grants/Federal-Grants-Resources/eo-12372spoc/"
+      ]
     }
   ],
   "entity_discoveries": [
