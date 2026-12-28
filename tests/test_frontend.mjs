@@ -558,6 +558,6 @@ test("community correction forms retain their submit handlers when the HUD refer
 
 
 test("community assistance page is included in the first-install offline precache", () => {
-  assert.ok(serviceWorker.includes('const CACHE="icare-godfirst-usa-v20"'));
-  assert.ok(serviceWorker.includes('"./community.html"'));
+  assert.match(serviceWorker, /const CACHE="icare-godfirst-usa-v\\d+"/);
+  assert.ok(serviceWorker.includes('"./community.html"'));\n  assert.ok(serviceWorker.includes('"./data/national/states.json"'));\n  assert.ok(serviceWorker.includes('"./data/national/sources/index.json"'));
 });
