@@ -578,3 +578,32 @@ test("community assistance page is included in the first-install offline precach
   const assetPaths = [...assetSource.matchAll(/"([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(assetPaths).size, assetPaths.length, "Cache.addAll must not receive duplicate URLs");
 });
+
+test("every public page loads the shared GODFirst brand tokens and global shell", () => {
+  const fs = await import("node:fs");
+  const pages = ["404.html", "apply.html", "care.html", "catalog.html", "community.html", "dashboard.html", "help.html", "hope.html", "index.html", "lighthouses.html", "privacy.html", "terms.html", "us-grant-matrix.html"];
+  for (const name of pages) {
+    const html = fs.readFileSync(resolve(root, "site", name), "utf8");
+    assert.ok(html.includes("./brand-system.css"), name + " must load shared design tokens");
+    assert.ok(html.includes("./brand-shell.js"), name + " must load the shared shell");
+  }
+});
+
+test("brand shell enforces the exact charter, non-government disclosure, and no-belief-gate policy", () => {
+  const fs = await import("node:fs");
+  const shell = fs.readFileSync(resolve(root, "site/brand-shell.js"), "utf8");
+  const css = fs.readFileSync(resolve(root, "site/brand-system.css"), "utf8");
+  assert.ok(shell.includes("God First. Love · Mercy · Amazing Grace. Care for every community: every state, county, township, and city."));
+  assert.ok(shell.includes("Faith is the charter, never a condition of service."));
+  assert.ok(shell.includes("independent platform, not a government agency"));
+  assert.ok(shell.includes("Find"));
+  assert.ok(shell.includes("Check"));
+  assert.ok(shell.includes("Prepare"));
+  assert.ok(shell.includes("Track"));
+  assert.ok(shell.includes("Manage"));
+  assert.ok(css.includes("#112e51"));
+  assert.ok(css.includes("#205493"));
+  assert.ok(css.includes("#fdb81e"));
+  assert.ok(css.includes("44px"));
+  assert.ok(css.includes("Public Sans"));
+});
