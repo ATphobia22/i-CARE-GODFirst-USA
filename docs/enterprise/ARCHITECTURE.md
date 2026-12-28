@@ -1,197 +1,111 @@
-# Architecture — Tri-State Grant Matrix
+# Production architecture — i-CARE GODFirst USA
 
-> Status: enterprise foundation, 2026-12-25. Current state is described from the
-> live system; target state is a plan, not a claim. Where a fact is not
-> verified, it is labelled UNAVAILABLE rather than guessed.
+**Architecture policy:** Cloudflare Free only. No Render, paid VPS, external PostgreSQL host, managed paid database, Workers Paid, paid AI inference, or required paid map service.
 
-## Mission in one line
+**Production surfaces**
+- Site: https://tri-state-grant-matrix.pages.dev/
+- Worker API: https://tri-state-grants-api.atphobia22.workers.dev/
+- Source: https://github.com/ATphobia22/i-CARE-GODFirst-USA
 
-Every state, county, township, and city gets equal capability to find the
-grants it is eligible to pursue — no community left behind because it is
-small, rural, or under-staffed. See [AI-GOVERNANCE.md](AI-GOVERNANCE.md) for
-the mission charter (Anthony's GodFirst principles) that motivates this;
-the charter is mission, never technical evidence.
+## 1. Runtime topology
 
-## Current state (verified 2026-12-24/25)
-
-| Fact | Value | Evidence |
+| Component | Runtime | Authoritative responsibility |
 |---|---|---|
-| Repository | `ATphobia22/Tri-State-Grant-Matrix` (private, pending owner's GitHub confirm-access tap to go public, owner-only write) | 2026-12-24 flip attempt blocked at confirm-access |
-| Site | https://tri-state-grant-matrix.pages.dev/ | Live 2026-12-24 |
-| Worker | v2.2.1 | 2026-12-24 audit |
-| Catalog | 101 programs, 120 jurisdictions, 74 opportunities, warnings `[]` | 2026-12-24 audit |
-| Coverage | 9 counties across IN / KY / IL (Ohio–Wabash River Valley) | Catalog |
-| Catalog `as_of` | 2026-12-19 | Catalog metadata |
-| Hosting | Cloudflare Pages (site) + Workers Builds (Worker), D1 database | 2026-12-23/24 migration |
-| Freshness | Daily monitor snapshots committed to the repo | Monitor workflows |
+| Static web application | Cloudflare Pages, `site/` | Browser UI, PWA assets, map layers, help, accessibility and public static data |
+| National data artifacts | Cloudflare Pages, `site/data/` | Versioned Census GEOID hierarchies, state/county/place/subdivision shards, provider snapshots, grant/source registries, stewardship evidence and search indexes |
+| API | Cloudflare Worker `tri-state-grants-api`, `cloudflare/` | Bounded read APIs, D1-backed operational routes, rate-limited community submissions, independent moderation, readiness/version and scheduled maintenance |
+| Mutable operational database | Cloudflare D1, binding `GRANTS_DB` | Community submissions, reviewer decisions, audit hashes, source evidence, curated catalog serving records and bounded workflow state |
+| Data engineering | GitHub Actions + repository scripts | Source retrieval, validation, parsing, Census joins, deterministic data packaging, compression, manifest hashing, semantic-index generation and publication |
+| Search | Per-jurisdiction static sparse TF-IDF shards | Client-side cosine retrieval; optional real MiniLM embeddings build path, with model/dimension recorded in generated artifacts |
+| Maps | Browser-rendered map with published static geometry/snapshots | Census and OSM-derived layers with explicit vintage, provenance and attribution; no fabricated boundary polygons |
 
-Known current-state defects (see [DEPLOYMENT-READY.md](DEPLOYMENT-READY.md)):
+The Pages application and Worker API are separate on purpose. Static asset delivery is free and unlimited on Pages; dynamic Worker requests consume the Free request and CPU budgets. The browser should fetch only the relevant state/provider/search shard instead of forcing every national data read through Worker code.
 
-1. Monitor bot commits end in `[skip ci]`, which Cloudflare Pages honors, so
-   snapshot commits do not deploy. Root cause proven 2026-12-24; a manual
-   enrichment commit (`004b64f`) cleared staleness once. Durable fix pending:
-   remove `[skip ci]` from bot commit messages and land `cloudflare.yml`
-   (needs GitHub web editor / workflow-scope push).
-2. Repository is still private; public flip awaits the owner's confirm-access.
-3. Phone jurisdiction-picker check still owed on a real device.
+## 2. One record of truth
 
-## System diagram (current + target seams)
+The platform has two data classes, each with one authority:
 
-```mermaid
-flowchart TB
-    subgraph Sources["Authoritative sources (human-verified)"]
-        FED["Federal programs<br/>(Grants.gov, agency NOFOs)"]
-        STATE["State programs<br/>(IN / KY / IL agencies)"]
-        LOCAL["County / township / city<br/>official pages"]
-        CENSUS["Census TIGER / gazetteer<br/>jurisdiction registry"]
-    end
+1. **Published public reference data:** source-controlled, reviewed, dated and hashed artifacts in the Git repository. Git commits and the generated manifests establish the published snapshot version. Pages distributes those exact artifacts.
+2. **Mutable operational records:** D1 is the sole production system of record for resident submissions, reviewer decisions, publication state, workflow audit events, connector evidence and mutable catalog operations.
 
-    subgraph Pipeline["Curation pipeline (human-gated)"]
-        MON["Daily monitor<br/>snapshot + diff"]
-        REVIEW["Human review gate<br/>provenance labels"]
-        CAT["Catalog (versioned JSON in repo)<br/>as_of dated, hashed"]
-    end
+There is no second production database and no synchronization bridge between D1 and PostgreSQL. The former Beacon outbox was removed. A two-reviewer approval updates the D1 workflow item and audit evidence; the public provider adapter reads the approved D1 record directly.
 
-    subgraph Edge["Cloudflare free tier (zero-dollar)"]
-        PAGES["Pages — static site<br/>tri-state-grant-matrix.pages.dev"]
-        WORKER["Worker v2.2.1 — API<br/>/version /readyz /v1/*"]
-        D1[("D1 (SQLite)<br/>catalog + audits")]
-    end
+No private applicant drafts, beneficiary names, case notes, diagnoses, identity documents, SSNs, immigration status, income documents or personal narratives belong in public search or public D1 workflows.
 
-    subgraph Clients["Clients — equal capability"]
-        PHONE["Phone browser (375px)<br/>low-bandwidth first"]
-        DESK["Desktop browser"]
-        API["API consumers<br/>openapi.yaml"]
-        OFFLINE["Offline pack<br/>(target: static export)"]
-    end
+## 3. National geography and data plane
 
-    FED --> MON
-    STATE --> MON
-    LOCAL --> MON
-    CENSUS --> CAT
-    MON --> REVIEW
-    REVIEW -->|approved facts only| CAT
-    CAT --> PAGES
-    CAT --> D1
-    D1 --> WORKER
-    PAGES --> PHONE
-    PAGES --> DESK
-    WORKER --> API
-    WORKER --> PHONE
-    CAT -.-> OFFLINE
-```
+- Store Census GEOIDs as text so leading zeroes are preserved.
+- Every geography record carries its Census vintage, source, observed/derived status and parent GEOID.
+- State → county → place/subdivision navigation uses explicit parent-child GEOID relationships and shared query state.
+- Census Gazetteer centroids are routing references only. They are not county/place/subdivision boundary geometry.
+- Census-designated places and statistical county divisions must retain their legal/statistical classification; a geography record does not establish applicant eligibility.
+- Provider snapshots use ZIP/ZCTA routing and explicit coordinate precision. A ZIP/ZCTA centroid is not a verified facility coordinate or proof of service coverage.
+- Bulk datasets are compressed, partitioned and lazy-loaded from Pages. D1 does not receive national geography/provider bulk imports.
 
-## Data flow
+## 4. Search and indexing
 
-1. **Discover** — the daily monitor snapshots program/jurisdiction sources and
-   diffs them against the catalog. The monitor proposes; it never publishes
-   facts on its own.
-2. **Validate** — a human reviews each proposed change against the primary
-   source. Every field carries a provenance label:
-   `OBSERVED` (seen at source), `DERIVED` (computed from observed),
-   `SCENARIO` (illustrative), `UNAVAILABLE` (not published / not verified).
-   Missing is UNAVAILABLE — never zero, never invented.
-3. **Publish** — approved catalog JSON is committed (versioned, `as_of`
-   dated), seeded into D1, and deployed via Pages + Workers Builds.
-4. **Serve** — the static site is the primary surface (free, unlimited static
-   requests); the Worker API serves filtered queries (`/v1/programs`,
-   `/v1/jurisdictions`, `/v1/discover`, `/v1/opportunities`,
-   `/v1/audits/latest`). See [openapi.yaml](openapi.yaml).
-5. **Audit** — `/v1/audits/latest` exposes the latest freshness/quality audit
-   so any community can check how current its data is. Equal capability
-   includes equal visibility into data quality.
+`scripts/agents/build_search_index.py` builds per-jurisdiction search shards. The currently shipped baseline is `tfidf-v1`, with sparse vectors and client-side cosine similarity. It is a lexical/statistical semantic-retrieval baseline and must be labeled honestly.
 
-Eligibility semantics: `eligibility_verified: false` means the catalog records
-that a program *may* apply to a jurisdiction type; it is **not** an eligibility
-determination. Only the funding agency determines eligibility. See
-[AI-GOVERNANCE.md](AI-GOVERNANCE.md) §4.
+The optional `--embeddings` path uses the actual Apache-2.0 `sentence-transformers/all-MiniLM-L6-v2` model and emits dense 384-dimensional vectors. It must not be enabled unless the build installs and runs the real model; each shard records its model. No empty, random or fabricated embedding values are permitted. Dedupe suggestions remain a human-review queue and never merge or suppress source records automatically.
 
-## Target repository layout
+## 5. Community and Beacon workflow
 
-Current top level (2026-12-24): `backend/`, `cloudflare/`, `docs/`, `postman/`,
-`scripts/`, `site/`, `tests/`, `compose.yaml`, `README.md`, `SECURITY.md`,
-`LICENSE`. Target layout adds enterprise docs and national data shards without
-moving existing code until a phase gate requires it:
+- Resident submission and facility opt-in validate structured organization-level records and reject sensitive personal/case data.
+- Reviewer credentials are encrypted Worker secrets; reviewer identities and explicit jurisdiction scopes are Worker variables.
+- Two different reviewers must approve. The submitter cannot review their own item. An administrator cannot substitute for an approval. Rejection blocks publication.
+- D1 stores the submission, independent review evidence and audit event. Approved Beacons expire after 90 days.
+- The public provider adapter joins approved D1 Beacons to the published ZIP/ZCTA centroid snapshot. The projection labels coordinate precision and leaves availability `UNKNOWN` and eligibility `NOT_ASSESSED`.
+- Public-facility opt-in requires explicit opt-in, authority attestation, physical address and ZIP.
+- Crisis Watch uses source-authorized ingestion and a human editorial review; no numerical risk score or inferred sentiment is published.
 
-```text
-Tri-State-Grant-Matrix/
-├── README.md                  # existing — not overwritten
-├── SECURITY.md                # existing — not overwritten
-├── LICENSE                    # existing
-├── CONTRIBUTING.md            # new 2026-12-25
-├── CODE_OF_CONDUCT.md         # new 2026-12-25
-├── CHANGELOG.md               # new 2026-12-25
-├── .editorconfig              # new 2026-12-25
-├── .github/
-│   ├── CODEOWNERS             # * @ATphobia22 (owner-only write)
-│   ├── dependabot.yml         # existing
-│   └── workflows/             # monitor, public-records, cloudflare (pending)
-├── backend/                   # existing
-├── cloudflare/                # existing Worker + D1 migrations
-├── site/                      # existing static site (Pages)
-├── scripts/                   # existing monitor / seed / audit scripts
-├── tests/                     # existing
-├── data/                      # TARGET: sharded national data (ADR-0002)
-│   ├── registry/              # jurisdiction registry (Census-derived)
-│   │   └── us.json            # state -> county -> township/city index
-│   └── packs/                 # state program packs, one dir per state
-│       ├── in/  ky/  il/      # current coverage first
-│       └── <state>/           # added per ROADMAP-NATIONAL gates
-└── docs/
-    ├── *.md                   # existing topic docs
-    ├── adr/                   # architecture decision records
-    └── enterprise/            # this documentation set
-```
+## 6. Free-tier operating envelope
 
-Rules for the layout:
+| Service | Free constraint | Design response |
+|---|---:|---|
+| Workers | 100,000 requests/day, 10 ms CPU/request, 128 MB memory, 50 subrequests | Bounded request handlers, caching, no national full-snapshot processing at request time |
+| D1 | 100,000 rows written/day, 5 million rows read/day, 500 MB/database, 5 GB/account storage | Mutable records only, indexes, bounded pagination, deterministic small seeds |
+| Pages | Static asset requests free/unlimited; 500 builds/month; one concurrent build | National read-only data stays as static assets and compressed shards |
+| Cron Triggers | Five per account | One Worker schedule; state-level refresh rotation remains in GitHub Actions |
+| GitHub Actions | Public repository automation and build/test pipeline | Batch source retrieval and CPU-heavy parsing/indexing outside the Worker request budget |
 
-- **Static-first.** Anything that can be a static file is a static file.
-  Dynamic Worker calls are the exception (see [ZERO-DOLLAR.md](ZERO-DOLLAR.md)).
-- **Data is code-reviewed.** Catalog changes land as commits with provenance,
-  never as unreviewed database edits. D1 is a serving copy, not the source
-  of truth; the repo is.
-- **No secrets in repo.** Credentials live only in platform bindings/secrets
-  (see [THREAT-MODEL.md](THREAT-MODEL.md)).
+These are hard limits, not throughput targets. The pipeline must fail visibly when a quota or artifact validation fails. Do not enable a paid plan to hide an unbounded query or oversized dataset.
 
-## Scaling: 9 counties → national
+Official plan references:
+- https://developers.cloudflare.com/workers/platform/limits/
+- https://developers.cloudflare.com/d1/platform/limits/
+- https://developers.cloudflare.com/d1/platform/pricing/
+- https://developers.cloudflare.com/pages/platform/limits/
+- https://developers.cloudflare.com/pages/functions/pricing/
 
-The scaling unit is the **state shard**, not the row (ADR-0002):
+## 7. Open-source techniques adopted or evaluated
 
-| Stage | Coverage | Serving shape |
+| Need | Open-source project / specification | Application |
 |---|---|---|
-| Now | 9 counties, IN/KY/IL, 120 jurisdictions, 101 programs | One catalog, one D1, one Worker |
-| Statewide | All IN + KY + IL counties/townships/cities | Per-state packs; registry-driven jurisdiction picker |
-| National registry | Every US state/county/place in registry; programs where curated | Registry static JSON sharded by state; lazy-load per state |
-| National packs | State program pack per state, community-contributed, human-gated | One D1 per region or static packs; Worker routes by state shard |
+| Worker runtime and migrations | https://github.com/cloudflare/workers-sdk | Wrangler CLI, D1 migrations and local Worker tests |
+| SQLite full-text indexing | https://www.sqlite.org/fts5.html | Bounded D1 lexical search where relational filtering is required |
+| Browser-side search | https://github.com/lucaong/minisearch | Lightweight offline prefix/fuzzy field ranking for compact browser indexes |
+| Neural semantic vectors | https://github.com/UKPLab/sentence-transformers | Optional real MiniLM embeddings built in GitHub Actions, not inside Workers |
+| Vector tile archive | https://github.com/protomaps/PMTiles | Static map distribution after authoritative boundary geometry is built |
+| Vector tile generation | https://github.com/felt/tippecanoe | Deterministic geometry-to-PMTiles build from validated GeoJSON |
+| Map renderer | https://github.com/maplibre/maplibre-gl-js | Open-source browser map rendering |
+| GeoJSON validation | https://github.com/anishkny/ajv | JSON Schema validation for source and geography packages |
 
-Why this fits zero-dollar: static shards are free and unlimited to serve;
-only filtered API queries consume Worker/D1 quotas, and those quotas are
-per-account daily allowances that a read-mostly catalog fits inside
-(verified limits in [ZERO-DOLLAR.md](ZERO-DOLLAR.md)). If a shard outgrows
-free D1, the escape hatch is static-pack serving or self-hosting the same
-open code — no rewrite, no lock-in.
+PMTiles is a future static-data optimization, not a claim that national boundary polygons already exist. Geometry must be imported from a pinned Census/TIGER vintage, checked for topology and provenance, and only then tiled. Never derive polygons from centroids.
 
-Equal-capability invariant at every stage: a township of 300 people gets the
-same picker, the same API, the same audit visibility, and the same plain-
-language explanations as a city of 300,000. Features that only work for
-large jurisdictions do not ship.
+## 8. Deployment and rollback
 
-## Current vs target
+- Deploy the Worker through exactly one lane: Cloudflare Workers Builds or the opt-in GitHub Actions workflow.
+- The GitHub Actions deployment job remains skipped unless `CLOUDFLARE_DEPLOY_VIA_ACTIONS=true` and its Cloudflare credentials are configured.
+- Apply ordered D1 migrations before deploying code that depends on them.
+- Publish static site/data artifacts through the existing Pages Git integration.
+- After release, verify `/healthz`, `/readyz`, `/version`, national state/ledger routes and community provider routes.
+- Roll back Worker versions in Cloudflare Deployments and Pages artifacts in Pages deployment history. Keep D1 and migration history intact; migrations are forward-only.
+- A successful source build is not proof of live deployment. The production endpoints must be checked independently.
 
-| Concern | Current | Target |
-|---|---|---|
-| Repo visibility | Private; flip pending owner tap | Public, owner-only write (CODEOWNERS + branch protection) |
-| Deploys | Pages + Workers Builds; `[skip ci]` staleness bug | Bot commits deploy; `cloudflare.yml` landed; deploy verified per snapshot |
-| Data | Single 9-county catalog | Registry + state packs (ADR-0002) |
-| API contract | Worker routes, undocumented | OpenAPI 3.1 ([openapi.yaml](openapi.yaml)), versioned `/v1` |
-| AI use | Monitor assistance, informal | Governed: human gate, provenance, no eligibility determinations (ADR-0003) |
-| Accessibility | Responsive site; phone check owed | WCAG 2.2 AA verified, 375px, offline pack, Spanish plan |
-| Cost | $0 (free tiers, no payment method) | $0 by design, with documented escape hatches |
+## 9. Production invariants
 
-## Related documents
-
-[DEPLOYMENT-READY.md](DEPLOYMENT-READY.md) · [ZERO-DOLLAR.md](ZERO-DOLLAR.md) ·
-[AI-GOVERNANCE.md](AI-GOVERNANCE.md) · [DATA-GOVERNANCE.md](DATA-GOVERNANCE.md) ·
-[THREAT-MODEL.md](THREAT-MODEL.md) · [RUNBOOK.md](RUNBOOK.md) ·
-[ACCESSIBILITY.md](ACCESSIBILITY.md) · [MAPS.md](MAPS.md) ·
-[ROADMAP-NATIONAL.md](ROADMAP-NATIONAL.md) · [../adr/](../adr/)
+- One shared geography/query state feeds map, list, table, totals, breadcrumbs and Beacon Bar.
+- A missing source fact is `UNAVAILABLE`, never guessed or represented as zero.
+- A listing or category match is not proof of physical facility, current capacity, service area, program eligibility or funding availability.
+- Human authority remains final for publication, eligibility, crisis editorial review and material source corrections.
+- Faith is the mission charter, never an access test. All are welcome.
