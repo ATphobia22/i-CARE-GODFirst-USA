@@ -36,3 +36,21 @@ test("generated data writes are isolated to the main-branch refresh job", () => 
 test("Worker bundle verification triggers when imported jurisdiction data changes", () => {
   assert.ok(cloudflareWorkflow.split("site/data/jurisdictions.json").length - 1 >= 2);
 });
+
+
+test("Worker deploy applies D1 schema and seed before official Wrangler Action v4", () => {
+  const migration = workerWorkflow.indexOf("name: Apply remote D1 migrations");
+  const seed = workerWorkflow.indexOf("name: Generate and apply deterministic D1 seed");
+  const deploy = workerWorkflow.indexOf("uses: cloudflare/wrangler-action@v4");
+  assert.ok(migration >= 0 && seed > migration && deploy > seed);
+  assert.ok(workerWorkflow.includes("command: deploy"));
+  assert.ok(workerWorkflow.includes("workingDirectory: cloudflare"));
+  assert.ok(workerWorkflow.includes("apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}"));
+  assert.ok(workerWorkflow.includes("accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"));
+});
+
+test("Worker observability redacts query strings before logs and traces are stored", () => {
+  assert.ok(wranglerConfig.includes('"redact_query_string": true'));
+  assert.ok(wranglerConfig.includes('"logs": {'));
+  assert.ok(wranglerConfig.includes('"traces": {'));
+});

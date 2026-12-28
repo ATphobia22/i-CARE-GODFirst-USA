@@ -121,9 +121,19 @@ jobs:
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm audit --audit-level=high
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Migrate, seed, and deploy Worker
+      - name: Apply remote D1 migrations
         working-directory: cloudflare
-        run: npm run deploy
+        run: npm run d1:migrate
+      - name: Generate and apply deterministic D1 seed
+        working-directory: cloudflare
+        run: npm run d1:seed
+      - name: Deploy Worker with the official Cloudflare action
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: cloudflare
+          command: deploy
       - name: Verify live Worker after deploy
         run: |
           for i in 1 2 3 4 5; do
