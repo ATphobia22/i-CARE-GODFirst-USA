@@ -31,8 +31,6 @@ jobs:
     name: Build and publish immutable backend image
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      DEPLOY_HOOK: ${{ secrets.BACKEND_DEPLOY_HOOK }}
     steps:
       - name: Check out main
         uses: actions/checkout@v7
@@ -61,23 +59,19 @@ jobs:
             org.opencontainers.image.title=i-CARE GODFirst USA National PostGIS API
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Trigger configured production deployment
-        if: ${{ env.DEPLOY_HOOK != '' }}
-        run: |
-          curl --fail --silent --show-error --max-time 30 \
-            --request POST "$DEPLOY_HOOK" \
-            --header "Content-Type: application/json" \
-            --data '{"image":"${{ env.IMAGE_NAME }}:${{ github.sha }}","commit":"${{ github.sha }}"}'
-      - name: Record deployment boundary
-        if: always()
+      - name: Trigger configured production deployment and record deployment boundary
         env:
-          DEPLOY_HOOK_CONFIGURED: ${{ env.DEPLOY_HOOK != '' }}
+          DEPLOY_HOOK: ${{ secrets.BACKEND_DEPLOY_HOOK }}
         run: |
           {
             echo "### National backend image"
             echo "- Image: ${{ env.IMAGE_NAME }}:${{ github.sha }}"
             echo "- Source commit: ${{ github.sha }}"
-            if [ "$DEPLOY_HOOK_CONFIGURED" = "true" ]; then
+            if [ -n "${DEPLOY_HOOK:-}" ]; then
+              curl --fail --silent --show-error --max-time 30 \
+                --request POST "$DEPLOY_HOOK" \
+                --header "Content-Type: application/json" \
+                --data '{"image":"${{ env.IMAGE_NAME }}:${{ github.sha }}","commit":"${{ github.sha }}"}'
               echo "- Deployment hook: invoked; verify the hosting provider's deployment and /readyz."
             else
               echo "- Deployment hook: not configured; image published, but no production service was changed."
