@@ -146,6 +146,14 @@ COMMUNITY_NETWORK_CATEGORIES = {
     "health-family": ["health-center", "behavioral-health"],
 }
 SERVICE_LABELS = {
+    "food": "Food assistance", "utilities": "Utility assistance", "housing": "Housing assistance",
+    "shelter": "Shelter referral", "rental-assistance": "Rental assistance",
+    "energy-assistance": "Energy assistance", "employment": "Employment assistance",
+    "job-training": "Job training", "reentry": "Reentry support", "education": "Education support",
+    "family-support": "Family support", "victim-support": "Victim support",
+    "transportation": "Transportation assistance", "legal-aid": "Legal aid", "childcare": "Childcare",
+    "elder-services": "Elder services", "disability-support": "Disability support",
+    "community-action": "Community Action services", "other": "Community services",
     "library-access": "Public library access", "digital-access": "Digital access and online resources",
     "literacy": "Literacy and learning", "public-computers": "Public computers",
     "community-learning": "Community learning", "primary-care": "Primary care",
@@ -247,6 +255,7 @@ def national_providers(
         if service and not db.execute("SELECT 1 FROM community_provider_services WHERE service_code=%s LIMIT 1", (service,)).fetchone():
             raise HTTPException(400, "Unknown service code")
         rows = db.execute("""SELECT p.provider_id AS id,p.name,p.category,p.state_code AS state,
+            CASE WHEN p.source_id='community-beacon' THEN 'COMMUNITY_SUBMISSION_TWO_REVIEWER_APPROVED' ELSE 'SOURCE_DATASET_MATCH' END AS verification_status,
             p.address,p.city,p.zip_code AS zip,p.county_geoid AS county_fips,c.name AS county,p.phone,p.email,p.website,
             p.service_counties,p.service_states,p.latitude AS lat,p.longitude AS lon,p.location_precision AS geocode_precision,
             p.source_id,p.source_url,p.source_as_of,p.services,p.contact_status,p.availability_status,p.eligibility_status,
@@ -263,6 +272,9 @@ def national_providers(
               p.zip_code=z.zip_code OR (p.location IS NOT NULL AND ST_DWithin(p.location,z.centroid,%s)) OR
               (z.county_name IS NOT NULL AND p.service_counties @> jsonb_build_array(z.county_name)) OR
               p.service_states @> jsonb_build_array(z.state_code))
+              AND (p.source_id <> 'community-beacon' OR EXISTS (
+                SELECT 1 FROM community_beacon_publications bp
+                WHERE bp.provider_id=p.provider_id AND bp.expires_at>now()))
             LEFT JOIN national_counties c ON c.geoid=p.county_geoid
             LEFT JOIN LATERAL (
               SELECT intake_status,capacity_status,verification_method,verified_at,expires_at,evidence_url,reviewer_id
@@ -288,7 +300,7 @@ def national_providers(
         item.pop("total_count", None)
         services = list(item.get("services") or [])
         item["service_offerings"] = services
-        item["verification_status"] = "SOURCE_DATASET_MATCH"
+        item["verification_status"] = item.get("verification_status") or "SOURCE_DATASET_MATCH"
         item["referral_instructions"] = REFERRAL_INSTRUCTIONS.get(item["category"],
             "Use the official source contact to ask which services are currently offered and how to begin intake.")
         verified = bool(item.get("verified_intake_status"))
@@ -347,6 +359,141 @@ class EvidenceBatch(BaseModel):
     source_text: str = Field(min_length=1,max_length=600000)
     model_name: str = Field(min_length=1,max_length=120)
     claims: list[ProposedClaim] = Field(min_length=1,max_length=100)
+
+
+
+BEACON_SERVICE_CODES = {
+    "food", "utilities", "housing", "shelter", "rental-assistance", "energy-assistance",
+    "employment", "job-training", "reentry", "education", "literacy", "digital-access",
+    "health", "behavioral-health", "family-support", "victim-support", "transportation",
+    "legal-aid", "childcare", "elder-services", "disability-support", "community-action", "other",
+}
+
+
+class CommunityBeaconPublication(BaseModel):
+    workflow_id: str = Field(min_length=36, max_length=36)
+    approval_status: str = Field(pattern=r"^APPROVED$")
+    submitter_id: str = Field(min_length=2, max_length=80)
+    reviewer_ids: list[str] = Field(min_length=2, max_length=2)
+    organization_name: str = Field(min_length=2, max_length=160)
+    website_url: HttpUrl
+    jurisdiction_code: str = Field(pattern=r"^[A-Z]{2}$")
+    zip_code: str = Field(pattern=r"^[0-9]{5}$")
+    facility_address: str | None = Field(default=None, max_length=240)
+    city: str | None = Field(default=None, max_length=100)
+    public_contact_phone: str | None = Field(default=None, max_length=40)
+    public_contact_email: str | None = Field(default=None, max_length=160)
+    services: list[str] = Field(min_length=1, max_length=20)
+    published_at: datetime
+    expires_at: datetime
+
+    class Config:
+        extra = "forbid"
+
+
+@app.post("/v1/internal/community/beacons", include_in_schema=False)
+def publish_community_beacon(payload: CommunityBeaconPublication,
+                             x_community_beacon_sync_token: str | None = Header(default=None)):
+    expected = os.getenv("COMMUNITY_BEACON_SYNC_TOKEN", "")
+    if not expected or not x_community_beacon_sync_token or not hmac.compare_digest(expected, x_community_beacon_sync_token):
+        raise HTTPException(403, "Community Beacon synchronization authorization required")
+    workflow_id = payload.workflow_id.lower()
+    if not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", workflow_id):
+        raise HTTPException(422, "Workflow identifier must be a UUID")
+    if len(set(payload.reviewer_ids)) != 2 or payload.submitter_id in payload.reviewer_ids:
+        raise HTTPException(422, "Two distinct reviewers separate from the submitter are required")
+    if any(not re.fullmatch(r"[A-Za-z0-9._:-]{2,80}", reviewer) for reviewer in payload.reviewer_ids):
+        raise HTTPException(422, "Reviewer identity is invalid")
+    services = sorted(set(payload.services))
+    if len(services) != len(payload.services) or any(code not in BEACON_SERVICE_CODES for code in services):
+        raise HTTPException(422, "Service taxonomy is invalid or contains duplicates")
+    published, expires = payload.published_at, payload.expires_at
+    if published.tzinfo is None or expires.tzinfo is None:
+        raise HTTPException(422, "Publication timestamps must include a timezone")
+    now = datetime.now(timezone.utc)
+    from datetime import timedelta
+    if published > now or expires <= now or expires > published + timedelta(days=90):
+        raise HTTPException(422, "Beacon publication must be current and expire within 90 days")
+    website = str(payload.website_url)
+    if not website.startswith("https://"):
+        raise HTTPException(422, "Official website must use HTTPS")
+    if payload.public_contact_email and not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", payload.public_contact_email):
+        raise HTTPException(422, "Public contact email is invalid")
+    if payload.public_contact_phone and not re.fullmatch(r"[+0-9(). xX-]{7,40}", payload.public_contact_phone):
+        raise HTTPException(422, "Public contact phone is invalid")
+    provider_id = "community-beacon:" + workflow_id
+    category = ("health-center" if any(code in services for code in ("health", "behavioral-health")) else
+                "workforce-provider" if any(code in services for code in ("employment", "job-training", "reentry")) else
+                "housing-provider" if any(code in services for code in ("housing", "shelter", "rental-assistance")) else
+                "community-action" if "community-action" in services else "social-service")
+    with connect() as db:
+        existing = db.execute("SELECT provider_id,expires_at FROM community_beacon_publications WHERE workflow_id=%s",
+                              (workflow_id,)).fetchone()
+        if existing:
+            if existing["expires_at"] <= now:
+                raise HTTPException(409, "Beacon publication expired; a new moderated submission is required")
+            return {"status": "ALREADY_PUBLISHED", "provider_id": provider_id, "expires_at": existing["expires_at"].isoformat()}
+        geography = db.execute("SELECT state_code,county_geoid,latitude,longitude FROM national_zip_geographies WHERE zip_code=%s",
+                                (payload.zip_code,)).fetchone()
+        if not geography or geography["state_code"].strip() != payload.jurisdiction_code:
+            raise HTTPException(422, "ZIP geography is unavailable or does not match the submitted jurisdiction")
+        record = {"id":provider_id,"name":payload.organization_name,"category":category,
+            "state":payload.jurisdiction_code,"zip":payload.zip_code,"address":payload.facility_address,
+            "city":payload.city,"phone":payload.public_contact_phone,"email":payload.public_contact_email,
+            "website":website,"lat":geography["latitude"],"lon":geography["longitude"],
+            "geocode_precision":"CENSUS_ZCTA_CENTROID","services":services,"source_id":"community-beacon",
+            "source_url":website,"source_as_of":published.isoformat(),
+            "verification_status":"COMMUNITY_SUBMISSION_TWO_REVIEWER_APPROVED",
+            "contact_status":"PUBLISHED_BY_SUBMITTER_NOT_INDEPENDENTLY_CONFIRMED",
+            "availability_status":"UNKNOWN","eligibility_status":"NOT_ASSESSED"}
+        record_json = json.dumps(record,sort_keys=True,separators=(",",":"))
+        digest = hashlib.sha256(record_json.encode("utf-8")).hexdigest()
+        saved = db.execute("""INSERT INTO community_providers(
+            provider_id,name,category,state_code,county_geoid,zip_code,address,city,phone,email,website,
+            source_id,source_url,source_as_of,location_precision,latitude,longitude,location,
+            service_counties,service_states,services,contact_status,availability_status,eligibility_status,
+            record_json,import_sha256,is_published
+        ) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'community-beacon',%s,%s,'CENSUS_ZCTA_CENTROID',
+            %s,%s,ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography,'[]'::jsonb,'[]'::jsonb,%s::jsonb,
+            'PUBLISHED_BY_SUBMITTER_NOT_INDEPENDENTLY_CONFIRMED','UNKNOWN','NOT_ASSESSED',%s::jsonb,%s,TRUE)
+        ON CONFLICT(provider_id) DO UPDATE SET name=EXCLUDED.name,category=EXCLUDED.category,
+            state_code=EXCLUDED.state_code,county_geoid=EXCLUDED.county_geoid,zip_code=EXCLUDED.zip_code,
+            address=EXCLUDED.address,city=EXCLUDED.city,phone=EXCLUDED.phone,email=EXCLUDED.email,
+            website=EXCLUDED.website,source_url=EXCLUDED.source_url,source_as_of=EXCLUDED.source_as_of,
+            location_precision=EXCLUDED.location_precision,latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,
+            location=EXCLUDED.location,services=EXCLUDED.services,contact_status=EXCLUDED.contact_status,
+            availability_status='UNKNOWN',eligibility_status='NOT_ASSESSED',record_json=EXCLUDED.record_json,
+            import_sha256=EXCLUDED.import_sha256,is_published=TRUE,updated_at=now()
+        WHERE community_providers.source_id='community-beacon' RETURNING provider_id""",
+        (provider_id,payload.organization_name,category,payload.jurisdiction_code,geography["county_geoid"],
+         payload.zip_code,payload.facility_address,payload.city,payload.public_contact_phone,payload.public_contact_email,
+         website,website,published.isoformat(),geography["latitude"],geography["longitude"],
+         geography["longitude"],geography["latitude"],json.dumps(services),record_json,digest)).fetchone()
+        if not saved:
+            raise HTTPException(409, "Provider identifier already exists outside the community Beacon namespace")
+        for code in services:
+            db.execute("""INSERT INTO community_provider_services(provider_id,service_code,evidence_type,confirmed)
+                VALUES(%s,%s,'SOURCE_EXPLICIT',FALSE) ON CONFLICT(provider_id,service_code) DO NOTHING""",
+                (provider_id,code))
+        db.execute("""INSERT INTO community_beacon_publications(
+            workflow_id,provider_id,submitter_id,reviewer_ids,published_at,expires_at,record_sha256
+        ) VALUES(%s,%s,%s,%s::jsonb,%s,%s,%s)""",
+        (workflow_id,provider_id,payload.submitter_id,json.dumps(sorted(payload.reviewer_ids)),
+         published.isoformat(),expires.isoformat(),digest))
+        previous = db.execute("SELECT event_sha256 FROM national_audit_events ORDER BY created_at DESC,event_id DESC LIMIT 1").fetchone()
+        audit_payload = {"workflow_id":workflow_id,"provider_id":provider_id,"reviewer_ids":sorted(payload.reviewer_ids),
+                         "submitter_id":payload.submitter_id,"record_sha256":digest,"expires_at":expires.isoformat()}
+        canonical = json.dumps(audit_payload,sort_keys=True,separators=(",",":"))
+        event_sha = hashlib.sha256(((previous["event_sha256"] if previous else "")+canonical).encode("utf-8")).hexdigest()
+        db.execute("""INSERT INTO national_audit_events(
+            event_id,actor_id,actor_role,action,subject_type,subject_id,payload,previous_sha256,event_sha256
+        ) VALUES(%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s)""",
+        (workflow_id,"cloudflare-community-workflow","community_workflow_sync","COMMUNITY_BEACON_PUBLISHED",
+         "community_provider",provider_id,json.dumps(audit_payload),previous["event_sha256"] if previous else None,event_sha))
+    return {"status":"PUBLISHED","provider_id":provider_id,"workflow_id":workflow_id,
+            "geography_precision":"CENSUS_ZCTA_CENTROID","availability_status":"UNKNOWN",
+            "verification_status":"COMMUNITY_SUBMISSION_TWO_REVIEWER_APPROVED",
+            "expires_at":expires.isoformat(),"audit_sha256":event_sha}
 
 @app.post("/v1/admin/evidence",include_in_schema=True)
 def submit_evidence(payload: EvidenceBatch, x_admin_token: str | None = Header(default=None)):

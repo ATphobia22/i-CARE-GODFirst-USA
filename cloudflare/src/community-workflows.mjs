@@ -35,7 +35,16 @@ async function readBody(request, max = 8192) {
   catch { return { error:"Request body must be valid JSON" }; }
 }
 function noSensitiveFields(input) {
-  return !Object.keys(input).some((key) => SENSITIVE_KEYS.has(key.toLowerCase()));
+  const forbidden = (value, depth = 0) => {
+    if (depth > 8 || value === null || typeof value !== "object") return false;
+    for (const [key, child] of Object.entries(value)) {
+      const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (SENSITIVE_KEYS.has(key.toLowerCase()) || /^(?:name|fullname|firstname|lastname|dob|dateofbirth|ssn|socialsecuritynumber|case|casenotes|diagnosis|medicalrecord|immigrationstatus|income|narrative|personalemail|personalphone|residentemail|residentphone)$/.test(normalized)) return true;
+      if (forbidden(child, depth + 1)) return true;
+    }
+    return false;
+  };
+  return !forbidden(input);
 }
 export function validateCommunityWorkflowItem(itemType, input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok:false, error:"A JSON object is required" };
@@ -103,17 +112,33 @@ async function limited(binding, request) {
   try { return (await binding.limit({ key })).success === true; } catch { return false; }
 }
 function reviewerConfigurationAvailable(env) {
-  return [env.COMMUNITY_REVIEWER_ONE_TOKEN,env.COMMUNITY_REVIEWER_TWO_TOKEN,env.COMMUNITY_REVIEW_ADMIN_TOKEN]
-    .some((token) => typeof token === "string" && token.length >= 32);
+  const tokenOne = env.COMMUNITY_REVIEWER_ONE_TOKEN;
+  const tokenTwo = env.COMMUNITY_REVIEWER_TWO_TOKEN;
+  const idOne = String(env.COMMUNITY_REVIEWER_ONE_ID || "");
+  const idTwo = String(env.COMMUNITY_REVIEWER_TWO_ID || "");
+  if (typeof tokenOne !== "string" || tokenOne.length < 32 ||
+      typeof tokenTwo !== "string" || tokenTwo.length < 32 || tokenOne === tokenTwo ||
+      !/^[A-Za-z0-9._:-]{2,80}$/.test(idOne) ||
+      !/^[A-Za-z0-9._:-]{2,80}$/.test(idTwo) || idOne === idTwo) return false;
+  const adminToken = env.COMMUNITY_REVIEW_ADMIN_TOKEN;
+  if (adminToken !== undefined && adminToken !== "") {
+    const adminId = String(env.COMMUNITY_REVIEW_ADMIN_ID || "");
+    if (typeof adminToken !== "string" || adminToken.length < 32 ||
+        adminToken === tokenOne || adminToken === tokenTwo ||
+        !/^[A-Za-z0-9._:-]{2,80}$/.test(adminId) ||
+        adminId === idOne || adminId === idTwo) return false;
+  }
+  return true;
 }
 function reviewer(request, env) {
   if (request.headers.has("Origin")) return null;
   const auth = request.headers.get("Authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  if (!reviewerConfigurationAvailable(env)) return null;
   const options = [
-    { token:env.COMMUNITY_REVIEWER_ONE_TOKEN, id:env.COMMUNITY_REVIEWER_ONE_ID || "reviewer-one" },
-    { token:env.COMMUNITY_REVIEWER_TWO_TOKEN, id:env.COMMUNITY_REVIEWER_TWO_ID || "reviewer-two" },
-    { token:env.COMMUNITY_REVIEW_ADMIN_TOKEN, id:env.COMMUNITY_REVIEW_ADMIN_ID || "community-admin", role:"admin" }
+    { token:env.COMMUNITY_REVIEWER_ONE_TOKEN, id:env.COMMUNITY_REVIEWER_ONE_ID, role:"reviewer" },
+    { token:env.COMMUNITY_REVIEWER_TWO_TOKEN, id:env.COMMUNITY_REVIEWER_TWO_ID, role:"reviewer" },
+    ...(env.COMMUNITY_REVIEW_ADMIN_TOKEN ? [{ token:env.COMMUNITY_REVIEW_ADMIN_TOKEN, id:env.COMMUNITY_REVIEW_ADMIN_ID, role:"admin" }] : [])
   ];
   for (const candidate of options) {
     if (typeof candidate.token !== "string" || candidate.token.length < 32 || candidate.token.length !== token.length) continue;
@@ -126,6 +151,9 @@ function reviewer(request, env) {
 function responseProblem(message,status) { return { status, body:{ detail:message } }; }
 async function submit(itemType, request, env, limiterName) {
   if (request.method !== "POST") return responseProblem("Submission requires POST",405);
+  if (env.COMMUNITY_SUBMISSIONS_ENABLED !== "true" || !reviewerConfigurationAvailable(env)) {
+    return responseProblem("Community submissions are disabled until the two-reviewer security configuration is complete",503);
+  }
   const origin = request.headers.get("Origin") || "";
   if (origin && !ORIGINS.has(origin)) return responseProblem("Origin is not permitted",403);
   if (!env.GRANTS_DB || typeof env.GRANTS_DB.prepare !== "function") return responseProblem("Submission storage is not configured",503);
@@ -135,16 +163,16 @@ async function submit(itemType, request, env, limiterName) {
   const validated = validateCommunityWorkflowItem(itemType,parsed.value);
   if (!validated.ok) return responseProblem(validated.error,400);
   const id = crypto.randomUUID();
+  const submitterId = crypto.randomUUID();
   const itemJson = JSON.stringify(validated.value);
-  const actor = "public-submission";
   try {
     await env.GRANTS_DB.batch([
-      env.GRANTS_DB.prepare("INSERT INTO community_workflow_items (id,item_type,jurisdiction_code,zip_code,source_id,source_url,item_json) VALUES (?,?,?,?,NULL,NULL,?)")
-        .bind(id,itemType,validated.value.jurisdiction_code,validated.value.zip_code,itemJson),
-      await audit(env.GRANTS_DB,id,"SUBMITTED",actor,{ item_type:itemType })
+      env.GRANTS_DB.prepare("INSERT INTO community_workflow_items (id,item_type,jurisdiction_code,zip_code,source_id,source_url,item_json,submitter_id) VALUES (?,?,?,?,NULL,NULL,?,?)")
+        .bind(id,itemType,validated.value.jurisdiction_code,validated.value.zip_code,itemJson,submitterId),
+      await audit(env.GRANTS_DB,id,"SUBMITTED",submitterId,{ item_type:itemType, submitter_id:submitterId })
     ]);
   } catch { return responseProblem("Submission could not be saved; the database migration or storage binding is unavailable",503); }
-  return { status:202, body:{ status:"PENDING_REVIEW", reference:id, publication:"Nothing is published until two distinct reviewers approve the submission", personal_case_data_stored:false } };
+  return { status:202, body:{ status:"PENDING_REVIEW", reference:id, submitter_reference:submitterId, publication:"Nothing is published until two distinct authenticated reviewers approve the submission", personal_case_data_stored:false } };
 }
 async function ingestCrisis(request,env) {
   if (request.method !== "POST" || request.headers.has("Origin")) return responseProblem("Crisis Watch ingestion is server-to-server POST only",405);
@@ -177,8 +205,10 @@ async function ingestCrisis(request,env) {
 }
 async function listPublic(env,itemType,limit=100) {
   if(!env.GRANTS_DB) return responseProblem("Public workflow records are not configured",503);
-  const rows=await env.GRANTS_DB.prepare("SELECT id,item_json,created_at,published_at FROM community_workflow_items WHERE item_type=? AND review_status='APPROVED' ORDER BY published_at DESC LIMIT ?").bind(itemType,limit).all();
-  return {status:200,body:{items:(rows.results||[]).map(row=>({id:row.id,...JSON.parse(row.item_json),created_at:row.created_at,published_at:row.published_at})),review_status:"APPROVED_ONLY",human_review_required:true}};
+  const expiryClause = itemType === "SERVICE_BEACON"
+    ? " AND expires_at IS NOT NULL AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')" : "";
+  const rows=await env.GRANTS_DB.prepare("SELECT id,item_json,created_at,published_at,expires_at FROM community_workflow_items WHERE item_type=? AND review_status='APPROVED'" + expiryClause + " ORDER BY published_at DESC LIMIT ?").bind(itemType,limit).all();
+  return {status:200,body:{items:(rows.results||[]).map(row=>({id:row.id,...JSON.parse(row.item_json),created_at:row.created_at,published_at:row.published_at,expires_at:row.expires_at||null})),review_status:"APPROVED_ONLY",human_review_required:true,beacon_validity_days:itemType==="SERVICE_BEACON"?90:undefined}};
 }
 async function review(request,env) {
   if(request.method!=="POST") return responseProblem("Review requires POST",405);
@@ -190,9 +220,11 @@ async function review(request,env) {
   const body=parsed.value, itemId=String(body.item_id||"").trim(), decision=String(body.decision||"").toUpperCase();
   const evidence=String(body.evidence_url||"").trim(), notes=String(body.notes||"").trim();
   if(!/^[0-9a-f-]{36}$/i.test(itemId)||!["APPROVE","REJECT"].includes(decision)||!https(evidence)||notes.length>1000) return responseProblem("Item, decision, HTTPS evidence and bounded notes are required",400);
-  const item=await env.GRANTS_DB.prepare("SELECT id,item_type,review_status,item_json FROM community_workflow_items WHERE id=?").bind(itemId).first();
+  const item=await env.GRANTS_DB.prepare("SELECT id,item_type,review_status,item_json,submitter_id FROM community_workflow_items WHERE id=?").bind(itemId).first();
   if(!item) return responseProblem("Workflow item not found",404);
   if(item.review_status!=="PENDING_REVIEW") return responseProblem("Only pending items may be reviewed",409);
+  if(actor.id === item.submitter_id) return responseProblem("A submitter cannot review or approve their own submission",403);
+  if(decision === "APPROVE" && actor.role !== "reviewer") return responseProblem("Administrator credentials cannot substitute for either independent reviewer approval",403);
   const reviewId=crypto.randomUUID();
   const reviewPayload={review_id:reviewId,item_id:itemId,reviewer_id:actor.id,decision,evidence_url:new URL(evidence).href,notes};
   try{
@@ -200,8 +232,8 @@ async function review(request,env) {
       env.GRANTS_DB.prepare("INSERT INTO community_workflow_reviews (id,item_id,reviewer_id,reviewer_role,decision,evidence_url,notes) VALUES (?,?,?,?,?,?,?)")
         .bind(reviewId,itemId,actor.id,actor.role,decision,reviewPayload.evidence_url,notes),
       await audit(env.GRANTS_DB,itemId,"REVIEW_RECORDED",actor.id,reviewPayload),
-      env.GRANTS_DB.prepare("UPDATE community_workflow_items SET review_status=CASE WHEN (SELECT COUNT(*) FROM community_workflow_reviews WHERE item_id=? AND decision='APPROVE')>=2 THEN 'APPROVED' WHEN (SELECT COUNT(*) FROM community_workflow_reviews WHERE item_id=? AND decision='REJECT')>=2 THEN 'REJECTED' ELSE 'PENDING_REVIEW' END, published_at=CASE WHEN (SELECT COUNT(*) FROM community_workflow_reviews WHERE item_id=? AND decision='APPROVE')>=2 THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') ELSE published_at END WHERE id=?")
-        .bind(itemId,itemId,itemId,itemId)
+      env.GRANTS_DB.prepare("UPDATE community_workflow_items SET review_status=CASE WHEN EXISTS (SELECT 1 FROM community_workflow_reviews WHERE item_id=? AND decision='REJECT') THEN 'REJECTED' WHEN (SELECT COUNT(*) FROM community_workflow_reviews WHERE item_id=? AND decision='APPROVE' AND reviewer_role='reviewer')>=2 THEN 'APPROVED' ELSE 'PENDING_REVIEW' END, published_at=CASE WHEN (SELECT COUNT(*) FROM community_workflow_reviews WHERE item_id=? AND decision='APPROVE' AND reviewer_role='reviewer')>=2 AND NOT EXISTS (SELECT 1 FROM community_workflow_reviews WHERE item_id=? AND decision='REJECT') THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') ELSE published_at END, expires_at=CASE WHEN (SELECT COUNT(*) FROM community_workflow_reviews WHERE item_id=? AND decision='APPROVE' AND reviewer_role='reviewer')>=2 AND NOT EXISTS (SELECT 1 FROM community_workflow_reviews WHERE item_id=? AND decision='REJECT') THEN strftime('%Y-%m-%dT%H:%M:%fZ','now','+90 days') ELSE expires_at END WHERE id=? AND review_status='PENDING_REVIEW'")
+        .bind(itemId,itemId,itemId,itemId,itemId,itemId,itemId)
     ]);
   }catch{return responseProblem("Review could not be saved; duplicate reviewer decisions are not permitted",409);}
   const updated=await env.GRANTS_DB.prepare("SELECT review_status FROM community_workflow_items WHERE id=?").bind(itemId).first();

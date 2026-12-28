@@ -112,3 +112,40 @@ def test_grants_gov_discovery_mock_with_real_postgres(client):
     assert client.get("/v1/opportunities").status_code==200
     assert client.get("/v1/audits/latest").json()["last_run"] is not None
     assert "/v1/admin/evidence" in client.get("/openapi.json").json()["paths"]
+
+
+def test_community_beacon_sync_rejects_unauthorized_and_non_independent_approval(client, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    monkeypatch.setenv("COMMUNITY_BEACON_SYNC_TOKEN", "b" * 48)
+    payload = {
+        "workflow_id": "f7c9c5b8-6b0e-4e4f-9a6d-9b7f7c7a4d10",
+        "approval_status": "APPROVED",
+        "submitter_id": "submitter-001",
+        "reviewer_ids": ["reviewer-001", "reviewer-002"],
+        "organization_name": "Community Food Network",
+        "website_url": "https://example.org/",
+        "jurisdiction_code": "IN",
+        "zip_code": "47620",
+        "facility_address": "100 Main Street",
+        "city": "Mount Vernon",
+        "public_contact_phone": "812-555-0100",
+        "public_contact_email": "referrals@example.org",
+        "services": ["food", "utilities"],
+        "published_at": datetime.now(timezone.utc).isoformat(),
+        "expires_at": (datetime.now(timezone.utc) + timedelta(days=89)).isoformat(),
+    }
+    assert client.post("/v1/internal/community/beacons", json=payload).status_code == 403
+    duplicate = {**payload, "reviewer_ids": ["reviewer-001", "reviewer-001"]}
+    assert client.post("/v1/internal/community/beacons", json=duplicate,
+                       headers={"X-Community-Beacon-Sync-Token": "b" * 48}).status_code == 422
+    response = client.post("/v1/internal/community/beacons", json=payload,
+                           headers={"X-Community-Beacon-Sync-Token": "b" * 48})
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] in {"PUBLISHED", "ALREADY_PUBLISHED"}
+    provider_id = "community-beacon:" + payload["workflow_id"]
+    with connect() as db:
+        provider = db.execute("SELECT provider_id,availability_status,contact_status FROM community_providers WHERE provider_id=%s",
+                              (provider_id,)).fetchone()
+        assert provider["availability_status"] == "UNKNOWN"
+        assert provider["contact_status"] == "PUBLISHED_BY_SUBMITTER_NOT_INDEPENDENTLY_CONFIRMED"
+        assert db.execute("SELECT 1 FROM community_beacon_publications WHERE provider_id=%s", (provider_id,)).fetchone()

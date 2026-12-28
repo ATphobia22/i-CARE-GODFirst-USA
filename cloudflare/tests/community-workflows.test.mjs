@@ -87,3 +87,51 @@ test("community Beacon and facility routes are wired through the Worker entry po
   const body = await beacons.json();
   assert.match(body.detail, /not configured/i);
 });
+
+
+test("submissions remain disabled by default and require two independent reviewer credentials", async () => {
+  const request = new Request("https://worker.test/api/community/submissions", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ organization_name: "Food Network", website_url: "https://example.org", jurisdiction_code: "IN", zip_code: "47620", services: ["food"] })
+  });
+  const disabled = await handleCommunityWorkflowRequest(request.clone(), {});
+  assert.equal(disabled.status, 503);
+  const oneReviewer = await handleCommunityWorkflowRequest(request.clone(), {
+    COMMUNITY_SUBMISSIONS_ENABLED: "true",
+    COMMUNITY_REVIEWER_ONE_TOKEN: "a".repeat(40),
+    COMMUNITY_REVIEWER_ONE_ID: "reviewer-a",
+    GRANTS_DB: { prepare() { throw new Error("submission must not reach storage"); } }
+  });
+  assert.equal(oneReviewer.status, 503);
+});
+
+test("reviewer configuration rejects shared credentials and duplicate reviewer identities", async () => {
+  const request = new Request("https://worker.test/api/community/review-queue");
+  const response = await handleCommunityWorkflowRequest(request, {
+    COMMUNITY_REVIEWER_ONE_TOKEN: "a".repeat(40),
+    COMMUNITY_REVIEWER_TWO_TOKEN: "a".repeat(40),
+    COMMUNITY_REVIEWER_ONE_ID: "reviewer-a",
+    COMMUNITY_REVIEWER_TWO_ID: "reviewer-b"
+  });
+  assert.equal(response.status, 503);
+  const duplicateIdentity = await handleCommunityWorkflowRequest(request, {
+    COMMUNITY_REVIEWER_ONE_TOKEN: "a".repeat(40),
+    COMMUNITY_REVIEWER_TWO_TOKEN: "b".repeat(40),
+    COMMUNITY_REVIEWER_ONE_ID: "reviewer-a",
+    COMMUNITY_REVIEWER_TWO_ID: "reviewer-a"
+  });
+  assert.equal(duplicateIdentity.status, 503);
+});
+
+test("nested personal identifiers and free-text narrative fields are rejected", () => {
+  const nested = validateCommunityWorkflowItem("SERVICE_BEACON", {
+    organization_name: "Community Food Network", website_url: "https://example.org",
+    jurisdiction_code: "IN", zip_code: "47620", metadata: { resident: { full_name: "Private Person" } }
+  });
+  assert.equal(nested.ok, false);
+  const narrative = validateCommunityWorkflowItem("SERVICE_BEACON", {
+    organization_name: "Community Food Network", website_url: "https://example.org",
+    jurisdiction_code: "IN", zip_code: "47620", contact: { personal_email: "person@example.org" }
+  });
+  assert.equal(narrative.ok, false);
+});

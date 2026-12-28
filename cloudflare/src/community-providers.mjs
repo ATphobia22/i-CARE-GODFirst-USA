@@ -1,4 +1,5 @@
 import { LOCAL_REFERRAL_LINKS } from "./community-provider-constants.mjs";
+import { loadApprovedCommunityBeacons } from "./community-beacon-integration.mjs";
 
 export const PROVIDER_SNAPSHOT_PATH = "data/community/providers-manifest.json";
 const MAX_COMPRESSED_BYTES = 12 * 1024 * 1024;
@@ -35,6 +36,29 @@ export function haversineMiles(lat1, lon1, lat2, lon2) {
 }
 
 const SERVICE_LABELS = Object.freeze({
+  food: "Food assistance",
+  utilities: "Utility assistance",
+  housing: "Housing assistance",
+  shelter: "Shelter referral",
+  "rental-assistance": "Rental assistance",
+  "energy-assistance": "Energy assistance",
+  employment: "Employment assistance",
+  "job-training": "Job training",
+  reentry: "Reentry support",
+  education: "Education support",
+  literacy: "Literacy support",
+  "digital-access": "Digital access",
+  health: "Health services",
+  "behavioral-health": "Behavioral health services",
+  "family-support": "Family support",
+  "victim-support": "Victim support",
+  transportation: "Transportation assistance",
+  "legal-aid": "Legal aid",
+  childcare: "Childcare",
+  "elder-services": "Elder services",
+  "disability-support": "Disability support",
+  "community-action": "Community Action services",
+  other: "Community services",
   "library-access":"Public library access",
   "digital-access":"Digital access and online resources",
   "literacy":"Literacy and learning",
@@ -119,8 +143,9 @@ function normalizeProvider(provider) {
     services: Array.isArray(provider.services) ? provider.services : [],
     email: typeof provider.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(provider.email) ? provider.email : null,
     referral_instructions: typeof provider.referral_instructions === "string" ? provider.referral_instructions : null,
-    verification_status: "SOURCE_DATASET_MATCH",
-    contact_status: "NOT_INDEPENDENTLY_CONFIRMED",
+    verification_status: provider.verification_status || "SOURCE_DATASET_MATCH",
+    contact_status: provider.contact_status || "NOT_INDEPENDENTLY_CONFIRMED",
+    ...(provider.community_review ? { community_review: provider.community_review } : {}),
     availability_status: "UNKNOWN",
     eligibility_status: "NOT_ASSESSED",
     service_delivery: {
@@ -551,8 +576,21 @@ export async function handleCommunityProvidersRequest(request, env = {}, fetcher
   if (validation.status === 400) return new Response(JSON.stringify(validation.body), { status: 400, headers });
   try { snapshot = await loadCommunityProviderSnapshot(env, fetcher, Date.now(), params); }
   catch (error) { loadError = error?.message || "Provider snapshot unavailable"; }
+  let beaconIntegration = { status: "NOT_CONFIGURED", providers: [], excluded_unresolved_geography: 0 };
+  if (snapshot && env.GRANTS_DB && typeof env.GRANTS_DB.prepare === "function") {
+    beaconIntegration = await loadApprovedCommunityBeacons(env.GRANTS_DB, snapshot, params.get("zip"), new Date());
+    snapshot.providers = [...snapshot.providers, ...beaconIntegration.providers];
+  }
   const result = searchCommunityProviders(params, snapshot);
   const body = result.body;
+  if (result.status === 200) {
+    body.community_beacon_integration = {
+      status: beaconIntegration.status,
+      loaded: beaconIntegration.providers.length,
+      excluded_unresolved_geography: beaconIntegration.excluded_unresolved_geography,
+      publication_policy: "Only two-reviewer-approved, unexpired community Beacons are joined; contact, availability and eligibility remain unverified."
+    };
+  }
   if (result.status === 200 && snapshot) {
     const statusSnapshot = await loadVerifiedServiceStatuses(env.GRANTS_DB, body.items, new Date());
     applyVerifiedServiceStatuses(body.items, statusSnapshot.rows, new Date());
