@@ -1,69 +1,120 @@
-# Cloudflare Free deployment — iPhone steps
+# Cloudflare Free deployment and recovery
 
-> **Deployment status update — November 23, 2026:** The Cloudflare Worker at [tri-state-grants-api.atphobia22.workers.dev](https://tri-state-grants-api.atphobia22.workers.dev/readyz) is **live** and was independently observed returning **ready / 9 counties / 101 programs**. The GitHub Pages frontend now points to that verified Worker, and its deployment checks passed. The numbered steps below document **initial provisioning and recovery**, not an outstanding setup task. The older statements below about “no deployed Worker,” “empty API URL,” or “UUID placeholder” describe the historical pre-deployment state and should not be used to assess the current installation. Do **not** recreate the production database or overwrite its D1 UUID to follow those historical steps. For current capabilities and limitations, see the [main README](../README.md).
+**Production site:** https://tri-state-grant-matrix.pages.dev/
+**Production Worker:** https://tri-state-grants-api.atphobia22.workers.dev/
+**Repository:** https://github.com/ATphobia22/i-CARE-GODFirst-USA
 
-**Status:** Source code and CI for Cloudflare Workers and SQLite-based D1 exist in the GitHub repository. No account-owned D1 database or publicly hosted Worker has yet been verified. GitHub permission is not proof of a running Cloudflare service.
+## Production architecture
 
-Official instructions:
-- https://developers.cloudflare.com/workers/ci-cd/builds/
-- https://developers.cloudflare.com/workers/ci-cd/builds/configuration/
-- https://developers.cloudflare.com/d1/get-started/
-- https://developers.cloudflare.com/d1/platform/pricing/
+This project is deployed on Cloudflare Free only:
 
-## 1. Create the actual D1 database
+- Cloudflare Pages serves `site/` as the static application and national data distribution layer.
+- Cloudflare Worker `tri-state-grants-api` serves the public API, moderation endpoints and bounded scheduled work.
+- Cloudflare D1 database `tri-state-grant-matrix`, binding `GRANTS_DB`, stores mutable catalog, audit, connector and moderated community workflow records.
+- GitHub Actions builds and validates static data packages, national source registries, Census GEOID hierarchy shards and semantic-search index shards before publication.
+- The national public API reads published Pages snapshots. It does not require a separate FastAPI service or PostgreSQL host.
 
-1. On your iPhone open https://dash.cloudflare.com/ and sign in.
-2. In Workers & Pages, open D1 SQL database and choose Create database.
-3. Enter the name **tri-state-grant-matrix**. Keep the account on Workers Free; do not choose a paid plan.
-4. Copy the database's **Database ID / UUID**. This is a nonsecret resource ID, not an API token.
-5. In GitHub, edit **cloudflare/wrangler.jsonc**, replacing REPLACE_WITH_REAL_D1_UUID with the actual UUID. Keep the Worker name **tri-state-grants-api** and binding **GRANTS_DB** unchanged.
+The D1 database UUID is already configured in `cloudflare/wrangler.jsonc`. Do not create a second database or replace the configured ID as part of a routine deployment.
 
-The database starts empty. Its schema and 101 curated pathways will be loaded by the deploy command.
+## One deployment lane only
 
-## 2. Import this GitHub repository into Cloudflare
+Use exactly one Worker deployment route:
 
-1. Open Workers & Pages → Create application → Import a repository (GitHub).
-2. Choose **ATphobia22/Tri-State-Grant-Matrix** from your already-authorized GitHub account.
-3. Worker name: **tri-state-grants-api**.
-4. Production branch: **main**.
-5. Root directory: **cloudflare**.
-6. Build command: **npm install --no-audit --no-fund** (or leave blank if the platform automatically installs project dependencies).
-7. **Deploy command: npm run deploy**. This is necessary: the default Wrangler deploy command does not create the SQL schema or seed the catalog.
-8. Save and deploy. Check the Cloudflare build logs.
+1. **Cloudflare Workers Builds**: Git integration, production branch `main`, root directory `cloudflare`, build command `npm install --no-audit --no-fund`, deploy command `npm run deploy`.
+2. **GitHub Actions**: set repository variable `CLOUDFLARE_DEPLOY_VIA_ACTIONS=true` and add the scoped `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. Pause or disconnect Workers Builds auto-deploy before enabling this route.
 
-Cloudflare Workers Builds uses an automatically generated deployment API token by default. If the D1 schema or seed step reports insufficient permissions, check the **build-token permissions in the Cloudflare dashboard**. The token may need D1 edit rights in addition to Worker deployment permissions. Do not paste a token in chat or GitHub public files.
+Never enable both. Duplicate deployment lanes can race D1 migrations and waste the Free build allowance. The repository workflow keeps its deploy job disabled unless explicitly opted in.
 
-## 3. Verify before connecting the public website
+The Cloudflare API token must have only the permissions needed to deploy the Worker and manage its bound D1 database. Do not put API tokens in source files, logs, issues, commits or chat.
 
-Open the actual Worker URL shown by Cloudflare, rather than a guessed address. Confirm these HTTPS paths:
+## D1 schema and seed
 
-- /healthz → status alive.
-- /readyz → HTTP 200, status ready, counties 9, programs at least 101.
-- /v1/catalog → nine FIPS counties and 101 curated funding pathways.
-- /v1/records → source registry with county and authority.
-- /v1/programs?county=18129 → Indiana/federal pathways only, not a legal eligibility ruling.
-- /v1/audits/latest → dated audit receipts after the scheduled Cloudflare import.
-- Verify browser CORS access from https://tri-state-grant-matrix.pages.dev .
+From the repository root:
 
-**Only after these checks pass**, enter the real Worker HTTPS base URL as api_base_url in **site/data/backend.json**, commit it, and verify the GitHub Pages website says Live verified database catalog connected. If Cloudflare goes down, the site still uses the static daily-reviewed snapshots.
+```sh
+cd cloudflare
+npm install
+npm run check
+npm test
+npx wrangler d1 migrations apply GRANTS_DB --local
+npm run seed
+npx wrangler deploy --dry-run
+```
 
-## Daily audit and data safety
+For the selected authenticated deployment lane, the release pipeline applies remote migrations in order, generates the deterministic seed and applies it idempotently. Migration `0009_remove_external_beacon_outbox.sql` removes the former cross-database Beacon outbox: approved Beacon records now remain in D1 and the public provider adapter reads them directly from D1.
 
-GitHub Actions already audits grant sources daily at 13:15 UTC and county archives daily at 13:45 UTC. The Worker Cron Trigger is configured for 15:30 UTC and imports those two published audit JSON snapshots into D1, bounded and deduplicated. It does not scrape citizen data or publish AI-written grant eligibility. Check Cloudflare Cron logs after deployment because the free tier's 10 ms CPU limit may make a large import impractical in a single invocation.
+Do not run destructive D1 commands such as `wrangler d1 delete`, database recreation or manual table drops against production. Migrations are forward-only.
 
-Free-tier limits (checked Nov. 23, 2026): Workers Free 100,000 requests/day, 10 ms CPU per invocation. D1 Free 5 GB total storage, 5 million rows read/day, 100,000 rows written/day. If exceeded, requests can fail. Do not enable Workers Paid, Workers AI, or paid inference to make the portal work. Keep an independent export/restore backup before considering D1 the sole authoritative database.
+## Community reviewer configuration
 
-## Repository proof and limits
+The moderated workflow is fail-closed. Before enabling resident submissions, configure the following in the Cloudflare Worker production environment:
 
-- cloudflare/migrations/0001_init.sql — D1 SQLite migration.
-- cloudflare/scripts/generate-seed.mjs — source-validated nine-county/101-program SQL generator.
-- cloudflare/src/index.mjs — anonymous GET API and scheduled receipt import.
-- cloudflare/tests/api.test.mjs — regression tests using a real SQLite engine.
-- .github/workflows/cloudflare.yml — test and Wrangler dry-run without deployment secrets.
-- backend/ — existing FastAPI/PostgreSQL alternative remains separate.
+- Secrets: `COMMUNITY_REVIEWER_ONE_TOKEN`, `COMMUNITY_REVIEWER_TWO_TOKEN`.
+- Variables: `COMMUNITY_REVIEWER_ONE_ID`, `COMMUNITY_REVIEWER_TWO_ID`, `COMMUNITY_REVIEWER_ONE_JURISDICTIONS`, `COMMUNITY_REVIEWER_TWO_JURISDICTIONS`, and `COMMUNITY_SUBMISSIONS_ENABLED=true`.
 
-The code and GitHub tests do not prove the Cloudflare-hosted Worker is already live. The one-time database creation, UUID configuration and Cloudflare Git-import action occur in your Cloudflare dashboard. No personal grant application drafts or credentials are sent to D1.
+Tokens must be independent random values of at least 32 characters. Reviewer identities must be distinct. Jurisdiction scopes must be explicit least-privilege comma-separated USPS codes. An administrator cannot replace either reviewer approval. Keep `COMMUNITY_SUBMISSIONS_ENABLED` unset or `false` until both reviewer identities and scopes are provisioned and the review tests pass. See [Community Beacon operations](community-beacon-operations.md).
 
-## Incident 2026-11-23: D1 remote seed transaction rejection
+## National static data and search
 
-The first Cloudflare build successfully migrated `0001_init.sql` but failed during `wrangler d1 execute GRANTS_DB --remote --file=generated/seed.sql` because the seed generator emitted `BEGIN TRANSACTION;` and `COMMIT;`. D1 manages SQL-file import transactions and rejects explicit transaction control. The generator now produces only idempotent INSERT/UPSERT statements and the Node test suite fails on any reintroduced BEGIN/COMMIT/SAVEPOINT/RELEASE statement. The original D1 database and completed migration should be retained; retry the build after this commit. See https://developers.cloudflare.com/d1/best-practices/import-export-data/ .
+The full public national reference datasets are not stored in D1. They are built into versioned Pages artifacts:
+
+- Census geography: state, county, place and county-subdivision GEOID shards.
+- National provider discovery: compressed provider snapshot, manifest, ZIP/ZCTA centroid index and per-state provider shards.
+- Grant matrix and official-source registry: federal plus state/territory packages.
+- Steward evidence: timestamped source checks and per-jurisdiction audit shards.
+- Search: per-state sparse TF-IDF shards, with a supported optional all-MiniLM-L6-v2 embedding build path. The published model name is recorded in each index; TF-IDF must not be described as neural embeddings.
+
+This static-first architecture keeps high-volume public reads on Pages and preserves D1 capacity for mutable operational records. The D1 Free ceiling is 500 MB per database and 100,000 rows written/day; Workers Free has a 100,000 request/day quota and a 10 ms CPU budget per invocation. Exceeding a daily quota causes requests to fail until reset, so the data pipeline must publish bounded artifacts rather than bulk-import the entire nation into D1.
+
+## Verification
+
+```sh
+API=https://tri-state-grants-api.atphobia22.workers.dev
+SITE=https://tri-state-grant-matrix.pages.dev
+curl -fsS "$API/healthz"
+curl -fsS "$API/readyz"
+curl -fsS "$API/version"
+curl -fsS "$API/api/usa/states"
+curl -fsS "$API/api/usa/research/ledger"
+curl -fsS "$API/api/community/health"
+curl -fsS "$API/api/community/beacons"
+curl -fsS "$API/api/community/providers?zip=47620&radius=25"
+curl -fsSI "$SITE/"
+curl -fsSI "$SITE/data/search/index.json"
+```
+
+Acceptance checks:
+
+- Worker health and readiness return success.
+- Version reports the deployed source version.
+- State packages include the published national jurisdiction set.
+- National ledger and state data report provenance and explicit unavailable fields.
+- Community endpoints respond with D1-backed records.
+- Approved Beacon records appear in the provider overlay only after two independent approvals, remain jurisdiction-scoped and expire after 90 days.
+- Eligibility remains `false` / `NOT_ASSESSED` unless a separate human-authorized decision is evidenced.
+- Static map and search data load from Pages without invoking Worker code for every asset.
+
+A successful GitHub build does not prove a Cloudflare deployment. After release, check the live Worker endpoints and Pages asset URLs. A skipped deploy job is verify-only, not a production deployment.
+
+## Recovery and operational limits
+
+- Use Cloudflare Worker deployment history to roll back to a known-good Worker version.
+- Use Pages deployment history to restore the last known-good static artifact.
+- Preserve D1 and its migration history. Never delete/recreate it to repair a schema problem.
+- Keep static dataset manifests with source vintage, import time, record counts and SHA-256 digests.
+- If D1 reads/writes approach daily quotas, reduce unbounded queries, add indexes, paginate and move bulk read-only data back to Pages snapshots.
+- Keep one Worker Cron Trigger. Bulk external-source retrieval, national import and semantic-index generation belong in GitHub Actions, not a 10 ms Worker request.
+- Keep all paid Cloudflare products, paid inference, Vectorize and paid databases disabled. Do not introduce Render, VPS, external Postgres or other paid hosting.
+
+## Open-source techniques and references
+
+- Wrangler / Workers runtime: https://github.com/cloudflare/workers-sdk
+- D1 SQLite schema and migrations: https://developers.cloudflare.com/d1/
+- SQLite FTS5 for bounded relational full-text search: https://www.sqlite.org/fts5.html
+- PMTiles static vector tiles: https://github.com/protomaps/PMTiles
+- Tippecanoe vector tile generation: https://github.com/felt/tippecanoe
+- MapLibre GL JS: https://github.com/maplibre/maplibre-gl-js
+- MiniSearch browser-side full-text ranking: https://github.com/lucaong/minisearch
+- Sentence Transformers MiniLM model: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+
+Use PMTiles only after producing and validating authoritative Census/TIGER boundary geometry. ZIP centroids are not polygons. Use MiniLM vectors only when the index build installs the actual model and writes the model name/dimension into the shard. No fabricated coordinates, polygons, embeddings, provider coverage or eligibility facts.
