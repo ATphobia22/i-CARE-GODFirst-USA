@@ -50,3 +50,29 @@ Public endpoints:
 - `GET /v1/national/providers?zip=47620&geoid=18129&radius=25&service=primary-care` — the same query accepts a two-digit state GEOID or five-digit county GEOID and applies that scope in PostgreSQL. Seven-digit place and ten-digit county-subdivision GEOIDs resolve to their Census records but provider filtering returns HTTP 409 until authoritative boundary polygons are imported; centroids are never treated as containment geometry.
 
 The legacy nine-county routes remain available. PostGIS point geometry and GiST indexes are active; county and jurisdiction polygon columns remain nullable until authoritative boundary geometries are imported.
+
+
+## Scoped agency API access
+
+The national agency read API uses a separate least-privilege client registry. Agency credentials are random bearer secrets; PostgreSQL stores only their SHA-256 digest. Each client has explicit jurisdiction and endpoint permission allowlists. Disabled clients, unknown credentials, missing permissions and out-of-scope GEOIDs fail closed.
+
+Apply migrations and provision a client from a secure operator shell. Never put the plaintext bearer token in source control, logs, tickets, or a command-line argument:
+
+```bash
+export AGENCY_CLIENT_ID="posey-county-community-services"
+export AGENCY_NAME="Posey County Community Services"
+export AGENCY_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+export AGENCY_JURISDICTIONS="IN"
+export AGENCY_PERMISSIONS="providers:read,geographies:read"
+python -m backend.provision_agency_client
+```
+
+The command prints the client ID and scope only. Deliver the token once through the agency's approved secret-delivery channel; the database retains only its digest. Rotate by provisioning a new token for the client ID; disable a client by setting `is_active=FALSE` in `agency_api_clients`.
+
+Authenticated endpoints:
+- `GET /v1/agency/geographies?parent_geoid=18129` — Census state/county hierarchy, restricted to the client's state allowlist.
+- `GET /v1/agency/providers?zip=47620&geoid=18129&service=primary-care` — same PostGIS query, response contract and geographic semantics as the public provider endpoint, with an authenticated agency scope envelope.
+
+The ZIP's Census state and the selected GEOID's state must both be in the client allowlist. County, place and subdivision GEOIDs are resolved to their parent state before authorization. Missing/invalid credentials return 401; disabled clients, missing permissions and out-of-scope geographies return 403. The API does not let a client-supplied query parameter widen the database authorization scope.
+
+The agency interface is read-only. It does not grant access to resident case data, private submissions, applicant documents, funding eligibility determinations or third-party 211 contributor records. Agency-specific data-sharing permissions and service terms remain separate onboarding requirements.
