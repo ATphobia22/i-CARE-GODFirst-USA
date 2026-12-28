@@ -678,6 +678,11 @@ test("consumer adapter applies one geographic and filter query consistently to m
   assert.equal(api.matchesGeography(records[0],query.place),true);
   const national=api.project({query:{place:query.place,filters:{}},records:[{id:"national-grant",geography_scope:"national"}],dimensions:["agency"]});
   assert.deepEqual(Array.from(national.agency,row=>row.id),["national-grant"],"national agency opportunities remain available inside a local geography");
+  const packages=[{code:"IN",fips:"18",name:"Indiana"},{code:"IL",fips:"17",name:"Illinois"}];
+  const stateTable=api.project({query:{place:{geoid:"18",type:"state"}},records:packages,dimensions:["table"]});
+  assert.deepEqual(Array.from(stateTable.table,row=>row.code),["IN"],"state package table follows the selected state GEOID");
+  const countyTable=api.project({query:{place:{geoid:"18001",type:"county",parentGeoids:["18"]}},records:packages,dimensions:["table"]});
+  assert.deepEqual(Array.from(countyTable.table,row=>row.code),[],"statewide package totals are not misrepresented as county-level rows");
 });
 
 test("dashboard map, Beacon list, opportunity deadlines and geographic totals consume the shared query", () => {
