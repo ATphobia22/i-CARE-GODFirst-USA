@@ -24,15 +24,15 @@ def tfidf(docs):
     for d in docs:
         c = Counter(tokens(d)); tfs.append(c); df.update(c.keys())
     n = len(docs); vocab = {w: i for i, w in enumerate(sorted(df))}
+    idf = {w: round(math.log((n + 1) / (df[w] + 1)) + 1, 4) for w in vocab}
     vecs = []
     for c in tfs:
         v = {}
         for w, cnt in c.items():
-            idf = math.log((n + 1) / (df[w] + 1)) + 1
-            v[vocab[w]] = round((1 + math.log(cnt)) * idf, 4)
+            v[vocab[w]] = round((1 + math.log(cnt)) * idf[w], 4)
         norm = math.sqrt(sum(x*x for x in v.values())) or 1
         vecs.append({str(k): round(x/norm, 4) for k, x in v.items()})
-    return vocab, vecs
+    return vocab, vecs, idf
 
 def cosine_sparse(a, b):
     if len(a) > len(b): a, b = b, a
@@ -61,11 +61,11 @@ def main():
         docs = [doc_text(e) for e in entries]
         if embedder:
             vecs = [[round(float(x), 4) for x in v] for v in embedder.encode(docs, normalize_embeddings=True)]
-            vocab = None
+            vocab = None; idf = None
         else:
-            vocab, vecs = tfidf(docs)
+            vocab, vecs, idf = tfidf(docs)
         shard = {"schema": "icare.search-shard.v1", "jurisdiction_code": code, "model": model,
-                 "vocab": vocab, "docs": [{"id": e["id"], "name": e.get("name"), "category": e["category"],
+                 "vocab": vocab, "idf": idf, "docs": [{"id": e["id"], "name": e.get("name"), "category": e["category"],
                  "url": e["url"], "level": e.get("verification_level")} for e in entries], "vectors": vecs}
         json.dump(shard, open(os.path.join(OUT, f"{code}.json"), "w"))
         for e, v in zip(entries, vecs): all_docs.append((e["id"], code, v))
