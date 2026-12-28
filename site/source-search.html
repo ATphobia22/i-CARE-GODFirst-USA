@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>National Source Search — i-CARE GODFirst USA</title>
+  <meta name="description" content="Search official federal and state agencies, grant portals and public data sources across every U.S. jurisdiction.">
+  <link rel="canonical" href="https://tri-state-grant-matrix.pages.dev/source-search.html">
+  <meta name="theme-color" content="#103c39">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./brand-system.css">
+  <link rel="stylesheet" href="./a11y.css">
+  <style>
+    .search-shell{max-width:1080px;margin:0 auto;padding:1.25rem}
+    .search-panel{background:#fff;border:1px solid #d7e0dc;border-radius:14px;padding:1rem;margin:1rem 0}
+    .search-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,260px) auto;gap:.75rem;align-items:end}
+    .search-form label{display:grid;gap:.35rem;font-weight:700}
+    .search-form input,.search-form select,.search-form button{font:inherit;min-height:46px;border:1px solid #9aaca4;border-radius:8px;padding:.65rem}
+    .search-form button{background:#103c39;color:#fff;font-weight:700;cursor:pointer}
+    .search-form button:disabled{opacity:.55;cursor:wait}
+    #source-search-status{padding:.75rem;border-left:4px solid #55776c;background:#f3f7f5;border-radius:4px}
+    #source-search-status[data-kind=error],#source-search-status[data-kind=warning]{border-left-color:#9a5b1a}
+    .source-result{border-bottom:1px solid #d7e0dc;padding:.9rem .25rem}
+    .source-result h2{font-size:1.08rem;margin:.1rem 0 .35rem}
+    .source-result-meta,.source-result-id{font-size:.9rem;color:#40554c;margin:.2rem 0}
+    .source-result-id{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+    .search-note{font-size:.92rem;color:#40554c}
+    @media(max-width:720px){.search-form{grid-template-columns:1fr}.search-shell{padding:.8rem}}
+  </style>
+  <script src="./brand-shell.js" defer></script>
+  <script type="module" src="./source-search.js"></script>
+</head>
+<body>
+  <main class="search-shell">
+    <p class="eyebrow">National data · 53 source shards</p>
+    <h1>Search official agencies and sources</h1>
+    <p>Find federal and state grant portals, public agencies, service departments and official data sources. Results are ranked from the published, source-controlled index.</p>
+    <section class="search-panel" aria-labelledby="search-heading">
+      <h2 id="search-heading">One national source query</h2>
+      <form class="search-form" id="source-search-form" role="search">
+        <label for="source-search-query">Search phrase
+          <input id="source-search-query" type="search" name="q" minlength="2" maxlength="160" placeholder="e.g. rural water infrastructure, housing, emergency management" autocomplete="off" required>
+        </label>
+        <label for="source-search-jurisdiction">Jurisdiction
+          <select id="source-search-jurisdiction" name="jurisdiction">
+            <option value="ALL">All U.S. jurisdictions</option>
+          </select>
+        </label>
+        <button id="source-search-submit" type="submit">Search sources</button>
+      </form>
+      <p id="source-search-status" role="status" aria-live="polite">Loading national source index…</p>
+      <p class="search-note">Relevance is not eligibility. A source listing does not establish that a grant is open, that an applicant qualifies, or that a service is available. Always confirm current requirements with the awarding agency.</p>
+    </section>
+    <section aria-label="Search results" id="source-search-results"></section>
+  </main>
+</body>
+</html>
