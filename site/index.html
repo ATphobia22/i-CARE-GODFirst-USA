@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
+<script src="./api-client.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>i-CARE GODFirst Edition — National Community Care &amp; Grant Development Dashboard</title>
@@ -502,7 +503,7 @@ async function loadFaithBeacons(){
 }
 async function refreshLiveIntegrations(){
  const el=$("#livebadge"),t=totals();el.innerHTML="Live Integrations<br><b>"+t.sources.toLocaleString()+" registered sources</b><br><span>Checking live API health…</span>";
- const results=await Promise.allSettled([jget("https://tri-state-grants-api.atphobia22.workers.dev/readyz"),jget("https://tri-state-grants-api.atphobia22.workers.dev/api/community/health")]);
+ const results=await Promise.allSettled([GODFirstApi.readiness(),GODFirstApi.get("/api/community/health")]);
  const worker=results[0].status==="fulfilled"?results[0].value:null,community=results[1].status==="fulfilled"?results[1].value:null;
  const workerStatus=worker&&worker.status==="ready"?"READY":"UNAVAILABLE",communityStatus=community&&community.status==="ready"?"READY":"UNAVAILABLE";
  const networkCount=community&&Number.isFinite(community.networks)?community.networks:0;
