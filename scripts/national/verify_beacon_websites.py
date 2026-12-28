@@ -163,7 +163,7 @@ def build_documents(
         checked_at = str(override.get("checked_at") or "")
         if not identifier or method not in {"independent_browser_fetch", "official_directory_listing", "search_indexed_official_page"}:
             continue
-        if status not in {"REACHABLE", "DIRECTORY_CONFIRMED"}:
+        if status not in {"REACHABLE", "DIRECTORY_CONFIRMED", "OFFICIAL_PAGE_CONFIRMED"}:
             continue
         try:
             override_time = datetime.fromisoformat(checked_at.replace("Z", "+00:00"))
@@ -211,7 +211,7 @@ def build_documents(
         })
         counts[result["status"]] = counts.get(result["status"], 0) + 1
         report_items.append(row)
-        if result["status"] in {"REACHABLE", "ACCESS_RESTRICTED", "DIRECTORY_CONFIRMED"}:
+        if result["status"] in {"REACHABLE", "ACCESS_RESTRICTED", "DIRECTORY_CONFIRMED", "OFFICIAL_PAGE_CONFIRMED"}:
             published_items.append(row)
 
     published_items.sort(key=lambda row: (
@@ -229,7 +229,7 @@ def build_documents(
     published = {
         "schema": "icare.faith_beacons.website_verified.v1",
         "as_of": timestamp,
-        "publication_policy": "Registered Beacon records are published when their HTTPS website serves readable page content, returns an access-control response from the live host, or has a recent independent-browser/official-directory verification override.",
+        "publication_policy": "Registered Beacon records are published when their HTTPS website serves readable page content, returns an access-control response from the live host, or has a recent independent-browser, official-directory, or indexed-official-page verification override.",
         "service_status_notice": "Website status does not verify service availability, hours, capacity, intake, eligibility, or physical-site operation.",
         "counts": {
             "items": len(published_items),
@@ -239,6 +239,7 @@ def build_documents(
             "access_restricted": sum(1 for row in published_items if row["website_status"] == "ACCESS_RESTRICTED"),
             "external_verified": sum(1 for row in published_items if row["website_verification_method"] == "independent_browser_fetch"),
             "directory_confirmed": sum(1 for row in published_items if row["website_status"] == "DIRECTORY_CONFIRMED"),
+            "official_page_confirmed": sum(1 for row in published_items if row["website_status"] == "OFFICIAL_PAGE_CONFIRMED"),
         },
         "items": published_items,
     }
@@ -256,6 +257,7 @@ def build_documents(
             "excluded": len(report_items) - len(published_items),
             "external_verified": sum(1 for row in published_items if row["website_verification_method"] == "independent_browser_fetch"),
             "directory_confirmed": counts.get("DIRECTORY_CONFIRMED", 0),
+            "official_page_confirmed": counts.get("OFFICIAL_PAGE_CONFIRMED", 0),
             **counts,
         },
         "items": report_items,
