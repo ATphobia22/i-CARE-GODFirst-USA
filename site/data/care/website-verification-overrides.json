@@ -50,10 +50,10 @@
   {
     "id": "beacon-az-navajo-nation",
     "url": "https://www.navajo-nsn.gov/",
-    "status": "OFFICIAL_PAGE_CONFIRMED",
-    "checked_at": "2026-12-28T20:10:00Z",
+    "status": "DIRECTORY_CONFIRMED",
     "method": "search_indexed_official_page",
-    "evidence_url": "https://www.navajo-nsn.gov/"
+    "evidence_url": "https://www.navajo-nsn.gov/",
+    "checked_at": "2026-12-28T20:11:19Z"
   },
   {
     "id": "beacon-ca-islamic-center-of-southern-california",
@@ -186,10 +186,10 @@
   {
     "id": "beacon-mi-boys-girls-clubs-of-southeastern-michigan",
     "url": "https://bgcsm.org/",
-    "status": "OFFICIAL_PAGE_CONFIRMED",
-    "checked_at": "2026-12-28T20:10:00Z",
+    "status": "DIRECTORY_CONFIRMED",
     "method": "search_indexed_official_page",
-    "evidence_url": "https://bgcsm.org/about-us/"
+    "evidence_url": "https://bgcsm.org/",
+    "checked_at": "2026-12-28T20:11:19Z"
   },
   {
     "id": "beacon-mo-st-louis-area-foodbank",
@@ -274,10 +274,10 @@
   {
     "id": "beacon-ny-the-new-york-public-library",
     "url": "https://www.nypl.org/",
-    "status": "OFFICIAL_PAGE_CONFIRMED",
-    "checked_at": "2026-12-28T20:10:00Z",
+    "status": "DIRECTORY_CONFIRMED",
     "method": "search_indexed_official_page",
-    "evidence_url": "https://visitorcenter.nypl.org/"
+    "evidence_url": "https://www.nypl.org/locations",
+    "checked_at": "2026-12-28T20:11:19Z"
   },
   {
     "id": "beacon-oh-columbus-metropolitan-library",
