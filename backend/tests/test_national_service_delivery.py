@@ -303,11 +303,15 @@ def test_agency_provider_endpoint_defaults_to_authorized_state_scope():
     assert body["filters"]["geoid"] == "18"
     assert body["geography"]["selected_scope"]["type"] == "state"
     assert body["agency_access"]["scope_enforced"] is True
+    with connect() as db:
+        authorized_counties = {
+            row["name"] for row in db.execute(
+                "SELECT name FROM national_counties WHERE state_code='IN'"
+            ).fetchall()
+        }
     assert all(
-        item["state"].strip() == "IN" or "IN" in (item.get("service_states") or [])
-        or any(
-            county["name"] in (item.get("service_counties") or [])
-            for county in body["geography"].get("authorized_counties", [])
-        )
+        item["state"].strip() == "IN"
+        or "IN" in (item.get("service_states") or [])
+        or bool(authorized_counties.intersection(item.get("service_counties") or []))
         for item in body["items"]
     )
