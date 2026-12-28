@@ -345,7 +345,7 @@ def main() -> int:
     as_of = date.fromisoformat(args.as_of or sources_index.get("as_of") or "2026-12-25")
     catalog_as_of = catalog.get("as_of", "")
     states = states_doc["records"]
-    assert len(states) == 52, f"expected 52 states/DC/PR, got {len(states)}"
+    assert len(states) == 52, f"expected 52 U.S. jurisdictions (50 states + DC + PR), got {len(states)}"
 
     fed_opps = discovery_records(discovery, as_of)
     conn_opps, conn_files = connector_records(site / "connectors", as_of)
