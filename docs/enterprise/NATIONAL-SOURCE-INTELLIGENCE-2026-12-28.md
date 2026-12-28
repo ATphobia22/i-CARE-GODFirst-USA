@@ -145,3 +145,18 @@ The deeper review identified several more directly actionable first-party resour
 **Indiana spatial inputs:** use current administrative boundary layers to map jurisdictional relationships. Keep service-area polygons or provider-verified service ZIPs distinct from Census/state centroid approximations. A geographic join is an administrative association, not proof that a resident qualifies for a program.
 
 **API credential handling:** Grants.gov Search2 and USAspending public endpoints do not require credentials according to their documentation. GovInfo API requires an api.data.gov key. Keep GovInfo credentials in a server-side secret store, never in browser JavaScript, static JSON, or the service-worker cache.
+
+## Beacon publication snapshot and remaining exceptions
+
+The latest full run at **2026-12-28T20:11:41Z** checked all 752 unique Beacon records and published 743. It reported 689 readable pages, 51 access-restricted hosts, and 3 official-directory confirmations; 9 were excluded on that run (1 HTTP 404, 1 network failure, and 7 timeouts). Repeated checks can fluctuate because of transient timeouts, so the verifier is being strengthened with a 72-hour last-known-good grace state: a previously readable official URL may remain listed after a transient timeout/network/server error, but is labeled `LAST_KNOWN_GOOD` with the failed recheck status and original successful timestamp. Permanent 4xx errors, insecure redirects, invalid URLs, and expired evidence remain excluded.
+
+The two persistent exceptions requiring an organization-authorized current URL or corroborating official source are:
+- **Sri Ganesha Temple of Alaska** — the registered `sriganeshamandir.com` URL could not be reached. Third-party listings repeat the old domain, but that does not prove a current official website. A separate domain mentioned in an encyclopedia entry timed out and was not independently tied to the temple; do not substitute it without confirmation from the temple.
+- **CAIR Colorado** — the registered `co.cair.com` endpoint returns 404. CAIR National has a Colorado-specific public statement (February 19, 2025) but the current chapter index does not establish a live Colorado chapter website. Keep the historical chapter evidence distinct from a current contact or service directory; ask CAIR National for the correct current contact/link.
+
+Three other earlier exclusions were independently corroborated and/or corrected during this session:
+- **Navajo Nation** — current official site `https://www.navajo-nsn.gov/`; it contains current 2026 executive orders and public-services/community-resource links.
+- **Boys & Girls Clubs of Southeastern Michigan** — the source now resolves to the current official `https://bgcsm.org/`, branded as Boys & Girls Clubs of Greater Detroit; preserve the original identity as a former name/alias rather than silently creating a duplicate.
+- **New York Public Library** — `https://www.nypl.org/` and its official location finder `https://www.nypl.org/locations` provide current programs, locations, accessibility and hours. A previous empty-response result was a checker issue, not evidence of a dead site.
+
+The verifier's current publication is the operational count; the figures above are a timestamped run snapshot, not a claim that all links remain live indefinitely. Check the latest generated `site/data/care/website-verification.json` before quoting a new count.
