@@ -105,3 +105,33 @@ def test_census_geoid_hierarchy_resolves_states_counties_places_and_subdivisions
 def test_census_geoid_hierarchy_rejects_unknown_and_malformed_parent_ids():
     assert client.get("/v1/national/geographies", params={"parent_geoid": "99999"}).status_code == 404
     assert client.get("/v1/national/geographies", params={"parent_geoid": "abc"}).status_code == 422
+
+
+def test_postgis_provider_queries_apply_census_state_and_county_geoid_scope():
+    state = client.get("/v1/national/providers", params={"zip": "47620", "geoid": "18", "service": "primary-care"})
+    assert state.status_code == 200, state.text
+    state_body = state.json()
+    assert state_body["filters"]["geoid"] == "18"
+    assert state_body["geography"]["selected_scope"]["type"] == "state"
+    assert state_body["geography"]["selected_scope"]["state_code"] == "IN"
+
+    county = client.get("/v1/national/providers", params={"zip": "47620", "geoid": "18129", "service": "primary-care"})
+    assert county.status_code == 200, county.text
+    county_body = county.json()
+    assert county_body["filters"]["geoid"] == "18129"
+    assert county_body["geography"]["selected_scope"]["type"] == "county"
+    assert county_body["geography"]["selected_scope"]["name"] == "Posey County"
+
+    assert client.get("/v1/national/providers", params={"zip": "47620", "geoid": "17059"}).status_code == 400
+
+
+def test_postgis_provider_queries_never_infer_place_or_subdivision_membership_from_centroids():
+    with connect() as db:
+        place = db.execute("SELECT geoid FROM national_places WHERE state_code='IN' ORDER BY geoid LIMIT 1").fetchone()
+        subdivision = db.execute("SELECT geoid FROM national_county_subdivisions WHERE state_code='IN' ORDER BY geoid LIMIT 1").fetchone()
+    assert place is not None and subdivision is not None
+    place_response = client.get("/v1/national/providers", params={"zip": "47620", "geoid": place["geoid"]})
+    subdivision_response = client.get("/v1/national/providers", params={"zip": "47620", "geoid": subdivision["geoid"]})
+    assert place_response.status_code == 409
+    assert subdivision_response.status_code == 409
+    assert "boundary polygons" in place_response.json()["detail"]
