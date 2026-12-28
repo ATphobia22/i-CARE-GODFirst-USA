@@ -49,7 +49,8 @@
     }
     return values;
   }
-  function matchesGeography(record, place = {}) {
+  function matchesGeography(record = {}, place = {}) {
+    record = record || {};
     const id = clean(place.geoid), type = clean(place.type) || "nation";
     if (!id || type === "nation" || record.geography_scope === "national" || record.geography === "national") return true;
     const values = geoValues(record);

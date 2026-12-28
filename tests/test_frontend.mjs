@@ -683,7 +683,12 @@ test("dashboard map, Beacon list, opportunity deadlines and geographic totals co
     const html=readFileSync(resolve(root,"site",name),"utf8");
     assert.ok(html.includes("function sharedConsumerQuery()"),name+" must derive one shared query");
     assert.ok(html.includes("consumerProjection(DATA.faithBeacons||[])"),name+" Beacon layer must consume adapter projection");
-    assert.ok(html.includes("consumerProjection(oppRows()).list"),name+" opportunity list must consume adapter projection");
+    assert.ok(html.includes("const projection=consumerProjection(oppRows())"),name+" opportunity list must consume adapter projection");
+    assert.ok(html.includes("tableRows=projection.table"),name+" opportunity table must consume adapter projection");
+    assert.ok(html.includes("consumerProjection(oppRows()).agency"),name+" agency deadlines must consume adapter projection");
+    assert.ok(html.includes("projection.beaconBar.matched"),name+" Beacon Bar must consume adapter projection");
+    assert.ok(html.includes("geography_scope:h.geography_scope||\"national\""),name+" national agency records must remain visible in local scopes");
+    assert.ok(html.includes("preserveChildScope"),name+" child GEOID deep links must preserve their scope while loading the parent state");
     assert.ok(html.includes("consumerProjection(DATA.currentSources).map"),name+" map source layer must consume adapter projection");
     assert.ok(html.includes("setFilters({category:"),name+" category filters must persist in shared query");
     assert.ok(html.includes("setFilters({verification:"),name+" verification filters must persist in shared query");
