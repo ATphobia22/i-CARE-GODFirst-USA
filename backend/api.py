@@ -27,48 +27,6 @@ def typed_date(v):
     return v
 
 
-def agency_client_from_header(authorization: str, permission: str):
-    scheme, separator, token = (authorization or "").partition(" ")
-    if scheme.lower() != "bearer" or not separator or len(token) < 32 or len(token) > 512:
-        raise HTTPException(401, "Agency bearer token required")
-    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
-    with connect() as db:
-        client = db.execute(
-            """SELECT client_id,agency_name,jurisdiction_codes,permissions
-               FROM agency_api_clients WHERE token_sha256=%s AND is_active=TRUE""",
-            (token_hash,)
-        ).fetchone()
-    if not client:
-        raise HTTPException(401, "Agency credentials are invalid or inactive")
-    if permission not in client["permissions"]:
-        raise HTTPException(403, "Agency client lacks the required API permission")
-    return dict(client)
-
-
-def authorize_agency_geoid(client: dict[str, Any], geoid: str):
-    if len(geoid) == 2:
-        sql = "SELECT fips AS geoid,code AS state_code,name FROM national_jurisdictions WHERE fips=%s"
-        label = "state"
-    elif len(geoid) == 5:
-        sql = "SELECT geoid,state_code,name FROM national_counties WHERE geoid=%s"
-        label = "county"
-    elif len(geoid) == 7:
-        sql = "SELECT geoid,state_code,name FROM national_places WHERE geoid=%s"
-        label = "place"
-    elif len(geoid) == 10:
-        sql = "SELECT geoid,state_code,name FROM national_county_subdivisions WHERE geoid=%s"
-        label = "county_subdivision"
-    else:
-        raise HTTPException(422, "A valid Census state, county, place, or subdivision GEOID is required")
-    with connect() as db:
-        geography = db.execute(sql, (geoid,)).fetchone()
-    if not geography:
-        raise HTTPException(404, "Census GEOID not found")
-    state_code = str(geography["state_code"]).strip()
-    if state_code not in client["jurisdiction_codes"]:
-        raise HTTPException(403, "Agency client is not authorized for this Census jurisdiction")
-    return {**dict(geography), "type": label}
-
 @app.get("/healthz")
 def health():
     return {"status":"alive","service":"tristate-grant-matrix"}
@@ -388,49 +346,26 @@ def agency_providers(
         if not geography:
             raise HTTPException(404, "ZIP geography is not available for agency scope authorization")
         zip_state = str(geography["state_code"]).strip()
-        selected_state = agency_scope_state(db, geoid) if geoid else zip_state
+        if geoid:
+            scoped_geoid = geoid
+        else:
+            state_fips = db.execute(
+                "SELECT fips FROM national_jurisdictions WHERE code=%s", (zip_state,)
+            ).fetchone()
+            if not state_fips:
+                raise HTTPException(404, "Census state GEOID is unavailable for the ZIP")
+            scoped_geoid = str(state_fips["fips"]).strip()
+        selected_state = agency_scope_state(db, scoped_geoid)
     if zip_state not in client["jurisdiction_codes"] or selected_state not in client["jurisdiction_codes"]:
         raise HTTPException(403, "Agency client is not authorized for this ZIP or Census GEOID")
     result = national_providers(
         zip_code=zip_code, radius_miles=radius_miles, service=service, network=network,
-        state=state, geoid=geoid, q=q, limit=limit, offset=offset
+        state=state, geoid=scoped_geoid, q=q, limit=limit, offset=offset
     )
     return {**result, "agency_access": {
         "client_id": client["client_id"], "agency_name": client["agency_name"],
         "authorized_state": selected_state, "scope_enforced": True
     }}
-
-
-@app.get("/v1/agency/geographies")
-def agency_geographies(
-    parent_geoid: str = Query(..., pattern=r"^(?:[0-9]{2}|[0-9]{5})$"),
-    authorization: str = Header("", alias="Authorization"),
-):
-    client = agency_client_from_header(authorization, "geographies:read")
-    authorize_agency_geoid(client, parent_geoid)
-    result = national_geographies(parent_geoid)
-    return {**result, "agency_client": client["client_id"],
-            "authorization_scope": client["jurisdiction_codes"]}
-
-
-@app.get("/v1/agency/providers")
-def agency_providers(
-    zip_code: str = Query(..., alias="zip", pattern=r"^[0-9]{5}$"),
-    geoid: str = Query(..., pattern=r"^(?:[0-9]{2}|[0-9]{5}|[0-9]{7}|[0-9]{10})$"),
-    radius_miles: int = Query(25, ge=5, le=100, alias="radius"),
-    service: str = Query("", max_length=80),
-    network: str = Query("", max_length=40),
-    state: str = Query("", pattern=r"^$|^[A-Za-z]{2}$"),
-    q: str = Query("", max_length=120),
-    limit: int = Query(50, ge=1, le=100),
-    offset: int = Query(0, ge=0, le=10000),
-    authorization: str = Header("", alias="Authorization"),
-):
-    client = agency_client_from_header(authorization, "providers:read")
-    authorize_agency_geoid(client, geoid)
-    result = national_providers(zip_code, radius_miles, service, network, state, geoid, q, limit, offset)
-    return {**result, "agency_client": client["client_id"],
-            "authorization_scope": client["jurisdiction_codes"]}
 
 
 @app.get("/v1/national/providers")
@@ -482,8 +417,8 @@ def national_providers(
                     raise HTTPException(404, "Census state GEOID not found")
                 if selected_scope["state_code"] != geography["state_code"]:
                     raise HTTPException(400, "Selected state GEOID does not match the ZIP geography")
-                scope_sql = "(p.state_code=%s OR p.service_states @> jsonb_build_array(%s::text))"
-                scope_params = (selected_scope["state_code"], selected_scope["state_code"])
+                scope_sql = "(p.state_code=%s OR p.service_states @> jsonb_build_array(%s::text) OR p.service_counties ?| ARRAY(SELECT name FROM national_counties WHERE state_code=%s))"
+                scope_params = (selected_scope["state_code"], selected_scope["state_code"], selected_scope["state_code"])
             elif len(geoid) == 5:
                 selected_scope = db.execute(
                     "SELECT geoid,name,state_code,'county' AS type FROM national_counties WHERE geoid=%s",
