@@ -44,9 +44,9 @@ No private applicant drafts, beneficiary names, case notes, diagnoses, identity 
 
 ## 4. Search and indexing
 
-`scripts/agents/build_search_index.py` builds per-jurisdiction search shards. The currently shipped baseline is `tfidf-v1`, with sparse vectors and client-side cosine similarity. It is a lexical/statistical semantic-retrieval baseline and must be labeled honestly.
+`scripts/agents/build_search_index.py` builds 53 per-jurisdiction shards. The published index currently contains 781 URL-backed official-source records. `site/source-search.html` loads the relevant static shard(s) from Pages and performs sparse TF-IDF cosine relevance ranking in the browser. TF-IDF is lexical/statistical retrieval, not neural semantic understanding; the interface labels it as source relevance search.
 
-The optional `--embeddings` path uses the actual Apache-2.0 `sentence-transformers/all-MiniLM-L6-v2` model and emits dense 384-dimensional vectors. It must not be enabled unless the build installs and runs the real model; each shard records its model. No empty, random or fabricated embedding values are permitted. Dedupe suggestions remain a human-review queue and never merge or suppress source records automatically.
+The optional `--embeddings` path uses the actual Apache-2.0 `sentence-transformers/all-MiniLM-L6-v2` model and emits dense 384-dimensional vectors. It is not enabled in the published search path because the browser does not yet have a matching query encoder. The search client rejects a neural shard instead of comparing incompatible vector spaces. No empty, random or fabricated embedding values are permitted. Dedupe suggestions remain a human-review queue and never merge or suppress source records automatically.
 
 ## 5. Community and Beacon workflow
 
