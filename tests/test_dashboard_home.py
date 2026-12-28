@@ -38,8 +38,8 @@ def test_national_beacon_registry_and_worker_health_are_rendered_independently()
     assert "consumerProjection(DATA.faithBeacons||[])" in idx
     assert "const projection=consumerProjection(DATA.packages)" in idx
     assert "projection.table.filter" in idx
-    assert "/readyz" in idx
-    assert "/api/community/health" in idx
+    assert "GODFirstApi.readiness()" in idx
+    assert 'GODFirstApi.get("/api/community/health")' in idx
 
 
 def test_dashboard_exposes_a_live_local_date_time_and_timezone_clock():
