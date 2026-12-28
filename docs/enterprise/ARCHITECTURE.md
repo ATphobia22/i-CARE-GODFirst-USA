@@ -88,7 +88,7 @@ Official plan references:
 | Vector tile archive | https://github.com/protomaps/PMTiles | Static map distribution after authoritative boundary geometry is built |
 | Vector tile generation | https://github.com/felt/tippecanoe | Deterministic geometry-to-PMTiles build from validated GeoJSON |
 | Map renderer | https://github.com/maplibre/maplibre-gl-js | Open-source browser map rendering |
-| GeoJSON validation | https://github.com/anishkny/ajv | JSON Schema validation for source and geography packages |
+| GeoJSON validation | https://github.com/ajv-validator/ajv | JSON Schema validation for source and geography packages |
 
 PMTiles is a future static-data optimization, not a claim that national boundary polygons already exist. Geometry must be imported from a pinned Census/TIGER vintage, checked for topology and provenance, and only then tiled. Never derive polygons from centroids.
 
