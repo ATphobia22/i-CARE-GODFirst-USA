@@ -222,6 +222,37 @@ async function organizationStatus(request, env, id) {
   }, 200, true);
 }
 
+async function organizationReviewQueue(request, env) {
+  if (!env.GRANTS_DB) return problem(request, env, 503, "Organization review storage is unavailable.");
+  const credentials = verificationCredentials(env);
+  if (!credentials) return problem(request, env, 503, "Independent reviewer and publisher credentials are not fully configured.");
+  const actor = credentials.find((entry) => constantTimeEqual(bearer(request), entry.token));
+  if (!actor) return problem(request, env, 401, "Organization review authorization is invalid.");
+  const jurisdictions = actor.jurisdictions.split(",").map((value) => value.trim().toUpperCase()).filter(Boolean);
+  const scoped = !jurisdictions.includes("*");
+  if (scoped && jurisdictions.length === 0) return problem(request, env, 403, "No jurisdiction scope is assigned to this reviewer.");
+  const scopeSql = scoped ? " AND jurisdiction_code IN (" + jurisdictions.map(() => "?").join(",") + ")" : "";
+  const query = "SELECT id,organization_name,organization_type,website,public_email,public_phone,public_address,city,jurisdiction_code,postal_code,service_categories_json,service_area,public_description,status,created_at,updated_at,(SELECT json_group_array(json_object('decision',r.decision,'reviewer_role',r.reviewer_role,'evidence_url',r.evidence_url,'evidence_summary',r.evidence_summary,'reviewed_at',r.created_at)) FROM lighthouse_organization_reviews r WHERE r.submission_id=s.id) AS evidence_json FROM lighthouse_organization_submissions s WHERE status IN ('SUBMITTED','SOURCE_VERIFIED','PROVIDER_CONFIRMED','INDEPENDENT_REVIEW_COMPLETE')" + scopeSql + " ORDER BY created_at LIMIT 100";
+  try {
+    const result = await env.GRANTS_DB.prepare(query).bind(...(scoped ? jurisdictions : [])).all();
+    return response(request, env, {
+      reviewer_role: actor.role,
+      jurisdiction_scope: jurisdictions,
+      submissions: (result.results || []).map((row) => ({
+        reference: row.id, name: row.organization_name, type: row.organization_type, website: row.website,
+        public_email: row.public_email, public_phone: row.public_phone, public_address: row.public_address,
+        city: row.city, jurisdiction_code: row.jurisdiction_code, postal_code: row.postal_code,
+        service_categories: JSON.parse(row.service_categories_json), service_area: row.service_area,
+        description: row.public_description, status: row.status, submitted_at: row.created_at,
+        updated_at: row.updated_at, review_evidence: JSON.parse(row.evidence_json || "[]")
+      }))
+    }, 200, true);
+  } catch (error) {
+    console.error(JSON.stringify({ event: "lighthouse_organization_review_queue_failed", error: error?.name || "Error" }));
+    return problem(request, env, 503, "The organization review queue is temporarily unavailable.");
+  }
+}
+
 async function organizationReviewEvent(request, env, id) {
   if (!env.GRANTS_DB) return problem(request, env, 503, "Organization review storage is unavailable.");
   const credentials = verificationCredentials(env);
@@ -321,6 +352,7 @@ export async function handleOrganizationGatewayRequest(request, env = {}) {
     const preflight = response(request, env, {}, 200);
     return new Response(null, { status: 204, headers: preflight.headers });
   }
+  if (path === "/api/organizations/review-queue" && ["GET", "HEAD"].includes(request.method)) return organizationReviewQueue(request, env);
   if (path === "/api/organizations" && ["GET", "HEAD"].includes(request.method)) return publicOrganizations(request, env);
   if (path === "/api/organizations/submissions" && request.method === "POST") {
     try { return await createOrganizationSubmission(request, env); }
