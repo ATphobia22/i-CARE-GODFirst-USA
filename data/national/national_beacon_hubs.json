@@ -1,0 +1,92 @@
+{
+  "schema": "icare.national_beacon_hubs.v1",
+  "as_of": "2026-12-29",
+  "honesty": "National discovery hubs only. Local pantry hours, bed counts, and eligibility are not claimed. Call 211 or the official organization to confirm.",
+  "hubs": [
+    {
+      "id": "us-211",
+      "name": "211 — Community services referral",
+      "url": "https://www.211.org/",
+      "category": "211",
+      "verification_level": "listed",
+      "note": "Dial 211 or use the national finder for local food, shelter, utilities, and family support."
+    },
+    {
+      "id": "us-988",
+      "name": "988 Suicide & Crisis Lifeline",
+      "url": "https://988lifeline.org/",
+      "category": "crisis",
+      "verification_level": "listed",
+      "note": "Call or text 988. For immediate danger call 911."
+    },
+    {
+      "id": "us-feeding-america-finder",
+      "name": "Feeding America — Find your food bank",
+      "url": "https://www.feedingamerica.org/find-food-bank",
+      "category": "food_bank",
+      "verification_level": "listed",
+      "note": "ZIP or state search into the national food bank network."
+    },
+    {
+      "id": "us-fns-snap-state",
+      "name": "USDA FNS — SNAP state directory",
+      "url": "https://www.fns.usda.gov/snap/state-directory",
+      "category": "snap",
+      "verification_level": "listed",
+      "note": "Official state SNAP application portals; apply only on the state site."
+    },
+    {
+      "id": "us-acf-liheap-map",
+      "name": "HHS ACF — LIHEAP state and territory contacts",
+      "url": "https://acf.gov/ocs/data/map/liheap-map-state-and-territory-contact-listing",
+      "category": "liheap",
+      "verification_level": "listed",
+      "note": "Energy assistance contacts by state/territory."
+    },
+    {
+      "id": "us-ncsha-housing-help",
+      "name": "NCSHA — Housing help / HFA finder",
+      "url": "https://www.ncsha.org/housing-help/",
+      "category": "housing_hfa",
+      "verification_level": "listed",
+      "note": "Path to state housing finance agencies."
+    },
+    {
+      "id": "us-grants-gov",
+      "name": "Grants.gov — Search federal opportunities",
+      "url": "https://www.grants.gov/search-grants",
+      "category": "grants",
+      "verification_level": "listed",
+      "note": "Official federal funding search; read each NOFO for eligibility."
+    },
+    {
+      "id": "us-sam-gov",
+      "name": "SAM.gov — Entity registration (UEI)",
+      "url": "https://sam.gov/",
+      "category": "grants_registration",
+      "verification_level": "listed",
+      "note": "Required before most federal awards."
+    },
+    {
+      "id": "us-nces-districts",
+      "name": "NCES — School district search",
+      "url": "https://nces.ed.gov/ccd/districtsearch/",
+      "category": "schools",
+      "verification_level": "listed",
+      "note": "Directory of public school districts; not an eligibility checker."
+    },
+    {
+      "id": "us-census-tigerweb",
+      "name": "Census TIGERweb — Geography layers",
+      "url": "https://tigerweb.geo.census.gov/tigerwebmain/TIGERweb_restmapservice.html",
+      "category": "geography",
+      "verification_level": "listed",
+      "note": "Places, county subdivisions, and related geography services."
+    }
+  ],
+  "state_deepening_pattern": {
+    "description": "Every state package should list national hubs plus state EMS, fire marshal, state police, SNAP popup, LIHEAP contact map, faith discovery, and HFA finder when available.",
+    "enrichment_packs": "data/national/sources_enrichment_pack_p01.json through p18.json",
+    "apply": "scripts/national/apply_sources_enrichment_packs.py --all"
+  }
+}
