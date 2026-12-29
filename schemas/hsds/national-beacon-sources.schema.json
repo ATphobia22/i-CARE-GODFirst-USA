@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://icare-godfirst.org/schemas/national-beacon-sources.schema.json",
+  "title": "i-CARE GODFirst USA National Beacon Source Authority Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "description",
+    "reviewed_at",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "authority_type",
+          "authority_name",
+          "url",
+          "scope",
+          "source_status",
+          "partner_state",
+          "service_availability",
+          "referral_mode",
+          "reviewed_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,127}$"
+          },
+          "dataset_key": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_]{1,127}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authority_type": {
+            "enum": [
+              "GOVERNMENT",
+              "NONPROFIT_NETWORK"
+            ]
+          },
+          "authority_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "scope": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "source_status": {
+            "enum": [
+              "OFFICIAL_SOURCE",
+              "OFFICIAL_NETWORK_SOURCE",
+              "OBSERVED",
+              "OBSERVED_WITH_STALENESS_WARNING"
+            ]
+          },
+          "partner_state": {
+            "const": "NOT_PARTNERED"
+          },
+          "service_availability": {
+            "enum": [
+              "NOT_ASSERTED",
+              "LOCAL_CONFIRMATION_REQUIRED",
+              "PROGRAM_YEAR_CONFIRMATION_REQUIRED",
+              "LOCAL_OFFICE_CONFIRMATION_REQUIRED",
+              "OFFICIAL_STATE_CONTACT_PUBLISHED",
+              "OFFICIAL_24_7_988_ENTRY_POINT_LOCAL_CAPACITY_NOT_ASSERTED",
+              "CHAPTER_DIRECTORY_REFERENCE_LOCAL_COAD_CONFIRMATION_REQUIRED",
+              "SOURCE_DATASET_MATCH_ONLY"
+            ]
+          },
+          "referral_mode": {
+            "enum": [
+              "DIRECT_CONTACT",
+              "OFFICIAL_APPLICATION_NAVIGATION",
+              "OFFICIAL_DIRECTORY",
+              "DIRECTORY_NAVIGATION",
+              "DIRECT_CONTACT_CONFIRMATION_REQUIRED"
+            ]
+          },
+          "data_as_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retrieved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "record_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "coverage_ratio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "source_total": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "warning": {
+            "type": "string"
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    }
+  }
+}
