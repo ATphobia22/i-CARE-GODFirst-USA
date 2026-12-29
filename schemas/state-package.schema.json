@@ -36,6 +36,155 @@
   "files": {
    "type": "array",
    "minItems": 4
+  },
+  "vintage": {
+   "type": "string",
+   "pattern": "^Gazetteer-20[0-9]{2}$"
+  },
+  "geography": {
+   "type": "object",
+   "required": [
+    "status",
+    "source",
+    "vintage",
+    "as_of",
+    "layers",
+    "semantics"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "CURRENT",
+      "STALE"
+     ]
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1
+    },
+    "vintage": {
+     "type": "integer",
+     "minimum": 2000
+    },
+    "as_of": {
+     "type": "string",
+     "format": "date"
+    },
+    "layers": {
+     "type": "object",
+     "required": [
+      "counties",
+      "places",
+      "county_subdivisions"
+     ],
+     "properties": {
+      "counties": {
+       "$ref": "#/$defs/geographyLayer"
+      },
+      "places": {
+       "$ref": "#/$defs/geographyLayer"
+      },
+      "county_subdivisions": {
+       "$ref": "#/$defs/geographyLayer"
+      }
+     },
+     "additionalProperties": false
+    },
+    "semantics": {
+     "type": "object",
+     "required": [
+      "county_subdivisions",
+      "subdivision_legal_township_status",
+      "places",
+      "place_incorporation_status",
+      "place_county_assignment",
+      "subdivision_legal_township_status",
+      "place_incorporation_status"
+     ],
+     "properties": {
+      "county_subdivisions": {
+       "type": "string"
+      },
+      "subdivision_legal_township_status": {
+       "type": "string"
+      },
+      "places": {
+       "type": "string"
+      },
+      "place_incorporation_status": {
+       "type": "string"
+      },
+      "place_county_assignment": {
+       "type": "string"
+      }
+     },
+     "additionalProperties": true
+    }
+   },
+   "additionalProperties": true
+  },
+  "coverage_status": {
+   "type": "object",
+   "required": [
+    "state_profile_and_registered_sources",
+    "county_and_county_equivalent_geography",
+    "census_places",
+    "county_subdivisions",
+    "municipal_incorporation_status",
+    "legal_township_status",
+    "place_to_county_crosswalk",
+    "local_congregation_directory"
+   ],
+   "properties": {
+    "state_profile_and_registered_sources": {
+     "const": "COMPLETE"
+    },
+    "county_and_county_equivalent_geography": {
+     "const": "AVAILABLE"
+    },
+    "census_places": {
+     "const": "AVAILABLE"
+    },
+    "county_subdivisions": {
+     "const": "AVAILABLE"
+    },
+    "municipal_incorporation_status": {
+     "type": "string"
+    },
+    "legal_township_status": {
+     "const": "NOT_INDEPENDENTLY_VERIFIED"
+    },
+    "place_to_county_crosswalk": {
+     "const": "UNAVAILABLE_UNTIL_AUTHORITATIVE_SPATIAL_JOIN"
+    },
+    "local_congregation_directory": {
+     "const": "NOT_VERIFIED_COMPLETE"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "$defs": {
+  "geographyLayer": {
+   "type": "object",
+   "required": [
+    "path",
+    "count"
+   ],
+   "properties": {
+    "path": {
+     "type": "string",
+     "minLength": 1
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "schema": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
   }
  }
 }
