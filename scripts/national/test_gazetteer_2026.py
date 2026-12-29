@@ -63,6 +63,14 @@ class Gazetteer2026Tests(unittest.TestCase):
         self.assertIn("2026_Gaz_cousubs_national.zip", registry.source_url("subdivisions"))
         self.assertIn("2026_Gaz_state_national.zip", registry.source_url("states"))
 
+    def test_utf8_bom_is_removed_from_2026_header(self) -> None:
+        rows = registry._rows_from_text(
+            "\\ufeffUSPS|GEOID|NAME\\nGA|13001|Appling County\\n"
+        )
+        self.assertEqual(rows[0]["USPS"], "GA")
+        self.assertEqual(rows[0]["GEOID"], "13001")
+        self.assertEqual(rows[0]["NAME"], "Appling County")
+
     def test_pipe_delimited_2026_rows_and_tab_delimited_legacy_rows(self) -> None:
         pipe_rows = registry._rows_from_text(
             "USPS|GEOID|NAME\nGA|13001|Appling County\n"
