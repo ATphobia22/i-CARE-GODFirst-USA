@@ -89,6 +89,8 @@ jobs:
           cache: pip
       - name: Install test runner
         run: python -m pip install --disable-pip-version-check pytest openpyxl
+      - name: Reconcile canonical state sources with all published source mirrors
+        run: python scripts/national/reconcile_state_sources.py
       - name: Rebuild all 52 jurisdiction package mirrors from canonical repository data
         run: python scripts/national/build_state_packages.py
       - name: Validate all 52 canonical jurisdiction packages and SHA-256 mirrors
@@ -109,8 +111,7 @@ jobs:
           git diff --exit-code -- \
             evidence/state-funding-reopen-2026-12-27/review-queue.json \
             site/data/care/faith-beacons.json \
-            site/data/care/beacons-by-state \
-            site/data/state-packages
+            site/data/care/beacons-by-state
       - name: Rebuild and validate national sparse search shards
         run: |
           python scripts/agents/build_search_index.py
@@ -144,8 +145,9 @@ jobs:
           python-version: '3.12'
       - name: Install deterministic data-builder dependencies
         run: python -m pip install --disable-pip-version-check pytest openpyxl
-      - name: Rebuild canonical derived artifacts
+      - name: Reconcile and rebuild canonical derived artifacts
         run: |
+          python scripts/national/reconcile_state_sources.py
           python scripts/national/build_state_packages.py
           python scripts/national/build_state_funding.py --root .
           python scripts/national/build_faith_beacon_index.py
@@ -157,7 +159,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/registry/state-funding.json site/data/state-funding
           git add evidence/state-funding-reopen-2026-12-27/review-queue.json site/data/care/faith-beacons.json site/data/care/beacons-by-state
-          git add -A site/data/state-packages
+          git add -A data/states site/data/state-packages
           git add -A site/data/search
           if git diff --cached --quiet; then
             echo "Generated artifacts already match canonical inputs."
