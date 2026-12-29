@@ -24,9 +24,9 @@ test("Indiana package preserves provider candidates as discovery-only until inde
 
 test("Beacon verification requires evidence and a distinct authorized human reviewer", () => {
   const current = { state: "PROVIDER_CONFIRMED", submitter_id: "submitter-1", reviewer_ids: ["reviewer-source"] };
-  assert.equal(transitionBeaconVerification(current, { decision: "APPROVE", actor_id: "reviewer-1", actor_role: "reviewer", evidence_url: "" }).ok, false);
-  assert.equal(transitionBeaconVerification(current, { decision: "APPROVE", actor_id: "submitter-1", actor_role: "reviewer", evidence_url: "https://agency.gov/service" }).ok, false);
-  const approved = transitionBeaconVerification(current, { decision: "APPROVE", actor_id: "reviewer-1", actor_role: "reviewer", evidence_url: "https://agency.gov/service" });
+  assert.equal(transitionBeaconVerification(current, { decision: "APPROVE_INDEPENDENT_REVIEW", actor_id: "reviewer-1", actor_role: "reviewer", evidence_url: "" }).ok, false);
+  assert.equal(transitionBeaconVerification(current, { decision: "APPROVE_INDEPENDENT_REVIEW", actor_id: "submitter-1", actor_role: "reviewer", evidence_url: "https://agency.gov/service" }).ok, false);
+  const approved = transitionBeaconVerification(current, { decision: "APPROVE_INDEPENDENT_REVIEW", actor_id: "reviewer-1", actor_role: "reviewer", evidence_url: "https://agency.gov/service" });
   assert.equal(approved.ok, true);
   assert.equal(approved.value.state, "INDEPENDENT_REVIEW_COMPLETE");
 });
