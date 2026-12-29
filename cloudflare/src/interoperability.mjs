@@ -142,7 +142,7 @@ export async function runInteroperabilityScheduledRefresh(env={},fetcher=fetch,n
  if(!env.GRANTS_DB)return {status:"SKIPPED",reason:"D1 binding GRANTS_DB is not configured",refreshed:0};
  const slot=Math.floor(now.getTime()/(6*60*60*1000)),start=(slot*5)%NATIONAL_REFRESH_STATES.length;
  const states=Array.from({length:5},(_,i)=>NATIONAL_REFRESH_STATES[(start+i)%NATIONAL_REFRESH_STATES.length]);
- const sources=["epa_frs"];if(env.CENSUS_API_KEY)sources.push("census_acs5");
+ const sources=["usgs_waterdata","epa_frs"];if(env.CENSUS_API_KEY)sources.push("census_acs5");
  if(env.NOAA_CDO_TOKEN)sources.push("noaa_climate");
  if(env.SAM_API_KEY)sources.push("sam_opportunities");
  const tasks=[];
