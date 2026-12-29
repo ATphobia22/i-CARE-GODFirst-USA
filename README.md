@@ -506,3 +506,7 @@ Not one church over another. Not one town over another. Not one person more wort
 A place to find a next step. A way to make public information easier to reach. A framework for neighbors, public servants, nonprofits, and community organizations to work with care, evidence, accountability, and hope.
 
 **God First. Love · Mercy · Amazing Grace.**
+
+## State Beacon packages
+
+The national faith and community Beacon registry is published as lazily loaded jurisdiction packages. See [the package contract and trust policy](docs/enterprise/STATE-BEACON-PACKAGES.md) and [the JSON Schema](schemas/state-beacon-package.schema.json). Build with `python scripts/national/build_faith_beacon_index.py`.
