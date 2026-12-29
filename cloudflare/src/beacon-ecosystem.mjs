@@ -38,6 +38,13 @@ export function validateNationalStateDirectory(document) {
       [...EXPECTED_TERRITORY_CODES].some((code) => !territoryCodes.includes(code))) {
     errors.push("The national directory must identify DC and all five U.S. territories.");
   }
+  const territoryRecords = Array.isArray(document.territories) ? document.territories : [];
+  const actualTerritoryCodes = new Set(territoryRecords.map((territory) => territory.code));
+  if (territoryRecords.length !== EXPECTED_TERRITORY_CODES.size ||
+      actualTerritoryCodes.size !== territoryRecords.length ||
+      [...EXPECTED_TERRITORY_CODES].some((code) => !actualTerritoryCodes.has(code))) {
+    errors.push("The national directory must contain a record for DC and each of the five U.S. territories.");
+  }
   for (const source of masterSources) {
     if (typeof source.id !== "string" || typeof source.url !== "string" || !source.url.startsWith("https://") ||
         source.partner_state !== "NOT_PARTNERED" || source.service_availability !== "NOT_ASSERTED") {
