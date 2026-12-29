@@ -16,6 +16,8 @@ test("source authority registry distinguishes official sources from partnerships
   assert.ok(BEACON_SOURCE_AUTHORITIES.some((source) => source.id === "usa-gov-benefit-finder"));
   assert.ok(BEACON_SOURCE_AUTHORITIES.every((source) => source.authority_type === "GOVERNMENT" || source.authority_type === "NONPROFIT_NETWORK"));
   assert.ok(INDIANA_BEACON_PACKAGE.resources.every((resource) => resource.partner_state === "NOT_PARTNERED"));
+  const sourceIds = new Set(BEACON_SOURCE_AUTHORITIES.map((source) => source.id));
+  assert.ok(INDIANA_BEACON_PACKAGE.resources.every((resource) => !resource.source_id || sourceIds.has(resource.source_id)));
 });
 
 test("Indiana package preserves provider candidates as discovery-only until independently reviewed", () => {
@@ -76,12 +78,14 @@ test("referral events enforce valid state transitions and partner identity", () 
 test("HSDS profile schema and D1 migration define organization, service, location, verification, and referral contracts", () => {
   const schema = JSON.parse(readFileSync(new URL("../../site/data/community/icare-hsds-profile.schema.json", import.meta.url), "utf8"));
   const migration = readFileSync(new URL("../migrations/0011_national_beacon_ecosystem.sql", import.meta.url), "utf8");
+  const wrangler = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
   assert.ok(schema.$defs.organization);
   assert.ok(schema.$defs.service);
   assert.ok(schema.$defs.location);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_verification_cases/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_referrals/);
   assert.match(migration, /beacon_referral_events_no_update/);
+  assert.ok(wrangler.ratelimits.some((binding) => binding.name === "BEACON_REFERRAL_LIMITER"));
 });
 
 
