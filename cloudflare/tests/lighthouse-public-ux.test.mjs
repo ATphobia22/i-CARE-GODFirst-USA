@@ -6,6 +6,10 @@ const care = readFileSync(new URL("../../site/care.html", import.meta.url), "utf
 const gateway = readFileSync(new URL("../../site/churches.html", import.meta.url), "utf8");
 const dashboard = readFileSync(new URL("../../site/index.html", import.meta.url), "utf8");
 const agency = readFileSync(new URL("../../site/agency.html", import.meta.url), "utf8");
+const caregivers = readFileSync(new URL("../../site/caregivers.html", import.meta.url), "utf8");
+const academy = readFileSync(new URL("../../site/academy.html", import.meta.url), "utf8");
+const serviceWorker = readFileSync(new URL("../../site/service-worker.js", import.meta.url), "utf8");
+const manifest = JSON.parse(readFileSync(new URL("../../site/manifest.webmanifest", import.meta.url), "utf8"));
 import vm from "node:vm";
 
 test("public Care page uses qualitative reach reflection and does not display source totals", () => {
@@ -36,4 +40,22 @@ test("Agency Workspace review interface is syntactically valid and does not pers
   assert.ok(agency.includes('type="password"'));
   assert.ok(agency.includes('pagehide'));
   assert.ok(!agency.includes('localStorage.setItem("organization-review-token"'));
+});
+
+test("Caregiver Sanctuary is private, local-only, and provides direct crisis routes", () => {
+  assert.ok(caregivers.includes("Nothing in this worksheet is sent to i-CARE or saved by the platform."));
+  assert.ok(caregivers.includes('href="tel:911"'));
+  assert.ok(caregivers.includes('href="tel:988"'));
+  assert.ok(caregivers.includes('href="tel:211"'));
+  assert.ok(!caregivers.includes("fetch("));
+  assert.ok(!caregivers.includes("localStorage"));
+  assert.ok(serviceWorker.includes('"./caregivers.html"'));
+});
+
+test("Lighthouse Academy and PWA shortcuts are connected without account or belief gates", () => {
+  assert.ok(academy.includes("No account or religious participation is required"));
+  assert.ok(academy.includes("AI may help organize evidence but cannot approve or publish"));
+  assert.ok(serviceWorker.includes('"./academy.html"'));
+  assert.ok(manifest.shortcuts.some(item => item.name === "Caregiver Sanctuary" && item.url === "/caregivers.html"));
+  assert.ok(manifest.shortcuts.some(item => item.name === "Lighthouse Academy" && item.url === "/academy.html"));
 });
