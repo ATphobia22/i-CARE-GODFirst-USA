@@ -114,6 +114,7 @@ class NationalCommunityExpansionTests(unittest.TestCase):
         church = next(item for item in result["items"] if item["id"] == "church-in-1")
         self.assertEqual(church["state"], "IN")
         self.assertEqual(church["verification_level"], "human_verified")
+        self.assertEqual(church["partner_state"], "NOT_PARTNERED")
         self.assertIsNone(church["lat"])
         self.assertIsNone(church["lon"])
         self.assertFalse(church["map_eligible"])
