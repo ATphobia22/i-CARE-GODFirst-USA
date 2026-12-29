@@ -1,10 +1,11 @@
 {
   "schema": "icare.public_safety_expansion_progress.v1",
   "as_of": "2026-12-29",
-  "directory_jurisdictions": ["AK", "AL", "AR", "AZ", "CA", "CO", "CT", "FL", "GA", "IL", "IN", "MI", "NC", "NY", "OH", "PA", "TX", "WA", "WI"],
-  "sources_expanded_this_pass": ["AL", "CA", "TX", "FL", "NY", "AZ", "IL", "PA", "IN", "OH", "NC", "WA", "MI", "WI", "CO", "CT", "AR", "AK", "GA"],
-  "entries_added_this_pass": 56,
-  "verification_note": "New public-safety beacons start as listed; upgrade to human_verified after live URL open.",
+  "directory_jurisdictions": 52,
+  "sources_expanded_this_pass": "all_52_prepared",
+  "entries_added_this_pass": 149,
   "ga_pr_restored": true,
-  "next": "Continue remaining states; upgrade listed→human_verified; places/subdivisions builder"
+  "verification_note": "New public-safety beacons start as listed; upgrade to human_verified after live URL open.",
+  "apply": "python scripts/national/expand_public_safety_into_sources.py --all",
+  "next": "Apply expand script in CI; upgrade listed→human_verified; populate NCES LEA shards from EDGE/CCD"
 }

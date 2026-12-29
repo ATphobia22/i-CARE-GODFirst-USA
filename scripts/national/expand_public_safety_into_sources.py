@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Merge national public_safety_directory trios into data/states/{CODE}/sources.json
-Love · Grace · Mercy. State-level identity only. Never invent local rosters.
-
-Usage:
-  python scripts/national/expand_public_safety_into_sources.py --all
-  python scripts/national/expand_public_safety_into_sources.py --state DE
-"""
+"""Merge public_safety_directory trios into data/states/{CODE}/sources.json"""
 from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
@@ -22,7 +16,10 @@ def expand(code: str, directory: dict, as_of: str) -> tuple[int, int]:
     path = STATES / code / "sources.json"
     if not path.exists():
         return 0, -1
-    src = json.loads(path.read_text())
+    text = path.read_text().strip()
+    if text in ("", "PLACEHOLDER"):
+        return -1, -1
+    src = json.loads(text)
     existing = json.dumps(src).lower()
     added = 0
     for cat, key in [("ems_state_office", "ems"), ("fire_marshal", "fire_marshal"), ("state_police", "state_police")]:
