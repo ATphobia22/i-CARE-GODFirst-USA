@@ -44,6 +44,21 @@ def write_state_beacon_packages(root: Path, national_index: dict[str, Any]) -> d
         seen_fips.add(fips)
 
     reverse_fips = {code: fips for fips, code in STATE_FIPS_TO_CODE.items()}
+    territory_names = {
+        "AS": "American Samoa",
+        "GU": "Guam",
+        "MP": "Northern Mariana Islands",
+        "VI": "U.S. Virgin Islands",
+    }
+    for code, name in territory_names.items():
+        if code in jurisdictions:
+            continue
+        fips = reverse_fips.get(code)
+        if not fips or fips in seen_fips:
+            raise ValueError(f"Territory FIPS mapping is missing or duplicated: {code}")
+        jurisdictions[code] = {"code": code, "fips": fips, "name": name}
+        seen_fips.add(fips)
+
     for beacon in national_index.get("items", []):
         if not isinstance(beacon, dict):
             raise ValueError("National Beacon index contains a non-object record")
