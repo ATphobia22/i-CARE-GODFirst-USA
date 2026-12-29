@@ -16,7 +16,7 @@ export function validateNationalStateDirectory(document) {
   const sourceIds = new Set((document.master_sources || []).map((source) => source.id));
   for (const state of document.states) {
     if (!/^[A-Z]{2}$/.test(state.code || "") || codes.has(state.code)) errors.push("State codes must be unique two-letter uppercase codes.");
-    if (!/^\\d{2}$/.test(state.fips || "") || fips.has(state.fips)) errors.push("State FIPS codes must be unique two-digit strings.");
+    if (!/^\d{2}$/.test(state.fips || "") || fips.has(state.fips)) errors.push("State FIPS codes must be unique two-digit strings.");
     codes.add(state.code);
     fips.add(state.fips);
     if (!state.housing_finance_agency?.url?.startsWith("https://") || state.housing_finance_agency.partner_state !== "NOT_PARTNERED") {
