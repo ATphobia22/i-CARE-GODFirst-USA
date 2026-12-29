@@ -26,7 +26,9 @@ def test_state_boundary_rollout_creates_independent_reviewable_state_branches():
     assert "workflow_dispatch:" in WORKFLOW
     assert 'default: "MISSING_STATES"' in WORKFLOW
     assert 'BRANCH="state/$STATE"' in WORKFLOW
-    assert "gh pr create" in WORKFLOW
+    assert 'BRANCH="state/$STATE"' in WORKFLOW
+    assert '"$GITHUB_STEP_SUMMARY"' in WORKFLOW
+    assert "gh pr create" not in WORKFLOW
     assert "tl_2026_us_county.zip" in WORKFLOW
     assert "compile_county_boundaries.py" in WORKFLOW
 
