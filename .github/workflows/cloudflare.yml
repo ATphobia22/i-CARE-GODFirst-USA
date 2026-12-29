@@ -189,6 +189,10 @@ jobs:
           curl --fail --silent --show-error "$API_ORIGIN/api/usa/research/ledger" > "$RUNNER_TEMP/icare-ledger.json"
           curl --fail --silent --show-error "$API_ORIGIN/api/community/health" > "$RUNNER_TEMP/icare-community-health.json"
           curl --fail --silent --show-error "$API_ORIGIN/api/community/beacons" > "$RUNNER_TEMP/icare-beacons.json"
+          curl --fail --silent --show-error "$API_ORIGIN/api/beacons/states" > "$RUNNER_TEMP/icare-national-states.json"
+          curl --fail --silent --show-error "$API_ORIGIN/api/beacons/integrations" > "$RUNNER_TEMP/icare-integrations.json"
+          curl --fail --silent --show-error "$API_ORIGIN/api/beacons/program-status" > "$RUNNER_TEMP/icare-program-status.json"
+          curl --fail --silent --show-error "$API_ORIGIN/api/beacons/sync-status" > "$RUNNER_TEMP/icare-source-sync.json"
           python - "$RUNNER_TEMP" <<'PY'
           import json, sys
           from pathlib import Path
@@ -199,6 +203,17 @@ jobs:
           ledger = json.loads((root / "icare-ledger.json").read_text())
           community = json.loads((root / "icare-community-health.json").read_text())
           beacons = json.loads((root / "icare-beacons.json").read_text())
+          national = json.loads((root / "icare-national-states.json").read_text())
+          integrations = json.loads((root / "icare-integrations.json").read_text())
+          programs = json.loads((root / "icare-program-status.json").read_text())
+          source_sync = json.loads((root / "icare-source-sync.json").read_text())
+          assert national.get("coverage", {}).get("states") == "ALL_50_STATES", national
+          assert isinstance(national.get("states"), list) and len(national["states"]) == 50, national
+          assert any(item.get("id") == "211-ndp" and "PENDING" in item.get("status", "") for item in integrations.get("integrations", [])), integrations
+          for ended_id in ("acp", "lihwap", "era2"):
+              ended = next((item for item in programs.get("programs", []) if item.get("id") == ended_id), None)
+              assert ended and ended.get("publish_as_active") is False, programs
+          assert any(item.get("source_id") == "211-ndp" and item.get("state") == "AWAITING_AUTHORIZATION" for item in source_sync.get("sources", [])), source_sync
           assert ready.get("status") == "ready", ready
           assert version.get("source_version") == "2.4.0", version
           assert isinstance(states.get("items"), list) and len(states["items"]) >= 52, states
