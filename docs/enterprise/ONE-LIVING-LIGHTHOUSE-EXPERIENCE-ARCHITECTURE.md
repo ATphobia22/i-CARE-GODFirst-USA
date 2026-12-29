@@ -43,7 +43,7 @@ These entry points share the existing Cloudflare Pages + Workers + D1 architectu
 8. Lighthouse Academy learning paths and practical verification exercises.
 9. Dashboard navigation, PWA shortcuts, sitemap, and offline shell cache for new entry points.
 10. Regression tests for review policy, no-count public UX, and private reviewer console behavior.
-11. A source-attributed church and faith-community discovery registry with 33 national/regional sources and state-specific legal-entity corroboration for 50 states, DC, and Puerto Rico.
+11. A source-attributed church and faith-community discovery registry with 42 national/regional source records and state-specific legal-entity corroboration for 50 states, DC, and Puerto Rico.
 12. A shared, keyboard-accessible collapsible Lighthouse navigation menu across public modules; dashboard navigation and settings are collapsible, with responsive layouts and service-worker caching.
 13. A state- and tradition-filtered discovery browser on the Church & Ministry Gateway. It keeps source-only leads separate from reviewed Beacons and does not imply source completeness, permission for bulk ingestion, or service availability.
 
