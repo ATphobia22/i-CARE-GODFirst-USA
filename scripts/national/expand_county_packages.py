@@ -144,10 +144,22 @@ def main():
                 "county_subdivisions": {"path": f"data/national/{fips}/subdivisions.json", "count": len(subdivisions_shard["records"])},
             },
             "semantics": {
-                "county_subdivisions": "Census county subdivisions; not every subdivision is a governmental township.",
-                "places": "Census places; may include incorporated places and census-designated places.",
-                "place_county_assignment": "UNAVAILABLE unless supplied by a separate authoritative crosswalk.",
+                "county_subdivisions": "Census county subdivisions; FUNCSTAT distinguishes active governmental and statistical entities.",
+                "subdivision_legal_township_status": "NOT_INDEPENDENTLY_VERIFIED without state/local legal-government evidence.",
+                "places": "Census places; LSAD 55, 57, and 62 identify Census-designated places; other places remain non-CDP without a legal-incorporation assertion.",
+                "place_incorporation_status": "UNVERIFIED unless separately matched to official Boundary and Annexation Survey/TIGER evidence.",
+                "place_county_assignment": "UNAVAILABLE unless supplied by a separate authoritative spatial crosswalk; places may cross county boundaries.",
             },
+        }
+        state_doc["coverage_status"] = {
+            "state_profile_and_registered_sources": "COMPLETE",
+            "county_and_county_equivalent_geography": "AVAILABLE",
+            "census_places": "AVAILABLE",
+            "county_subdivisions": "AVAILABLE",
+            "municipal_incorporation_status": "PARTIAL_UNTIL_OFFICIAL_BOUNDARY_AND_ANNEXATION_SURVEY_OR_TIGER_JOIN",
+            "legal_township_status": "NOT_INDEPENDENTLY_VERIFIED",
+            "place_to_county_crosswalk": "UNAVAILABLE_UNTIL_AUTHORITATIVE_SPATIAL_JOIN",
+            "local_congregation_directory": "NOT_VERIFIED_COMPLETE",
         }
         dump(state_path, state_doc)
 
