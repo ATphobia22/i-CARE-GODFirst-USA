@@ -186,8 +186,12 @@
     };
     for (const [id,value] of Object.entries(values)) {
       const control = $("#" + id);
-      if (control && [...control.options].some((option) => option.value === value)) control.value = value;
-      else if (control && control.tagName === "INPUT") control.value = value;
+      if (!control) continue;
+      if (control.tagName === "SELECT") {
+        if ([...control.options].some((option) => option.value === value)) control.value = value;
+      } else {
+        control.value = value;
+      }
     }
   }
   async function init() {
