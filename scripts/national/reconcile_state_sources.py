@@ -140,19 +140,27 @@ def reconcile_package(code: str, source_dir: Path, mirror_dir: Path, apply: bool
 
     merged, audit = merge_source_records(canonical_rows, mirror_rows, delta_rows)
     counts = normalized_counts(merged)
+    rows_changed = merged != canonical_rows
+    metadata_changed = (
+        canonical_doc.get("count") != len(merged)
+        or canonical_doc.get("verification_counts") != counts
+        or state_doc.get("source_count") != len(merged)
+        or state_doc.get("verification_counts") != counts
+    )
     canonical_doc["sources"] = merged
     canonical_doc["count"] = len(merged)
     canonical_doc["verification_counts"] = counts
-    canonical_doc["as_of"] = max(str(canonical_doc.get("as_of") or ""), AS_OF)
     state_doc["source_count"] = len(merged)
     state_doc["verification_counts"] = counts
-    state_doc["as_of"] = max(str(state_doc.get("as_of") or ""), AS_OF)
-    state_doc["source_reconciliation"] = {
-        "as_of": AS_OF,
-        "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
-        "delta_files": delta_files,
-        **audit,
-    }
+    if rows_changed or metadata_changed:
+        canonical_doc["as_of"] = max(str(canonical_doc.get("as_of") or ""), AS_OF)
+        state_doc["as_of"] = max(str(state_doc.get("as_of") or ""), AS_OF)
+        state_doc["source_reconciliation"] = {
+            "as_of": AS_OF,
+            "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+            "delta_files": delta_files,
+            **audit,
+        }
 
     canonical_content = json.dumps(canonical_doc, ensure_ascii=False, indent=1) + "\n"
     state_content = json.dumps(state_doc, ensure_ascii=False, indent=1) + "\n"
