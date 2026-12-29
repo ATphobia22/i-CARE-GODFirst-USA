@@ -29,5 +29,5 @@ def test_state_package_builder_check_mode_validates_all_public_mirrors() -> None
     assert result.returncode == 0, result.stdout + result.stderr
     assert "validated 52 jurisdiction packages" in result.stdout
     assert "3222 counties" in result.stdout
-    assert "2112 sources" in result.stdout
+    assert "2115 sources" in result.stdout
     assert "156 SHA-256 entries" in result.stdout
