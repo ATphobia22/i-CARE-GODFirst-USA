@@ -439,3 +439,23 @@ test("territory resource navigation returns official master-directory links with
   assert.equal(body.master_directories.benefits, "https://www.usa.gov/state-social-services");
   assert.equal(body.local_provider_records, "NOT_YET_HARVESTED");
 });
+
+
+test("every state and territory resource route returns scoped navigation without partnership claims", async () => {
+  for (const jurisdiction of [...NATIONAL_STATE_DIRECTORY.states, ...NATIONAL_STATE_DIRECTORY.territories]) {
+    const response = await handleBeaconEcosystemRequest(
+      new Request("https://worker.test/api/beacons/resources?state=" + jurisdiction.code),
+      {}
+    );
+    assert.equal(response.status, 200, jurisdiction.code);
+    const body = await response.json();
+    assert.equal(body.state, jurisdiction.code);
+    assert.equal(body.state_name, jurisdiction.name);
+    assert.equal(body.local_provider_lookup.endpoint, "/api/community/providers");
+    assert.equal(body.local_provider_lookup.state_filter, jurisdiction.code);
+    assert.equal(body.partner_state, "NOT_PARTNERED");
+    assert.ok(body.resources.every((resource) => resource.partner_state === "NOT_PARTNERED"));
+  }
+  const unsupported = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/resources?state=ZZ"), {});
+  assert.equal(unsupported.status, 404);
+});
