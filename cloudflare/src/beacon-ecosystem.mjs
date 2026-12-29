@@ -36,7 +36,7 @@ export function validateNationalStateDirectory(document) {
   for (const program of document.program_status || []) {
     if (programIds.has(program.id)) errors.push("Program IDs must be unique.");
     programIds.add(program.id);
-    if (["acp","lihw ap".replace(" ",""),"era2"].includes(program.id) && (program.publish_as_active !== false || !String(program.status).startsWith("ENDED"))) {
+    if (["acp","lihwap","era2"].includes(program.id) && (program.publish_as_active !== false || !String(program.status).startsWith("ENDED"))) {
       errors.push("Sunsetted federal programs must remain excluded from active listings.");
     }
   }
