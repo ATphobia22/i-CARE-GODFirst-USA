@@ -63,6 +63,14 @@
       }
     },
     {
+      "name": "BEACON_REFERRAL_LIMITER",
+      "namespace_id": "2046",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    },
+    {
       "name": "COMMUNITY_SURVEY_LIMITER",
       "namespace_id": "2044",
       "simple": {
