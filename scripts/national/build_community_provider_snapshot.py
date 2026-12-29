@@ -1343,6 +1343,16 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
             "id": identifier, "name": name[:200], "state": state_code,
             "category": category, "url": url, "domain": parsed.netloc.lower(),
             "verification_level": verification,
+            "record_lineage": (
+                "LEGACY_PUBLISHED_SNAPSHOT_RETAINED"
+                if item.get("record_lineage") == "LEGACY_PUBLISHED_SNAPSHOT_RETAINED"
+                else "CANONICAL_STATE_REGISTRY"
+            ),
+            "source_freshness": (
+                "NOT_RECONFIRMED"
+                if item.get("record_lineage") == "LEGACY_PUBLISHED_SNAPSHOT_RETAINED"
+                else "NOT_ASSESSED"
+            ),
             "partner_state": "NOT_PARTNERED",
             "pillar": item.get("pillar") if item.get("pillar") in {"love", "grace", "mercy"} else None,
             "source_registry": source_label, "source_url": source_url,
