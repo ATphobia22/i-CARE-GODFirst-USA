@@ -8,11 +8,17 @@ import { handleCommunityWorkflowRequest } from "./community-workflows.mjs";
 import { handleStewardRequest } from "./steward-help.mjs";
 import { handleBeaconEcosystemRequest, expireBeaconRecords } from "./beacon-ecosystem.mjs";
 import { handleOrganizationGatewayRequest, expireOrganizationSubmissions } from "./organization-gateway.mjs";
+import { handleSemanticReasonRequest } from "./semantic-reason.mjs";
 
 const handler = createHandler({ catalog, archive, jurisdictions });
 
 async function dispatch(request, env, ctx) {
   const pathname = new URL(request.url).pathname;
+  const semantic = await handleSemanticReasonRequest(request);
+  if (semantic) {
+    if (request.method === "HEAD") return new Response(null, { status: semantic.status, headers: semantic.headers });
+    return semantic;
+  }
   const organizations = await handleOrganizationGatewayRequest(request, env);
   if (organizations) {
     if (request.method === "HEAD") return new Response(null, { status: organizations.status, headers: organizations.headers });
@@ -40,7 +46,6 @@ async function dispatch(request, env, ctx) {
   return handler.fetch(request, env, ctx);
 }
 
-// Back-compat exports for the existing test suite (tests/api.test.mjs).
 export const handle = dispatch;
 export { importPublishedAudits };
 
