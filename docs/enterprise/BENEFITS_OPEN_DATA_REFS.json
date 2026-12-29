@@ -1,0 +1,49 @@
+{
+  "schema": "icare.benefits_open_data_refs.v1",
+  "as_of": "2026-12-29",
+  "honesty": "Directories and APIs for identity/navigation only — never eligibility, awards, or private case data.",
+  "tigerweb": {
+    "catalog": "https://tigerweb.geo.census.gov/tigerwebmain/TIGERweb_restmapservice.html",
+    "places_cousub": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer",
+    "state_county": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer",
+    "school": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/School/MapServer",
+    "econ_folder": "https://tigerweb.geo.census.gov/arcgis/rest/services/Econ",
+    "acs2025_generalized": "https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2025",
+    "bas_vintage_note": "Current TIGERweb reflects 2027 BAS boundaries"
+  },
+  "social_security": [
+    {"id": "ssa-open-data", "url": "https://www.ssa.gov/data/", "verification_level": "human_verified"},
+    {"id": "benefits-gov", "url": "https://www.benefits.gov/", "verification_level": "listed"}
+  ],
+  "snap": [
+    {"id": "fns-snap", "url": "https://www.fns.usda.gov/snap", "verification_level": "human_verified"},
+    {"id": "fns-contacts", "url": "https://www.fns.usda.gov/fns-contacts", "verification_level": "human_verified"}
+  ],
+  "energy_liheap": [
+    {"id": "acf-liheap-state-contacts", "url": "https://acf.gov/ocs/data/map/liheap-map-state-and-territory-contact-listing", "verification_level": "human_verified"},
+    {"id": "near-hotline", "name": "National Energy Assistance Referral", "phone": "1-866-674-6327", "url": "https://acf.gov/ocs/contact-information/liheap-contact-information-division-energy-assistance", "verification_level": "human_verified"},
+    {"id": "liheap-clearinghouse", "url": "https://liheapch.acf.gov/profiles/energyhelp.htm", "verification_level": "human_verified"}
+  ],
+  "health": [
+    {"id": "census-sahie-api", "url": "https://api.census.gov/data/timeseries/healthins/sahie", "verification_level": "human_verified"},
+    {"id": "cms-data-api", "url": "https://data.cms.gov/api-docs", "verification_level": "human_verified"}
+  ],
+  "economics_acs": [
+    {"id": "census-api", "url": "https://api.census.gov/data/", "verification_level": "human_verified"},
+    {"id": "acs-5year", "url": "https://www.census.gov/data/developers/data-sets/acs-5year.html", "verification_level": "human_verified"},
+    {"id": "data-gov", "url": "https://data.gov/", "verification_level": "human_verified"}
+  ],
+  "agriculture": [
+    {"id": "nass-quickstats", "url": "https://quickstats.nass.usda.gov/api", "verification_level": "human_verified"},
+    {"id": "usda-rd", "url": "https://www.rd.usda.gov/", "verification_level": "human_verified"}
+  ],
+  "housing": [
+    {"id": "hud-states", "url": "https://www.hud.gov/states", "verification_level": "human_verified"}
+  ],
+  "one_front_door": {
+    "emergency": "911",
+    "suicide_crisis": "988",
+    "community_services": "211",
+    "energy_near": "1-866-674-6327"
+  }
+}
