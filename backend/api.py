@@ -276,7 +276,7 @@ def national_geographies(parent_geoid: str = Query(..., pattern=r"^(?:[0-9]{2}|[
     source_vintages = sorted({
         match.group(1)
         for url in source_urls
-        if (match := re.search(r"/(20\\d{2})_Gazetteer/", url))
+        if (match := re.search(r"/(20\d{2})_Gazetteer/", url))
     })
     source_name = (
         f"U.S. Census Bureau {source_vintages[-1]} Gazetteer Files"
