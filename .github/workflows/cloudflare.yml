@@ -185,16 +185,32 @@ jobs:
           curl --fail --silent --show-error "$API_ORIGIN/api/usa/research/ledger" > "$RUNNER_TEMP/icare-ledger.json"
           curl --fail --silent --show-error "$API_ORIGIN/api/community/health" > "$RUNNER_TEMP/icare-community-health.json"
           curl --fail --silent --show-error "$API_ORIGIN/api/community/beacons" > "$RUNNER_TEMP/icare-beacons.json"
-          python - "$RUNNER_TEMP" <<'PY'
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/catalog" > "$RUNNER_TEMP/interop-catalog.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/sources" > "$RUNNER_TEMP/interop-sources.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/context?state=IN" > "$RUNNER_TEMP/interop-context.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/discoveries?limit=10" > "$RUNNER_TEMP/interop-discoveries.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/benchmarks" > "$RUNNER_TEMP/interop-benchmarks.json"
+          INTEROP_WRITE_HTTP=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -X POST -H "Content-Type: application/json" -d '{}' "$API_ORIGIN/v1/interoperability/sync/nws_alerts")
+          case "$INTEROP_WRITE_HTTP" in
+            401|503) ;;
+            *) echo "::error::Unauthenticated interoperability sync returned unexpected HTTP $INTEROP_WRITE_HTTP"; exit 1 ;;
+          esac
+          python - "$RUNNER_TEMP" "$INTEROP_WRITE_HTTP" <<'PY'
           import json, sys
           from pathlib import Path
           root = Path(sys.argv[1])
+          interop_write_http = int(sys.argv[2])
           ready = json.loads((root / "icare-ready.json").read_text())
           version = json.loads((root / "icare-version.json").read_text())
           states = json.loads((root / "icare-states.json").read_text())
           ledger = json.loads((root / "icare-ledger.json").read_text())
           community = json.loads((root / "icare-community-health.json").read_text())
           beacons = json.loads((root / "icare-beacons.json").read_text())
+          interop_catalog = json.loads((root / "interop-catalog.json").read_text())
+          interop_sources = json.loads((root / "interop-sources.json").read_text())
+          interop_context = json.loads((root / "interop-context.json").read_text())
+          interop_discoveries = json.loads((root / "interop-discoveries.json").read_text())
+          interop_benchmarks = json.loads((root / "interop-benchmarks.json").read_text())
           assert ready.get("status") == "ready", ready
           assert version.get("source_version") == "2.4.0", version
           assert isinstance(states.get("items"), list) and len(states["items"]) >= 52, states
@@ -211,6 +227,15 @@ jobs:
           assert isinstance(benchmarks.get("benchmarks"), list) and benchmarks.get("operationally_accepted") is False, benchmarks
           assert community.get("status") == "ready" and community.get("networks", 0) >= 1, community
           assert isinstance(beacons.get("items"), list), beacons
+          source_ids = {item.get("id") for item in interop_catalog.get("sources", [])}
+          for required in {"epa_frs", "census_acs5", "sam_opportunities", "data_gov_catalog", "noaa_climate", "usgs_waterdata", "usgs_continuous", "nws_active_alerts_national"}:
+              assert required in source_ids, (required, source_ids)
+          assert "HYDROLOGIC_OBSERVATION" in interop_catalog.get("evidence_classes", []), interop_catalog
+          assert "WEATHER_OBSERVATION" in interop_catalog.get("evidence_classes", []), interop_catalog
+          assert isinstance(interop_sources.get("sources"), list), interop_sources
+          assert interop_context.get("state") == "IN" and interop_context.get("eligibility_verified") is False and interop_context.get("operationally_accepted") is False, interop_context
+          assert isinstance(interop_discoveries.get("items"), list), interop_discoveries
+          assert isinstance(interop_benchmarks.get("benchmarks"), list) and interop_benchmarks.get("operationally_accepted") is False, interop_benchmarks
           print(json.dumps({
               "api_status": ready.get("status"),
               "worker_version": version.get("source_version"),
@@ -218,6 +243,7 @@ jobs:
               "beacon_records": len(beacons["items"]),
               "community_networks": community["networks"],
               "eligibility_verified": False,
+              "interoperability_write_unauthenticated_http": interop_write_http,
           }, sort_keys=True))
           PY
 
