@@ -52,3 +52,10 @@ body{background:var(--lh-ivory)}
 .source-role{font-size:.84rem;font-weight:750;color:#174b68}
 .source-caveat{grid-column:1/-1;padding:12px;border-left:4px solid #b97e00;background:#fff8e9}
 @media(max-width:600px){.church-source-controls{grid-template-columns:1fr}.church-source-card{padding:13px}}
+
+.side .dashboard-menu>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:10px 12px;margin:0 0 12px;border:1px solid var(--lh-line);border-radius:10px;background:#fff;color:var(--lh-navy);font-weight:800;cursor:pointer;list-style:none}
+.side .dashboard-menu>summary::-webkit-details-marker{display:none}
+.side .dashboard-menu>summary::after{content:"＋";font-size:1.2rem}
+.side .dashboard-menu[open]>summary::after{content:"−"}
+.side .dashboard-menu>nav{margin-block:10px}
+@media(max-width:820px){.side .dashboard-menu>summary{position:sticky;top:0;z-index:10}}
