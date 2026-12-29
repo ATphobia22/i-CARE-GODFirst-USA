@@ -1,0 +1,13 @@
+{
+  "schema": "icare.sources_delta.v1",
+  "state_code": "ME",
+  "as_of": "2026-12-29",
+  "operation": "append_if_missing",
+  "entries": [
+    {"id": "us-me-ems", "state": "ME", "state_fips": "23", "category": "ems_state_office", "name": "Maine EMS", "url": "https://www.maine.gov/ems/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State ems_state_office portal for ME.", "as_of": "2026-12-29"},
+    {"id": "us-me-fire-marshal", "state": "ME", "state_fips": "23", "category": "fire_marshal", "name": "Maine State Fire Marshal", "url": "https://www.maine.gov/dps/fmo/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State fire_marshal portal for ME.", "as_of": "2026-12-29"},
+    {"id": "us-me-state-police", "state": "ME", "state_fips": "23", "category": "state_police", "name": "Maine State Police", "url": "https://www.maine.gov/dps/msp/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State state_police portal for ME.", "as_of": "2026-12-29"}
+  ],
+  "expected_count_after": 40,
+  "verification_counts_after": {"human_verified": 36, "listed": 4}
+}

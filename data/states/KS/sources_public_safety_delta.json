@@ -1,0 +1,13 @@
+{
+  "schema": "icare.sources_delta.v1",
+  "state_code": "KS",
+  "as_of": "2026-12-29",
+  "operation": "append_if_missing",
+  "entries": [
+    {"id": "us-ks-ems", "state": "KS", "state_fips": "20", "category": "ems_state_office", "name": "Kansas Board of EMS", "url": "https://www.ksbems.org/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State ems_state_office portal for KS.", "as_of": "2026-12-29"},
+    {"id": "us-ks-fire-marshal", "state": "KS", "state_fips": "20", "category": "fire_marshal", "name": "Kansas State Fire Marshal", "url": "https://firemarshal.ks.gov/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State fire_marshal portal for KS.", "as_of": "2026-12-29"},
+    {"id": "us-ks-state-police", "state": "KS", "state_fips": "20", "category": "state_police", "name": "Kansas Highway Patrol", "url": "https://www.kansashighwaypatrol.org/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State state_police portal for KS.", "as_of": "2026-12-29"}
+  ],
+  "expected_count_after": 41,
+  "verification_counts_after": {"unavailable": 1, "human_verified": 25, "connected": 6, "listed": 9}
+}

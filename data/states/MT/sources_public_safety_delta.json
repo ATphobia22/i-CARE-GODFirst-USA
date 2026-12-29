@@ -1,0 +1,13 @@
+{
+  "schema": "icare.sources_delta.v1",
+  "state_code": "MT",
+  "as_of": "2026-12-29",
+  "operation": "append_if_missing",
+  "entries": [
+    {"id": "us-mt-ems", "state": "MT", "state_fips": "30", "category": "ems_state_office", "name": "Montana EMS & Trauma", "url": "https://dphhs.mt.gov/publichealth/emsandtrauma", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State ems_state_office portal for MT.", "as_of": "2026-12-29"},
+    {"id": "us-mt-fire-marshal", "state": "MT", "state_fips": "30", "category": "fire_marshal", "name": "Montana State Fire Marshal", "url": "https://dojmt.gov/enforcement/state-fire-marshal/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State fire_marshal portal for MT.", "as_of": "2026-12-29"},
+    {"id": "us-mt-state-police", "state": "MT", "state_fips": "30", "category": "state_police", "name": "Montana Highway Patrol", "url": "https://dojmt.gov/highwaypatrol/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State state_police portal for MT.", "as_of": "2026-12-29"}
+  ],
+  "expected_count_after": 41,
+  "verification_counts_after": {"human_verified": 35, "listed": 6}
+}

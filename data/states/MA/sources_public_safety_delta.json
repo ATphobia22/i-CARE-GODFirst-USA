@@ -1,0 +1,13 @@
+{
+  "schema": "icare.sources_delta.v1",
+  "state_code": "MA",
+  "as_of": "2026-12-29",
+  "operation": "append_if_missing",
+  "entries": [
+    {"id": "us-ma-ems", "state": "MA", "state_fips": "25", "category": "ems_state_office", "name": "Massachusetts OEMS", "url": "https://www.mass.gov/orgs/office-of-emergency-medical-services", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State ems_state_office portal for MA.", "as_of": "2026-12-29"},
+    {"id": "us-ma-fire-marshal", "state": "MA", "state_fips": "25", "category": "fire_marshal", "name": "Massachusetts DFS", "url": "https://www.mass.gov/orgs/department-of-fire-services", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State fire_marshal portal for MA.", "as_of": "2026-12-29"},
+    {"id": "us-ma-state-police", "state": "MA", "state_fips": "25", "category": "state_police", "name": "Massachusetts State Police", "url": "https://www.mass.gov/orgs/massachusetts-state-police", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State state_police portal for MA.", "as_of": "2026-12-29"}
+  ],
+  "expected_count_after": 43,
+  "verification_counts_after": {"human_verified": 33, "listed": 7}
+}

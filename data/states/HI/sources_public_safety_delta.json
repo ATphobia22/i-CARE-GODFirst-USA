@@ -1,0 +1,13 @@
+{
+  "schema": "icare.sources_delta.v1",
+  "state_code": "HI",
+  "as_of": "2026-12-29",
+  "operation": "append_if_missing",
+  "entries": [
+    {"id": "us-hi-ems", "state": "HI", "state_fips": "15", "category": "ems_state_office", "name": "Hawaii DOH EMS", "url": "https://health.hawaii.gov/ems/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State ems_state_office portal for HI.", "as_of": "2026-12-29"},
+    {"id": "us-hi-fire-marshal", "state": "HI", "state_fips": "15", "category": "fire_marshal", "name": "Hawaii State Fire Council", "url": "https://labor.hawaii.gov/sfc/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State fire_marshal portal for HI.", "as_of": "2026-12-29"},
+    {"id": "us-hi-state-police", "state": "HI", "state_fips": "15", "category": "state_police", "name": "Hawaii Law Enforcement", "url": "https://law.hawaii.gov/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State state_police portal for HI.", "as_of": "2026-12-29"}
+  ],
+  "expected_count_after": 49,
+  "verification_counts_after": {"unavailable": 1, "human_verified": 34, "connected": 4, "listed": 10}
+}

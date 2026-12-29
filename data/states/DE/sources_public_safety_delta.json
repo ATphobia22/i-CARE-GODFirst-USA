@@ -1,0 +1,13 @@
+{
+  "schema": "icare.sources_delta.v1",
+  "state_code": "DE",
+  "as_of": "2026-12-29",
+  "operation": "append_if_missing",
+  "entries": [
+    {"id": "us-de-ems", "state": "DE", "state_fips": "10", "category": "ems_state_office", "name": "Delaware State Fire School EMS", "url": "https://statefireschool.delaware.gov/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State ems_state_office portal for DE.", "as_of": "2026-12-29"},
+    {"id": "us-de-fire-marshal", "state": "DE", "state_fips": "10", "category": "fire_marshal", "name": "Delaware State Fire Marshal", "url": "https://statefiremarshal.delaware.gov/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State fire_marshal portal for DE.", "as_of": "2026-12-29"},
+    {"id": "us-de-state-police", "state": "DE", "state_fips": "10", "category": "state_police", "name": "Delaware State Police", "url": "https://dsp.delaware.gov/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State state_police portal for DE.", "as_of": "2026-12-29"}
+  ],
+  "expected_count_after": 40,
+  "verification_counts_after": {"human_verified": 31, "connected": 4, "listed": 5}
+}

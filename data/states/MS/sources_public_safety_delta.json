@@ -1,0 +1,13 @@
+{
+  "schema": "icare.sources_delta.v1",
+  "state_code": "MS",
+  "as_of": "2026-12-29",
+  "operation": "append_if_missing",
+  "entries": [
+    {"id": "us-ms-ems", "state": "MS", "state_fips": "28", "category": "ems_state_office", "name": "Mississippi Bureau of EMS", "url": "https://msdh.ms.gov/msdhsite/_static/47.html", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State ems_state_office portal for MS.", "as_of": "2026-12-29"},
+    {"id": "us-ms-fire-marshal", "state": "MS", "state_fips": "28", "category": "fire_marshal", "name": "Mississippi State Fire Marshal", "url": "https://www.mid.ms.gov/sfm/sfm.aspx", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State fire_marshal portal for MS.", "as_of": "2026-12-29"},
+    {"id": "us-ms-state-police", "state": "MS", "state_fips": "28", "category": "state_police", "name": "Mississippi Highway Safety Patrol", "url": "https://www.dps.ms.gov/highway-patrol", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State state_police portal for MS.", "as_of": "2026-12-29"}
+  ],
+  "expected_count_after": 40,
+  "verification_counts_after": {"human_verified": 26, "listed": 9}
+}

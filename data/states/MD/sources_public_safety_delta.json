@@ -1,0 +1,13 @@
+{
+  "schema": "icare.sources_delta.v1",
+  "state_code": "MD",
+  "as_of": "2026-12-29",
+  "operation": "append_if_missing",
+  "entries": [
+    {"id": "us-md-ems", "state": "MD", "state_fips": "24", "category": "ems_state_office", "name": "Maryland MIEMSS", "url": "https://www.miemss.org/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State ems_state_office portal for MD.", "as_of": "2026-12-29"},
+    {"id": "us-md-fire-marshal", "state": "MD", "state_fips": "24", "category": "fire_marshal", "name": "Maryland OSFM", "url": "https://mdsp.maryland.gov/Organization/Pages/OSFM.aspx", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State fire_marshal portal for MD.", "as_of": "2026-12-29"},
+    {"id": "us-md-state-police", "state": "MD", "state_fips": "24", "category": "state_police", "name": "Maryland State Police", "url": "https://mdsp.maryland.gov/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State state_police portal for MD.", "as_of": "2026-12-29"}
+  ],
+  "expected_count_after": 40,
+  "verification_counts_after": {"human_verified": 31, "listed": 6}
+}

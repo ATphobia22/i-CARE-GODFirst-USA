@@ -1,0 +1,13 @@
+{
+  "schema": "icare.sources_delta.v1",
+  "state_code": "MN",
+  "as_of": "2026-12-29",
+  "operation": "append_if_missing",
+  "entries": [
+    {"id": "us-mn-ems", "state": "MN", "state_fips": "27", "category": "ems_state_office", "name": "Minnesota EMSRB", "url": "https://mn.gov/emsrb/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State ems_state_office portal for MN.", "as_of": "2026-12-29"},
+    {"id": "us-mn-fire-marshal", "state": "MN", "state_fips": "27", "category": "fire_marshal", "name": "Minnesota State Fire Marshal", "url": "https://dps.mn.gov/divisions/sfm/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State fire_marshal portal for MN.", "as_of": "2026-12-29"},
+    {"id": "us-mn-state-police", "state": "MN", "state_fips": "27", "category": "state_police", "name": "Minnesota State Patrol", "url": "https://dps.mn.gov/divisions/msp/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State state_police portal for MN.", "as_of": "2026-12-29"}
+  ],
+  "expected_count_after": 39,
+  "verification_counts_after": {"human_verified": 24, "listed": 9}
+}

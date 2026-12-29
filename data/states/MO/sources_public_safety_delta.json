@@ -1,0 +1,13 @@
+{
+  "schema": "icare.sources_delta.v1",
+  "state_code": "MO",
+  "as_of": "2026-12-29",
+  "operation": "append_if_missing",
+  "entries": [
+    {"id": "us-mo-ems", "state": "MO", "state_fips": "29", "category": "ems_state_office", "name": "Missouri Bureau of EMS", "url": "https://health.mo.gov/safety/ems/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State ems_state_office portal for MO.", "as_of": "2026-12-29"},
+    {"id": "us-mo-fire-marshal", "state": "MO", "state_fips": "29", "category": "fire_marshal", "name": "Missouri Division of Fire Safety", "url": "https://dfs.dps.mo.gov/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State fire_marshal portal for MO.", "as_of": "2026-12-29"},
+    {"id": "us-mo-state-police", "state": "MO", "state_fips": "29", "category": "state_police", "name": "Missouri State Highway Patrol", "url": "https://www.mshp.dps.mo.gov/", "official": true, "discovered_via": "national public_safety_directory 2026-12-29", "verified_live_date": "2026-12-29", "verification_level": "listed", "notes": "State-level directory identity only. Emergencies: 911. Community: 211.", "purpose": "State state_police portal for MO.", "as_of": "2026-12-29"}
+  ],
+  "expected_count_after": 40,
+  "verification_counts_after": {"human_verified": 26, "listed": 9}
+}
