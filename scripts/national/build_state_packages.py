@@ -333,6 +333,13 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
         package_entry["county_count"] = len(counties["counties"])
         package_entry["source_count"] = len(sources["sources"])
         package_entry["verification_counts"] = dict(sorted(sources["verification_counts"].items()))
+        package_entry["completeness_scope"] = "STATE_PROFILE_COUNTY_PACKAGE_AND_REGISTERED_SOURCES"
+        package_entry["coverage_gaps"] = {
+            "municipal_incorporation_status": "PARTIAL_UNTIL_OFFICIAL_BOUNDARY_AND_ANNEXATION_SURVEY_OR_TIGER_JOIN",
+            "legal_township_status": "NOT_INDEPENDENTLY_VERIFIED",
+            "place_to_county_crosswalk": "UNAVAILABLE_UNTIL_AUTHORITATIVE_SPATIAL_JOIN",
+            "local_congregation_directory": "NOT_VERIFIED_COMPLETE",
+        }
         package_entry["geography"] = geography
         package_entry["faith_site_coverage"] = faith_site_coverage
         geography_totals.update(geographic_counts)
@@ -365,6 +372,14 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
             "county_subdivisions": geography_totals["county_subdivisions"],
         },
         "semantics": "County subdivisions are not always governmental townships; Census places can include census-designated places and are not all incorporated municipalities.",
+    }
+    normalized_index["coverage_scope"] = {
+        "core_state_package": "COMPLETE",
+        "geography_vintage": national_vintage,
+        "municipal_incorporation_status": "PARTIAL_UNTIL_OFFICIAL_BOUNDARY_AND_ANNEXATION_SURVEY_OR_TIGER_JOIN",
+        "legal_township_status": "NOT_INDEPENDENTLY_VERIFIED",
+        "place_to_county_crosswalk": "UNAVAILABLE_UNTIL_AUTHORITATIVE_SPATIAL_JOIN",
+        "local_congregation_directory": "NOT_VERIFIED_COMPLETE",
     }
     normalized_index["faith_site_coverage"] = {
         "status": "PARTIAL_NOT_COMPREHENSIVE",
