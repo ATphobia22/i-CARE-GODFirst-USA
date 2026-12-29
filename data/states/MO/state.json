@@ -1,32 +1,15 @@
 {
- "schema": "icare.state_package.v1",
- "state_code": "MO",
- "state_fips": "29",
- "name": "Missouri",
- "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
- "county_count": 115,
- "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_mo.html",
- "data_status": "complete",
- "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
- "package_status": "complete",
- "source_count": 37,
- "verification_counts": {
-  "human_verified": 26,
-  "connected": 7,
-  "listed": 4
- },
- "files": [
-  "README.md",
-  "state.json",
-  "counties.json",
-  "sources.json"
- ],
- "origin": "regional builder midwest-plains 2026-12-25",
- "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "one_front_door": {
-  "emergency": "911",
-  "suicide_crisis": "988",
-  "community_services": "211"
- }
+  "schema": "icare.state_package.v1",
+  "state_code": "MO",
+  "state_fips": "29",
+  "name": "Missouri",
+  "as_of": "2026-12-29",
+  "data_status": "complete",
+  "package_status": "complete",
+  "source_count": 40,
+  "verification_counts": {"human_verified": 26, "listed": 9},
+  "files": ["README.md", "state.json", "counties.json", "sources.json", "sources_public_safety_delta.json"],
+  "public_safety_trio": "listed_delta_2026-12-29",
+  "honesty": "Listed/connected/human_verified describe source identity only. Emergencies: 911. Community: 211.",
+  "one_front_door": {"emergency": "911", "suicide_crisis": "988", "community_services": "211"}
 }
