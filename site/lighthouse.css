@@ -59,3 +59,14 @@ body{background:var(--lh-ivory)}
 .side .dashboard-menu[open]>summary::after{content:"−"}
 .side .dashboard-menu>nav{margin-block:10px}
 @media(max-width:820px){.side .dashboard-menu>summary{position:sticky;top:0;z-index:10}}
+
+.lh-platform{margin:16px 0 22px;padding:22px;background:linear-gradient(145deg,#fffdf7,#f2f7f3);border:1px solid var(--lh-line);border-radius:20px;color:var(--lh-ink)}
+.lh-platform h2{margin:.25em 0;color:var(--lh-navy);font-size:clamp(1.45rem,3vw,2rem)}
+.lh-platform-intro{font-weight:750;color:var(--lh-teal);letter-spacing:.025em}
+.lh-platform-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:11px;margin-top:15px}
+.lh-platform-card{display:flex;flex-direction:column;gap:7px;min-height:132px;padding:16px;background:#fff;border:1px solid var(--lh-line);border-radius:14px;text-decoration:none;color:var(--lh-ink);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.lh-platform-card strong{color:var(--lh-navy);font-size:1.05rem}
+.lh-platform-card span{font-size:.93rem;line-height:1.5;color:#485969}
+.lh-platform-card:hover{transform:translateY(-2px);border-color:var(--lh-teal);box-shadow:0 5px 18px #0b2a4a14}
+.lh-platform-card:focus-visible{outline:3px solid var(--lh-gold);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.lh-platform-card{transition:none}.lh-platform-card:hover{transform:none}}
