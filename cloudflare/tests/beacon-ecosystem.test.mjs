@@ -306,7 +306,7 @@ test("national state directory covers all 50 states and routes ended federal pro
   assert.ok(NATIONAL_STATE_DIRECTORY.master_sources.some((source) => source.id === "acf-liheap-state-territory-directory"));
   assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "snap" && program.status === "ACTIVE"));
   assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "acp" && program.status === "ENDED"));
-  assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "lihw ap".replace(" ", "") && program.status === "ENDED_FEDERAL_FUNDING"));
+  assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "lihwap" && program.status === "ENDED_FEDERAL_FUNDING"));
   assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "era2" && program.status === "ENDED"));
 
   const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/states"), {});
@@ -326,7 +326,7 @@ test("national directory schema, state master links, and source integration gate
   assert.ok(index.states.every((state) => state.local_211_api_access === "AUTHORIZATION_REQUIRED"));
   assert.ok(index.integrations.find((integration) => integration.id === "211-ndp").status.includes("PENDING"));
   assert.ok(index.integrations.find((integration) => integration.id === "careeronestop-state-resources").status.includes("PENDING"));
-  assert.ok(index.program_status.filter((program) => ["acp", "lihw ap".replace(" ", ""), "era2"].includes(program.id)).every((program) => program.publish_as_active === false));
+  assert.ok(index.program_status.filter((program) => ["acp", "lihwap", "era2"].includes(program.id)).every((program) => program.publish_as_active === false));
 });
 
 test("national directory exposes state, integration, and program lifecycle routes without public KPI counts", async () => {
