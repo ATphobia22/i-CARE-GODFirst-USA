@@ -1724,6 +1724,40 @@
   ],
   "integrations": [
     {
+      "id": "national-provider-snapshot",
+      "protocol": "STATIC_JSON_GZIP_AND_ZIP_SEARCH",
+      "auth": "PUBLIC",
+      "status": "PUBLISHED_STATIC_SNAPSHOT",
+      "operations": [
+        "state_shard_lookup",
+        "zip_radius_search",
+        "service_filter",
+        "network_filter",
+        "pagination"
+      ],
+      "data_sources": [
+        "imls_pls",
+        "hrsa_health_centers",
+        "hud_public_housing_authorities",
+        "dol_american_job_centers",
+        "dol_local_workforce_boards",
+        "acf_csbg_state_territory_contacts",
+        "ncap_state_associations",
+        "ncap_local_community_action_agencies"
+      ],
+      "coverage": "ALL_50_STATES_AND_SUPPORTED_TERRITORIES",
+      "manifest_path": "data/community/providers-manifest.json",
+      "api_endpoint": "/api/community/providers",
+      "beacon_api_endpoint": "/api/beacons/resources?state={STATE}&zip={ZIP}",
+      "limitations": [
+        "PROVIDER_AVAILABILITY_UNKNOWN",
+        "ELIGIBILITY_NOT_ASSESSED",
+        "ZIP_GEOGRAPHY_APPROXIMATES_POSTAL_ZIP",
+        "SOURCE_DATASET_MATCH_IS_NOT_PARTNERSHIP",
+        "LOCAL_SERVICE_AREA_REQUIRES_PROVIDER_CONFIRMATION"
+      ]
+    },
+    {
       "id": "hsds-ingest",
       "protocol": "HSDS_3_3_1",
       "auth": "SOURCE_DEFINED",
