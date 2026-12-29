@@ -403,7 +403,11 @@ test("source sync migration uses append-only audit and idempotent source initial
   assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_source_sync_events/);
   assert.match(migration, /beacon_source_sync_events_no_update/);
   assert.match(migration, /ON CONFLICT\(source_id\) DO NOTHING/);
-  for (const source of BEACON_SOURCE_AUTHORITIES) assert.ok(migration.includes("('" + source.id + "'"), "missing D1 sync state for " + source.id);
+  const d1TrackedSources = BEACON_SOURCE_AUTHORITIES.filter((source) => source.refresh_policy !== "STATIC_PAGES_SNAPSHOT_WEEKLY");
+  for (const source of d1TrackedSources) assert.ok(migration.includes("('" + source.id + "'"), "missing D1 sync state for " + source.id);
+  const staticSnapshotSources = BEACON_SOURCE_AUTHORITIES.filter((source) => source.refresh_policy === "STATIC_PAGES_SNAPSHOT_WEEKLY");
+  assert.ok(staticSnapshotSources.length >= 8);
+  for (const source of staticSnapshotSources) assert.equal(migration.includes("('" + source.id + "'"), false, "static snapshot source must not be duplicated in D1: " + source.id);
 });
 
 
@@ -470,7 +474,7 @@ test("territory resource navigation returns official master-directory links with
   assert.equal(body.state_name, "Puerto Rico");
   assert.equal(body.package_status, "NATIONAL_NAVIGATION_ONLY");
   assert.equal(body.master_directories.benefits, "https://www.usa.gov/state-social-services");
-  assert.equal(body.local_provider_records, "NOT_YET_HARVESTED");
+  assert.equal(body.local_provider_records, "ZIP_REQUIRED_FOR_LOCATION_SEARCH");
 });
 
 
