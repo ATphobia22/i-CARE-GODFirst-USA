@@ -305,10 +305,15 @@ def build_county_records(rows: list[dict[str, str]]) -> list[dict]:
     return sorted(records, key=lambda r: r["geoid"])
 
 
+CDP_LSAD_CODES = frozenset({"55", "57", "62"})
+
+
 def build_place_records(rows: list[dict[str, str]]) -> list[dict]:
     records = []
     for row in rows:
         geoid = (row.get("GEOID") or "").zfill(7)
+        lsad = (row.get("LSAD") or "").strip() or None
+        is_cdp = lsad in CDP_LSAD_CODES
         record = {
             "id": f"place:{geoid}",
             "geoid": geoid,
@@ -320,18 +325,56 @@ def build_place_records(rows: list[dict[str, str]]) -> list[dict]:
             "county_geoid": None,
             "county_assignment": "UNAVAILABLE",
             "parent_geoid": geoid[:2],
-            "lsad": row.get("LSAD") or None,
+            "lsad": lsad,
             "funcstat": row.get("FUNCSTAT") or None,
+            "place_classification": (
+                "CENSUS_DESIGNATED_PLACE" if is_cdp else "NON_CDP_CENSUS_PLACE"
+            ),
+            "incorporation_status": (
+                "NOT_INCORPORATED_CDP" if is_cdp else "UNVERIFIED"
+            ),
         }
         record.update(_common(row))
         records.append(record)
     return sorted(records, key=lambda r: r["geoid"])
 
 
+def _subdivision_name_type(name: str | None) -> str:
+    normalized = (name or "").strip().casefold()
+    if normalized.endswith("charter township"):
+        return "CHARTER_TOWNSHIP_NAMED"
+    if normalized.endswith("township"):
+        return "TOWNSHIP_NAMED"
+    if normalized.endswith("town"):
+        return "TOWN_NAMED"
+    if normalized.endswith("borough"):
+        return "BOROUGH_NAMED"
+    if normalized.endswith("city"):
+        return "CITY_NAMED"
+    if normalized.endswith("village"):
+        return "VILLAGE_NAMED"
+    if normalized.endswith("ccd") or normalized.endswith("census division"):
+        return "CENSUS_DIVISION_NAMED"
+    return "OTHER_CENSUS_SUBDIVISION"
+
+
+def _governmental_status(funcstat: str | None) -> str:
+    return {
+        "A": "ACTIVE_GOVERNMENT",
+        "B": "ACTIVE_PARTIALLY_CONSOLIDATED_GOVERNMENT",
+        "S": "STATISTICAL_ENTITY",
+        "F": "GEOGRAPHY_HIERARCHY_FILLER",
+        "I": "INACTIVE_GOVERNMENT",
+        "N": "NONFUNCTIONING_LEGAL_ENTITY",
+    }.get((funcstat or "").strip(), "UNAVAILABLE")
+
+
 def build_subdivision_records(rows: list[dict[str, str]]) -> list[dict]:
     records = []
     for row in rows:
         geoid = (row.get("GEOID") or "").zfill(10)
+        funcstat = (row.get("FUNCSTAT") or "").strip() or None
+        name = row.get("NAME")
         record = {
             "id": f"subdivision:{geoid}",
             "geoid": geoid,
@@ -340,7 +383,10 @@ def build_subdivision_records(rows: list[dict[str, str]]) -> list[dict]:
             "state_geoid": geoid[:2],
             "county_geoid": geoid[:5],
             "parent_geoid": geoid[:5],
-            "funcstat": row.get("FUNCSTAT") or None,
+            "funcstat": funcstat,
+            "governmental_status": _governmental_status(funcstat),
+            "name_type": _subdivision_name_type(name),
+            "legal_township_status": "NOT_INDEPENDENTLY_VERIFIED",
         }
         record.update(_common(row))
         records.append(record)
