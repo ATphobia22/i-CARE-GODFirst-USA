@@ -140,7 +140,8 @@
           "source_id",
           "source_url",
           "availability_status",
-          "eligibility_status"
+          "eligibility_status",
+          "partner_state"
         ],
         "properties": {
           "id": {
@@ -177,17 +178,26 @@
             "pattern": "^https://"
           },
           "email": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "email"
           },
           "referral_instructions": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "availability_status": {
             "const": "UNKNOWN"
           },
           "eligibility_status": {
             "const": "NOT_ASSESSED"
+          },
+          "partner_state": {
+            "const": "NOT_PARTNERED"
           }
         }
       }
