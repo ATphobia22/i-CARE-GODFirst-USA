@@ -72,10 +72,26 @@ export async function fetchNOAAClimate(fetcher,params={},env={}){
 export async function fetchUSGSWaterData(fetcher,params={}){
  const state=stateCode(params.state);if(!state)throw Error("USGS Water Data sync requires a valid two-letter state");
  const url=new URL("https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items");
- url.searchParams.set("f","json");url.searchParams.set("limit",String(Math.min(100,Math.max(1,Number(params.limit)||100))));url.searchParams.set("state_code",state);
+ url.searchParams.set("f","json");url.searchParams.set("limit",String(Math.min(100,Math.max(1,Number(params.limit)||100))));url.searchParams.set("state_code",fipsState(state));
  const data=await json(fetcher,url.toString());
  if(!Array.isArray(data.features))throw Error("USGS Water Data response missing GeoJSON features");
  return data.features.slice(0,MAX_ROWS).map(f=>{const p=f.properties||{};return {id:"usgs-waterdata:"+String(f.id||p.time_series_id||p.monitoring_location_id||""),source_id:"usgs_waterdata",state,monitoring_location_id:text(p.monitoring_location_id,100),parameter_code:text(p.parameter_code,30),parameter_name:text(p.parameter_name,240),value:Number(p.value),unit:text(p.unit_of_measure||p.unit,40),observed_at:text(p.time||p.datetime||p.date_time,80),approval_status:text(p.approval_status,40),source_url:"https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items",evidence_class:"HYDROLOGIC_OBSERVATION",provenance:"OBSERVED",eligibility_verified:false,operationally_accepted:false}}).filter(x=>x.id!=="usgs-waterdata:"&&Number.isFinite(x.value));
+}
+export async function fetchUSGSHistoricalContinuous(fetcher,params={}){
+ const state=stateCode(params.state),gauge=text(params.gauge_id,40),start=Date.parse(params.start||""),end=Date.parse(params.end||"");
+ if(!state||!fipsState(state)||!gauge||!/^USGS-[A-Z0-9-]{4,30}$/.test(gauge))throw Error("historical USGS query requires a valid state and USGS gauge id");
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||end-start>3*366*86400000)throw Error("USGS continuous queries must have a valid time range no longer than three years");
+ const url=new URL("https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items");
+ url.searchParams.set("f","json");url.searchParams.set("limit","100");url.searchParams.set("state_code",fipsState(state));url.searchParams.set("monitoring_location_id",gauge);url.searchParams.set("parameter_code",text(params.parameter_code,20)||"00060");url.searchParams.set("datetime",new Date(start).toISOString()+"/"+new Date(end).toISOString());
+ const initialUrl=url.toString(),items=[],seen=new Set();let next=initialUrl;
+ for(let page=0;page<10&&next;page++){
+  const data=await json(fetcher,next);
+  if(!Array.isArray(data.features))throw Error("USGS continuous response missing GeoJSON features");
+  for(const feature of data.features){const p=feature.properties||{},observedAt=text(p.time||p.datetime||p.date_time,80),id=String(feature.id||p.time_series_id+":"+observedAt||"");if(!observedAt||seen.has(id))continue;seen.add(id);items.push({id:"usgs-continuous:"+id,source_id:"usgs_continuous",state,gauge_id:gauge,monitoring_location_id:text(p.monitoring_location_id,100),parameter_code:text(p.parameter_code,30),value:Number(p.value),unit:text(p.unit_of_measure||p.unit,40),observed_at:observedAt,approval_status:text(p.approval_status,40),source_url:initialUrl,evidence_class:"HYDROLOGIC_OBSERVATION",provenance:"OBSERVED",eligibility_verified:false,operationally_accepted:false})}
+  const link=(data.links||[]).find(x=>x.rel==="next")?.href||null;
+  if(link){const nextUrl=new URL(link,initialUrl);if(nextUrl.hostname!=="api.waterdata.usgs.gov"||nextUrl.protocol!=="https:")throw Error("USGS pagination link escaped the official API host");next=nextUrl.toString()}else next=null;
+ }
+ return items.filter(x=>Number.isFinite(x.value)).slice(0,10000);
 }
 export const FEDERAL_CONNECTOR_SOURCES=Object.freeze([
  {id:"epa_frs",name:"EPA Facility Registry Service",level:"federal",authority:"U.S. Environmental Protection Agency",domain:"epa.gov",endpoint:"https://ofmpub.epa.gov/frs_public2/frs_rest_services.get_facilities",docs:"https://www.epa.gov/frs/frs-api",auth:"none",connector:true,evidence_class:"REFERENCE_DATA"},
@@ -85,4 +101,4 @@ export const FEDERAL_CONNECTOR_SOURCES=Object.freeze([
  {id:"noaa_cdo",name:"NOAA Climate Data Online API v2",level:"federal",authority:"National Oceanic and Atmospheric Administration",domain:"noaa.gov",endpoint:"https://www.ncei.noaa.gov/cdo-web/api/v2/data",docs:"https://www.ncei.noaa.gov/cdo-web/webservices/v2",auth:"NOAA_CDO_TOKEN secret",connector:true,evidence_class:"WEATHER_OBSERVATION"},
  {id:"usgs_waterdata",name:"USGS Modern Water Data OGC API",level:"federal",authority:"U.S. Geological Survey",domain:"usgs.gov",endpoint:"https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items",docs:"https://api.waterdata.usgs.gov/docs/ogcapi",auth:"none",connector:true,evidence_class:"WEATHER_OBSERVATION"}
 ]);
-export const FEDERAL_CONNECTORS=Object.freeze({epa_frs:fetchEPAFacilities,census_acs5:fetchCensusACS,sam_opportunities:fetchSAMOpportunities,data_gov_catalog_live:fetchDataGovCatalog,noaa_cdo:fetchNOAAClimate,usgs_waterdata:fetchUSGSWaterData});
+export const FEDERAL_CONNECTORS=Object.freeze({epa_frs:fetchEPAFacilities,census_acs5:fetchCensusACS,sam_opportunities:fetchSAMOpportunities,data_gov_catalog_live:fetchDataGovCatalog,noaa_cdo:fetchNOAAClimate,usgs_waterdata:fetchUSGSWaterData,usgs_continuous:fetchUSGSHistoricalContinuous});
