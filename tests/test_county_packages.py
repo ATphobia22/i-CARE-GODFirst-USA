@@ -78,8 +78,8 @@ def test_every_state_package_links_counties_places_and_subdivisions():
             str(item["category"]).lower() == "church" for item in faith_package["beacons"]
         )
         assert faith["map_eligible_church_sites"] == sum(
-            str(item["category"]).lower() == "church" and item["map_eligible"] is True
-            and item["location_precision"] == "SOURCE_COORDINATES"
+            str(item["category"]).lower() == "church" and item.get("map_eligible") is True
+            and item.get("location_precision") == "SOURCE_COORDINATES"
             for item in faith_package["beacons"]
         )
 
