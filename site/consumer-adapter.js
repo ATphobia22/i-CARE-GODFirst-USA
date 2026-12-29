@@ -112,7 +112,6 @@
     if (!expectedLength) return false;
     const direct = clean(record[place.type === "subdivision" ? "subdivision_geoid" : place.type + "_geoid"]) || clean(record.geoid);
     if (direct.length >= expectedLength) return false;
-    const parents = Array.isArray(place.parentGeoids) ? place.parentGeoids.map(clean) : [];
     if (parents.some(parent => values.has(parent))) return true;
     return ![...values].some(value => value.length >= expectedLength && value.startsWith(place.geoid));
   }
