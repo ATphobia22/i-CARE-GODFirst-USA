@@ -36,7 +36,7 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
-def render_section(code: str, state: dict[str, Any], national_manifest: dict[str, Any]) -> str:
+def render_section(code: str, state: dict[str, Any], national_manifest: dict[str, Any], national_dir: Path, faith_dir: Path) -> str:
     fips = str(state.get("state_fips") or "")
     state_name = str(state.get("name") or code)
     require(re.fullmatch(r"\d{2}", fips) is not None, f"{code}: invalid state FIPS")
@@ -53,7 +53,7 @@ def render_section(code: str, state: dict[str, Any], national_manifest: dict[str
         ("county_subdivisions", "subdivisions"),
     )
     for label, filename in layer_specs:
-        path = NATIONAL_DIR / fips / f"{filename}.json"
+        path = national_dir / fips / f"{filename}.json"
         shard = read_json(path)
         require(shard.get("kind") == filename, f"{code}: {filename} shard kind mismatch")
         require(str(shard.get("state_geoid") or "") == fips, f"{code}: {filename} shard state mismatch")
@@ -82,7 +82,7 @@ def render_section(code: str, state: dict[str, Any], national_manifest: dict[str
                 require(str(record.get("parent_geoid") or "") == fips, f"{code}: county parent mismatch")
         shards[label] = {"count": len(records), "as_of": str(shard["as_of"])}
 
-    faith_path = FAITH_DIR / f"{code}.json"
+    faith_path = faith_dir / f"{code}.json"
     faith = read_json(faith_path)
     require(faith.get("schema") == "icare.state_beacon_package.v1", f"{code}: faith package schema mismatch")
     require(str(faith.get("state_code") or "") == code, f"{code}: faith package state mismatch")
@@ -219,7 +219,7 @@ def build(root: Path = ROOT) -> dict[str, int]:
         state_path = source_dir / code / "state.json"
         state = read_json(state_path)
         require(str(state.get("state_code") or "") == code, f"{code}: canonical state profile mismatch")
-        section = render_section(code, state, national_manifest)
+        section = render_section(code, state, national_manifest, national_dir, faith_dir)
         readme_path = source_dir / code / "README.md"
         require(readme_path.is_file(), f"{code}: state README is missing")
         changed += int(update_readme(readme_path, section, vintage))
