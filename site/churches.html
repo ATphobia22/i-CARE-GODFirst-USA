@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="./api-client.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Register a church, ministry, nonprofit, public agency, tribal organization, or community group as a potential i-CARE GODFirst USA Lighthouse.">
@@ -95,6 +96,20 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:v
     </ol>
     <p class="muted">A church listing does not mean the church provides a particular service. A service category does not establish current capacity, hours, intake availability, coverage, partnership, or eligibility. Residents should confirm details directly with the organization or call 211 for local help. Emergency 911 · Crisis 988.</p>
   </section>
+  <section class="card" aria-labelledby="directory-heading">
+    <h2 id="directory-heading">Find reviewed community organizations</h2>
+    <p class="muted">Only organizations that completed independent review appear here. A published listing confirms reviewed organization information, not current service capacity, hours, intake, or eligibility.</p>
+    <div class="grid"><div><label for="directory-state">Filter by state or territory</label><input id="directory-state" maxlength="2" pattern="[A-Za-z]{2}" placeholder="e.g. IN"></div><div style="align-self:end"><button id="directory-load" type="button">Find reviewed organizations</button></div></div>
+    <div id="directory-results" aria-live="polite" class="muted">Choose a jurisdiction or search the national directory.</div>
+  </section>
+  <section class="card" aria-labelledby="status-heading">
+    <h2 id="status-heading">Check a registration</h2>
+    <p class="muted">Use the reference and private access token shown when you submitted your organization. The token is private; never share it publicly.</p>
+    <label for="status-reference">Registration reference</label><input id="status-reference" autocomplete="off">
+    <label for="status-token">Private access token</label><input id="status-token" type="password" autocomplete="off">
+    <button id="status-check" type="button">Check registration status</button>
+    <p id="status-result" class="status" role="status" aria-live="polite" hidden></p>
+  </section>
   <footer>i-CARE GODFirst USA · God First · Love · Mercy · Amazing Grace. All are welcome. <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></footer>
 </main>
 <script>
@@ -102,6 +117,44 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:v
   const form=document.getElementById("organization-form");
   const button=document.getElementById("submit-button");
   const result=document.getElementById("submission-result");
+
+  const directoryButton=document.getElementById("directory-load");
+  directoryButton.addEventListener("click",async function(){
+    const output=document.getElementById("directory-results");
+    const state=document.getElementById("directory-state").value.trim().toUpperCase();
+    if(state&&!/^[A-Z]{2}$/.test(state)){output.textContent="Enter a two-letter jurisdiction code.";return;}
+    output.textContent="Looking for reviewed organizations…";
+    try{
+      const data=await window.GODFirstApi.get("/api/organizations"+(state?"?state="+encodeURIComponent(state):""));
+      output.replaceChildren();
+      if(!Array.isArray(data.organizations)||data.organizations.length===0){output.textContent="No reviewed organizations are published for this selection yet. This is an invitation to help build the local network.";return;}
+      data.organizations.forEach(function(org){
+        const article=document.createElement("article");article.className="card";
+        const heading=document.createElement("h3");heading.textContent=org.name;article.appendChild(heading);
+        const location=document.createElement("p");location.textContent=[org.city,org.jurisdiction_code].filter(Boolean).join(", ");article.appendChild(location);
+        const description=document.createElement("p");description.textContent=org.description||"Organization profile reviewed; confirm current details directly.";article.appendChild(description);
+        const categories=document.createElement("p");categories.textContent="Public focus: "+(org.service_categories||[]).join(", ").replaceAll("_"," ").toLowerCase();article.appendChild(categories);
+        const link=document.createElement("a");link.href=org.website;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Visit official website";article.appendChild(link);
+        if(org.public_phone){const phone=document.createElement("p");const a=document.createElement("a");a.href="tel:"+org.public_phone;a.textContent=org.public_phone;phone.appendChild(a);article.appendChild(phone);}
+        if(org.public_email){const email=document.createElement("p");const a=document.createElement("a");a.href="mailto:"+org.public_email;a.textContent=org.public_email;email.appendChild(a);article.appendChild(email);}
+        const evidence=document.createElement("p");evidence.className="muted";evidence.textContent="Independently reviewed · Partner status not assumed · Service availability not asserted · Eligibility not assessed.";article.appendChild(evidence);
+        output.appendChild(article);
+      });
+    }catch(error){output.textContent=error.message||"The directory is temporarily unavailable.";}
+  });
+  document.getElementById("status-check").addEventListener("click",async function(){
+    const output=document.getElementById("status-result");
+    const reference=document.getElementById("status-reference").value.trim();
+    const token=document.getElementById("status-token").value.trim();
+    output.hidden=false;output.textContent="Checking registration…";
+    if(!/^[a-f0-9-]{36}$/i.test(reference)||!/^[a-f0-9]{64}$/i.test(token)){output.textContent="Enter the registration reference and the complete private access token.";return;}
+    try{
+      const response=await window.GODFirstApi.request("/api/organizations/submissions/"+encodeURIComponent(reference),{headers:{Authorization:"Bearer "+token}});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.detail||"Registration status could not be retrieved.");
+      output.textContent="Registration status: "+data.status+". Submitted: "+data.submitted_at+". Last updated: "+data.updated_at+". "+(data.expires_at?"Public confirmation due: "+data.expires_at+".":"");
+    }catch(error){output.textContent=error.message||"Registration status could not be retrieved.";}
+  });
   form.addEventListener("submit",async function(event){
     event.preventDefault();
     if(!form.reportValidity()) return;
@@ -119,7 +172,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:v
     };
     button.disabled=true;result.hidden=false;result.textContent="Submitting securely…";
     try{
-      const response=await fetch("/api/organizations/submissions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+      const response=await window.GODFirstApi.request("/api/organizations/submissions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
       const body=await response.json();
       if(!response.ok) throw new Error(body.detail||"The registration could not be submitted.");
       result.textContent="Your organization has been submitted for independent review. Reference: "+body.reference+". Private access token (save it now): "+body.access_token+". This token will not be shown again. Status: "+body.status+".";
