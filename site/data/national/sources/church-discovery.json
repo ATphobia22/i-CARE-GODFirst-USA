@@ -97,7 +97,7 @@
       "bulk_access_authorized": false,
       "republication_review_required": true,
       "status": "DISCOVERY_SOURCE_ONLY",
-      "source_role": "CONGREGATION_DISCOVERY"
+      "source_role": "DENOMINATIONAL_NETWORK_ROUTING"
     },
     {
       "id": "us-church-source-06",
@@ -154,7 +154,7 @@
       "bulk_access_authorized": false,
       "republication_review_required": true,
       "status": "DISCOVERY_SOURCE_ONLY",
-      "source_role": "CONGREGATION_DISCOVERY"
+      "source_role": "DENOMINATIONAL_NETWORK_ROUTING"
     },
     {
       "id": "us-church-source-09",
@@ -382,7 +382,7 @@
       "bulk_access_authorized": false,
       "republication_review_required": true,
       "status": "DISCOVERY_SOURCE_ONLY",
-      "source_role": "CONGREGATION_DISCOVERY"
+      "source_role": "DENOMINATIONAL_NETWORK_ROUTING"
     },
     {
       "id": "us-church-source-21",
