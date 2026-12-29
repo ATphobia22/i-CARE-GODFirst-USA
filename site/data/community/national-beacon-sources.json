@@ -158,6 +158,307 @@
       "service_availability": "LOCAL_OFFICE_CONFIRMATION_REQUIRED",
       "referral_mode": "DIRECT_CONTACT",
       "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "usagov-state-social-services",
+      "name": "USA.gov State Social Services",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Federal government source",
+      "url": "https://www.usa.gov/state-social-services",
+      "scope": [
+        "state_benefits",
+        "snap",
+        "tanf",
+        "wic",
+        "medicaid_chip"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "acf-liheap-state-territory-directory",
+      "name": "ACF LIHEAP State and Territory Contact Directory",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Federal government source",
+      "url": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
+      "scope": [
+        "liheap",
+        "energy_assistance"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "usda-snap-state-directory",
+      "name": "USDA SNAP State Directory",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Federal government source",
+      "url": "https://www.fns.usda.gov/snap/state-directory",
+      "scope": [
+        "snap"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "usda-wic-state-agencies",
+      "name": "USDA WIC State Agency Directory",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Federal government source",
+      "url": "https://www.fns.usda.gov/wic/state-agency",
+      "scope": [
+        "wic"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "medicaid-state-agencies",
+      "name": "Medicaid and CHIP State Agency Contacts",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Federal government source",
+      "url": "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip",
+      "scope": [
+        "medicaid",
+        "chip"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "acf-tanf-state-programs",
+      "name": "ACF TANF State Programs",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Federal government source",
+      "url": "https://www.acf.hhs.gov/ofa/programs/temporary-assistance-families",
+      "scope": [
+        "tanf",
+        "cash_assistance"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "ncsha-state-hfas",
+      "name": "NCSHA State Housing Finance Agency Directory",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "National Council of State Housing Agencies",
+      "url": "https://www.ncsha.org/housing-help/",
+      "scope": [
+        "affordable_housing",
+        "rental_housing",
+        "homebuyer_assistance"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "988-crisis-centers",
+      "name": "988 Crisis Centers by State and U.S. Territory",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Federal government source",
+      "url": "https://988lifeline.org/learn/our-crisis-centers/crisis-centers-by-state-and-u-s-territory/",
+      "scope": [
+        "suicide_prevention",
+        "mental_health_crisis"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "nvoad-state-territory",
+      "name": "National VOAD State and Territory Chapters",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "National nonprofit network",
+      "url": "https://www.nvoad.org/state-territory-voad/",
+      "scope": [
+        "disaster_response",
+        "volunteer_coordination"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "hrsa-find-health-center",
+      "name": "HRSA Find a Health Center",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Federal government source",
+      "url": "https://findahealthcenter.hrsa.gov/",
+      "scope": [
+        "primary_care",
+        "community_health_centers"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_LOCATOR",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "211-ndp",
+      "name": "211 National Data Platform",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "National nonprofit network",
+      "url": "https://apiportal.211.org/",
+      "scope": [
+        "food",
+        "housing",
+        "utilities",
+        "health",
+        "human_services"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "AUTHORIZATION_REQUIRED_V2_PREVIEW",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "hsds-3",
+      "name": "Open Referral HSDS 3.3.1",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "Open Referral Initiative",
+      "url": "https://docs.openreferral.org/en/v3.3.1/hsds/",
+      "scope": [
+        "organizations",
+        "services",
+        "locations",
+        "accessibility",
+        "taxonomy"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "CC_BY_SA_4_0",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "samhsa-find-treatment",
+      "name": "SAMHSA FindTreatment.gov",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Federal government source",
+      "url": "https://findtreatment.gov/",
+      "scope": [
+        "behavioral_health",
+        "substance_use_treatment"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "THIRD_PARTY_API_ACCESS_REQUEST_REQUIRED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "careeronestop-state-resources",
+      "name": "CareerOneStop State Resources API",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Federal government source",
+      "url": "https://api.careeronestop.org/api-explorer/home/index/Stateresources_GetStateResources",
+      "scope": [
+        "employment",
+        "training",
+        "unemployment",
+        "veterans",
+        "reentry"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "API_TOKEN_REQUIRED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "feeding-america-food-banks",
+      "name": "Feeding America Food Bank Locator",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "National nonprofit network",
+      "url": "https://www.feedingamerica.org/find-your-local-foodbank",
+      "scope": [
+        "food",
+        "food_banks"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_LOCATOR",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "community-action-partnership",
+      "name": "Community Action Agency Locator",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "National nonprofit network",
+      "url": "https://communityactionpartnership.com/find-a-cap/",
+      "scope": [
+        "energy_assistance",
+        "weatherization",
+        "housing",
+        "emergency_aid"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "access": "PUBLIC_WEB_LOCATOR",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
+      "reviewed_at": "2026-12-28"
     }
   ]
 }
