@@ -145,7 +145,6 @@ def merge_source_records(
         if level not in VALID_LEVELS:
             raise ValueError(f"source delta {source_id} has invalid verification level {level!r}")
         if source_id in merged_by_id:
-            merged_by_id[source_id] = _merge_values(merged_by_id[source_id], row)
             delta_duplicates.append(source_id)
         else:
             merged_by_id[source_id] = dict(row)
