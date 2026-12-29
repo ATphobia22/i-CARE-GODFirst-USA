@@ -34,6 +34,7 @@
   ],
   "triggers": {
     "crons": [
+      "*/15 * * * *",
       "15 */6 * * *"
     ]
   },
@@ -59,14 +60,6 @@
       "namespace_id": "2045",
       "simple": {
         "limit": 20,
-        "period": 60
-      }
-    },
-    {
-      "name": "BEACON_REFERRAL_LIMITER",
-      "namespace_id": "2046",
-      "simple": {
-        "limit": 5,
         "period": 60
       }
     },
