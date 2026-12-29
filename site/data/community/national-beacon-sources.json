@@ -459,6 +459,57 @@
       "access": "PUBLIC_WEB_LOCATOR",
       "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE",
       "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "in-wic",
+      "name": "Indiana WIC — Indiana Department of Health",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Indiana Department of Health",
+      "url": "https://www.in.gov/health/wic/contact-us/",
+      "scope": [
+        "wic",
+        "maternal_health",
+        "child_nutrition"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "OFFICIAL_STATE_CONTACT_PUBLISHED",
+      "referral_mode": "OFFICIAL_APPLICATION_NAVIGATION",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "in-988-indiana",
+      "name": "988 Indiana",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "State of Indiana / Indiana 988",
+      "url": "https://988indiana.org/",
+      "scope": [
+        "suicide_prevention",
+        "mental_health_crisis",
+        "substance_use"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "OFFICIAL_24_7_988_ENTRY_POINT_LOCAL_CAPACITY_NOT_ASSERTED",
+      "referral_mode": "DIRECT_CONTACT",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "in-voad-directory",
+      "name": "Indiana Voluntary Organizations Active in Disaster",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Indiana Department of Homeland Security",
+      "url": "https://www.in.gov/dhs/emergency-management-and-preparedness/eoc-operations/state-agenciesvoluntary-organizations",
+      "scope": [
+        "disaster_response",
+        "volunteer_coordination",
+        "community_organizations_active_in_disaster"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "CHAPTER_DIRECTORY_REFERENCE_LOCAL_COAD_CONFIRMATION_REQUIRED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "reviewed_at": "2026-12-28"
     }
   ]
 }
