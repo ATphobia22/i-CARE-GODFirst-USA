@@ -1,13 +1,13 @@
 {
   "schema": "tristate.connector-refresh-report.v1",
-  "ran_at": "2026-12-29T00:28:53Z",
+  "ran_at": "2026-12-29T07:22:06Z",
   "dry_run": false,
   "ran": [
     {
-      "source_id": "us-fed-usaspending",
-      "connector_type": "usaspending",
-      "count": 100,
-      "snapshot": "site/data/connectors/us-fed-usaspending.json"
+      "source_id": "us-fed-grants-gov-search",
+      "connector_type": "grants_gov",
+      "count": 25,
+      "snapshot": "site/data/connectors/us-fed-grants-gov-search.json"
     }
   ],
   "skipped": [
@@ -76,10 +76,6 @@
       "reason": "not-due: last_checked 2026-12-28T17:25:40Z, interval 24.0h"
     },
     {
-      "source_id": "us-fed-grants-gov-search",
-      "reason": "not-due: last_checked 2026-12-29T00:25:49Z, interval 6.0h"
-    },
-    {
       "source_id": "us-fed-great-lakes-authority",
       "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
     },
@@ -138,6 +134,10 @@
     {
       "source_id": "us-fed-usa-gov-agency-directory",
       "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "reason": "not-due: last_checked 2026-12-29T00:28:58Z, interval 168.0h"
     },
     {
       "source_id": "us-fed-usda-rural-development",
@@ -3774,8 +3774,10 @@
     },
     {
       "source_id": "us-fed-grants-gov-search",
-      "status": "NOT_DUE",
-      "reason": "not-due: last_checked 2026-12-29T00:25:49Z, interval 6.0h"
+      "connector_type": "grants_gov",
+      "status": "OK",
+      "record_count": 25,
+      "snapshot": "site/data/connectors/us-fed-grants-gov-search.json"
     },
     {
       "source_id": "us-fed-great-lakes-authority",
@@ -3854,10 +3856,8 @@
     },
     {
       "source_id": "us-fed-usaspending",
-      "connector_type": "usaspending",
-      "status": "OK",
-      "record_count": 100,
-      "snapshot": "site/data/connectors/us-fed-usaspending.json"
+      "status": "NOT_DUE",
+      "reason": "not-due: last_checked 2026-12-29T00:28:58Z, interval 168.0h"
     },
     {
       "source_id": "us-fed-usda-rural-development",
