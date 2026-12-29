@@ -110,7 +110,6 @@ test("verification case creation stores an approved public record shape behind a
         record_type: "PROVIDER_CANDIDATE",
         need_categories: ["food"],
         geography: { state: "IN", state_fips: "18", coverage: "UNCONFIRMED" },
-        partner_state: "NOT_PARTNERED"
       }
     })
   }), { GRANTS_DB: db, BEACON_VERIFICATION_ADMIN_TOKEN: "a".repeat(40), BEACON_VERIFICATION_ADMIN_ID: "admin-1" });
