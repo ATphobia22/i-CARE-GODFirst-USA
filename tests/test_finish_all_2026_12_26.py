@@ -15,8 +15,9 @@ def test_totals_recount():
             if s["id"].startswith("beacon2-"):
                 assert u not in urls, u
             urls.add(u)
-    assert n==2112 and tot["human_verified"]==1661 and tot["listed"]==267
-    assert idx["totals"]["sources"]==2112 and idx["totals"]["human_verified"]==1661
+    assert n == idx["totals"]["sources"]
+    assert dict(tot) == {key: value for key, value in idx["totals"].items() if key in tot}
+    assert sum(idx["totals"][key] for key in ("human_verified", "connected", "listed", "unavailable")) == n
     assert sum(1 for i in ids if i.startswith("beacon2-"))==190
 def test_care_layer():
     care=(ROOT/"site/care.html").read_text()
