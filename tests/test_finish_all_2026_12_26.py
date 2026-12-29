@@ -27,7 +27,8 @@ def test_care_layer():
     for f in ["site/data/care/love-grace-mercy-tags.json","site/data/love-grace-mercy-tags.json","site/data/care/timeline.json","site/data/care/positive-beacons.json"]:
         json.loads((ROOT/f).read_text())
     dash=(ROOT/"site/dashboard.html").read_text()
-    assert "pillarfilter" in dash and "pillarOf" in dash and "2,112" in dash
+    assert "pillarfilter" in dash and "pillarOf" in dash
+    assert "2,112" not in dash and "1,661" not in dash
 def test_archive_redacted_present():
     for f in ["source-archive/I-CARE-GODFirst/data/seed/MANIFEST.json","source-archive/I-CARE-GODFirst/scripts/validate-seed.py","source-archive/I-CARE-GODFirst/tests/test_seed_data.py"]:
         assert (ROOT/f).exists(), f
