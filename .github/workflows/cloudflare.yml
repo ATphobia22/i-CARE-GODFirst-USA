@@ -175,6 +175,8 @@ jobs:
           DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
           NOAA_CDO_TOKEN: ${{ secrets.NOAA_CDO_TOKEN }}
           SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          USGS_API_KEY: ${{ secrets.USGS_API_KEY }}
         run: node scripts/sync-worker-secrets.mjs
       - name: Verify live Cloudflare API and national snapshots
         env:
@@ -254,6 +256,8 @@ jobs:
           DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
           NOAA_CDO_TOKEN: ${{ secrets.NOAA_CDO_TOKEN }}
           SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          USGS_API_KEY: ${{ secrets.USGS_API_KEY }}
         run: node scripts/sync-worker-secrets.mjs
 
   live_smoke:

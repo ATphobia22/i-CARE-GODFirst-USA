@@ -23,7 +23,7 @@ export function buildWorkerSecretPayload(env) {
   }
 
   const values = { COMMUNITY_SUBMISSIONS_ENABLED: "false" };
-  const optionalSecrets = { SYNC_ADMIN_TOKEN: 32, DATA_GOV_API_KEY: 8, NOAA_CDO_TOKEN: 8, SAM_API_KEY: 8 };
+  const optionalSecrets = { SYNC_ADMIN_TOKEN: 32, DATA_GOV_API_KEY: 8, NOAA_CDO_TOKEN: 8, SAM_API_KEY: 8, CENSUS_API_KEY: 8, USGS_API_KEY: 8 };
   for (const [name, minimum] of Object.entries(optionalSecrets)) {
     const value = env[name];
     if (value) {

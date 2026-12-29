@@ -20,12 +20,13 @@ function normalizeArrayPayload(data,keys){
  for(const value of Object.values(data||{})){if(Array.isArray(value))return value;if(value&&typeof value==="object"){const nested=normalizeArrayPayload(value,keys);if(nested.length)return nested}}
  return [];
 }
-export async function fetchCensusACS(fetcher,params={}){
+export async function fetchCensusACS(fetcher,params={},env={}){
+ const apiKey=text(env.CENSUS_API_KEY,500);if(!apiKey)throw Error("CENSUS_API_KEY secret is required; ACS API data queries are key-protected");
  const state=stateCode(params.state);if(!state||!fipsState(state))throw Error("Census ACS sync requires a supported state or territory code");
  const year=Number(params.year||2024);if(!Number.isInteger(year)||year<2018||year>2024)throw Error("Census ACS vintage must be between 2018 and 2024");
  const variables=["NAME","B01003_001E","B01003_001M","B17001_002E","B17001_002M"];
  const url=new URL(`https://api.census.gov/data/${year}/acs/acs5`);
- url.searchParams.set("get",variables.join(","));url.searchParams.set("for","county:*");url.searchParams.set("in","state:"+fipsState(state));
+ url.searchParams.set("get",variables.join(","));url.searchParams.set("key",apiKey);url.searchParams.set("for","county:*");url.searchParams.set("in","state:"+fipsState(state));
  const data=await json(fetcher,url.toString());
  if(!Array.isArray(data)||data.length<2||!Array.isArray(data[0]))throw Error("Census ACS response has an invalid tabular schema");
  const header=data[0],rows=data.slice(1,MAX_ROWS+1);
@@ -69,15 +70,15 @@ export async function fetchNOAAClimate(fetcher,params={},env={}){
  if(!Array.isArray(data.results))throw Error("NOAA CDO response missing results");
  return data.results.slice(0,MAX_ROWS).map(r=>({id:"noaa-cdo:"+String(r.id||""),source_id:"noaa_cdo",state,station_id:text(r.station,120),datatype:text(r.datatype,40),date:text(r.date,60),value:Number(r.value),unit:text(r.unit,30),source_url:"https://www.ncei.noaa.gov/cdo-web/api/v2/data",evidence_class:"WEATHER_OBSERVATION",provenance:"OBSERVED",eligibility_verified:false,operationally_accepted:false})).filter(x=>x.id!=="noaa-cdo:"&&Number.isFinite(x.value));
 }
-export async function fetchUSGSWaterData(fetcher,params={}){
+export async function fetchUSGSWaterData(fetcher,params={},env={}){
  const state=stateCode(params.state);if(!state)throw Error("USGS Water Data sync requires a valid two-letter state");
  const url=new URL("https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items");
  url.searchParams.set("f","json");url.searchParams.set("limit",String(Math.min(100,Math.max(1,Number(params.limit)||100))));url.searchParams.set("state_code",fipsState(state));
- const data=await json(fetcher,url.toString());
+ const data=await json(fetcher,url.toString(),text(env.USGS_API_KEY,500)?{"X-Api-Key":text(env.USGS_API_KEY,500)}:{});
  if(!Array.isArray(data.features))throw Error("USGS Water Data response missing GeoJSON features");
  return data.features.slice(0,MAX_ROWS).map(f=>{const p=f.properties||{};return {id:"usgs-waterdata:"+String(f.id||p.time_series_id||p.monitoring_location_id||""),source_id:"usgs_waterdata",state,monitoring_location_id:text(p.monitoring_location_id,100),parameter_code:text(p.parameter_code,30),parameter_name:text(p.parameter_name,240),value:Number(p.value),unit:text(p.unit_of_measure||p.unit,40),observed_at:text(p.time||p.datetime||p.date_time,80),approval_status:text(p.approval_status,40),source_url:"https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items",evidence_class:"HYDROLOGIC_OBSERVATION",provenance:"OBSERVED",eligibility_verified:false,operationally_accepted:false}}).filter(x=>x.id!=="usgs-waterdata:"&&Number.isFinite(x.value));
 }
-export async function fetchUSGSHistoricalContinuous(fetcher,params={}){
+export async function fetchUSGSHistoricalContinuous(fetcher,params={},env={}){
  const state=stateCode(params.state),gauge=text(params.gauge_id,40),start=Date.parse(params.start||""),end=Date.parse(params.end||"");
  if(!state||!fipsState(state)||!gauge||!/^USGS-[A-Z0-9-]{4,30}$/.test(gauge))throw Error("historical USGS query requires a valid state and USGS gauge id");
  if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||end-start>3*366*86400000)throw Error("USGS continuous queries must have a valid time range no longer than three years");
@@ -85,7 +86,7 @@ export async function fetchUSGSHistoricalContinuous(fetcher,params={}){
  url.searchParams.set("f","json");url.searchParams.set("limit","100");url.searchParams.set("state_code",fipsState(state));url.searchParams.set("monitoring_location_id",gauge);url.searchParams.set("parameter_code",text(params.parameter_code,20)||"00060");url.searchParams.set("datetime",new Date(start).toISOString()+"/"+new Date(end).toISOString());
  const initialUrl=url.toString(),items=[],seen=new Set();let next=initialUrl;
  for(let page=0;page<10&&next;page++){
-  const data=await json(fetcher,next);
+  const data=await json(fetcher,next,text(env.USGS_API_KEY,500)?{"X-Api-Key":text(env.USGS_API_KEY,500)}:{});
   if(!Array.isArray(data.features))throw Error("USGS continuous response missing GeoJSON features");
   for(const feature of data.features){const p=feature.properties||{},observedAt=text(p.time||p.datetime||p.date_time,80),id=String(feature.id||p.time_series_id+":"+observedAt||"");if(!observedAt||seen.has(id))continue;seen.add(id);items.push({id:"usgs-continuous:"+id,source_id:"usgs_continuous",state,gauge_id:gauge,monitoring_location_id:text(p.monitoring_location_id,100),parameter_code:text(p.parameter_code,30),value:Number(p.value),unit:text(p.unit_of_measure||p.unit,40),observed_at:observedAt,approval_status:text(p.approval_status,40),source_url:initialUrl,evidence_class:"HYDROLOGIC_OBSERVATION",provenance:"OBSERVED",eligibility_verified:false,operationally_accepted:false})}
   const link=(data.links||[]).find(x=>x.rel==="next")?.href||null;
@@ -95,7 +96,7 @@ export async function fetchUSGSHistoricalContinuous(fetcher,params={}){
 }
 export const FEDERAL_CONNECTOR_SOURCES=Object.freeze([
  {id:"epa_frs",name:"EPA Facility Registry Service",level:"federal",authority:"U.S. Environmental Protection Agency",domain:"epa.gov",endpoint:"https://ofmpub.epa.gov/frs_public2/frs_rest_services.get_facilities",docs:"https://www.epa.gov/frs/frs-api",auth:"none",connector:true,evidence_class:"REFERENCE_DATA"},
- {id:"census_acs5",name:"Census American Community Survey 5-Year Estimates",level:"federal",authority:"U.S. Census Bureau",domain:"census.gov",endpoint:"https://api.census.gov/data/2024/acs/acs5",docs:"https://www.census.gov/data/developers/guidance/api-user-guide.html",auth:"none",connector:true,evidence_class:"REFERENCE_DATA"},
+ {id:"census_acs5",name:"Census American Community Survey 5-Year Estimates",level:"federal",authority:"U.S. Census Bureau",domain:"census.gov",endpoint:"https://api.census.gov/data/2024/acs/acs5",docs:"https://www.census.gov/data/developers/guidance/api-user-guide.html",auth:"CENSUS_API_KEY secret",connector:true,evidence_class:"REFERENCE_DATA"},
  {id:"sam_opportunities",name:"SAM.gov Contract Opportunities API v2",level:"federal",authority:"General Services Administration",domain:"sam.gov",endpoint:"https://api.sam.gov/opportunities/v2/search",docs:"https://open.gsa.gov/api/get-opportunities-public-api/",auth:"SAM_API_KEY secret",connector:true,evidence_class:"PROCUREMENT_OPPORTUNITY"},
  {id:"data_gov_catalog_live",name:"Data.gov Catalog API v4",level:"federal",authority:"General Services Administration",domain:"gsa.gov",endpoint:"https://api.gsa.gov/technology/datagov/v4/search",docs:"https://resources.data.gov/catalog-api/",auth:"DATA_GOV_API_KEY secret",connector:true,evidence_class:"REFERENCE_DATA"},
  {id:"noaa_cdo",name:"NOAA Climate Data Online API v2",level:"federal",authority:"National Oceanic and Atmospheric Administration",domain:"noaa.gov",endpoint:"https://www.ncei.noaa.gov/cdo-web/api/v2/data",docs:"https://www.ncei.noaa.gov/cdo-web/webservices/v2",auth:"NOAA_CDO_TOKEN secret",connector:true,evidence_class:"WEATHER_OBSERVATION"},
