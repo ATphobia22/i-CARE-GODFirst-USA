@@ -32,7 +32,7 @@ test("source authority registry conforms to its strict JSON Schema and has uniqu
   for (const source of registry.sources) {
     assert.ok(!ids.has(source.id), "duplicate source id: " + source.id);
     ids.add(source.id);
-    assert.match(source.url, /^https:\\/\\//);
+    assert.ok(source.url.startsWith("https://"));
     assert.equal(source.partner_state, "NOT_PARTNERED");
     assert.ok(schema.properties.sources.items.properties.authority_type.enum.includes(source.authority_type));
     assert.ok(schema.properties.sources.items.properties.source_status.enum.includes(source.source_status));
