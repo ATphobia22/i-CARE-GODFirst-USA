@@ -497,3 +497,12 @@ test("state resource lookup validates ZIP input before delegating to the nationa
   const body = await response.json();
   assert.match(body.detail, /ZIP must contain exactly five digits/i);
 });
+
+
+test("every observed national provider dataset is represented in the source-authority registry", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../../site/data/community/providers-manifest.json", import.meta.url), "utf8"));
+  const datasetKeys = new Set(BEACON_SOURCE_AUTHORITIES.map((source) => source.dataset_key).filter(Boolean));
+  const observed = Object.entries(manifest.sources).filter(([, source]) => String(source.status || "").startsWith("OBSERVED"));
+  assert.ok(observed.length > 0);
+  for (const [key] of observed) assert.ok(datasetKeys.has(key), "missing source-authority entry for " + key);
+});
