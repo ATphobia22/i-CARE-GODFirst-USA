@@ -38,6 +38,9 @@ test("Agency Workspace review interface is syntactically valid and does not pers
   assert.equal(scripts.length, 1);
   new vm.Script(scripts[0], { filename: "site/agency.html#organization-review" });
   assert.ok(agency.includes('type="password"'));
+  assert.ok(agency.includes("REQUEST_CONFIRMATION"));
+  assert.ok(agency.includes("REJECT"));
+  assert.ok(agency.includes("RETIRE"));
   assert.ok(agency.includes('pagehide'));
   assert.ok(!agency.includes('localStorage.setItem("organization-review-token"'));
 });
