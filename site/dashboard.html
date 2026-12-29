@@ -181,12 +181,12 @@ body.reduced *{transition:none!important;animation:none!important}
    <button type="button" id="resetmap">Reset view</button>
   </div>
   <div id="map" role="application" aria-label="Interactive map of the United States with state and lighthouse layers. A searchable state list follows the map."></div>
-  <details class="legendbox"><summary>Legend</summary><p class="legend"><span><span class="sw" style="background:#177245"></span>High human-verified share</span><span><span class="sw" style="background:#7fb069"></span>Medium</span><span><span class="sw" style="background:#e0c341"></span>Lower</span><span>🗼 Lighthouse source (badge = source count; tap cluster to zoom)</span><span>Gold outline = selected state</span></p></details>
+  <details class="legendbox"><summary>Legend</summary><p class="legend"><span><span class="sw" style="background:#177245"></span>High human-verified share</span><span><span class="sw" style="background:#7fb069"></span>Medium</span><span><span class="sw" style="background:#e0c341"></span>Lower</span><span>🗼 Lighthouse source location — select a marker to view public source links</span><span>Gold outline = selected state</span></p></details>
   <p class="small" id="mapstatus" role="status" aria-live="polite"></p>
   <p class="small">Churches, ministries, nonprofits and community partners: <a href="https://github.com/ATphobia22/i-CARE-GODFirst-USA/issues/new?template=beacon-submission.yml" target="_blank" rel="noopener noreferrer">submit a public Beacon for review</a>. Do not submit beneficiary or other sensitive personal information.</p>
   <details><summary><strong>Accessible state list (map alternative)</strong></summary>
    <p><input type="search" id="statesearch" placeholder="Search states…" aria-label="Search states"></p>
-   <div style="overflow:auto;max-height:420px"><table id="statetable"><thead><tr><th>State</th><th>Counties</th><th>Sources</th><th>Human-verified</th><th>Open</th></tr></thead><tbody></tbody></table></div>
+   <div style="overflow:auto;max-height:420px"><table id="statetable"><thead><tr><th>State</th><th>Open</th></tr></thead><tbody></tbody></table></div>
   </details>
  </section>
 
@@ -555,9 +555,8 @@ let PILLAR="",PILLARMAP=null;
 function pillarOf(s){if(s.pillar)return[s.pillar];const m=PILLARMAP&&PILLARMAP[s.category];return m?[m.primary,m.secondary].filter(Boolean):[]}
 function pillarLabel(s){const p=pillarOf(s);return p.length?p.map(x=>({love:"❤️ Love",grace:"🕊️ Grace",mercy:"🌿 Mercy"}[x])).join(" · "):"UNAVAILABLE"}
 fetch("data/care/love-grace-mercy-tags.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{PILLARMAP=d.category_map;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}).catch(()=>{const f=$("#pillarfilter");if(f)f.style.display="none"});
-function totals(){let s=0,h=0,c=0;for(const p of DATA.packages){s+=p.source_count||0;h+=(p.verification_counts||{}).human_verified||0;c+=p.county_count||0}return{sources:s,hv:h,counties:c}}
 function renderStats(){
- const t=totals(),query=sharedConsumerQuery();
+ const query=sharedConsumerQuery();
  const beaconProjection=consumerProjection(DATA.faithBeacons||[]);
  const sourceProjection=consumerProjection(DATA.currentSources||[]);
  const agencyProjection=consumerProjection(oppRows());
@@ -683,13 +682,13 @@ async function selectState(code,updateHash=true){
  if(window.GODFirstPlaceState){const activePlace=window.GODFirstPlaceState.get().place;const preserveChildScope=!updateHash&&activePlace&&activePlace.geoid&&activePlace.type!=="nation"&&activePlace.type!=="state";const postal={AL:"01",AK:"02",AZ:"04",AR:"05",CA:"06",CO:"08",CT:"09",DE:"10",DC:"11",FL:"12",GA:"13",HI:"15",ID:"16",IL:"17",IN:"18",IA:"19",KS:"20",KY:"21",LA:"22",ME:"23",MD:"24",MA:"25",MI:"26",MN:"27",MS:"28",MO:"29",MT:"30",NE:"31",NV:"32",NH:"33",NJ:"34",NM:"35",NY:"36",NC:"37",ND:"38",OH:"39",OK:"40",OR:"41",PA:"42",RI:"44",SC:"45",SD:"46",TN:"47",TX:"48",UT:"49",VT:"50",VA:"51",WA:"53",WV:"54",WI:"55",WY:"56"};const selected=code?pkg(code):null;if(!preserveChildScope)window.GODFirstPlaceState.setPlace({geoid:code?(postal[code]||code):"",type:code?"state":"nation",name:selected?.name||"United States",parentGeoids:[]});}
  if(updateHash)history.replaceState(null,"",DATA.current?"#"+DATA.current:"#overview");
  if(!DATA.current){DATA.currentSources=[];
-  $("#ovh").innerHTML='United States — i-CARE Dashboard <span class="pill hv">All 52 packages complete</span>';
-  $("#sideinfo").textContent="All states · every family is home";
+  $("#ovh").innerHTML='United States — i-CARE Dashboard <span class="pill hv">National coverage view</span>';
+  $("#sideinfo").textContent="All states and territories · every family is home";
   renderBeacons(activeBeaconRows(),activeBeaconTitle());
   renderDeadlines();renderSources(null);refreshStateStyles();drawLights();zoomToCurrent();return}
  const p=pkg(DATA.current);if(!p){DATA.current="";$("#statesel").value="";renderBeacons(activeBeaconRows(),activeBeaconTitle());renderSources(null);return}
- $("#ovh").innerHTML=esc(p.name)+" ("+p.code+") — i-CARE State Dashboard "+'<span class="pill hv">✓ Complete package</span>';
- $("#sideinfo").textContent=p.name+" · "+p.county_count+" counties · "+p.source_count+" sources";
+ $("#ovh").innerHTML=esc(p.name)+" — i-CARE State Dashboard "+'<span class="pill hv">State resources</span>';
+ $("#sideinfo").textContent=p.name+" · Official resources and next steps";
  try{const d=await jget("data/state-packages/"+p.code+"/sources.json");DATA.currentSources=d.sources||[]}catch(e){DATA.currentSources=[]}
  renderStats();renderStateTable($("#statesearch")?.value||"");
  renderBeacons(activeBeaconRows(),p.name+" verified Beacons");renderDeadlines();renderSources(p);refreshStateStyles();drawLights();zoomToCurrent();
@@ -740,7 +739,7 @@ function renderSources(p){
    "<p><a href='data/state-funding/"+code+".json'>"+code+" state funding JSON</a> · <a href='./us-grant-matrix.html#"+code+"'>Grant Matrix: "+code+"</a></p>"})
   .catch(()=>{host.innerHTML="<p class='small mut'>State funding programs UNAVAILABLE right now — missing data is never invented.</p>"})}
  const pipe=store.get("tristate-grant-pipeline-v1",[]);
- $("#pipelineinfo").textContent=(Array.isArray(pipe)?pipe.length:0)+" user-tracked applications in this browser. Drafts and pipeline never leave this device.";
+ $("#pipelineinfo").textContent="Your saved application notes stay in this browser. Drafts and pipeline never leave this device.";
 }
 function renderER(){
  const ents=[["Jurisdiction","JurisdictionID (PK)","Name","Type (State/County/City)","ParentID (FK)","FIPSCode","StateCode"],
@@ -754,13 +753,13 @@ function renderER(){
  $("#erdiagram").innerHTML=ents.map(e=>"<div><strong>"+e[0]+"</strong><br>"+e.slice(1).map(esc).join("<br>")+"</div>").join("");
 }
 function buildPacket(){
- const p=DATA.current?pkg(DATA.current):null,t=totals(),now=new Date().toLocaleString();
+ const p=DATA.current?pkg(DATA.current):null,now=new Date().toLocaleString();
  const srcs=DATA.currentSources.length?DATA.currentSources:DATA.federal.slice(0,20);
  const crit=(DATA.criteria&&DATA.criteria.sections)||[];
  $("#packet").innerHTML="<h1>i-CARE GODFirst Edition — Grant Package</h1>"+
  "<p><strong>"+(p?esc(p.name)+" ("+p.code+")":"United States — All States")+"</strong> · Generated "+esc(now)+"</p>"+
  "<p>Love · Grace · Mercy. Every family is home. This packet is research/preparation help, not a government determination. Eligibility, deadlines and amounts are controlled only by the official NOFO/source. Listed/connected/human-verified describe source identity/category evidence only.</p>"+
- "<h2>Summary</h2><p>"+(p?p.county_count+" counties · "+p.source_count+" sources · "+((p.verification_counts||{}).human_verified||0)+" human-verified":t.sources+" registered sources · "+t.hv+" human-verified beacons · 52 complete state packages")+"</p>"+
+ "<h2>Next steps</h2><p>"+(p?esc(p.name)+" official source and Beacon records are included.":"National official sources and Beacon records are included.")+" Confirm each organization and program directly; this packet does not determine eligibility.</p>"+
  "<h2>One Front Door</h2><p>911 Emergency · 988 Crisis Lifeline · 211 Food/Rent/Local Help</p>"+
  "<h2>Beacons &amp; Sources</h2><table><thead><tr><th>Name</th><th>Pillar</th><th>Category</th><th>Verification</th><th>Source</th></tr></thead><tbody>"+
  srcs.map(s=>"<tr><td>"+esc(s.name)+"</td><td>"+esc(pillarLabel(s))+"</td><td>"+esc(s.category||"")+"</td><td>"+esc(s.verification_level||"")+"</td><td>"+esc(s.url)+"</td></tr>").join("")+"</tbody></table>"+
