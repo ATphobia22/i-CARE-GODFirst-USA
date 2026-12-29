@@ -84,18 +84,36 @@
    "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "CO",
    "county_count_expected": 64,
+   "feature_count": 64,
    "fips": "08",
+   "geometry_file": "CO.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "CO.json",
    "name": "Colorado",
-   "status": "NOT_ONBOARDED"
+   "sha256": "30b69a67f0017a135627dc75eda0232324bb07204d3c73353a730fd9dd966bcb",
+   "size_bytes": 913334,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "CT",
    "county_count_expected": 9,
+   "feature_count": 9,
    "fips": "09",
+   "geometry_file": "CT.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "CT.json",
    "name": "Connecticut",
-   "status": "NOT_ONBOARDED"
+   "sha256": "5fe83d833e7b04c4a04e1dac005c693791ddbb72c533fddca3ebe8e7a45de6be",
+   "size_bytes": 137847,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "code": "DC",
@@ -121,32 +139,68 @@
    "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "FL",
    "county_count_expected": 67,
+   "feature_count": 67,
    "fips": "12",
+   "geometry_file": "FL.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "FL.json",
    "name": "Florida",
-   "status": "NOT_ONBOARDED"
+   "sha256": "d472c0efc5edc91ff517fd1e82a05d7270df6d21492bc4b3c994ea8d17f7e8dc",
+   "size_bytes": 1323026,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "GA",
    "county_count_expected": 159,
+   "feature_count": 159,
    "fips": "13",
+   "geometry_file": "GA.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "GA.json",
    "name": "Georgia",
-   "status": "NOT_ONBOARDED"
+   "sha256": "ade16a96c5561bb592838f5c300ca5e1eba5d876b68863c85832535238f96421",
+   "size_bytes": 2866945,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "HI",
    "county_count_expected": 5,
+   "feature_count": 5,
    "fips": "15",
+   "geometry_file": "HI.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "HI.json",
    "name": "Hawaii",
-   "status": "NOT_ONBOARDED"
+   "sha256": "428bc37c7e772b8c688616a87e27b4038df78d24c33c3d09ff4359d99536da71",
+   "size_bytes": 33272,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "IA",
    "county_count_expected": 99,
+   "feature_count": 99,
    "fips": "19",
+   "geometry_file": "IA.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "IA.json",
    "name": "Iowa",
-   "status": "NOT_ONBOARDED"
+   "sha256": "c463c552b36d612193a03d0025d5322af6b0923c4e061865094c57eb6e77a5ad",
+   "size_bytes": 752468,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "code": "ID",
