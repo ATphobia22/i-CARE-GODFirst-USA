@@ -2,6 +2,7 @@
   "use strict";
   const CHARTER = "God First. Love · Mercy · Amazing Grace. Care for every community: every state, county, township, and city.";
   const NO_BELIEF_GATE = "Faith is the charter, never a condition of service.";
+  const FRESHNESS_POLICY = "Data freshness: source-specific timestamps on each record";
   const routes = [
     ["Find","./index.html"],["Check","./apply.html"],["Prepare","./apply.html#application-preparation"],
     ["Track","./index.html#deadlines"],["Manage","./community.html"],["Harbor","./harbor.html"]
