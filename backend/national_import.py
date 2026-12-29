@@ -17,7 +17,7 @@ TERRITORY_NAMES = {
     "VI": ("U.S. Virgin Islands", "78"),
 }
 ACF_SOURCE = "https://acf.gov/ocs/data/map/csbg-map-state-and-territory-grantee-contact-information"
-COUNTY_SOURCE = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_counties_national.zip"
+COUNTY_SOURCE = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_counties_national.zip"
 ZIP_SOURCE = "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html"
 
 
