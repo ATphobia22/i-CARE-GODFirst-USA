@@ -161,6 +161,7 @@ def compile_state_boundaries(
                     "ALAND": int(values[field_index["ALAND"]]),
                     "AWATER": int(values[field_index["AWATER"]]),
                     "USPS": code,
+                    "usps": code,
                     "vintage": TIGER_YEAR,
                     "provenance": "OBSERVED",
                 },
