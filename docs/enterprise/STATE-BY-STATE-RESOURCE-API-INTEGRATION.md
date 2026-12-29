@@ -19,7 +19,7 @@ The public dashboard must continue to avoid aggregate counts and KPI tiles. The 
 | `site/data/community/national-state-resource-index.json` | 50 state HFA links, federal master directories, territory navigation, integration gates, program lifecycle status |
 | `site/data/community/national-beacon-sources.json` | National and state source-authority registry; no source is treated as a partner |
 | `site/data/community/indiana-beacon-package.json` | Indiana pilot discovery package |
-| `schemas/hsds/icare-hsds-profile.schema.json` | Existing HSDS-compatible organization/service/location profile |
+| `site/data/community/icare-hsds-profile.schema.json` | Existing HSDS-compatible organization/service/location profile |
 | `schemas/hsds/national-state-resource-index.schema.json` | Validation contract for the national state index |
 | `cloudflare/migrations/0011_national_beacon_ecosystem.sql` | Human verification and consented referral workflow |
 | `cloudflare/migrations/0012_national_resource_source_sync.sql` | Source authorization/sync state and append-only sync audit |
@@ -44,7 +44,7 @@ The public dashboard must continue to avoid aggregate counts and KPI tiles. The 
 
 ## Canonical data model: HSDS
 
-Use Open Referral HSDS 3.3.1 as the canonical interchange model for organizations, services, locations, contacts, accessibility, schedules, and taxonomy. Preserve upstream identifiers and source provenance; do not make local internal IDs the only durable identifier.
+Use Open Referral HSDS 3.3.1 as the canonical interchange model and the published i-CARE profile at `/data/community/icare-hsds-profile.schema.json` for organizations, services, locations, contacts, accessibility, schedules, and taxonomy. Preserve upstream identifiers and source provenance; do not make local internal IDs the only durable identifier.
 
 - Official specification: [Open Referral HSDS 3.3.1](https://docs.openreferral.org/en/v3.3.1/hsds/)
 - API reference: [HSDS API Reference](https://docs.openreferral.org/en/v3.3.1/hsds/api_reference.html)
