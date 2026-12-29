@@ -145,6 +145,7 @@ def render_section(code: str, state: dict[str, Any], national_manifest: dict[str
 
 **Census geography status:** {status}  
 **Source:** {source_name}  
+**Census Gazetteer vintage:** {vintage}  
 **Vintage:** {vintage}  
 **Source snapshot date:** {as_of}
 
