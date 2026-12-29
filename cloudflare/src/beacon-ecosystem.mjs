@@ -228,7 +228,7 @@ async function withdrawReferral(request, env, referralId) {
     const results = await db.batch([
       db.prepare("UPDATE beacon_referrals SET status='WITHDRAWN',updated_at=? WHERE id=? AND status=?")
         .bind(now, referralId, current.status),
-      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_referrals WHERE id=? AND status='WITHDRAWN')")
+      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE changes()=1 AND EXISTS (SELECT 1 FROM beacon_referrals WHERE id=? AND status='WITHDRAWN')")
         .bind(eventId, referralId, current.status, "WITHDRAWN", "RESIDENT_WITHDREW_CONSENT",
           "resident", "RESIDENT_TOKEN", current.partner_id, JSON.stringify({ consent_scope: "REFERRAL_METADATA" }), now, referralId)
     ]);
@@ -268,7 +268,7 @@ async function recordPartnerEvent(request, env, referralId) {
     const results = await db.batch([
       db.prepare("UPDATE beacon_referrals SET status=?,updated_at=? WHERE id=? AND status=? AND partner_id=?")
         .bind(transitioned.value.status, now, referralId, current.status, partnerId),
-      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_referrals WHERE id=? AND status=? AND partner_id=?)")
+      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE changes()=1 AND EXISTS (SELECT 1 FROM beacon_referrals WHERE id=? AND status=? AND partner_id=?)")
         .bind(eventId, referralId, current.status, transitioned.value.status, input.event,
           "partner", partnerId, partnerId, JSON.stringify({ event_reference: input.event_reference || null }), now,
           referralId, transitioned.value.status, partnerId)
@@ -371,9 +371,9 @@ async function recordVerificationEvent(request, env, caseId) {
     const results = await db.batch([
       db.prepare("INSERT INTO beacon_verification_reviews(id,case_id,reviewer_id,reviewer_role,decision,evidence_url,evidence_summary,created_at) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_verification_cases WHERE id=? AND state=?) AND NOT EXISTS (SELECT 1 FROM beacon_verification_reviews WHERE case_id=? AND reviewer_id=?)")
         .bind(reviewId, caseId, actor.id, actor.role, input.decision, input.evidence_url, "Evidence URL recorded; no resident case narrative accepted.", now, caseId, current.state, caseId, actor.id),
-      db.prepare("UPDATE beacon_verification_cases SET state=?,updated_at=?,published_at=CASE WHEN ?='PUBLISHED' THEN ? ELSE published_at END,expires_at=CASE WHEN ?='PUBLISHED' THEN ? ELSE expires_at END WHERE id=? AND state=? AND EXISTS (SELECT 1 FROM beacon_verification_reviews WHERE id=?)")
+      db.prepare("UPDATE beacon_verification_cases SET state=?,updated_at=?,published_at=CASE WHEN ?='PUBLISHED' THEN ? ELSE published_at END,expires_at=CASE WHEN ?='PUBLISHED' THEN ? ELSE expires_at END WHERE id=? AND state=? AND changes()=1 AND EXISTS (SELECT 1 FROM beacon_verification_reviews WHERE id=?)")
         .bind(transitioned.value.state, now, transitioned.value.state, now, transitioned.value.state, new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(), caseId, current.state, reviewId),
-      db.prepare("INSERT INTO beacon_verification_events(id,case_id,from_state,to_state,actor_id,event_type,evidence_url,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_verification_cases WHERE id=? AND state=?)")
+      db.prepare("INSERT INTO beacon_verification_events(id,case_id,from_state,to_state,actor_id,event_type,evidence_url,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1 AND EXISTS (SELECT 1 FROM beacon_verification_cases WHERE id=? AND state=?)")
         .bind(eventId, caseId, current.state, transitioned.value.state, actor.id, input.decision, input.evidence_url,
           JSON.stringify({ actor_role: actor.role, reviewer_count: transitioned.value.reviewer_ids.length }), now, caseId, transitioned.value.state)
     ]);
@@ -404,7 +404,7 @@ export async function expireBeaconRecords(env, now = new Date()) {
     statements.push(
       db.prepare("UPDATE beacon_referrals SET status='EXPIRED',updated_at=? WHERE id=? AND status=? AND expires_at<=?")
         .bind(stamp, referral.id, referral.status, stamp),
-      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_referrals WHERE id=? AND status='EXPIRED')")
+      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE changes()=1 AND EXISTS (SELECT 1 FROM beacon_referrals WHERE id=? AND status='EXPIRED')")
         .bind(eventId, referral.id, referral.status, "EXPIRED", "REFERRAL_EXPIRED", "system", "BEACON_EXPIRY_JOB",
           null, JSON.stringify({ reason: "REFERRAL_VALIDITY_WINDOW_ELAPSED" }), stamp, referral.id)
     );
@@ -414,7 +414,7 @@ export async function expireBeaconRecords(env, now = new Date()) {
     statements.push(
       db.prepare("UPDATE beacon_verification_cases SET state='NEEDS_CONFIRMATION',updated_at=? WHERE id=? AND state='PUBLISHED' AND expires_at<=?")
         .bind(stamp, verification.id, stamp),
-      db.prepare("INSERT INTO beacon_verification_events(id,case_id,from_state,to_state,actor_id,event_type,evidence_url,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_verification_cases WHERE id=? AND state='NEEDS_CONFIRMATION')")
+      db.prepare("INSERT INTO beacon_verification_events(id,case_id,from_state,to_state,actor_id,event_type,evidence_url,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1 AND EXISTS (SELECT 1 FROM beacon_verification_cases WHERE id=? AND state='NEEDS_CONFIRMATION')")
         .bind(eventId, verification.id, "PUBLISHED", "NEEDS_CONFIRMATION", "BEACON_EXPIRY_JOB",
           "VERIFICATION_EXPIRED", null, JSON.stringify({ reason: "PUBLISHED_VERIFICATION_WINDOW_ELAPSED" }), stamp, verification.id)
     );
