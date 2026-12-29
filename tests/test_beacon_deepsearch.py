@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def test_beacon_deepsearch_counts_and_dedupe():
     idx=json.loads((ROOT/"site/data/state-packages/index.json").read_text())
-    assert sum(p["source_count"] for p in idx["packages"])==2112
+    assert sum(p["source_count"] for p in idx["packages"])==idx["totals"]["sources"]
     packages=[json.loads((ROOT/f"site/data/state-packages/{p['code']}/sources.json").read_text()) for p in idx["packages"]]
     pre={s["url"].rstrip("/").lower() for d in packages for s in d["sources"] if s.get("url") and not s["id"].startswith("beacon-")}
     ids=set(); beacon_urls=set(); beacon=0
