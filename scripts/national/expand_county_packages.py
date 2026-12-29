@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Expand every published Census county package to the full Gazetteer standard.
+"""Expand every state county package from the current national Gazetteer shards.
 
-Reads the in-repo Census 2024 Gazetteer geography registry
-(site/data/national/<state_fips>/counties.json) and the current state-package
-index/manifest, then rewrites both county mirrors
-(data/states/<XX>/counties.json and site/data/state-packages/<XX>/counties.json)
-with one canonical record shape for all 52 jurisdictions / 3,222
-counties and county-equivalents. Source counts and verification counts in the
-index are preserved; only county-depth metadata is added. County seats are not
-in the Gazetteer and remain UNAVAILABLE rather than guessed.
+Reads each jurisdiction's Census counties, places, and county-subdivision
+shards, requires a single current-vintage registry with a valid national
+manifest, then writes canonical county-package mirrors and state-level
+geography links. Counts are derived from the source shards rather than
+hard-coded. County seats remain UNAVAILABLE because the Gazetteer does not
+publish them; place-to-county assignments remain UNAVAILABLE unless a
+separate authoritative crosswalk is validated.
 """
 import hashlib, json
 from pathlib import Path
