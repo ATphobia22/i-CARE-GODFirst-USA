@@ -522,8 +522,44 @@ async function loadOptionalDashboardData(){
  await refreshLiveIntegrations();
 }
 async function loadFaithBeacons(){
- try{const data=await jget("data/care/verified-beacons.json");if(!data||data.schema!=="icare.faith_beacons.website_verified.v1"||!Array.isArray(data.items))throw new Error("Verified Beacon publication is missing or invalid");DATA.faithBeacons=data.items;DATA.beaconWebsiteAsOf=data.as_of||null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights();renderStats()}
- catch(error){DATA.faithBeacons=[];DATA.beaconWebsiteAsOf=null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}
+ let staticItems=[],asOf=null;
+ try{
+  const data=await jget("data/care/verified-beacons.json");
+  if(!data||data.schema!=="icare.faith_beacons.website_verified.v1"||!Array.isArray(data.items))throw new Error("Verified Beacon publication is missing or invalid");
+  staticItems=data.items;asOf=data.as_of||null;
+ }catch(error){console.warn("Static Beacon publication unavailable",error);}
+ let organizationItems=[];
+ try{
+  const result=await GODFirstApi.get("/api/organizations");
+  const rows=Array.isArray(result.organizations)?result.organizations:[];
+  const typeCategory={CHURCH:"faith_community",MINISTRY:"faith_community",NONPROFIT:"nonprofit",PUBLIC_AGENCY:"public_agency",TRIBAL_ORGANIZATION:"tribal",COMMUNITY_GROUP:"community_center",OTHER:"other"};
+  const serviceCategory={FOOD:"food_bank",HOUSING:"housing",UTILITIES:"utility_assistance",FAMILY_SUPPORT:"family_support",YOUTH:"youth",SENIORS:"aging",VETERANS:"veterans",HEALTH:"health",MENTAL_HEALTH:"mental_health",RECOVERY:"recovery",DISASTER:"emergency_management",TRANSPORTATION:"transportation",EDUCATION:"education",VOLUNTEER:"volunteer",SPIRITUAL_CARE:"faith_community",COMMUNITY_SPACE:"community_center"};
+  organizationItems=rows.map(org=>{
+   const serviceCategories=Array.isArray(org.service_categories)?org.service_categories:[];
+   const categories=[typeCategory[org.type]||"other",...serviceCategories.map(value=>serviceCategory[value]).filter(Boolean)];
+   return {
+    id:"org-"+org.id,record_id:org.id,name:org.name,organization_type:org.type,
+    category:categories[0],categories:[...new Set(categories)],service_categories:serviceCategories,
+    description:org.description||"",summary:org.service_area||"",
+    url:org.website,source_url:org.website,website:org.website,
+    email:org.public_email||"",phone:org.public_phone||"",address:org.address||"",
+    city:org.city,state:org.jurisdiction_code,usps:org.jurisdiction_code,
+    zip:org.postal_code||"",service_area:org.service_area||"",
+    geography_scope:"state",map_eligible:false,lat:null,lon:null,
+    verification_level:"human_verified",verification_state:"INDEPENDENTLY_REVIEWED",
+    verification_scope:"organization identity and public profile reviewed; service availability not asserted",
+    website_status:"NOT_CHECKED",website_checked_at:null,
+    partner_state:"NOT_PARTNERED",service_availability:"NOT_ASSERTED",eligibility:"NOT_ASSESSED",
+    source_status:"PUBLISHED",source_type:"ORGANIZATION_GATEWAY",
+    source_evidence:Array.isArray(org.source_evidence)?org.source_evidence:[],
+    published_at:org.published_at,expires_at:org.expires_at,
+    state_geoid:org.state_geoid||null,service_counties:[],service_localities:[],service_subdivisions:[]
+   };
+  });
+ }catch(error){console.info("Live organization directory unavailable; continuing with published static Beacon records.",error);}
+ DATA.faithBeacons=[...staticItems,...organizationItems];
+ DATA.beaconWebsiteAsOf=asOf;
+ renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights();renderStats();
 }
 async function refreshLiveIntegrations(){
  const el=$("#livebadge");
