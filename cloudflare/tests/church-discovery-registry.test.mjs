@@ -35,7 +35,7 @@ test("national discovery sources are attributed, tradition-aware, and permission
     assert.match(source.url, /^https:\/\//);
     assert.ok(source.owner);
     assert.ok(["CONGREGATION_DISCOVERY","LEGAL_ENTITY_ORGANIZATION_CORROBORATION","TRIBAL_GOVERNMENT_ROUTING","GEOSPATIAL_DISCOVERY_LEAD","AGGREGATE_COVERAGE_CONTEXT"].includes(source.source_role));
-    assert.ok(source.coverage);
+    assert.ok(source.geographic_scope);
     assert.ok(source.limitations);
     assert.ok(source.access_mode);
     assert.ok(source.refresh_policy);
