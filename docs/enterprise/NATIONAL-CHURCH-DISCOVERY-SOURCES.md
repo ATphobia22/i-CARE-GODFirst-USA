@@ -57,6 +57,7 @@ The source index supports a common discovery path across Catholic, Eastern Ortho
 | African Methodist Episcopal Zion Church — Locations | African Methodist Episcopal Zion Church | ame_zion | [Source](https://amezion.org/locations/) | high |
 | Friends General Conference — Quaker Finder | Friends General Conference | quaker | [Source](https://www.fgcquaker.org/find-a-meeting/) | high |
 | Church of God — Church Locator | Church of God | church_of_god | [Source](https://churchofgod.org/) | high |
+| JAINA — Jain Centers | Federation of Jain Associations in North America (JAINA) | jain | [Source](https://www.jaina.org/centers) | high |
 
 ## State and territorial legal-entity corroboration
 
