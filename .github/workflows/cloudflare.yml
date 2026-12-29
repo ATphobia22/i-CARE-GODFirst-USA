@@ -78,7 +78,7 @@ jobs:
             throw new Error("Production D1 database binding is not configured with a valid UUID");
           }
           const migrations = readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort();
-          if (migrations.length < 9 || migrations.at(-1) !== "0009_remove_external_beacon_outbox.sql") {
+          if (migrations.length < 10 || migrations.at(-1) !== "0010_national_interoperability.sql") {
             throw new Error("The complete ordered D1 migration chain is incomplete");
           }
           const seed = readFileSync("generated/seed.sql", "utf8");
