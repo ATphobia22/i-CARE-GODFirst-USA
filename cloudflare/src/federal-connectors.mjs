@@ -95,6 +95,22 @@ export async function fetchUSGSHistoricalContinuous(fetcher,params={},env={}){
  }
  return items.filter(x=>Number.isFinite(x.value)).slice(0,10000);
 }
+export async function fetchNWSNationalAlerts(fetcher,params={}){
+ const url=new URL("https://api.weather.gov/alerts/active");url.searchParams.set("status","actual");url.searchParams.set("message_type","alert,update");url.searchParams.set("limit","500");
+ const seen=new Set(),items=[];let next=url.toString();
+ for(let page=0;page<5&&next;page++){
+  const data=await json(fetcher,next,{"User-Agent":"i-CARE-GODFirst-USA/1.0"});
+  if(!Array.isArray(data.features))throw Error("NWS national alerts response missing GeoJSON features");
+  for(const feature of data.features){
+   const p=feature.properties||{},alertId=text(feature.id||p.id,500);if(!alertId)continue;
+   const ugc=Array.isArray(p.geocode?.UGC)?p.geocode.UGC:[],states=[...new Set(ugc.map(code=>String(code).slice(0,2).toUpperCase()).filter(code=>/^[A-Z]{2}$/.test(code)))];
+   for(const state of states){const id="nws-national:"+alertId+":"+state;if(seen.has(id))continue;seen.add(id);items.push({id,source_id:"nws_active_alerts_national",state,title:text(p.headline||p.event,500),event:text(p.event,160),severity:text(p.severity,40),urgency:text(p.urgency,40),certainty:text(p.certainty,40),sent:p.sent||null,effective:p.effective||null,onset:p.onset||null,expires:p.expires||null,area_description:text(p.areaDesc,1000),description:text(p.description,4000),instruction:text(p.instruction,2000),source_url:alertId,evidence_class:"WEATHER_ALERT",operationally_accepted:false,eligibility_verified:false})}
+  }
+  const link=(data.links||[]).find(x=>x.rel==="next")?.href||null;
+  if(link){const nextUrl=new URL(link,url);if(nextUrl.protocol!=="https:"||nextUrl.hostname!=="api.weather.gov")throw Error("NWS pagination link escaped official API host");next=nextUrl.toString()}else next=null;
+ }
+ return items.slice(0,MAX_ROWS);
+}
 export const FEDERAL_CONNECTOR_SOURCES=Object.freeze([
  {id:"epa_frs",name:"EPA Facility Registry Service",level:"federal",authority:"U.S. Environmental Protection Agency",domain:"epa.gov",endpoint:"https://ofmpub.epa.gov/frs_public2/frs_rest_services.get_facilities",docs:"https://www.epa.gov/frs/frs-api",auth:"none",connector:true,evidence_class:"REFERENCE_DATA"},
  {id:"census_acs5",name:"Census American Community Survey 5-Year Estimates",level:"federal",authority:"U.S. Census Bureau",domain:"census.gov",endpoint:"https://api.census.gov/data/2024/acs/acs5",docs:"https://www.census.gov/data/developers/guidance/api-user-guide.html",auth:"CENSUS_API_KEY secret",connector:true,evidence_class:"REFERENCE_DATA"},
@@ -103,4 +119,4 @@ export const FEDERAL_CONNECTOR_SOURCES=Object.freeze([
  {id:"noaa_cdo",name:"NOAA Climate Data Online API v2",level:"federal",authority:"National Oceanic and Atmospheric Administration",domain:"noaa.gov",endpoint:"https://www.ncei.noaa.gov/cdo-web/api/v2/data",docs:"https://www.ncei.noaa.gov/cdo-web/webservices/v2",auth:"NOAA_CDO_TOKEN secret",connector:true,evidence_class:"WEATHER_OBSERVATION"},
  {id:"usgs_waterdata",name:"USGS Modern Water Data OGC API",level:"federal",authority:"U.S. Geological Survey",domain:"usgs.gov",endpoint:"https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items",docs:"https://api.waterdata.usgs.gov/docs/ogcapi",auth:"none",connector:true,evidence_class:"WEATHER_OBSERVATION"}
 ]);
-export const FEDERAL_CONNECTORS=Object.freeze({epa_frs:fetchEPAFacilities,census_acs5:fetchCensusACS,sam_opportunities:fetchSAMOpportunities,data_gov_catalog_live:fetchDataGovCatalog,noaa_cdo:fetchNOAAClimate,usgs_waterdata:fetchUSGSWaterData,usgs_continuous:fetchUSGSHistoricalContinuous});
+export const FEDERAL_CONNECTORS=Object.freeze({epa_frs:fetchEPAFacilities,census_acs5:fetchCensusACS,sam_opportunities:fetchSAMOpportunities,data_gov_catalog_live:fetchDataGovCatalog,noaa_cdo:fetchNOAAClimate,usgs_waterdata:fetchUSGSWaterData,usgs_continuous:fetchUSGSHistoricalContinuous,nws_active_alerts_national:fetchNWSNationalAlerts});

@@ -40,7 +40,7 @@ test("flood validation bounds input size",()=>{
  assert.throws(()=>validateFloodModel({observed,predicted:observed}),/10000 paired/);
 });
 
-import {fetchCensusACS,fetchEPAFacilities,fetchSAMOpportunities,fetchDataGovCatalog,fetchNOAAClimate,fetchUSGSWaterData,fetchUSGSHistoricalContinuous} from "../src/federal-connectors.mjs";
+import {fetchCensusACS,fetchEPAFacilities,fetchSAMOpportunities,fetchDataGovCatalog,fetchNOAAClimate,fetchUSGSWaterData,fetchUSGSHistoricalContinuous,fetchNWSNationalAlerts} from "../src/federal-connectors.mjs";
 function providerResponse(data){return new Response(JSON.stringify(data),{status:200,headers:{"content-type":"application/json"}})}
 test("Census ACS adapter normalizes county estimates and margins of error",async()=>{
  const data=[["NAME","B01003_001E","B01003_001M","B17001_002E","B17001_002M","state","county"],["Posey County, Indiana","25300","120","3000","210","18","129"]];
@@ -119,4 +119,9 @@ test("USGS historical continuous adapter requests an approved gauge within the t
  const rows=await fetchUSGSHistoricalContinuous(async(url)=>{const u=new URL(url);assert.equal(u.searchParams.get("state_code"),"18");assert.equal(u.searchParams.get("monitoring_location_id"),"USGS-03378500");return providerResponse({features:[{id:"sample-1",properties:{time_series_id:"ts-1",monitoring_location_id:"USGS-03378500",state_code:"18",parameter_code:"00060",value:"240",unit_of_measure:"ft3/s",time:"2022-01-01T00:00:00Z",approval_status:"Approved"}}]})},{state:"IN",gauge_id:"USGS-03378500",start:"2022-01-01T00:00:00Z",end:"2022-01-03T00:00:00Z"});
  assert.equal(rows[0].value,240);assert.equal(rows[0].evidence_class,"HYDROLOGIC_OBSERVATION");
  await assert.rejects(fetchUSGSHistoricalContinuous(async()=>providerResponse({features:[]}),{state:"IN",gauge_id:"USGS-03378500",start:"2020-01-01T00:00:00Z",end:"2025-01-01T00:00:00Z"}),/three years/);
+});
+
+test("NWS national alert feed fans multi-state alerts into separate jurisdiction records",async()=>{
+ const rows=await fetchNWSNationalAlerts(async(url,init)=>{assert.match(String(url),/alerts\/active/);assert.equal(init.headers["User-Agent"],"i-CARE-GODFirst-USA/1.0");return providerResponse({features:[{id:"https://api.weather.gov/alerts/123",properties:{headline:"Flood Warning",event:"Flood Warning",severity:"Severe",urgency:"Immediate",certainty:"Observed",sent:"2026-12-29T00:00:00Z",expires:"2026-12-29T06:00:00Z",areaDesc:"Posey County; Henderson County",geocode:{UGC:["INC129","KYZ081"]}}}]})});
+ assert.equal(rows.length,2);assert.deepEqual(rows.map(x=>x.state).sort(),["IN","KY"]);assert.ok(rows.every(x=>x.evidence_class==="WEATHER_ALERT"));
 });
