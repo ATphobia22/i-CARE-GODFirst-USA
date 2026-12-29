@@ -297,7 +297,7 @@ body.reduced *{transition:none!important;animation:none!important}
     });
     if (!soon.length) {
       listEl.innerHTML = "<p>No deadlines closing in the next " + CLOSING_SOON_DAYS +
-      "<p class='small mut'>Some dates are unavailable and are never guessed.</p>";
+        " days in the current snapshots. Some dates are unavailable and are never guessed.</p>";
       return soon;
     }
     listEl.innerHTML = "<ul style='margin:0;padding-left:1.1em'>" +
