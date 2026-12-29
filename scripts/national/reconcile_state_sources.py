@@ -261,6 +261,10 @@ def main() -> int:
     ]
 
     changed = sum(1 for item in results if item["changed"])
+    affected_jurisdictions = sum(
+        1 for item in results
+        if item["mirror_rows_restored"] or item["delta_rows_restored"]
+    )
     mirror_restored = sum(item["mirror_rows_restored"] for item in results)
     delta_restored = sum(item["delta_rows_restored"] for item in results)
     conflicts = sum(len(item["conflicting_ids_canonical_preferred"]) for item in results)
@@ -271,6 +275,7 @@ def main() -> int:
         verification_totals.update(normalized_counts(source_doc["sources"]))
     print(
         f"source reconciliation: {len(results)} jurisdictions; {changed} changed; "
+        f"{affected_jurisdictions} jurisdictions with restored records; "
         f"{mirror_restored} published-only rows restored; {delta_restored} delta rows restored; "
         f"{conflicts} canonical-preferred conflicts; {total_rows} source rows; "
         f"verification_counts={json.dumps(dict(sorted(verification_totals.items())), sort_keys=True)}"
