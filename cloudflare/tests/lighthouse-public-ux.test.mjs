@@ -143,8 +143,8 @@ test("Church Gateway exposes the source-attributed state and tradition discovery
   assert.ok(churches.includes('id="church-source-tradition"'));
   assert.ok(churches.includes('id="church-source-results"'));
   assert.ok(churches.includes("church-discovery.json"));
-  assert.ok(discoveryScript.includes("DISCOVERY_SOURCE_ONLY"));
-  assert.ok(discoveryScript.includes("LEGAL_ENTITY_CORROBORATION_ONLY"));
+  assert.ok(discoveryScript.includes("CONGREGATION DISCOVERY ONLY"));
+  assert.ok(discoveryScript.includes("source.source_role"));
   assert.ok(discoveryScript.includes("stateSourceIds"));
   assert.ok(discoveryScript.includes('stateSelect.dispatchEvent(new Event("change"))'));
   assert.ok(discoveryScript.includes("source.portal_url"));
