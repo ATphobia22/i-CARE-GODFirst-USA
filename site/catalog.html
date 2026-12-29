@@ -638,11 +638,10 @@ init();
           "This packet does not submit an application or certify eligibility. Human authority remains final."
       ];
     }
-    var text = lines.join(" 
-        "<a href=\\\"data/national/\\\" + esc(p.fips) + "/places.json\\\">Census places</a> · " +
-        "<a href=\\\"data/national/\\\" + esc(p.fips) + "/subdivisions.json\\\">County subdivisions</a> · " +
-        "<a href=\\\"data/care/beacons-by-state/\\\" + esc(p.code) + ".json\\\">Church &amp; faith records</a> · " +\n");
-    $("#ast-doc-preview").textContent = text;
+    var text = lines.join("\\        "<a href=\"data/national/" + esc(p.fips) + "/places.json\">Census places</a> · " +
+        "<a href=\"data/national/" + esc(p.fips) + "/subdivisions.json\">County subdivisions</a> · " +
+        "<a href=\"data/care/beacons-by-state/" + esc(p.code) + ".json\">Church &amp; faith records</a> · " +
+n");\n    $("#ast-doc-preview").textContent = text;
     return text;
   }
   function download(name, text, type) {
