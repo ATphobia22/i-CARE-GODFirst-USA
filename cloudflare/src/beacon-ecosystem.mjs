@@ -520,6 +520,8 @@ function nationalNavigationPackage(code) {
     ["liheap", "ACF LIHEAP State and Territory Contacts", territory.liheap_master_directory, "acf-liheap-state-territory-directory", "energy_assistance"],
     ["housing", "NCSHA State Housing Finance Agency Directory", territory.housing_directory, "ncsha-state-hfas", "housing"]
   ];
+  const masterDirectories = Object.fromEntries(definitions.filter(([, , url]) => typeof url === "string" && url.startsWith("https://")).map(([key, , url]) => [key, url]));
+  if (state?.housing_finance_agency) masterDirectories.housing_finance_agency = state.housing_finance_agency;
   const resources = definitions.filter(([, , url]) => typeof url === "string" && url.startsWith("https://")).map(([key, name, url, sourceId, category]) => ({
     id: "state-master:" + code + ":" + key,
     record_type: "MASTER_DIRECTORY_NAVIGATION",
@@ -559,6 +561,7 @@ function nationalNavigationPackage(code) {
     package_status: "NATIONAL_NAVIGATION_ONLY",
     reviewed_at: NATIONAL_STATE_DIRECTORY.reviewed_at,
     disclaimer: "Official directory links are navigation aids. They do not establish local provider capacity, current intake, eligibility, an i-CARE partnership, or a completed referral.",
+    master_directories: masterDirectories,
     resources,
     local_provider_lookup: {
       endpoint: "/api/community/providers",
@@ -711,17 +714,13 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
     return json(request, env, {
       ...INDIANA_BEACON_PACKAGE,
       state,
-      local_provider_lookup: {
-        endpoint: "/api/community/providers",
-        integration_id: "national-provider-snapshot",
-        method: "GET",
-        required_query: ["zip"],
-        optional_query: ["q", "radius", "network", "service", "limit", "offset"],
-        state_filter: "IN",
-        source: "PUBLISHED_NATIONAL_PROVIDER_SNAPSHOT",
-        provider_availability_verified: false,
-        eligibility_verified: false
-      },
+      state_name: navigation.state_name,
+      package_status: "INDIANA_PILOT_WITH_NATIONAL_NAVIGATION",
+      master_directories: navigation.master_directories,
+      disclaimer: navigation.disclaimer,
+      local_provider_lookup: navigation.local_provider_lookup,
+      local_provider_records: navigation.local_provider_records,
+      partner_state: "NOT_PARTNERED",
       resources: [...base.filter((resource) => !publishedIds.has(resource.id)), ...published],
       published_records_available: publishedAvailable
     });
