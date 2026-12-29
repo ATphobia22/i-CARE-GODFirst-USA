@@ -451,10 +451,8 @@ init();
     var p = state.pkg, g = state.geo || {};
     $("#ast-jur-summary").innerHTML = p
       ? "<strong>" + esc(p.name) + " (" + esc(p.code) + ")</strong> — " +
-        num(g.counties) + " counties &amp; county-equivalents · " +
-        num(g.places) + " cities, towns &amp; places · " +
-        num(g.subdivisions) + " townships &amp; subdivisions" +
-        " <span class=\"small\">(U.S. Census Bureau 2024 Gazetteer registry; a jurisdiction-type match is not eligibility)</span><br>" +
+        "Explore county &amp; county-equivalent geography · Census places · county subdivisions" +
+        " <span class=\\\"small\\\">(Census places may include CDPs; county subdivisions are not always legal townships)</span><br>" +
         "<a href=\"./#" + esc(p.code) + "\">Open " + esc(p.name) + " dashboard (#" + esc(p.code) + ")</a> · " +
         "<a href=\"data/state-packages/" + esc(p.code) + "/state.json\">State package (state.json)</a> · " +
         "<a href=\"data/state-packages/" + esc(p.code) + "/sources.json\">sources.json</a> · " +
@@ -640,7 +638,10 @@ init();
           "This packet does not submit an application or certify eligibility. Human authority remains final."
       ];
     }
-    var text = lines.join("\n");
+    var text = lines.join(" 
+        "<a href=\\\"data/national/\\\" + esc(p.fips) + "/places.json\\\">Census places</a> · " +
+        "<a href=\\\"data/national/\\\" + esc(p.fips) + "/subdivisions.json\\\">County subdivisions</a> · " +
+        "<a href=\\\"data/care/beacons-by-state/\\\" + esc(p.code) + ".json\\\">Church &amp; faith records</a> · " +\n");
     $("#ast-doc-preview").textContent = text;
     return text;
   }
