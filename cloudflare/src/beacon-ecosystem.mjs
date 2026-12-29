@@ -183,9 +183,9 @@ async function createReferral(request, env) {
     const db = env.GRANTS_DB;
     await db.batch([
       db.prepare(
-        "INSERT INTO beacon_referrals(id,resource_id,service_id,jurisdiction_code,need_category,consent_scope,consent_granted_at,partner_id,status,created_at,updated_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)"
+        "INSERT INTO beacon_referrals(id,resource_id,service_id,jurisdiction_code,need_category,consent_scope,consent_granted_at,resident_token_hash,partner_id,status,created_at,updated_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)"
       ).bind(id, validated.value.resource_id, validated.value.service_id, validated.value.jurisdiction_code,
-        validated.value.need_category, validated.value.consent_scope, validated.value.consent_granted_at,
+        validated.value.need_category, validated.value.consent_scope, validated.value.consent_granted_at, withdrawalTokenHash,
         partnerId, "PREPARED", now, now, expires),
       db.prepare(
         "INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)"
@@ -422,6 +422,8 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
   if (path === "/api/beacons/verifications" && request.method === "POST") return createVerificationCase(request, env);
   const verificationMatch = path.match(/^\/api\/beacons\/verifications\/([a-f0-9-]{36})\/events$/i);
   if (verificationMatch && request.method === "POST") return recordVerificationEvent(request, env, verificationMatch[1]);
+  const withdrawMatch = path.match(/^\/api\/beacons\/referrals\/([a-f0-9-]{36})\/withdraw$/i);
+  if (withdrawMatch && request.method === "POST") return withdrawReferral(request, env, withdrawMatch[1]);
   const eventMatch = path.match(/^\/api\/beacons\/referrals\/([a-f0-9-]{36})\/events$/i);
   if (eventMatch && request.method === "POST") return recordPartnerEvent(request, env, eventMatch[1]);
   return problem(request, env, 404, "Beacon ecosystem route not found.");
