@@ -17,12 +17,12 @@ const REFERRAL_TRANSITIONS = Object.freeze({
   SUBMITTED: new Set(["RECEIVED","ACCEPTED","DECLINED","REDIRECTED","UNDELIVERABLE","WITHDRAWN","EXPIRED"]),
   RECEIVED: new Set(["ACCEPTED","DECLINED","REDIRECTED","UNDELIVERABLE","WITHDRAWN","EXPIRED"]),
   ACCEPTED: new Set(["SERVICE_PENDING","WITHDRAWN","EXPIRED"]),
-  DECLINED: new Set(["SUBMITTED","CLOSED"]),
+  DECLINED: new Set(["SUBMITTED","EXPIRED","CLOSED"]),
   REDIRECTED: new Set(["SUBMITTED","WITHDRAWN","EXPIRED"]),
   SERVICE_PENDING: new Set(["SERVICE_PROVIDED","UNRESOLVED","WITHDRAWN","EXPIRED"]),
   SERVICE_PROVIDED: new Set(["CLOSED"]),
   UNRESOLVED: new Set(["SUBMITTED","CLOSED"]),
-  UNDELIVERABLE: new Set(["SUBMITTED","CLOSED"]),
+  UNDELIVERABLE: new Set(["SUBMITTED","EXPIRED","CLOSED"]),
   WITHDRAWN: new Set(["CLOSED"]),
   EXPIRED: new Set(["CLOSED"]),
   CLOSED: new Set()
@@ -383,6 +383,54 @@ async function recordVerificationEvent(request, env, caseId) {
     return problem(request, env, 503, "The verification decision could not be recorded.");
   }
   return json(request, env, { reference: caseId, state: transitioned.value.state }, 201, true);
+}
+
+
+export async function expireBeaconRecords(env, now = new Date()) {
+  if (!env.GRANTS_DB) return { skipped: true, expired_referrals: 0, expired_verifications: 0 };
+  const db = env.GRANTS_DB;
+  const stamp = now.toISOString();
+  const referrals = (await db.prepare(
+    "SELECT id,status FROM beacon_referrals WHERE expires_at<=? AND status NOT IN ('CLOSED','WITHDRAWN','EXPIRED','SERVICE_PROVIDED') ORDER BY expires_at LIMIT 40"
+  ).bind(stamp).all()).results || [];
+  const cases = (await db.prepare(
+    "SELECT id,state FROM beacon_verification_cases WHERE state='PUBLISHED' AND expires_at IS NOT NULL AND expires_at<=? ORDER BY expires_at LIMIT 40"
+  ).bind(stamp).all()).results || [];
+  const statements = [];
+  for (const referral of referrals) {
+    const eventId = crypto.randomUUID();
+    statements.push(
+      db.prepare("UPDATE beacon_referrals SET status='EXPIRED',updated_at=? WHERE id=? AND status=? AND expires_at<=?")
+        .bind(stamp, referral.id, referral.status, stamp),
+      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_referrals WHERE id=? AND status='EXPIRED')")
+        .bind(eventId, referral.id, referral.status, "EXPIRED", "REFERRAL_EXPIRED", "system", "BEACON_EXPIRY_JOB",
+          null, JSON.stringify({ reason: "REFERRAL_VALIDITY_WINDOW_ELAPSED" }), stamp, referral.id)
+    );
+  }
+  for (const verification of cases) {
+    const eventId = crypto.randomUUID();
+    statements.push(
+      db.prepare("UPDATE beacon_verification_cases SET state='NEEDS_CONFIRMATION',updated_at=? WHERE id=? AND state='PUBLISHED' AND expires_at<=?")
+        .bind(stamp, verification.id, stamp),
+      db.prepare("INSERT INTO beacon_verification_events(id,case_id,from_state,to_state,actor_id,event_type,evidence_url,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_verification_cases WHERE id=? AND state='NEEDS_CONFIRMATION')")
+        .bind(eventId, verification.id, "PUBLISHED", "NEEDS_CONFIRMATION", "BEACON_EXPIRY_JOB",
+          "VERIFICATION_EXPIRED", null, JSON.stringify({ reason: "PUBLISHED_VERIFICATION_WINDOW_ELAPSED" }), stamp, verification.id)
+    );
+  }
+  let expiredReferrals = 0;
+  let expiredVerifications = 0;
+  for (let offset = 0; offset < statements.length; offset += 80) {
+    const chunk = statements.slice(offset, offset + 80);
+    const results = await db.batch(chunk);
+    for (let index = 0; index + 1 < results.length; index += 2) {
+      if (results[index]?.meta?.changes === 1 && results[index + 1]?.meta?.changes === 1) {
+        const position = offset + index;
+        if (position / 2 < referrals.length) expiredReferrals++;
+        else expiredVerifications++;
+      }
+    }
+  }
+  return { skipped: false, expired_referrals: expiredReferrals, expired_verifications: expiredVerifications };
 }
 
 export async function handleBeaconEcosystemRequest(request, env = {}) {
