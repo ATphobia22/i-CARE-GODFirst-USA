@@ -116,13 +116,13 @@ async function render(){const q=$("#q").value.trim().toLowerCase(),st=$("#state"
   .sort((a,b)=>(a.verification_level==="unavailable")-(b.verification_level==="unavailable")||a.state.localeCompare(b.state));
  $("#results").innerHTML=current.slice(0,shown).map(card).join("")||(failedShards.size?'<p class="small">UNAVAILABLE — registry shard(s) failed to load; no sources can be shown for this view. Please reload.</p>':'<p class="small">No sources match — try clearing a filter. The light is still there.</p>');
  $("#more").hidden=current.length<=shown;
- $("#summary").textContent=current.length+" lighthouses shown. Listed/connected only — not proof of verified facilities, coverage, or eligibility. The agency notice controls."+(failedShards.size?" UNAVAILABLE: "+failedShards.size+" registry shard(s) failed to load ("+[...failedShards].join(", ")+") — shown results may be incomplete.":"")}
+ $("#summary").textContent="Directory entries are shown below. Listed/connected status is not proof of facilities, coverage, eligibility, or current intake. The agency notice controls."+(failedShards.size?" Some registry data could not be loaded; this view may be incomplete.":"")}
 function drawMap(){const svg=$("#map");const pts=states.filter(s=>s.lon>-172&&s.lon<-60&&s.lat>15&&s.lat<72);
  const xs=pts.map(s=>s.lon),ys=pts.map(s=>s.lat);
  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  svg.innerHTML=pts.map(s=>{const cx=((s.lon-x0)/(x1-x0)*940+30).toFixed(1),cy=((y1-s.lat)/(y1-y0)*500+30).toFixed(1);
   return '<circle class="dot" tabindex="0" role="button" aria-label="'+esc(s.name)+'" data-usps="'+esc(s.usps)+'" cx="'+cx+'" cy="'+cy+'" r="9"><title>'+esc(s.name)+'</title></circle><text x="'+cx+'" y="'+(+cy+3)+'" font-size="8" text-anchor="middle" pointer-events="none">'+esc(s.usps)+'</text>'}).join("");
- $("#map-note").textContent=pts.length+" state lights plotted from Census Gazetteer internal points (DERIVED placement).";
+ $("#map-note").textContent="State markers use approximate Census Gazetteer internal points (DERIVED placement), not facility locations. Select a marker to filter the directory.";
  svg.querySelectorAll(".dot").forEach(d=>{const go=()=>{$("#state").value=d.dataset.usps;shown=60;render();$("#find-h").scrollIntoView({behavior:"smooth"})};
   d.addEventListener("click",go);d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})})}
 function drawCoverage(){const cats=index.categories;
@@ -146,7 +146,7 @@ async function opportunities(){const box=$("#opportunities");const cards=[];let 
  }catch(e){oppFailed++}
  box.innerHTML=cards.slice(0,12).map(o=>'<article class="card"><span class="pill conn">Open opportunity</span><h3>'+esc(o.title)+'</h3><p class="small">'+esc(o.agency||"")+(o.close?" · closes "+esc(o.close):"")+'</p><p><a href="'+esc(o.url)+'" rel="noopener noreferrer">Official notice ↗</a></p></article>').join("")
   ||'<p class="small">Opportunity snapshot UNAVAILABLE right now — the lighthouses below still shine.</p>';
- if(oppFailed&&cards.length)box.innerHTML+='<p class="small">UNAVAILABLE: '+oppFailed+' opportunity source(s) failed to load — shown opportunities may be incomplete.</p>'}
+ if(oppFailed&&cards.length)box.innerHTML+='<p class="small">UNAVAILABLE: '+Some opportunity sources are temporarily unavailable — shown opportunities may be incomplete.</p>'}
 async function init(){try{
  index=await getJSON("./data/national/sources/index.json");
  const sj=await getJSON("./data/national/states.json");states=sj.records||[];
