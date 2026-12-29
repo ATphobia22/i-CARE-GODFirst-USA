@@ -72,5 +72,8 @@ VALUES
   ('careeronestop-state-resources','AUTHORIZED_API_DELTA','AWAITING_AUTHORIZATION',NULL,'2026-12-28'),
   ('feeding-america-food-banks','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
   ('community-action-partnership','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
-  ('hud-find-shelter','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28')
+  ('hud-find-shelter','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('in-wic','MANUAL_REVIEW','READY_FOR_REVIEW','2027-03-28','2026-12-28'),
+  ('in-988-indiana','MANUAL_REVIEW','READY_FOR_REVIEW','2027-01-28','2026-12-28'),
+  ('in-voad-directory','MANUAL_REVIEW','READY_FOR_REVIEW','2027-03-28','2026-12-28')
 ON CONFLICT(source_id) DO NOTHING;
