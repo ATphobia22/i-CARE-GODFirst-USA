@@ -53,3 +53,29 @@ def test_verification_summary_is_derived_from_merged_rows_only():
         "human_verified": 2,
         "listed": 1,
     }
+
+def test_all_52_jurisdictions_have_reconciled_source_metadata_and_audit():
+    import json
+    from collections import Counter
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    index = json.loads((root / "site/data/state-packages/index.json").read_text(encoding="utf-8"))
+    assert len(index["packages"]) == 52
+    for package in index["packages"]:
+        code = package["code"]
+        state_dir = root / "data/states" / code
+        state = json.loads((state_dir / "state.json").read_text(encoding="utf-8"))
+        sources = json.loads((state_dir / "sources.json").read_text(encoding="utf-8"))
+        audit = json.loads((state_dir / "sources_reconciliation.json").read_text(encoding="utf-8"))
+        rows = sources["sources"]
+        levels = dict(sorted(Counter(row["verification_level"] for row in rows).items()))
+        ids = [row["id"] for row in rows]
+        assert len(ids) == len(set(ids)), code
+        assert sources["count"] == state["source_count"] == len(rows), code
+        assert sources["verification_counts"] == state["verification_counts"] == levels, code
+        assert audit["state_code"] == code
+        assert audit["final_source_count"] == len(rows)
+        assert audit["verification_counts"] == levels
+        assert set(audit["mirror_recovered_ids"]) <= set(ids)
+        assert set(audit["delta_appended_ids"]) <= set(ids)
