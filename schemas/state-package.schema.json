@@ -36,6 +36,113 @@
   "files": {
    "type": "array",
    "minItems": 4
+  },
+  "vintage": {
+   "type": "string",
+   "pattern": "^Gazetteer-20[0-9]{2}$"
+  },
+  "geography": {
+   "type": "object",
+   "required": [
+    "status",
+    "source",
+    "vintage",
+    "as_of",
+    "layers",
+    "semantics"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "CURRENT",
+      "STALE"
+     ]
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1
+    },
+    "vintage": {
+     "type": "integer",
+     "minimum": 2000
+    },
+    "as_of": {
+     "type": "string",
+     "format": "date"
+    },
+    "layers": {
+     "type": "object",
+     "required": [
+      "counties",
+      "places",
+      "county_subdivisions"
+     ],
+     "properties": {
+      "counties": {
+       "$ref": "#/$defs/geographyLayer"
+      },
+      "places": {
+       "$ref": "#/$defs/geographyLayer"
+      },
+      "county_subdivisions": {
+       "$ref": "#/$defs/geographyLayer"
+      }
+     },
+     "additionalProperties": false
+    },
+    "semantics": {
+     "type": "object",
+     "required": [
+      "county_subdivisions",
+      "subdivision_legal_township_status",
+      "places",
+      "place_incorporation_status",
+      "place_county_assignment"
+     ],
+     "properties": {
+      "county_subdivisions": {
+       "type": "string"
+      },
+      "subdivision_legal_township_status": {
+       "type": "string"
+      },
+      "places": {
+       "type": "string"
+      },
+      "place_incorporation_status": {
+       "type": "string"
+      },
+      "place_county_assignment": {
+       "type": "string"
+      }
+     },
+     "additionalProperties": true
+    }
+   },
+   "additionalProperties": true
+  }
+ },
+ "$defs": {
+  "geographyLayer": {
+   "type": "object",
+   "required": [
+    "path",
+    "count"
+   ],
+   "properties": {
+    "path": {
+     "type": "string",
+     "minLength": 1
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "schema": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
   }
  }
 }
