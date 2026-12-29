@@ -2,6 +2,7 @@
  * Living Lighthouse Dashboard — layout inspired by the Harbor / Open Doors reference.
  * Sample metrics are UI placeholders only. Live help: 911 · 988 · 211.
  * Faith is the charter, never a condition of service.
+ * Mobile: collapsible sidebar drawer (Menu / Close / Escape / backdrop).
  */
 (function () {
   "use strict";
@@ -27,7 +28,7 @@
   function buildApp(host) {
     var app = el("div", { className: "ll-app", id: "ll-app" });
 
-    var sidebar = el("aside", { className: "ll-sidebar", "aria-label": "Living Lighthouse navigation" }, [
+    var sidebar = el("aside", { className: "ll-sidebar", id: "ll-sidebar", "aria-label": "Living Lighthouse navigation" }, [
       el("div", { className: "ll-brand" }, [
         el("div", { className: "ll-brand-mark", "aria-hidden": "true" }),
         el("div", null, [
@@ -46,7 +47,21 @@
     ]);
 
     var main = el("div", { className: "ll-main" });
+    var menuBtn = el("button", {
+      type: "button",
+      className: "ll-menu-btn",
+      "aria-expanded": "false",
+      "aria-controls": "ll-sidebar",
+      text: "Menu",
+      onclick: function () {
+        var open = !app.classList.contains("ll-nav-open");
+        app.classList.toggle("ll-nav-open", open);
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        menuBtn.textContent = open ? "Close" : "Menu";
+      }
+    });
     var top = el("div", { className: "ll-topbar" }, [
+      menuBtn,
       el("form", { className: "ll-search", role: "search", onsubmit: function (e) {
         e.preventDefault();
         var q = (e.target.querySelector("input") || {}).value || "";
@@ -144,9 +159,22 @@
     main.appendChild(top);
     main.appendChild(content);
     app.appendChild(sidebar);
+    var backdrop = el("div", { className: "ll-backdrop", onclick: function () {
+      app.classList.remove("ll-nav-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      menuBtn.textContent = "Menu";
+    }});
+    app.appendChild(backdrop);
     app.appendChild(main);
     host.appendChild(app);
     document.documentElement.classList.add("ll-resident");
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && app.classList.contains("ll-nav-open")) {
+        app.classList.remove("ll-nav-open");
+        var b = app.querySelector(".ll-menu-btn");
+        if (b) { b.setAttribute("aria-expanded", "false"); b.textContent = "Menu"; b.focus(); }
+      }
+    });
   }
 
   function mount() {
