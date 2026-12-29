@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const registry = JSON.parse(readFileSync(new URL("../../site/data/national/sources/church-discovery.json", import.meta.url), "utf8"));
+
+test("church discovery source registry covers all 50 states without claiming a church census", () => {
+  assert.equal(registry.schema, "icare.church_discovery_sources.v1");
+  assert.equal(registry.state_coverage.length, 50);
+  assert.equal(new Set(registry.state_coverage.map((state) => state.code)).size, 50);
+  assert.equal(registry.state_coverage.some((state) => state.code === "IN"), true);
+  for (const state of registry.state_coverage) {
+    assert.match(state.url, /^https:\/\//);
+    assert.equal(state.source_role, "LEGAL_ENTITY_CORROBORATION_ONLY");
+    assert.equal(state.proves_active_congregation, false);
+    assert.equal(state.bulk_access_authorized, false);
+  }
+  assert.equal(registry.completeness_claim, "NO_AUTHORITATIVE_UNIFIED_NATIONAL_CHURCH_REGISTER");
+});
+
+test("national discovery sources are attributed, tradition-aware, and permission-gated", () => {
+  assert.ok(registry.national_sources.length >= 30);
+  const traditions = new Set(registry.national_sources.flatMap((source) => source.traditions));
+  for (const tradition of ["catholic", "orthodox", "baptist", "methodist", "lutheran", "episcopal", "jewish", "muslim", "buddhist", "hindu", "sikh", "bahai", "universalist", "independent"]) {
+    assert.ok(traditions.has(tradition), `missing discovery coverage for ${tradition}`);
+  }
+  for (const source of registry.national_sources) {
+    assert.match(source.url, /^https:\/\//);
+    assert.ok(source.owner);
+    assert.ok(source.coverage);
+    assert.ok(source.limitations);
+    assert.ok(source.access_mode);
+    assert.ok(source.refresh_policy);
+    assert.equal(source.bulk_access_authorized, false);
+  }
+});
+
+test("church source records are never published as verified provider Beacons by discovery alone", () => {
+  assert.equal(registry.discovery_policy.auto_publish_beacons, false);
+  assert.equal(registry.discovery_policy.auto_create_map_pins, false);
+  assert.equal(registry.discovery_policy.require_human_verification, true);
+  assert.equal(registry.discovery_policy.require_organization_opt_in_for_service_claims, true);
+  assert.equal(registry.discovery_policy.include_personal_contacts, false);
+  assert.equal(registry.discovery_policy.include_sacred_or_private_sites, false);
+});
