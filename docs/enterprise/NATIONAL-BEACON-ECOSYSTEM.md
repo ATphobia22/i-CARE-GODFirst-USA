@@ -73,11 +73,11 @@ Until a resource has an explicitly authorized partner configuration, the respons
 SUBMITTED
   -> SOURCE_VERIFIED             reviewer one + HTTPS evidence
   -> PROVIDER_CONFIRMED          distinct reviewer two + HTTPS evidence
-  -> INDEPENDENT_REVIEW_COMPLETE distinct reviewer decision + evidence
-  -> PUBLISHED                   separate publisher + two prior reviewers
+  -> INDEPENDENT_REVIEW_COMPLETE separate publisher approval + two prior reviewers
+  -> PUBLISHED                   separate publication action by that publisher
 ```
 
-The current Worker contract enforces two distinct reviewer identities before independent review can complete, and a separate publisher identity for publication. The submitter cannot review their own case. Reviewer and publisher jurisdiction allowlists are checked against the case. Publication expires after 90 days and must be re-reviewed before it can be represented as current.
+The current Worker contract enforces two distinct reviewer identities for source and provider review, followed by a separate publisher identity for independent approval and publication. The submitter cannot review their own case. Reviewer and publisher jurisdiction allowlists are checked against the case. Publication expires after 90 days and must be re-reviewed before it can be represented as current.
 
 Other case outcomes include `NEEDS_CONFIRMATION`, `UNDER_REVIEW`, `REJECTED`, and `RETIRED` in the D1 state contract. The initial API only permits the explicit forward verification path; corrective decisions remain governed by the existing moderated workflow and human administration.
 
