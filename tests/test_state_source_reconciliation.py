@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "national"))
+
 from collections import Counter
 
 from reconcile_state_sources import merge_source_records, summarize_verification
