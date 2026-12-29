@@ -77,6 +77,10 @@ jobs:
           if (!binding || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(binding.database_id)) {
             throw new Error("Production D1 database binding is not configured with a valid UUID");
           }
+          const beaconLimiter = config.ratelimits?.find((entry) => entry.name === "BEACON_REFERRAL_LIMITER");
+          if (!beaconLimiter || beaconLimiter.simple?.limit !== 5 || beaconLimiter.simple?.period !== 60) {
+            throw new Error("Beacon referral rate-limit binding is missing or does not match the public-write contract");
+          }
           const migrations = readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort();
           if (migrations.length < 11 || migrations.at(-1) !== "0011_national_beacon_ecosystem.sql") {
             throw new Error("The complete ordered D1 migration chain is incomplete");
