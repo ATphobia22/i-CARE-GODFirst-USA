@@ -24,7 +24,7 @@ def test_home_and_dashboard_share_the_verified_county_polygon_explorer():
 
 def test_state_boundary_rollout_creates_independent_reviewable_state_branches():
     assert "workflow_dispatch:" in WORKFLOW
-    assert 'default: "MISSING"' in WORKFLOW
+    assert 'default: "MISSING_STATES"' in WORKFLOW
     assert 'BRANCH="state/$STATE"' in WORKFLOW
     assert "gh pr create" in WORKFLOW
     assert "tl_2026_us_county.zip" in WORKFLOW
