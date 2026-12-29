@@ -626,7 +626,7 @@ function drawLights(){
   showCoverageOnHover:false,
   zoomToBoundsOnClick:true,
   disableClusteringAtZoom:7,
-  iconCreateFunction:cluster=>L.divIcon({className:"lh-cluster",iconSize:[27,27],html:"<div aria-hidden=\\"true\\">🗼</div>"})
+  iconCreateFunction:cluster=>L.divIcon({className:"lh-cluster",iconSize:[27,27],html:'<div aria-hidden="true">🗼</div>'})
  }):L.layerGroup();
  const cat=$("#catfilter").value,ver=$("#verfilter").value;
  const faithCategories=new Set(["church","faith_community","nonprofit","community_center","ymca_ywca","youth","senior_center","food_bank","shelter","recovery","veterans","mutual_aid","tribal_native","tribal","other"]);
