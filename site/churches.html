@@ -138,6 +138,14 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:v
         if(org.public_phone){const phone=document.createElement("p");const a=document.createElement("a");a.href="tel:"+org.public_phone;a.textContent=org.public_phone;phone.appendChild(a);article.appendChild(phone);}
         if(org.public_email){const email=document.createElement("p");const a=document.createElement("a");a.href="mailto:"+org.public_email;a.textContent=org.public_email;email.appendChild(a);article.appendChild(email);}
         const evidence=document.createElement("p");evidence.className="muted";evidence.textContent="Independently reviewed · Partner status not assumed · Service availability not asserted · Eligibility not assessed.";article.appendChild(evidence);
+        if(Array.isArray(org.source_evidence)&&org.source_evidence.length){
+          const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Review evidence";details.appendChild(summary);
+          org.source_evidence.forEach(function(item){
+            const line=document.createElement("p");line.textContent=item.decision+" · "+item.reviewed_at+" — "+item.evidence_summary;details.appendChild(line);
+            const source=document.createElement("a");source.href=item.evidence_url;source.target="_blank";source.rel="noopener noreferrer";source.textContent="Open evidence source";details.appendChild(source);
+          });
+          article.appendChild(details);
+        }
         output.appendChild(article);
       });
     }catch(error){output.textContent=error.message||"The directory is temporarily unavailable.";}
