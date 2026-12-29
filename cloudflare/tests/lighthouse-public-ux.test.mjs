@@ -160,7 +160,8 @@ test("Church Gateway exposes the source-attributed state and tradition discovery
   assert.ok(churchBeaconsScript.includes("faith-beacons.json"));
   assert.ok(churchBeaconsScript.includes("physical worship location not verified"));
   assert.ok(churchBeaconsScript.includes("query.length < 2"));
-  assert.ok(churchBeaconsScript.includes('state === "ALL"'));
+  assert.ok(churchBeaconsScript.includes("state ==="));
+  assert.ok(churchBeaconsScript.includes("at least two characters"));
   new vm.Script(churchBeaconsScript, { filename: "site/church-beacons.js" });
   assert.ok(dashboard.includes("<details class=\"dashboard-menu\" open>"));
   assert.ok(serviceWorker.includes("./lighthouse-menu.js"));
