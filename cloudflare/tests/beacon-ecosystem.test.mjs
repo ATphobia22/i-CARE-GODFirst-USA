@@ -114,7 +114,7 @@ test("referral creation persists only consented metadata and defaults to residen
       consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z" }
     })
   });
-  const response = await handleBeaconEcosystemRequest(request, { GRANTS_DB: db });
+  const response = await handleBeaconEcosystemRequest(request, { GRANTS_DB: db, BEACON_REFERRAL_LIMITER: { async limit() { return { success: true }; } } });
   assert.equal(response.status, 202);
   const body = await response.json();
   assert.equal(body.handoff_mode, "RESIDENT_DIRECT_CONTACT");
