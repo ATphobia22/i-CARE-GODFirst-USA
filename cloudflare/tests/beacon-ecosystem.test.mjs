@@ -537,6 +537,17 @@ test("national directory rejects a fabricated jurisdiction code even when record
   assert.ok(result.errors.some((error) => /complete 50-state postal-code set/i.test(error)));
 });
 
+test("national directory validator rejects LIHEAP candidates promoted without revalidation", () => {
+  const unsafe = structuredClone(NATIONAL_STATE_DIRECTORY);
+  unsafe.states[0].liheap_program.verification_state = "INDEPENDENT_REVIEW_COMPLETE";
+  unsafe.states[0].liheap_program.publication_state = "HUMAN_VERIFIED";
+  assert.equal(validateNationalStateDirectory(unsafe).ok, false);
+  const unsafeTls = structuredClone(NATIONAL_STATE_DIRECTORY);
+  const httpCandidate = unsafeTls.states.find((state) => state.liheap_program.url?.startsWith("http://"));
+  if (httpCandidate) httpCandidate.liheap_program.url_security = "HTTPS_SCHEME_NOT_REVALIDATED";
+  assert.equal(validateNationalStateDirectory(unsafeTls).ok, false);
+});
+
 test("national directory requires every territory and every authoritative master source", () => {
   const missingTerritory = structuredClone(NATIONAL_STATE_DIRECTORY);
   missingTerritory.coverage.territories = missingTerritory.coverage.territories.filter((code) => code !== "PR");
