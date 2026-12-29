@@ -61,6 +61,7 @@ test("referral creation requires explicit consent and rejects resident case data
   assert.equal(validateBeaconReferral(base).ok, false);
   assert.equal(validateBeaconReferral({ ...base, consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z" } }).ok, true);
   assert.equal(validateBeaconReferral({ ...base, consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z" }, resident_name: "Private Person" }).ok, false);
+  assert.equal(validateBeaconReferral({ ...base, consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z", notes: "private case details" } }).ok, false);
 });
 
 test("referral events enforce valid state transitions and partner identity", () => {
@@ -83,6 +84,36 @@ test("HSDS profile schema and D1 migration define organization, service, locatio
   assert.match(migration, /beacon_referral_events_no_update/);
 });
 
+
+test("verification case creation stores an approved public record shape behind an admin gate", async () => {
+  const statements = [];
+  const db = {
+    prepare(sql) { return { bind(...args) { return { sql, args }; } }; },
+    async batch(batch) { statements.push(...batch); return batch.map(() => ({ meta: { changes: 1 } })); }
+  };
+  const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/verifications", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + "a".repeat(40) },
+    body: JSON.stringify({
+      resource_id: "new-food-resource",
+      jurisdiction_code: "IN",
+      submitter_id: "submission-reference-42",
+      record: {
+        id: "new-food-resource",
+        name: "Community Food Resource",
+        source_url: "https://example.org/services",
+        record_type: "PROVIDER_CANDIDATE",
+        need_categories: ["food"],
+        geography: { state: "IN", state_fips: "18", coverage: "UNCONFIRMED" },
+        partner_state: "NOT_PARTNERED"
+      }
+    })
+  }), { GRANTS_DB: db, BEACON_VERIFICATION_ADMIN_TOKEN: "a".repeat(40) });
+  assert.equal(response.status, 201);
+  assert.equal(statements.length, 2);
+  assert.ok(statements[0].sql.includes("record_json"));
+});
+
 test("verification administration and partner handoff remain disabled without explicit credentials", async () => {
   const create = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/verifications", {
     method: "POST", headers: { "content-type": "application/json" },
@@ -103,6 +134,8 @@ test("public Beacon endpoints expose the Indiana package without claiming partne
   const body = await response.json();
   assert.equal(body.state, "IN");
   assert.ok(body.resources.every((resource) => resource.partner_state === "NOT_PARTNERED"));
+  const versioned = await handleBeaconEcosystemRequest(new Request("https://worker.test/v1/beacons/resources?state=IN"), {});
+  assert.equal(versioned.status, 200);
 });
 
 test("referral creation persists only consented metadata and defaults to resident direct contact", async () => {
