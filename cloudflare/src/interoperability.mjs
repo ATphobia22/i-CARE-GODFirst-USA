@@ -81,7 +81,7 @@ export function validateFloodHindcast(input={}){
  const n=observed.length;if(n<60||n>10000)throw Error("held-out hindcast requires 60 to 10000 paired observations");
  const arrays=[observed,predicted,lower,upper,leadHours];if(arrays.some(a=>a.some(v=>!Number.isFinite(Number(v)))))throw Error("hindcast arrays must contain finite numeric values");
  if(observed.some(v=>v<0)||predicted.some(v=>v<0)||lower.some(v=>v<0)||upper.some(v=>v<0)||leadHours.some(v=>v<=0))throw Error("hindcast values must be non-negative and lead times positive");
- if(lower.some((v,i)=>v>observed[i]||v>upper[i])||upper.some((v,i)=>v<observed[i]))throw Error("uncertainty bounds must be ordered and non-negative");
+ if(lower.some((v,i)=>v>upper[i]))throw Error("uncertainty bounds must be ordered and non-negative");
  const mean=observed.reduce((a,b)=>a+b,0)/n,den=observed.reduce((s,v)=>s+(v-mean)**2,0);if(den===0)throw Error("held-out observations have no variance");
  const sse=observed.reduce((s,v,i)=>s+(v-predicted[i])**2,0),sum=observed.reduce((a,b)=>a+b,0),bias=observed.reduce((s,v,i)=>s+predicted[i]-v,0);
  const nse=1-sse/den,pbias=sum?100*bias/sum:null,threshold=Number(input.flood_threshold);
@@ -91,13 +91,13 @@ export function validateFloodHindcast(input={}){
  const sortedLead=leadHours.slice().sort((a,b)=>a-b),mid=Math.floor(sortedLead.length/2),medianLead=sortedLead.length%2?sortedLead[mid]:(sortedLead[mid-1]+sortedLead[mid])/2;
  const spatial=Array.isArray(input.spatial_validation)?input.spatial_validation:[],seen=new Set(),spatialResults=[];
  for(const gauge of spatial){
-  const id=safeText(gauge.gauge_id,40),url=gauge.source_url,obs=gauge.observed,pred=gauge.predicted;
-  if(!id||!/^USGS-[A-Z0-9-]{4,30}$/.test(id)||seen.has(id)||benchmarkGauges.has(id)||!authoritativeEvidenceUrl(url)||gauge.approval_status!=="Approved"||!Array.isArray(obs)||!Array.isArray(pred)||obs.length!==pred.length||obs.length<30||obs.length>10000)throw Error("spatial validation requires three distinct, independent USGS Approved gauge series");
-  seen.add(id);const o=obs.map(Number),p=pred.map(Number);if([...o,...p].some(v=>!Number.isFinite(v))||o.some(v=>v<0)||p.some(v=>v<0))throw Error("spatial validation values must be finite and non-negative");
+  const id=safeText(gauge.gauge_id,40),url=gauge.source_url,obs=gauge.observed,pred=gauge.predicted,lo=gauge.lower,hi=gauge.upper;
+  if(!id||!/^USGS-[A-Z0-9-]{4,30}$/.test(id)||seen.has(id)||benchmarkGauges.has(id)||!authoritativeEvidenceUrl(url)||gauge.approval_status!=="Approved"||!Array.isArray(obs)||!Array.isArray(pred)||!Array.isArray(lo)||!Array.isArray(hi)||obs.length!==pred.length||lo.length!==obs.length||hi.length!==obs.length||obs.length<30||obs.length>10000)throw Error("spatial validation requires three distinct, independent USGS Approved gauge series and uncertainty bounds");
+  seen.add(id);const o=obs.map(Number),p=pred.map(Number),l=lo.map(Number),u=hi.map(Number);if([...o,...p,...l,...u].some(v=>!Number.isFinite(v))||o.some(v=>v<0)||p.some(v=>v<0)||l.some(v=>v<0)||u.some(v=>v<l[o.indexOf(v)]))throw Error("spatial validation values and bounds must be finite, non-negative and ordered");
   const m=o.reduce((a,b)=>a+b,0)/o.length,d=o.reduce((s,v)=>s+(v-m)**2,0);if(d===0)throw Error("spatial gauge observations have no variance");
   const e=o.reduce((s,v,i)=>s+(v-p[i])**2,0),total=o.reduce((a,b)=>a+b,0),b=p.reduce((s,v,i)=>s+v-o[i],0);
-  const gaugeNse=1-e/d,gaugeBias=total?100*b/total:null;
-  spatialResults.push({gauge_id:id,sample_count:o.length,nse:Number(gaugeNse.toFixed(4)),percent_bias:gaugeBias===null?null:Number(gaugeBias.toFixed(2)),source_url:url,accepted:gaugeNse>=0.5&&gaugeBias!==null&&Math.abs(gaugeBias)<=25});
+  const gaugeNse=1-e/d,gaugeBias=total?100*b/total:null,gaugeCoverage=o.reduce((count,v,i)=>count+(v>=l[i]&&v<=u[i]?1:0),0)/o.length;
+  spatialResults.push({gauge_id:id,sample_count:o.length,nse:Number(gaugeNse.toFixed(4)),percent_bias:gaugeBias===null?null:Number(gaugeBias.toFixed(2)),uncertainty_coverage:Number(gaugeCoverage.toFixed(4)),source_url:url,accepted:gaugeNse>=0.5&&gaugeBias!==null&&Math.abs(gaugeBias)<=25&&gaugeCoverage>=0.8&&gaugeCoverage<=0.99});
  }
  const checks={event_count:benchmarks.length>=5,held_out_events:heldIds.length>=2,held_out_samples:n>=60,nse:Number.isFinite(nse)&&nse>=0.5,bias:pbias!==null&&Math.abs(pbias)<=25,false_alarm_rate:far<=0.3,median_lead_time:medianLead>0,uncertainty_coverage:coverage>=0.8&&coverage<=0.99,uncertainty_width:Number.isFinite(width)&&width>0,spatial_validation:spatialResults.length>=3&&spatialResults.every(x=>x.accepted)};
  const accepted=Object.values(checks).every(Boolean);

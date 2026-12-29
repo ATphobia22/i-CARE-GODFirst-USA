@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {EVIDENCE_CLASSES,SOURCE_CATALOG,validateRegistration,validateFloodModel,evaluateOperationalAcceptance} from "../src/interoperability.mjs";
+import {EVIDENCE_CLASSES,SOURCE_CATALOG,validateRegistration,validateFloodModel,evaluateOperationalAcceptance,validateFloodHindcast} from "../src/interoperability.mjs";
 test("catalog separates connector-ready sources from discovery-only sources",()=>{assert.ok(SOURCE_CATALOG.some(s=>s.id==="openfema"&&s.connector));assert.ok(SOURCE_CATALOG.some(s=>s.id==="noaa_climate"&&s.connector));assert.ok(EVIDENCE_CLASSES.includes("FLOOD_FORECAST"));assert.ok(EVIDENCE_CLASSES.includes("HYDROLOGIC_OBSERVATION"));assert.ok(EVIDENCE_CLASSES.includes("COMMUNITY_REPORT"));assert.ok(EVIDENCE_CLASSES.includes("AGENCY_VERIFIED_PROVIDER"))});
 test("registration rejects non-HTTPS and authority-domain mismatch",()=>{assert.throws(()=>validateRegistration({id:"town_feed",name:"Town",authority:"Town",domain:"town.gov",level:"municipal",endpoint:"http://town.gov/api"}),/HTTPS/);assert.throws(()=>validateRegistration({id:"town_feed",name:"Town",authority:"Town",domain:"town.gov",level:"municipal",endpoint:"https://evil.example/api"}),/authority domain/)});
 test("discovery never implies verification or acceptance",()=>{const s=validateRegistration({id:"town_feed",name:"Town Open Data",authority:"Town",domain:"town.gov",level:"municipal",endpoint:"https://data.town.gov/api"});assert.equal(s.discovery_state,"DISCOVERED");assert.equal(s.verification_state,"NOT_VERIFIED");assert.equal(s.operational_state,"NOT_ACCEPTED")});
@@ -92,4 +92,17 @@ test("flood benchmark rejects provisional values, non-USGS observations and sing
 test("EPA FRS adapter supports nested Results.Facilities response schema",async()=>{
  const rows=await fetchEPAFacilities(async()=>providerResponse({Results:{Message:"Success",Facilities:[{RegistryId:"110000000009",FacilityName:"County Water Plant",CityName:"Mount Vernon"}]}}),{state:"IN"});
  assert.equal(rows.length,1);assert.equal(rows[0].facility_name,"County Water Plant");
+});
+
+test("event-held-out flood hindcast computes uncertainty, false alarms, lead time and independent spatial validation",()=>{
+ const benchmarks=Array.from({length:5},(_,i)=>({id:"event-"+(i+1),event_name:"Flood event "+(i+1),event_start:new Date(Date.UTC(2020+i,0,1)).toISOString(),gauge_id:"USGS-0"+(1000000+i),observation_source_url:"https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items",event_source_urls:["https://www.fema.gov/disaster/"+(100+i),"https://www.weather.gov/safety/flood/"+(100+i)],observations_json:JSON.stringify(Array.from({length:40},(_,j)=>({value:100+j,approval_status:"Approved"})))}));
+ const held=["event-4","event-5"],predictions={},lower={},upper={},lead={};
+ for(const id of held){const obs=Array.from({length:40},(_,j)=>100+j);predictions[id]=obs;lower[id]=obs.map((v,i)=>i<36?v-1:v+2);upper[id]=obs.map((v,i)=>i<36?v+1:v+3);lead[id]=obs.map(()=>6)}
+ const spatial=Array.from({length:3},(_,i)=>({gauge_id:"USGS-0"+(2000000+i),source_url:"https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items",approval_status:"Approved",observed:Array.from({length:40},(_,j)=>100+j),predicted:Array.from({length:40},(_,j)=>100+j),lower:Array.from({length:40},(_,j)=>j<36?99+j:102+j),upper:Array.from({length:40},(_,j)=>j<36?101+j:103+j)}));
+ const result=validateFloodHindcast({model_id:"basin-model-1",benchmarks,held_out_benchmark_ids:held,predictions_by_benchmark:predictions,lower_by_benchmark:lower,upper_by_benchmark:upper,lead_hours_by_benchmark:lead,flood_threshold:120,spatial_validation:spatial});
+ assert.equal(result.accepted,true);assert.equal(result.training_event_ids.length,3);assert.equal(result.held_out_event_ids.length,2);assert.equal(result.false_alarm_rate,0);assert.equal(result.uncertainty_coverage,0.9);assert.equal(result.spatial_validation.length,3);
+});
+test("event-held-out flood hindcast refuses a single held-out event",()=>{
+ const benchmarks=Array.from({length:5},(_,i)=>({id:"ev-"+i,event_name:"Event "+i,event_start:new Date(Date.UTC(2020+i,0,1)).toISOString(),gauge_id:"USGS-0"+(3000000+i),observation_source_url:"https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items",event_source_urls:["https://www.fema.gov/disaster/"+i,"https://www.weather.gov/safety/flood/"+i],observations_json:JSON.stringify(Array.from({length:30},(_,j)=>({value:j+1})))}));
+ assert.throws(()=>validateFloodHindcast({benchmarks,held_out_benchmark_ids:["ev-4"],predictions_by_benchmark:{},lower_by_benchmark:{},upper_by_benchmark:{},lead_hours_by_benchmark:{},flood_threshold:10,spatial_validation:[]}),/two distinct held-out/);
 });
