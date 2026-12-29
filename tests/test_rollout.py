@@ -35,7 +35,7 @@ def test_source_index_scopes_are_distinct_and_labeled():
     assert ledger["human_verified"]+ledger["federal_human_verified"]==620
     assert ledger["entries"]+ledger["federal_entries"]==762
     assert packages["count"]==52
-    assert package_totals["sources"]==2112
+    assert package_totals["sources"]==2115
     assert package_totals["human_verified"]==1661
     care=open(os.path.join(STAGE,"site/care.html"),encoding="utf-8").read()
     # Public-facing Care experience is intentionally qualitative, not a source-count dashboard.
