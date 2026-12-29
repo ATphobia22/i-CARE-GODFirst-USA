@@ -85,6 +85,8 @@ test("HSDS profile schema and D1 migration define organization, service, locatio
   assert.ok(schema.$defs.organization);
   assert.ok(schema.$defs.service);
   assert.ok(schema.$defs.location);
+  assert.equal(schema.properties.hsds_version.const, "3.3.1");
+  assert.ok(schema.$defs.provenanceMetadata.required.includes("source_id"));
   assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_verification_cases/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_referrals/);
   assert.match(migration, /beacon_referral_events_no_update/);
