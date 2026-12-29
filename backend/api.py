@@ -268,9 +268,25 @@ def national_geographies(parent_geoid: str = Query(..., pattern=r"^(?:[0-9]{2}|[
                    FROM national_county_subdivisions WHERE parent_geoid=%s ORDER BY name,geoid""",
                 (parent_geoid,)
             ).fetchall()]
+    source_urls = sorted({
+        str(item.get("source_url") or "")
+        for item in [dict(parent), *normalized]
+        if str(item.get("source_url") or "")
+    })
+    source_vintages = sorted({
+        match.group(1)
+        for url in source_urls
+        if (match := re.search(r"/(20\\d{2})_Gazetteer/", url))
+    })
+    source_name = (
+        f"U.S. Census Bureau {source_vintages[-1]} Gazetteer Files"
+        if len(source_vintages) == 1
+        else "U.S. Census Bureau Gazetteer Files (vintage recorded in source metadata)"
+    )
     return {"schema": "icare.census_geography_hierarchy.v1",
             "parent": dict(parent), "count": len(normalized), "items": normalized,
-            "source": "U.S. Census Bureau 2024 Gazetteer Files",
+            "source": source_name,
+            "source_urls": source_urls,
             "eligibility_verified": False,
             "notice": "GEOID hierarchy establishes geographic identity only; it does not establish program, provider, applicant, or project eligibility."}
 
