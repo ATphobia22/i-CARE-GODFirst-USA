@@ -65,12 +65,21 @@
       return availableInState && matchesTradition && matchesQuery;
     });
     var congregationFinders = sources.filter(function (source) { return source.source_role === "CONGREGATION_DISCOVERY"; });
-    var contextSources = sources.filter(function (source) { return source.source_role !== "CONGREGATION_DISCOVERY"; });
+    var networkSources = sources.filter(function (source) { return source.source_role === "DENOMINATIONAL_NETWORK_ROUTING"; });
+    var contextSources = sources.filter(function (source) {
+      return source.source_role !== "CONGREGATION_DISCOVERY" && source.source_role !== "DENOMINATIONAL_NETWORK_ROUTING";
+    });
     addText(output, "h3", "National and regional congregation finders");
     if (!congregationFinders.length) addText(output, "p", "No congregation finder is currently indexed for this tradition. Use the organization registration pathway or nominate an authoritative source.", "muted");
     congregationFinders.forEach(function (source) {
       output.appendChild(sourceCard(source, "CONGREGATION DISCOVERY ONLY — confirm the congregation and public location directly. No bulk reuse or republication is authorized by this listing."));
     });
+    if (networkSources.length) {
+      addText(output, "h3", "Denominational networks and state associations");
+      networkSources.forEach(function (source) {
+        output.appendChild(sourceCard(source, "NETWORK ROUTING ONLY — follow the publisher's regional or local directory; this is not a congregation roster."));
+      });
+    }
     if (contextSources.length) {
       addText(output, "h3", "Cross-check, mapping and context sources");
       contextSources.forEach(function (source) {
