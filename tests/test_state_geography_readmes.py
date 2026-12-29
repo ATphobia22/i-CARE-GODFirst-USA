@@ -57,6 +57,8 @@ def create_fixture_root(root: Path, invalid_place_county: bool = False) -> None:
             **common, "id": "place:" + fips + "00001", "geoid": fips + "00001",
             "parent_geoid": fips, "county_geoid": county_geoid if invalid_place_county and code == "AL" else None,
             "county_assignment": "UNAVAILABLE", "name": "Example Place",
+            "lsad": "57", "place_classification": "CENSUS_DESIGNATED_PLACE",
+            "incorporation_status": "NOT_INCORPORATED_CDP",
         }
         county = {
             **common, "id": "county:" + county_geoid, "geoid": county_geoid,
@@ -66,7 +68,10 @@ def create_fixture_root(root: Path, invalid_place_county: bool = False) -> None:
         subdivision = {
             **common, "id": "subdivision:" + subdivision_geoid, "geoid": subdivision_geoid,
             "parent_geoid": county_geoid, "county_geoid": county_geoid,
-            "name": "Example County Subdivision",
+            "name": "Example County Subdivision", "funcstat": "A",
+            "governmental_status": "ACTIVE_GOVERNMENT",
+            "name_type": "OTHER_CENSUS_SUBDIVISION",
+            "legal_township_status": "NOT_INDEPENDENTLY_VERIFIED",
         }
         for kind, record in (("counties", county), ("places", place), ("subdivisions", subdivision)):
             write_json(root / "site" / "data" / "national" / fips / f"{kind}.json", {
@@ -109,6 +114,9 @@ class StateGeographyReadmeTests(unittest.TestCase):
             self.assertIn("Census county subdivisions", georgia)
             self.assertIn("Local congregation directory completeness:** **NOT VERIFIED**", georgia)
             self.assertIn("PARTIAL_NOT_COMPREHENSIVE", georgia)
+            self.assertIn("1 records have LSAD codes that identify", georgia)
+            self.assertIn("1 records have an", georgia)
+            self.assertNotIn("675 places", georgia)
             self.assertNotIn("NOT PUSHED", georgia)
             second = MODULE.build(root)
             self.assertEqual(second["readmes_updated"], 0)
