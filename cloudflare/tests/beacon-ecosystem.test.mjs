@@ -567,5 +567,6 @@ test("national index declares the published static provider snapshot and its dat
   assert.ok(integration.data_sources.includes("acf_csbg_state_territory_contacts"));
   assert.ok(integration.data_sources.includes("ncap_local_community_action_agencies"));
   assert.deepEqual(integration.additional_jurisdictions, ["FM", "MH", "PW"]);
+  assert.equal(integration.additional_jurisdictions_endpoint, "/api/community/providers?zip={ZIP}&state={STATE}");
   assert.ok(integration.limitations.includes("PROVIDER_AVAILABILITY_UNKNOWN"));
 });
