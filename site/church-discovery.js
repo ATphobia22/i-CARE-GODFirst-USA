@@ -89,6 +89,7 @@
       });
       stateSelect.value = "IN";
       render();
+      stateSelect.dispatchEvent(new Event("change"));
       status.textContent = "Source directory loaded. These are discovery and corroboration links, not verified service providers.";
     })
     .catch(function () {
