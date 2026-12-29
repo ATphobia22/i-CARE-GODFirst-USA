@@ -52,6 +52,26 @@ At any review stage, an authorized reviewer or publisher may request updated con
 
 No AI system can approve or publish an organization. A listing is not a partnership, endorsement, service-capacity claim, opening-hours assertion, eligibility determination, or promise that intake is open.
 
+## Deployment and credential contract
+
+The existing Cloudflare Worker reuses the established Beacon verification identities and requires all three distinct actors to be configured before the review queue opens:
+
+- `BEACON_VERIFICATION_REVIEWER_ONE_TOKEN`
+- `BEACON_VERIFICATION_REVIEWER_ONE_ID`
+- `BEACON_VERIFICATION_REVIEWER_ONE_JURISDICTIONS`
+- `BEACON_VERIFICATION_REVIEWER_TWO_TOKEN`
+- `BEACON_VERIFICATION_REVIEWER_TWO_ID`
+- `BEACON_VERIFICATION_REVIEWER_TWO_JURISDICTIONS`
+- `BEACON_VERIFICATION_PUBLISHER_TOKEN`
+- `BEACON_VERIFICATION_PUBLISHER_ID`
+- `BEACON_VERIFICATION_PUBLISHER_JURISDICTIONS`
+
+Each token must contain at least 32 characters; all tokens and actor IDs must be distinct. Jurisdiction scopes are comma-separated two-letter jurisdiction codes; a wildcard scope is reserved for an explicitly authorized national role. Set these values as encrypted Cloudflare Worker secrets, never in source files, Pages HTML, browser storage, or logs. The Agency Workspace accepts a reviewer credential only in a password field for the current page session and clears it on page exit.
+
+The active Worker also requires the existing GRANTS_DB D1 binding, the new LIGHTHOUSE_ORG_SUBMISSION_LIMITER rate-limit binding, and the actual Pages origin in PUBLIC_ORIGIN. The scheduled Worker trigger runs the 90-day expiry task. Missing D1, limiter, or reviewer credentials fail closed; the UI must report the service as unavailable rather than simulate success.
+
+Production setup requires an operator to confirm the target Cloudflare environment, apply migration 0013 after backup, set the secrets and origin, validate the scheduled trigger, and run the non-production acceptance flow before production publication.
+
 ## Public directory semantics
 
 Public results are restricted to \`PUBLISHED\` records whose review window has not expired. Each record explicitly carries:
