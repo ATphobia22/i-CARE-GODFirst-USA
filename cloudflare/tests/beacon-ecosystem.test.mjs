@@ -8,7 +8,8 @@ import {
   transitionBeaconVerification,
   validateBeaconReferral,
   transitionReferral,
-  handleBeaconEcosystemRequest
+  handleBeaconEcosystemRequest,
+  expireBeaconRecords
 } from "../src/beacon-ecosystem.mjs";
 
 test("source authority registry distinguishes official sources from partnerships", () => {
@@ -144,6 +145,31 @@ test("resident can withdraw a referral using its one-time token without partner 
   }), { GRANTS_DB: db });
   assert.equal(response.status, 200);
   assert.equal((await response.json()).status, "WITHDRAWN");
+});
+
+
+test("scheduled expiry closes stale referral intents and withdraws expired published Beacons from public status", async () => {
+  const batches = [];
+  const db = {
+    prepare(sql) {
+      return { bind() {
+        return {
+          async all() {
+            if (sql.includes("FROM beacon_referrals")) return { results: [{ id: "referral-1", status: "PREPARED" }] };
+            if (sql.includes("FROM beacon_verification_cases")) return { results: [{ id: "verification-1", state: "PUBLISHED" }] };
+            return { results: [] };
+          }
+        };
+      } };
+    },
+    async batch(statements) {
+      batches.push(statements);
+      return statements.map(() => ({ meta: { changes: 1 } }));
+    }
+  };
+  const result = await expireBeaconRecords({ GRANTS_DB: db }, new Date("2027-01-01T00:00:00.000Z"));
+  assert.deepEqual(result, { skipped: false, expired_referrals: 1, expired_verifications: 1 });
+  assert.equal(batches.flat().length, 4);
 });
 
 test("referral write endpoint fails closed without D1 and never transmits to an unconfigured partner", async () => {
