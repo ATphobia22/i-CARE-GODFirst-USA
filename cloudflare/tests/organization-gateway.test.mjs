@@ -73,3 +73,29 @@ test("organization API returns a controlled 503 until D1 is configured", async (
   const response = await handleOrganizationGatewayRequest(new Request("https://worker.test/api/organizations"), {});
   assert.equal(response.status, 503);
 });
+
+test("review queue requires a configured reviewer credential and returns only authorized pending submissions", async () => {
+  const db = { prepare() { return { bind() { return { async all() { return { results: [] }; } }; } }; } };
+  const env = {
+    GRANTS_DB: db,
+    BEACON_VERIFICATION_REVIEWER_ONE_TOKEN: "reviewer-one-token-with-more-than-32-characters",
+    BEACON_VERIFICATION_REVIEWER_ONE_ID: "reviewer-one",
+    BEACON_VERIFICATION_REVIEWER_ONE_JURISDICTIONS: "IN,IL",
+    BEACON_VERIFICATION_REVIEWER_TWO_TOKEN: "reviewer-two-token-with-more-than-32-characters",
+    BEACON_VERIFICATION_REVIEWER_TWO_ID: "reviewer-two",
+    BEACON_VERIFICATION_REVIEWER_TWO_JURISDICTIONS: "IN,IL",
+    BEACON_VERIFICATION_PUBLISHER_TOKEN: "publisher-token-with-more-than-32-characters",
+    BEACON_VERIFICATION_PUBLISHER_ID: "publisher-one",
+    BEACON_VERIFICATION_PUBLISHER_JURISDICTIONS: "IN,IL"
+  };
+  const denied = await handleOrganizationGatewayRequest(new Request("https://worker.test/api/organizations/review-queue"), env);
+  assert.equal(denied.status, 401);
+  const allowed = await handleOrganizationGatewayRequest(new Request("https://worker.test/api/organizations/review-queue", {
+    headers: { Authorization: "Bearer " + env.BEACON_VERIFICATION_REVIEWER_ONE_TOKEN }
+  }), env);
+  assert.equal(allowed.status, 200);
+  const body = await allowed.json();
+  assert.equal(body.reviewer_role, "reviewer");
+  assert.deepEqual(body.jurisdiction_scope, ["IN", "IL"]);
+  assert.deepEqual(body.submissions, []);
+});
