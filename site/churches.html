@@ -118,6 +118,9 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:v
     </div>
     <p id="church-source-status" class="muted" role="status" aria-live="polite">Loading source-attributed discovery pathways…</p>
     <div id="church-source-results" class="church-source-results" aria-live="polite"></div>
+    <h3>Existing state-level church and faith-community Beacon records</h3>
+    <p class="muted">These are existing statewide organization and affiliation records from the national Beacon source registry. They are not individual congregation locations. A listed name or source verification does not establish an active worship site, current service, local coverage, or partnership.</p>
+    <div id="church-beacon-results" class="church-source-results" aria-live="polite">Loading existing state-level source records…</div>
     <p class="muted">Legal registration, tax-exempt status, religious affiliation, active worship, and actual service delivery are separate facts. We do not infer one from another. Source publishers control their directories and their reuse terms.</p>
   </section>
   <section class="card" aria-labelledby="directory-heading">
@@ -137,6 +140,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:v
   <footer>i-CARE GODFirst USA · God First · Love · Mercy · Amazing Grace. All are welcome. <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></footer>
 </main>
 <script src="./church-discovery.js" defer></script>
+<script src="./church-beacons.js" defer></script>
 <script>
 (function(){
   const form=document.getElementById("organization-form");
