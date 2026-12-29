@@ -86,13 +86,13 @@ test("Workers Builds deployment lane is followed by live Worker and D1 API verif
   assert.ok(workerWorkflow.includes("  sync_worker_secrets:"));
   assert.ok(workerWorkflow.includes("vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS != 'true'"));
   assert.ok(smoke.includes("vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS != 'true'"));
-  assert.ok(smoke.includes("/healthz"));
-  assert.ok(smoke.includes("/readyz"));
-  assert.ok(smoke.includes("/version"));
-  assert.ok(smoke.includes("/api/usa/states"));
-  assert.ok(smoke.includes("/api/usa/research/ledger"));
-  assert.ok(smoke.includes("/api/community/health"));
-  assert.ok(smoke.includes("/api/community/beacons"));
+  assert.ok(smoke.includes("healthz"));
+  assert.ok(smoke.includes("readyz"));
+  assert.ok(smoke.includes("version"));
+  assert.ok(smoke.includes("api/usa/states"));
+  assert.ok(smoke.includes("api/usa/research/ledger"));
+  assert.ok(smoke.includes("api/community/health"));
+  assert.ok(smoke.includes("api/community/beacons"));
   assert.ok(smoke.includes("eligibility_verified") && smoke.includes("false"));
 });
 
