@@ -501,6 +501,34 @@ test("every state and territory resource route returns scoped navigation without
 });
 
 
+test("all state and territory LIHEAP candidates are explicitly gated until URL, phone and program-year revalidation", () => {
+  const jurisdictions = [...NATIONAL_STATE_DIRECTORY.states, ...NATIONAL_STATE_DIRECTORY.territories];
+  assert.equal(jurisdictions.length, 56);
+  for (const jurisdiction of jurisdictions) {
+    const candidate = jurisdiction.liheap_program;
+    assert.ok(candidate, "missing LIHEAP candidate for " + jurisdiction.code);
+    assert.equal(candidate.jurisdiction_code, jurisdiction.code);
+    assert.equal(candidate.source_provenance, "USER_SUPPLIED_RESEARCH");
+    assert.equal(candidate.source_status, "USER_SUPPLIED_CANDIDATE");
+    assert.equal(candidate.verification_state, "REVALIDATION_REQUIRED");
+    assert.equal(candidate.publication_state, "DISCOVERY_ONLY");
+    assert.equal(candidate.partner_state, "NOT_PARTNERED");
+    assert.equal(candidate.service_availability, "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED");
+    if (candidate.url?.startsWith("http://")) assert.equal(candidate.url_security, "TLS_REDIRECT_NOT_VERIFIED");
+    if (candidate.url?.startsWith("https://")) assert.equal(candidate.url_security, "HTTPS_SCHEME_NOT_REVALIDATED");
+    if (!candidate.url) assert.equal(candidate.url_security, "NOT_PUBLISHED_IN_SUPPLIED_DIRECTORY");
+  }
+});
+
+test("state resource response exposes LIHEAP candidate with explicit revalidation gate", async () => {
+  const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/resources?state=IN"), {});
+  const body = await response.json();
+  assert.equal(body.liheap_program.url, "https://www.in.gov/ihcda/homeowners-and-renters/low-income-home-energy-assistance-program-liheap/");
+  assert.equal(body.liheap_program.phone, "1-800-872-0371");
+  assert.equal(body.liheap_program.verification_state, "REVALIDATION_REQUIRED");
+  assert.equal(body.master_directories.liheap_state_candidate.verification_state, "REVALIDATION_REQUIRED");
+});
+
 test("national directory rejects a fabricated jurisdiction code even when record counts remain unchanged", () => {
   const altered = structuredClone(NATIONAL_STATE_DIRECTORY);
   altered.states.find((state) => state.code === "TX").code = "XX";
