@@ -19,33 +19,112 @@
     "beacons"
   ],
   "properties": {
-    "schema": { "const": "icare.state_beacon_package.v1" },
-    "state_code": { "type": "string", "pattern": "^[A-Z]{2}$" },
-    "state_fips": { "type": "string", "pattern": "^[0-9]{2}$" },
-    "jurisdiction_name": { "type": "string", "minLength": 1 },
-    "as_of": { "type": ["string", "null"], "format": "date" },
-    "status": { "enum": ["OBSERVED", "NO_REGISTERED_BEACONS"] },
-    "status_meaning": { "type": "string", "minLength": 1 },
-    "source_policy": { "type": "string", "minLength": 1 },
-    "faith_participation_policy": { "const": "VOLUNTARY_ONLY" },
-    "service_access_policy": { "const": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT" },
-    "count": { "type": "integer", "minimum": 0 },
+    "schema": {
+      "const": "icare.state_beacon_package.v1"
+    },
+    "state_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "state_fips": {
+      "type": "string",
+      "pattern": "^[0-9]{2}$"
+    },
+    "jurisdiction_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "OBSERVED",
+        "NO_REGISTERED_BEACONS"
+      ]
+    },
+    "status_meaning": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "faith_participation_policy": {
+      "const": "VOLUNTARY_ONLY"
+    },
+    "service_access_policy": {
+      "const": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
     "beacons": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "state", "category", "url", "verification_level", "availability_status", "eligibility_status"],
+        "required": [
+          "id",
+          "name",
+          "state",
+          "category",
+          "url",
+          "verification_level",
+          "availability_status",
+          "eligibility_status",
+          "partner_state"
+        ],
         "properties": {
-          "id": { "type": "string", "minLength": 1 },
-          "name": { "type": "string", "minLength": 1 },
-          "state": { "type": "string", "pattern": "^[A-Z]{2}$" },
-          "category": { "type": "string", "minLength": 1 },
-          "url": { "type": "string", "format": "uri", "pattern": "^https://" },
-          "verification_level": { "enum": ["human_verified", "connected", "listed", "unavailable"] },
-          "availability_status": { "const": "UNKNOWN" },
-          "eligibility_status": { "const": "NOT_ASSESSED" },
-          "faith_participation_policy": { "const": "VOLUNTARY_ONLY" },
-          "service_access_policy": { "const": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT" }
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "verification_level": {
+            "enum": [
+              "human_verified",
+              "connected",
+              "listed",
+              "unavailable"
+            ]
+          },
+          "availability_status": {
+            "const": "UNKNOWN"
+          },
+          "eligibility_status": {
+            "const": "NOT_ASSESSED"
+          },
+          "faith_participation_policy": {
+            "const": "VOLUNTARY_ONLY"
+          },
+          "service_access_policy": {
+            "const": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT"
+          },
+          "partner_state": {
+            "const": "NOT_PARTNERED"
+          }
         },
         "additionalProperties": true
       }
