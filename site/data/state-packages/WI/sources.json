@@ -4,10 +4,10 @@
   "state_fips": "55",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 35,
+  "count": 38,
   "verification_counts": {
     "connected": 6,
-    "human_verified": 23,
+    "human_verified": 26,
     "listed": 5,
     "unavailable": 1
   },
@@ -139,6 +139,100 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Official homepage snippet: mosque vision/services and address Coordinator re-open 2026-12-25: HTTP 200, page title/content matches identity ('Home | Islamic Society of Milwaukee')."
+      }
+    },
+    {
+      "id": "beacon-wi-local-oconomowoc-food-pantry",
+      "state": "WI",
+      "state_fips": "55",
+      "category": "food_bank",
+      "name": "Oconomowoc Food Pantry",
+      "url": "https://oconomowocfoodpantry.org/need-food/",
+      "domain": "oconomowocfoodpantry.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "W359 N5848 Brown Street",
+      "city": "Oconomowoc",
+      "zip": null,
+      "phone": "(262) 567-7054",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://oconomowocfoodpantry.org/need-food/",
+      "notes": "\"The Oconomowoc Food Pantry provides food and personal hygiene items to anyone in need\" — proves organization and direct food assistance; \"We distribute food during the following hours every week\" — proves standing direct distribution; \"We are located at: W359 N5848 Brown Street Oconomowoc, Wisconsin\" — proves address and city; \"Phone: (262) 567-7054\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"The Oconomowoc Food Pantry provides food and personal hygiene items to anyone in need\" — proves organization and direct food assistance; \"We distribute food during the following hours every week\" — proves standing direct distribution; \"We are located at: W359 N5848 Brown Street Oconomowoc, Wisconsin\" — proves address and city; \"Phone: (262) 567-7054\" — proves phone.",
+        "source_url": "https://oconomowocfoodpantry.org/need-food/"
+      }
+    },
+    {
+      "id": "beacon-wi-local-the-food-pantry-serving-waukesha-county",
+      "state": "WI",
+      "state_fips": "55",
+      "category": "food_bank",
+      "name": "The FOOD Pantry Serving Waukesha County",
+      "url": "https://www.waukeshafoodpantry.org/get_help/",
+      "domain": "www.waukeshafoodpantry.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "1301 Sentry Drive",
+      "city": "Waukesha",
+      "zip": "53186",
+      "phone": "262.542.5300",
+      "service_counties": [
+        "Waukesha County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.waukeshafoodpantry.org/get_help/",
+      "notes": "\"The FOOD Pantry Serving Waukesha County is an independent, volunteer-based, non-profit organization that provides free groceries to Waukesha County residents in need\" — proves organization, direct food assistance, and service county; \"Individuals and families currently residing anywhere within the entirety of Waukesha County can access our services\" — proves county coverage; \"Client Service Hours M - F: 1 PM - 3 PM\" — proves standing direct service; \"1301 Sentry Drive Waukesha WI 53186\" — proves address, city, and ZIP; \"262.542.5300\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"The FOOD Pantry Serving Waukesha County is an independent, volunteer-based, non-profit organization that provides free groceries to Waukesha County residents in need\" — proves organization, direct food assistance, and service county; \"Individuals and families currently residing anywhere within the entirety of Waukesha County can access our services\" — proves county coverage; \"Client Service Hours M - F: 1 PM - 3 PM\" — proves standing direct service; \"1301 Sentry Drive Waukesha WI 53186\" — proves address, city, and ZIP; \"262.542.5300\" — proves phone.",
+        "source_url": "https://www.waukeshafoodpantry.org/get_help/"
+      }
+    },
+    {
+      "id": "beacon-wi-local-wayforward-resources",
+      "state": "WI",
+      "state_fips": "55",
+      "category": "food_bank",
+      "name": "WayForward Resources",
+      "url": "https://www.wayforwardresources.org/get-help/food-pantry/",
+      "domain": "www.wayforwardresources.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "3502 Parmenter Street",
+      "city": "Middleton",
+      "zip": "53562",
+      "phone": "608-836-7338",
+      "service_counties": [
+        "Dane County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.wayforwardresources.org/get-help/food-pantry/",
+      "notes": "\"WayForward’s food programs provide access to culturally diverse, nutritious food\" — proves direct food assistance; \"All Dane County residents are welcome to shop in person at WayForward’s food pantry\" — proves pantry service and service county; \"The pantry is open five days throughout the week\" — proves standing service; \"3502 Parmenter Street Middleton, WI 53562\" — proves address, city, and ZIP; \"Call us at 608-836-7338\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"WayForward’s food programs provide access to culturally diverse, nutritious food\" — proves direct food assistance; \"All Dane County residents are welcome to shop in person at WayForward’s food pantry\" — proves pantry service and service county; \"The pantry is open five days throughout the week\" — proves standing service; \"3502 Parmenter Street Middleton, WI 53562\" — proves address, city, and ZIP; \"Call us at 608-836-7338\" — proves phone.",
+        "source_url": "https://www.wayforwardresources.org/get-help/food-pantry/"
       }
     },
     {

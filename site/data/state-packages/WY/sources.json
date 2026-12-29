@@ -4,9 +4,9 @@
   "state_fips": "56",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 39,
+  "count": 42,
   "verification_counts": {
-    "human_verified": 32,
+    "human_verified": 35,
     "connected": 2,
     "listed": 2,
     "unavailable": 3
@@ -201,6 +201,102 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Opened official site https://lclsonline.org/ (HTTP 200); page title: 'Laramie County Library System'"
+      }
+    },
+    {
+      "id": "beacon-wy-local-laramie-interfaith",
+      "state": "WY",
+      "state_fips": "56",
+      "category": "food_bank",
+      "name": "Laramie Interfaith",
+      "url": "https://laramieinterfaith.org/services",
+      "domain": "laramieinterfaith.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "712 Canby Street",
+      "city": "Laramie",
+      "zip": "82072",
+      "phone": "307-742-4240",
+      "service_counties": [
+        "Albany County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://laramieinterfaith.org/services",
+      "notes": "\"Laramie Interfaith operates a trusted food pantry offering free food assistance to anyone in Albany County\" proves organization, direct food assistance, and service county; \"Non-perishable food and basic hygiene items for pickup once a week\" and \"Perishables - bread, pastries, fruits, and vegetables - are available throughout the week\" prove direct pickup services; \"712 Canby Street, Laramie, WY 82072\" proves address, city, and ZIP; \"307-742-4240\" proves phone; \"Service Hours & Location Monday & Wednesday 11:00 a.m. – 4:30 p.m. Tuesday & Thursday 11:00 a.m. – 6:00 p.m.\" proves standing service hours.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Laramie Interfaith operates a trusted food pantry offering free food assistance to anyone in Albany County\" proves organization, direct food assistance, and service county; \"Non-perishable food and basic hygiene items for pickup once a week\" and \"Perishables - bread, pastries, fruits, and vegetables - are available throughout the week\" prove direct pickup services; \"712 Canby Street, Laramie, WY 82072\" proves address, city, and ZIP; \"307-742-4240\" proves phone; \"Service Hours & Location Monday & Wednesday 11:00 a.m. – 4:30 p.m. Tuesday & Thursday 11:00 a.m. – 6:00 p.m.\" proves standing service hours.",
+        "source_url": "https://laramieinterfaith.org/services"
+      }
+    },
+    {
+      "id": "beacon-wy-local-needs-inc",
+      "state": "WY",
+      "state_fips": "56",
+      "category": "food_bank",
+      "name": "Needs, Inc.",
+      "url": "https://www.needsinc.org/food-pantry",
+      "domain": "www.needsinc.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "900 Central Ave",
+      "city": "Cheyenne",
+      "zip": "82007",
+      "phone": "307-632-4132",
+      "service_counties": [
+        "Laramie County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.needsinc.org/food-pantry",
+      "notes": "\"Needs Inc. offers three food programs for Laramie County residents\" proves direct food assistance and service county; \"Our Walking Bag Program provides ready-to-eat food for neighbors experiencing homelessness\" and \"Fresh produce is available most days in our lobby\" prove current direct service; \"900 Central Ave Cheyenne, WY 82007\" proves address, city, and ZIP; \"307-632-4132\" proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Needs Inc. offers three food programs for Laramie County residents\" proves direct food assistance and service county; \"Our Walking Bag Program provides ready-to-eat food for neighbors experiencing homelessness\" and \"Fresh produce is available most days in our lobby\" prove current direct service; \"900 Central Ave Cheyenne, WY 82007\" proves address, city, and ZIP; \"307-632-4132\" proves phone.",
+        "source_url": "https://www.needsinc.org/food-pantry"
+      }
+    },
+    {
+      "id": "beacon-wy-local-st-joseph-s-food-pantry",
+      "state": "WY",
+      "state_fips": "56",
+      "category": "food_bank",
+      "name": "St. Joseph's Food Pantry",
+      "url": "https://www.stjosepantry.org/get-food",
+      "domain": "www.stjosepantry.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "206 Van Lennen Ave.",
+      "city": "Cheyenne",
+      "zip": "82007",
+      "phone": "(307) 338-3641",
+      "service_counties": [
+        "Laramie County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.stjosepantry.org/get-food",
+      "notes": "\"St. Joseph's Food Pantry\" proves organization name; \"As a food bank we provide pantry staples once per week\" and \"our distribution includes supplemental items such as meat, produce, and baked goods\" prove direct food assistance; \"206 Van Lennen Ave. Cheyenne, WY 82007\" proves address, city, and ZIP; \"(307) 338-3641\" proves phone; \"you must be a resident of Laramie County, Wyoming, to receive groceries\" proves service county; \"Monday - Thursday 10:00 AM - 12:50 PM\" proves standing pickup hours.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"St. Joseph's Food Pantry\" proves organization name; \"As a food bank we provide pantry staples once per week\" and \"our distribution includes supplemental items such as meat, produce, and baked goods\" prove direct food assistance; \"206 Van Lennen Ave. Cheyenne, WY 82007\" proves address, city, and ZIP; \"(307) 338-3641\" proves phone; \"you must be a resident of Laramie County, Wyoming, to receive groceries\" proves service county; \"Monday - Thursday 10:00 AM - 12:50 PM\" proves standing pickup hours.",
+        "source_url": "https://www.stjosepantry.org/get-food"
       }
     },
     {
