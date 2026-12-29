@@ -71,8 +71,8 @@ test("optional review administrator must be distinct and jurisdiction scoped", (
 });
 
 test("federal connector secrets are synchronized only when supplied and validated",()=>{
- const values=buildWorkerSecretPayload({DATA_GOV_API_KEY:"data-key-123",NOAA_CDO_TOKEN:"noaa-token-123",SAM_API_KEY:"sam-key-123",SYNC_ADMIN_TOKEN:"sync-admin-token-12345678901234567890"});
- assert.equal(values.DATA_GOV_API_KEY,"data-key-123");assert.equal(values.NOAA_CDO_TOKEN,"noaa-token-123");assert.equal(values.SAM_API_KEY,"sam-key-123");assert.equal(values.SYNC_ADMIN_TOKEN,"sync-admin-token-12345678901234567890");
+ const values=buildWorkerSecretPayload({DATA_GOV_API_KEY:"data-key-123",NOAA_CDO_TOKEN:"noaa-token-123",SAM_API_KEY:"sam-key-123",CENSUS_API_KEY:"census-key-123",USGS_API_KEY:"usgs-key-123",SYNC_ADMIN_TOKEN:"sync-admin-token-12345678901234567890"});
+ assert.equal(values.DATA_GOV_API_KEY,"data-key-123");assert.equal(values.NOAA_CDO_TOKEN,"noaa-token-123");assert.equal(values.SAM_API_KEY,"sam-key-123");assert.equal(values.CENSUS_API_KEY,"census-key-123");assert.equal(values.USGS_API_KEY,"usgs-key-123");assert.equal(values.SYNC_ADMIN_TOKEN,"sync-admin-token-12345678901234567890");
  assert.equal(buildWorkerSecretPayload({}).DATA_GOV_API_KEY,undefined);
  assert.throws(()=>buildWorkerSecretPayload({SYNC_ADMIN_TOKEN:"short"}),/at least 32/);
  assert.throws(()=>buildWorkerSecretPayload({SAM_API_KEY:" "}),/trimmed secret/);
