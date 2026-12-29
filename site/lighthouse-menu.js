@@ -17,6 +17,7 @@
     var summary = document.createElement("summary");
     summary.textContent = "☰ Lighthouse navigation";
     summary.setAttribute("aria-label", "Open or close Lighthouse navigation");
+    summary.setAttribute("aria-expanded", "false");
     var nav = document.createElement("nav");
     nav.setAttribute("aria-label", "All Lighthouse platform areas");
     links.forEach(function (entry) {
