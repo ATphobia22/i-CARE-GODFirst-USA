@@ -477,3 +477,12 @@ test("national directory requires every territory and every authoritative master
   missingSource.master_sources = missingSource.master_sources.filter((source) => source.id !== "acf-liheap-state-territory-directory");
   assert.equal(validateNationalStateDirectory(missingSource).ok, false);
 });
+
+
+test("national JSON Schema enumerates the exact 50 states and six territory codes", () => {
+  const schema = JSON.parse(readFileSync(new URL("../../schemas/hsds/national-state-resource-index.schema.json", import.meta.url), "utf8"));
+  const expectedStates = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ").sort();
+  const expectedTerritories = ["AS", "DC", "GU", "MP", "PR", "VI"];
+  assert.deepEqual([...schema.properties.states.items.properties.code.enum].sort(), expectedStates);
+  assert.deepEqual([...schema.properties.coverage.properties.territories.items.enum].sort(), expectedTerritories);
+});
