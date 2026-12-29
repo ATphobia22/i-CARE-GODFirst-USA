@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A calm, practical place for family caregivers and neighbors who help others. Find support, make a next-step plan, and remember you matter too.">
+<meta name="theme-color" content="#0b2a4a">
+<title>Caregiver Sanctuary — i-CARE GODFirst USA</title>
+<link rel="stylesheet" href="./brand-system.css"><link rel="stylesheet" href="./lighthouse.css">
+<style>
+:root{--navy:#0b2a4a;--teal:#0e7c86;--gold:#e7ad3d;--ink:#172536;--muted:#536577;--line:#d8e2ea;--surface:#f4f7fa}
+*{box-sizing:border-box}body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,var(--navy),#174b68);color:#fff;padding:24px max(18px,calc((100vw - 980px)/2))}
+header a{color:#fff}main{max-width:980px;margin:auto;padding:20px 16px 56px}h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.15;margin:.25rem 0}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.82rem;font-weight:800;color:#ffd878}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 2px 12px #0b2a4a0c}
+.card h2,.card h3{margin-top:0}.muted{color:var(--muted);font-size:.94rem}.call{border-left:4px solid var(--gold);background:#fff8e9;padding:14px 18px;border-radius:8px}
+label{display:block;font-weight:700;margin:12px 0 5px}input,textarea{width:100%;min-height:44px;border:1px solid #8799aa;border-radius:8px;padding:10px;font:inherit;background:#fff}textarea{min-height:84px}
+button,.link{display:inline-flex;align-items:center;min-height:44px;padding:10px 15px;border:0;border-radius:9px;background:var(--teal);color:#fff;text-decoration:none;font:700 1rem system-ui;cursor:pointer}
+footer{padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+:focus-visible{outline:3px solid #d18b00;outline-offset:2px}
+@media print{header nav,button,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<p class="eyebrow">God First · Love · Mercy · Amazing Grace</p>
+<h1>Caregiver Sanctuary</h1>
+<p>A quiet place for the people who care for others. You matter, too. You do not have to carry every responsibility alone.</p>
+<nav aria-label="Main"><a href="./">Home</a> · <a href="./hope.html">Hope &amp; Encouragement</a> · <a href="./community.html">Community Help</a> · <a href="./churches.html">Church &amp; Ministry Gateway</a></nav>
+</header>
+<main>
+<section class="card">
+<h2>First, take one breath.</h2>
+<p>Caregiving can be loving, exhausting, complicated, and lonely—sometimes all at once. Needing rest or help does not mean you have failed. Asking another person to share the work is an act of care.</p>
+<div class="call"><strong>You are not required to be strong every minute.</strong> Your worth is not measured by how much you can carry. Start with one safe next step and one person or service that can help.</div>
+</section>
+<section class="grid">
+<article class="card"><h2>Immediate local support</h2><p>Call <a href="tel:211">211</a> to ask about local caregiver, respite, food, housing, transportation, and family support options.</p><p><a class="link" href="https://www.211.org/" target="_blank" rel="noopener noreferrer">Find local 211 help</a></p></article>
+<article class="card"><h2>Older adult support</h2><p>The Eldercare Locator connects people with local services for older adults and family caregivers.</p><p><a class="link" href="https://eldercare.acl.gov/" target="_blank" rel="noopener noreferrer">Open Eldercare Locator</a></p></article>
+<article class="card"><h2>Veteran caregivers</h2><p>VA Caregiver Support offers information and support pathways for caregivers of eligible Veterans.</p><p><a class="link" href="https://www.caregiver.va.gov/" target="_blank" rel="noopener noreferrer">Open VA Caregiver Support</a></p></article>
+<article class="card"><h2>Family caregiver guidance</h2><p>Family Caregiver Alliance provides practical education and support resources for caregivers.</p><p><a class="link" href="https://www.caregiver.org/" target="_blank" rel="noopener noreferrer">Open Family Caregiver Alliance</a></p></article>
+</section>
+<section class="card">
+<h2>When the moment feels unsafe or overwhelming</h2>
+<p>For immediate danger or a life-threatening emergency, call <a href="tel:911">911</a>. If you or someone else is in emotional distress or a mental-health crisis, call or text <a href="tel:988">988</a> in the United States. You do not need an i-CARE account to reach emergency help.</p>
+</section>
+<section class="card">
+<h2>A gentle next-step plan</h2>
+<p class="muted">Use this page locally to prepare a conversation or print a reminder. Do not enter names, addresses, diagnoses, financial details, or private case information. Nothing in this worksheet is sent to i-CARE or saved by the platform.</p>
+<label for="need">What is the one thing that feels most urgent?</label><textarea id="need" maxlength="400" placeholder="Use general words only — for example, respite, transportation, meals, or someone to talk with."></textarea>
+<label for="helper">Who or what kind of service could share this responsibility?</label><input id="helper" maxlength="200" placeholder="A trusted neighbor, family member, 211, or local service">
+<label for="next">What is one small next step?</label><textarea id="next" maxlength="300" placeholder="One call, one message, one appointment, or one hour of rest."></textarea>
+<label for="backup">If that does not work, what is the backup?</label><input id="backup" maxlength="200" placeholder="Another trusted person or service">
+<p class="no-print"><button type="button" id="print-plan">Print this plan</button> <button type="button" id="clear-plan">Clear this worksheet</button></p>
+<p class="muted" id="plan-status" role="status" aria-live="polite">This worksheet stays in this browser tab and is not submitted.</p>
+</section>
+<section class="card">
+<h2>For agencies and community organizations</h2>
+<p>Caregivers may need help from more than one door. Organizations can share verified public service information through the Community Assistance Network or register through the Church &amp; Ministry Gateway. A listing does not guarantee current availability or eligibility.</p>
+<p><a href="./community.html">Community Assistance Network →</a> · <a href="./churches.html">Register an organization →</a></p>
+</section>
+<footer>i-CARE GODFirst USA · All are welcome. Faith is never a condition of assistance. <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></footer>
+</main>
+<script>
+(function(){
+ const ids=["need","helper","next","backup"];
+ document.getElementById("print-plan").addEventListener("click",()=>{document.getElementById("plan-status").textContent="Print preview opened. Review the page before sharing it.";window.print();});
+ document.getElementById("clear-plan").addEventListener("click",()=>{ids.forEach(id=>document.getElementById(id).value="");document.getElementById("plan-status").textContent="Worksheet cleared from this page."});
+})();
+</script>
+</body>
+</html>
