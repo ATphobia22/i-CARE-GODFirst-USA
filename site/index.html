@@ -587,7 +587,14 @@ function initMap(){
  jget("data/us-states.geojson").then(g=>{
   stateLayer=L.geoJSON(dispGeo(g),{style:stateStyle,
    onEachFeature:(f,l)=>{
-    l.bindPopup("<strong>"+esc(f.properties.name)+"</strong><br>Explore official resources, community Beacons and next steps."+'<br><button type="button" onclick="selectState(\\''+f.properties.usps+'\\')">Open dashboard</button>');
+    l.bindPopup("<strong>"+esc(f.properties.name)+"</strong><br>Explore official resources, community Beacons and next steps.<br><button type=\"button\" data-state=\""+esc(f.properties.usps)+"\">Open dashboard</button>");
+    l.on("popupopen", event => {
+      const button = event.popup.getElement()?.querySelector("button[data-state]");
+      if (button && button.dataset.bound !== "true") {
+        button.dataset.bound = "true";
+        button.addEventListener("click", () => selectState(button.dataset.state));
+      }
+    });
     l.on({click:()=>selectState(f.properties.usps),
      mouseover:()=>{if(DATA.current!==f.properties.usps)l.setStyle({weight:2.5,color:"#0e7c7b",fillOpacity:.68})},
      mouseout:()=>refreshStateStyles()});}}).addTo(map);
