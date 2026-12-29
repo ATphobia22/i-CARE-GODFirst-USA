@@ -14,7 +14,12 @@ async function json(fetcher,url,headers={}){
 }
 function isoDate(d){return d.toISOString().slice(0,10)}
 function fipsState(state){const map={AL:"01",AK:"02",AZ:"04",AR:"05",CA:"06",CO:"08",CT:"09",DE:"10",DC:"11",FL:"12",GA:"13",HI:"15",ID:"16",IL:"17",IN:"18",IA:"19",KS:"20",KY:"21",LA:"22",ME:"23",MD:"24",MA:"25",MI:"26",MN:"27",MS:"28",MO:"29",MT:"30",NE:"31",NV:"32",NH:"33",NJ:"34",NM:"35",NY:"36",NC:"37",ND:"38",OH:"39",OK:"40",OR:"41",PA:"42",RI:"44",SC:"45",SD:"46",TN:"47",TX:"48",UT:"49",VT:"50",VA:"51",WA:"53",WV:"54",WI:"55",WY:"56",PR:"72"};return map[state]||null}
-function normalizeArrayPayload(data,keys){for(const key of keys){if(Array.isArray(data?.[key]))return data[key]}if(Array.isArray(data))return data;for(const value of Object.values(data||{})){if(Array.isArray(value))return value}return []}
+function normalizeArrayPayload(data,keys){
+ for(const key of keys){if(Array.isArray(data?.[key]))return data[key];if(data?.[key]&&typeof data[key]==="object"){const nested=normalizeArrayPayload(data[key],keys);if(nested.length)return nested}}
+ if(Array.isArray(data))return data;
+ for(const value of Object.values(data||{})){if(Array.isArray(value))return value;if(value&&typeof value==="object"){const nested=normalizeArrayPayload(value,keys);if(nested.length)return nested}}
+ return [];
+}
 export async function fetchCensusACS(fetcher,params={}){
  const state=stateCode(params.state);if(!state||!fipsState(state))throw Error("Census ACS sync requires a supported state or territory code");
  const year=Number(params.year||2024);if(!Number.isInteger(year)||year<2018||year>2024)throw Error("Census ACS vintage must be between 2018 and 2024");
@@ -66,7 +71,7 @@ export async function fetchNOAAClimate(fetcher,params={},env={}){
 export async function fetchUSGSWaterData(fetcher,params={}){
  const state=stateCode(params.state);if(!state)throw Error("USGS Water Data sync requires a valid two-letter state");
  const url=new URL("https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items");
- url.searchParams.set("f","json");url.searchParams.set("limit",String(Math.min(100,Math.max(1,Number(params.limit)||100))));url.searchParams.set("filter",`state_code = '${state}'`);url.searchParams.set("filter-lang","cql2-text");
+ url.searchParams.set("f","json");url.searchParams.set("limit",String(Math.min(100,Math.max(1,Number(params.limit)||100))));url.searchParams.set("state_code",state);
  const data=await json(fetcher,url.toString());
  if(!Array.isArray(data.features))throw Error("USGS Water Data response missing GeoJSON features");
  return data.features.slice(0,MAX_ROWS).map(f=>{const p=f.properties||{};return {id:"usgs-waterdata:"+String(f.id||p.time_series_id||p.monitoring_location_id||""),source_id:"usgs_waterdata",state,monitoring_location_id:text(p.monitoring_location_id,100),parameter_code:text(p.parameter_code,30),parameter_name:text(p.parameter_name,240),value:Number(p.value),unit:text(p.unit_of_measure||p.unit,40),observed_at:text(p.time||p.datetime||p.date_time,80),approval_status:text(p.approval_status,40),source_url:"https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items",evidence_class:"WEATHER_OBSERVATION",provenance:"OBSERVED",eligibility_verified:false,operationally_accepted:false}}).filter(x=>x.id!=="usgs-waterdata:"&&Number.isFinite(x.value));
