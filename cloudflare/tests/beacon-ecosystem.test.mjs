@@ -79,6 +79,7 @@ test("referral events enforce valid state transitions and partner identity", () 
 test("HSDS profile schema and D1 migration define organization, service, location, verification, and referral contracts", () => {
   const schema = JSON.parse(readFileSync(new URL("../../site/data/community/icare-hsds-profile.schema.json", import.meta.url), "utf8"));
   const migration = readFileSync(new URL("../migrations/0011_national_beacon_ecosystem.sql", import.meta.url), "utf8");
+  const sourceSyncMigration = readFileSync(new URL("../migrations/0012_national_resource_source_sync.sql", import.meta.url), "utf8");
   const wrangler = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
   assert.ok(schema.$defs.organization);
   assert.ok(schema.$defs.service);
@@ -86,6 +87,8 @@ test("HSDS profile schema and D1 migration define organization, service, locatio
   assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_verification_cases/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_referrals/);
   assert.match(migration, /beacon_referral_events_no_update/);
+  assert.match(sourceSyncMigration, /CREATE TABLE IF NOT EXISTS beacon_source_sync_state/);
+  assert.match(sourceSyncMigration, /beacon_source_sync_events_no_update/);
   assert.ok(wrangler.ratelimits.some((binding) => binding.name === "BEACON_REFERRAL_LIMITER"));
 });
 
