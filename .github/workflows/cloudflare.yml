@@ -280,6 +280,17 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --retry 24 --retry-delay 5 --retry-connrefused "$API_ORIGIN/healthz" > "$RUNNER_TEMP/icare-health.json"
+          for attempt in $(seq 1 24); do
+            if curl --fail --silent --show-error "$API_ORIGIN/api/beacons/sync-status" > "$RUNNER_TEMP/api_beacons_sync-status.json" &&
+               curl --fail --silent --show-error "$API_ORIGIN/api/beacons/states" > "$RUNNER_TEMP/api_beacons_states.json"; then
+              break
+            fi
+            if [ "$attempt" -eq 24 ]; then
+              echo "::error::National Beacon API or D1 source-sync migration did not become ready"
+              exit 1
+            fi
+            sleep 5
+          done
           for route in readyz version api/usa/states api/usa/research/ledger api/community/health api/community/beacons api/community/facilities api/community/crisis-watch api/community/service-gaps api/beacons/states api/beacons/integrations api/beacons/program-status api/beacons/sync-status; do
             curl --fail --silent --show-error "$API_ORIGIN/$route" > "$RUNNER_TEMP/$(echo "$route" | tr '/' '_').json"
           done
