@@ -203,7 +203,7 @@ body.reduced *{transition:none!important;animation:none!important}
    <button type="button" id="resetmap">Reset view</button>
   </div>
   <div id="map" role="application" aria-label="Interactive map of the United States with state and lighthouse layers. A searchable state list follows the map."></div>
-  <details class="legendbox"><summary>Legend</summary><p class="legend"><span>🗼 Lighthouse source location — approximate unless the source publishes a street address</span><span>Gold outline = selected state</span><span>Tap a marker to open its source links</span></p></details>
+  <details class="legendbox"><summary>Legend</summary><p class="legend"><span>🗼 Lighthouse source location — approximate unless the source publishes a street address</span><span>County boundary overlay — official 2026 Census TIGER/Line polygons when published</span><span>Gold outline = selected state</span><span>Tap a marker to open its source links</span></p></details>
   <p class="small" id="mapstatus" role="status" aria-live="polite"></p>
   <p class="small">Churches, ministries, nonprofits and community partners: <a href="https://github.com/ATphobia22/i-CARE-GODFirst-USA/issues/new?template=beacon-submission.yml" target="_blank" rel="noopener noreferrer">submit a public Beacon for review</a>. Do not submit beneficiary or other sensitive personal information.</p>
   <details><summary><strong>Accessible state list (map alternative)</strong></summary>
@@ -791,7 +791,7 @@ async function loadCountyBoundaryLayer(code){
   for(const feature of collection.features){
    const props=feature.properties||{};
    const geoid=String(props.GEOID||"");
-   if(!/^\\d{5}$/.test(geoid)||!geoid.startsWith(fips)||String(props.STATEFP||"")!==fips||!["Polygon","MultiPolygon"].includes(feature.geometry?.type))throw new Error("A county boundary feature failed GEOID, state FIPS, or polygon validation");
+   if(!/^\d{5}$/.test(geoid)||!geoid.startsWith(fips)||String(props.STATEFP||"")!==fips||!["Polygon","MultiPolygon"].includes(feature.geometry?.type))throw new Error("A county boundary feature failed GEOID, state FIPS, or polygon validation");
   }
   if(request!==countyBoundaryRequest)return;
   const displayed=dispGeo(collection);
