@@ -6,6 +6,7 @@ import {
   BEACON_SOURCE_AUTHORITIES,
   INDIANA_BEACON_PACKAGE,
   NATIONAL_STATE_DIRECTORY,
+  validateNationalStateDirectory,
   transitionBeaconVerification,
   validateBeaconReferral,
   transitionReferral,
@@ -296,6 +297,7 @@ test("referral write endpoint fails closed without D1 and never transmits to an 
 
 
 test("national state directory covers all 50 states and routes ended federal programs away from active listings", async () => {
+  assert.equal(validateNationalStateDirectory(NATIONAL_STATE_DIRECTORY).ok, true);
   assert.equal(NATIONAL_STATE_DIRECTORY.states.length, 50);
   assert.equal(new Set(NATIONAL_STATE_DIRECTORY.states.map((state) => state.code)).size, 50);
   assert.ok(NATIONAL_STATE_DIRECTORY.states.every((state) => state.housing_finance_agency?.url?.startsWith("https://")));
@@ -330,6 +332,8 @@ test("national directory exposes state, integration, and program lifecycle route
   const states = await statesResponse.json();
   assert.equal(states.coverage.states, "ALL_50_STATES");
   assert.equal(states.states.length, 50);
+  const stateDetailResponse = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/states?code=IN"), {});
+  assert.equal((await stateDetailResponse.json()).state.code, "IN");
   const integrationsResponse = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/integrations"), {});
   const integrations = await integrationsResponse.json();
   assert.ok(integrations.integrations.some((item) => item.id === "211-ndp"));
