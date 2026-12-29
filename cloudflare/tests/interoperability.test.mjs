@@ -40,7 +40,7 @@ test("flood validation bounds input size",()=>{
  assert.throws(()=>validateFloodModel({observed,predicted:observed}),/10000 paired/);
 });
 
-import {fetchCensusACS,fetchEPAFacilities,fetchSAMOpportunities,fetchDataGovCatalog,fetchNOAAClimate,fetchUSGSWaterData} from "../src/federal-connectors.mjs";
+import {fetchCensusACS,fetchEPAFacilities,fetchSAMOpportunities,fetchDataGovCatalog,fetchNOAAClimate,fetchUSGSWaterData,fetchUSGSHistoricalContinuous} from "../src/federal-connectors.mjs";
 function providerResponse(data){return new Response(JSON.stringify(data),{status:200,headers:{"content-type":"application/json"}})}
 test("Census ACS adapter normalizes county estimates and margins of error",async()=>{
  const data=[["NAME","B01003_001E","B01003_001M","B17001_002E","B17001_002M","state","county"],["Posey County, Indiana","25300","120","3000","210","18","129"]];
