@@ -45,7 +45,7 @@ These are Cloudflare's currently published Free-plan ceilings, not operating tar
 | Service | Free allowance relevant here | Engineering implication |
 |---|---:|---|
 | Workers | 100,000 requests/day; 10 ms CPU per HTTP request; 128 MB memory; 50 subrequests per invocation | Bound API work; do not load all national provider shards per request; cache the manifest, centroid index and fetched shards in the Worker isolate. |
-| Workers Cron | Five Cron Triggers per account | This Worker uses one six-hour schedule; consolidate scheduled refresh work rather than adding a trigger per connector. |
+| Workers Cron | Five Cron Triggers per account | This Worker uses two schedules: a 15-minute national NWS alert refresh and a six-hour rotating federal/source-catalog refresh. Consolidate further work rather than adding a trigger per connector. |
 | D1 | 5 million rows read/day; 100,000 rows written/day; 500 MB maximum per database; 5 GB account storage; up to 10 databases | Index predicates, paginate reads, batch writes and keep bulk public reference data in compressed Pages artifacts. Daily row quotas are enforced; over-quota queries fail until reset. |
 | Pages | Static asset requests are free and unlimited; up to 500 builds/month and one concurrent build on Free; 20-minute build timeout | Keep pages and map assets on Pages. Do not invoke Worker code for static assets. |
 | Workers Builds, if selected for Worker deployment | 3,000 build minutes/month; one concurrent build; 20-minute build timeout | Avoid duplicate deploy lanes and unnecessary rebuilds. |
@@ -69,7 +69,7 @@ The production Pages artifact is the site/ directory from main. It is a static a
 There are two valid Worker deployment routes. Enable only one:
 
 1. Cloudflare Workers Builds: configure Git integration for production branch main, root directory cloudflare and deploy command npm run deploy. If this route is connected, keep the GitHub Actions deployment switch off.
-2. GitHub Actions: set repository variable CLOUDFLARE_DEPLOY_VIA_ACTIONS=true and add repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Scope the token to the target account and minimum Workers + D1 permissions. The workflow audits dependencies, runs unit tests and a Wrangler dry-run, applies D1 migrations, generates/applies the deterministic seed, deploys with Wrangler CLI and verifies live endpoints.
+2. GitHub Actions: set repository variable CLOUDFLARE_DEPLOY_VIA_ACTIONS=true and add repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Scope the token to the target account and minimum Workers + D1 permissions. The workflow audits dependencies, runs unit tests and a Wrangler dry-run, applies the complete D1 migration chain (including the interoperability benchmark and discovery registries), applies D1 migrations, generates/applies the deterministic seed, deploys with Wrangler CLI and verifies live endpoints.
 
 Do not enable both lanes: duplicate deployments waste free build minutes and can race D1 migrations. Never put API tokens in files, chat or commit messages. Configure them only in GitHub repository secrets.
 
@@ -81,3 +81,12 @@ Before changing the switch, inspect Workers & Pages → tri-state-grants-api
 Actions switch false. If GitHub Actions is selected, pause Workers Builds
 first. A verification-only Actions run is not evidence of a new production
 deployment..
+## 8. National interoperability connector secrets
+The following provider keys are free to request and must be added as GitHub Actions repository secrets; the secret-sync workflow copies only supplied values to the existing Worker. Never commit them to the repository.
+- CENSUS_API_KEY: required for ACS 5-year API queries.
+- DATA_GOV_API_KEY: required for Data.gov Catalog v4 searches.
+- NOAA_CDO_TOKEN: required for NOAA Climate Data Online.
+- SAM_API_KEY: required for SAM.gov Opportunities v2.
+- USGS_API_KEY: optional; modern Water Data supports anonymous reads, while the key provides a separate rate-limit identity.
+- SYNC_ADMIN_TOKEN: required for administrative registration, verification, benchmark ingestion/review, and manual source-sync write routes. Scheduled internal refreshes do not depend on this token.
+The NWS national active-alert feed and EPA FRS do not require a provider API key. A missing provider key disables only that keyed connector; it does not disable public no-key connectors or imply the provider has no data.
