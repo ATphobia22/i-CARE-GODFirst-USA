@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/state-boundary-onboard.yml"
       - "scripts/national/compile_county_boundaries.py"
       - "scripts/national/build_county_boundary_index.py"
       - "site/data/state-packages/index.json"
@@ -112,7 +111,12 @@ jobs:
             if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
               git fetch origin "$BRANCH"
               git switch --force-create "$BRANCH" "origin/$BRANCH"
-              git merge --no-edit origin/main
+              if ! git merge --no-edit origin/main; then
+                echo "Preserving divergent $BRANCH before rebuilding it from current main."
+                git merge --abort || true
+                git push origin "origin/$BRANCH:refs/heads/archive/$STATE-pre-tiger-$GITHUB_RUN_ID"
+                git switch --force-create "$BRANCH" origin/main
+              fi
             else
               git switch --force-create "$BRANCH" origin/main
             fi
@@ -123,7 +127,7 @@ jobs:
                     "site/data/county-boundaries/$STATE.json"
             if ! git diff --cached --quiet; then
               git commit -m "feat(geography): onboard $STATE 2026 TIGER county polygons"
-              git push --set-upstream origin "$BRANCH"
+              git push --force-with-lease --set-upstream origin "$BRANCH"
             else
               echo "$STATE boundary artifact is already current on $BRANCH."
               git push --set-upstream origin "$BRANCH"
