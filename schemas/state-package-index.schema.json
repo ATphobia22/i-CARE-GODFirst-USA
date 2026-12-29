@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://i-care-godfirst-usa.pages.dev/schemas/state-package-index.schema.json",
+  "title": "i-CARE GODFirst national state-package index",
+  "type": "object",
+  "required": [
+    "schema",
+    "as_of",
+    "count",
+    "packages",
+    "geography",
+    "faith_site_coverage"
+  ],
+  "properties": {
+    "schema": {
+      "const": "icare.state_packages.index.v1"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "count": {
+      "const": 52
+    },
+    "packages": {
+      "type": "array",
+      "minItems": 52,
+      "maxItems": 52,
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "fips",
+          "status",
+          "county_count",
+          "source_count",
+          "geography",
+          "faith_site_coverage"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fips": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$"
+          },
+          "status": {
+            "const": "complete"
+          },
+          "county_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "geography": {
+            "$ref": "#/$defs/geography"
+          },
+          "faith_site_coverage": {
+            "$ref": "#/$defs/faithSiteCoverage"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "geography": {
+      "$ref": "#/$defs/geographySummary"
+    },
+    "faith_site_coverage": {
+      "$ref": "#/$defs/faithSiteCoverageSummary"
+    }
+  },
+  "$defs": {
+    "geographyLayer": {
+      "type": "object",
+      "required": [
+        "path",
+        "count",
+        "schema"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^data/national/[0-9]{2}/(counties|places|subdivisions)\\.json$"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "schema": {
+          "const": "v3-national"
+        }
+      },
+      "additionalProperties": false
+    },
+    "geography": {
+      "type": "object",
+      "required": [
+        "status",
+        "source",
+        "source_url",
+        "vintage",
+        "as_of",
+        "layers",
+        "semantics"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "CURRENT",
+            "STALE"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "vintage": {
+          "type": "integer",
+          "minimum": 2000
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date"
+        },
+        "layers": {
+          "type": "object",
+          "required": [
+            "counties",
+            "places",
+            "county_subdivisions"
+          ],
+          "properties": {
+            "counties": {
+              "$ref": "#/$defs/geographyLayer"
+            },
+            "places": {
+              "$ref": "#/$defs/geographyLayer"
+            },
+            "county_subdivisions": {
+              "$ref": "#/$defs/geographyLayer"
+            }
+          },
+          "additionalProperties": false
+        },
+        "semantics": {
+          "type": "object",
+          "required": [
+            "county_subdivisions",
+            "subdivision_legal_township_status",
+            "places",
+            "place_incorporation_status",
+            "place_county_assignment"
+          },
+          "properties": {
+            "county_subdivisions": {
+              "type": "string"
+            },
+            "subdivision_legal_township_status": {
+              "type": "string"
+            },
+            "places": {
+              "type": "string"
+            },
+            "place_incorporation_status": {
+              "type": "string"
+            },
+            "place_county_assignment": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "geographySummary": {
+      "type": "object",
+      "required": [
+        "status",
+        "source",
+        "vintage",
+        "jurisdictions",
+        "layers"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "CURRENT",
+            "STALE"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "vintage": {
+          "type": "integer"
+        },
+        "jurisdictions": {
+          "const": 52
+        },
+        "layers": {
+          "type": "object",
+          "required": [
+            "counties",
+            "places",
+            "county_subdivisions"
+          ],
+          "properties": {
+            "counties": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "places": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "county_subdivisions": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "semantics": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "faithSiteCoverage": {
+      "type": "object",
+      "required": [
+        "status",
+        "directory_completeness",
+        "local_congregation_directory",
+        "registered_organization_records",
+        "church_category_records",
+        "map_eligible_church_sites",
+        "package_path",
+        "faith_participation_policy",
+        "service_access_policy",
+        "honesty"
+      ],
+      "properties": {
+        "status": {
+          "const": "PARTIAL_NOT_COMPREHENSIVE"
+        },
+        "directory_completeness": {
+          "const": "NOT_VERIFIED"
+        },
+        "local_congregation_directory": {
+          "const": "NOT_VERIFIED_COMPLETE"
+        },
+        "registered_organization_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "church_category_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "map_eligible_church_sites": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "package_path": {
+          "type": "string",
+          "pattern": "^data/care/beacons-by-state/[A-Z]{2}\\.json$"
+        },
+        "faith_participation_policy": {
+          "const": "VOLUNTARY_ONLY"
+        },
+        "service_access_policy": {
+          "const": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT"
+        },
+        "honesty": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "faithSiteCoverageSummary": {
+      "type": "object",
+      "required": [
+        "status",
+        "jurisdictions",
+        "directory_completeness",
+        "standard",
+        "faith_participation_policy",
+        "service_access_policy"
+      ],
+      "properties": {
+        "status": {
+          "const": "PARTIAL_NOT_COMPREHENSIVE"
+        },
+        "jurisdictions": {
+          "const": 52
+        },
+        "directory_completeness": {
+          "const": "NOT_VERIFIED"
+        },
+        "standard": {
+          "type": "string"
+        },
+        "faith_participation_policy": {
+          "const": "VOLUNTARY_ONLY"
+        },
+        "service_access_policy": {
+          "const": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
