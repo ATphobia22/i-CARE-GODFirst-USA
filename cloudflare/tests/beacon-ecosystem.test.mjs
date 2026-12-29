@@ -506,3 +506,15 @@ test("every observed national provider dataset is represented in the source-auth
   assert.ok(observed.length > 0);
   for (const [key] of observed) assert.ok(datasetKeys.has(key), "missing source-authority entry for " + key);
 });
+
+
+test("national index declares the published static provider snapshot and its data-source lineage", () => {
+  const integration = NATIONAL_STATE_DIRECTORY.integrations.find((item) => item.id === "national-provider-snapshot");
+  assert.ok(integration);
+  assert.equal(integration.protocol, "STATIC_JSON_GZIP_AND_ZIP_SEARCH");
+  assert.equal(integration.auth, "PUBLIC");
+  assert.equal(integration.status, "PUBLISHED_STATIC_SNAPSHOT");
+  assert.ok(integration.data_sources.includes("acf_csbg_state_territory_contacts"));
+  assert.ok(integration.data_sources.includes("ncap_local_community_action_agencies"));
+  assert.ok(integration.limitations.includes("PROVIDER_AVAILABILITY_UNKNOWN"));
+});
