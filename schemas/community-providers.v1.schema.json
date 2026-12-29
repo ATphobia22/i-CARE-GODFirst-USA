@@ -478,7 +478,27 @@
             "type": "string",
             "minLength": 1
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "partner_state": {
+                  "const": "PARTNERED"
+                }
+              },
+              "required": [
+                "partner_state"
+              ]
+            },
+            "then": {
+              "required": [
+                "partnership_verified_at",
+                "partnership_verified_by"
+              ]
+            }
+          }
+        ]
       }
     },
     "local_referral_links": {
