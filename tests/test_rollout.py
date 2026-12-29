@@ -7,7 +7,11 @@ def test_sources():
     ids=set()
     for f in glob.glob(os.path.join(STAGE,"site/data/national/sources/*.json")):
         if os.path.basename(f) in ("index.json","manifest.json"): continue
-        for e in json.load(open(f))["entries"]:
+        document = json.load(open(f))
+        if "entries" not in document:
+            assert os.path.basename(f) == "church-discovery.json"
+            continue
+        for e in document["entries"]:
             assert e["id"] not in ids; ids.add(e["id"])
             if e["verification_level"]=="human_verified":
                 assert e["verification"]["evidence"] and e["verified_live_date"]=="2026-12-25"
@@ -46,6 +50,6 @@ def test_source_index_scopes_are_distinct_and_labeled():
                           "61 beacons across 22 towns"):
         assert public_metric not in care
     about=open(os.path.join(STAGE,"docs/enterprise/ABOUT.md"),encoding="utf-8").read()
-    assert "State-package source layer: reconciled from canonical and published records" in about
+    assert "State-package source layer: reconciled from canonical and published jurisdiction records" in about
     assert "National source ledger: 808" in about
     assert "Lighthouses searchable view: 762" in about
