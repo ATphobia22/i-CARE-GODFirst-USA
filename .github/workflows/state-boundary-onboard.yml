@@ -94,7 +94,7 @@ jobs:
           print("states=" + ",".join(codes))
           print("selected_count=" + str(len(codes)))
           PY
-      - name: Create one state branch and pull request per selected jurisdiction
+      - name: Create one state branch and publish a review manifest per selected jurisdiction
         env:
           GH_TOKEN: ${{ github.token }}
           STATES: ${{ steps.selection.outputs.states }}
@@ -112,12 +112,7 @@ jobs:
             if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
               git fetch origin "$BRANCH"
               git switch --force-create "$BRANCH" "origin/$BRANCH"
-              if ! git merge --no-edit origin/main; then
-                echo "Preserving divergent $BRANCH before rebuilding it from current main."
-                git merge --abort || true
-                git push origin "origin/$BRANCH:refs/heads/archive/$STATE-pre-tiger-$GITHUB_RUN_ID"
-                git switch --force-create "$BRANCH" origin/main
-              fi
+              git merge --no-edit origin/main
             else
               git switch --force-create "$BRANCH" origin/main
             fi
@@ -128,16 +123,22 @@ jobs:
                     "site/data/county-boundaries/$STATE.json"
             if ! git diff --cached --quiet; then
               git commit -m "feat(geography): onboard $STATE 2026 TIGER county polygons"
-              git push --force-with-lease --set-upstream origin "$BRANCH"
+              git push --set-upstream origin "$BRANCH"
             else
               echo "$STATE boundary artifact is already current on $BRANCH."
               git push --set-upstream origin "$BRANCH"
             fi
 
             FEATURE_COUNT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["feature_count"])' "site/data/county-boundaries/$STATE.json")"
-            echo "Compiled $STATE with $FEATURE_COUNT county polygons."
-            echo "Dedicated branch: https://github.com/$GITHUB_REPOSITORY/tree/$BRANCH"
-            echo "Pull request creation is performed by the authorized repository integration after all state branches are pushed."
+            {
+              echo "### $STATE — county boundary package"
+              echo "- Branch: state/$STATE"
+              echo "- Polygon features: $FEATURE_COUNT"
+              echo "- Source: 2026 U.S. Census TIGER/Line"
+              echo "- Artifact: site/data/county-boundaries/$STATE.geojson.gz"
+              echo "- Review: https://github.com/$GITHUB_REPOSITORY/tree/state/$STATE"
+              echo
+            } >> "$GITHUB_STEP_SUMMARY"
             git switch --force-create main origin/main
             echo "::endgroup::"
           done
