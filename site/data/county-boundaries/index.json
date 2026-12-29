@@ -4,25 +4,52 @@
  "honesty": "Published county polygons establish geographic context only. They do not establish a service area, a property boundary, a provider facility, or grant/program eligibility. NOT_ONBOARDED means no reviewed polygon artifact is published yet.",
  "packages": [
   {
+   "as_of": "2026-12-29",
    "code": "AK",
    "county_count_expected": 30,
+   "feature_count": 30,
    "fips": "02",
+   "geometry_file": "AK.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "AK.json",
    "name": "Alaska",
-   "status": "NOT_ONBOARDED"
+   "sha256": "eb4991930344c93a6a856c9494932696ef1ee103fcf7e03a2f64e54e00fde16b",
+   "size_bytes": 514084,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "AL",
    "county_count_expected": 67,
+   "feature_count": 67,
    "fips": "01",
+   "geometry_file": "AL.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "AL.json",
    "name": "Alabama",
-   "status": "NOT_ONBOARDED"
+   "sha256": "0f8391f038aaad752175da5f09cb92f7b9544b7a4507cfbdfb68386ba066ee2a",
+   "size_bytes": 962391,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "AR",
    "county_count_expected": 75,
+   "feature_count": 75,
    "fips": "05",
+   "geometry_file": "AR.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "AR.json",
    "name": "Arkansas",
-   "status": "NOT_ONBOARDED"
+   "sha256": "baec388f9b77fd892f0595397683f0f38398afa95f2335cf1083be5edf4a4cff",
+   "size_bytes": 1827093,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "code": "AZ",
@@ -60,11 +87,20 @@
    "status": "NOT_ONBOARDED"
   },
   {
+   "as_of": "2026-12-29",
    "code": "DE",
    "county_count_expected": 3,
+   "feature_count": 3,
    "fips": "10",
+   "geometry_file": "DE.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "DE.json",
    "name": "Delaware",
-   "status": "NOT_ONBOARDED"
+   "sha256": "612b0464b798ecd721506e82f20d9ae4c2f6821b2bc92126aa03e331219ddbff",
+   "size_bytes": 62945,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "code": "FL",
@@ -102,18 +138,36 @@
    "status": "NOT_ONBOARDED"
   },
   {
+   "as_of": "2026-12-29",
    "code": "IL",
    "county_count_expected": 102,
+   "feature_count": 102,
    "fips": "17",
+   "geometry_file": "IL.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "IL.json",
    "name": "Illinois",
-   "status": "NOT_ONBOARDED"
+   "sha256": "81d5e5b9fee4aa8179a68cca9436037a550916223fc0f6865d5cbf7e29a541e5",
+   "size_bytes": 1060851,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "IN",
    "county_count_expected": 92,
+   "feature_count": 92,
    "fips": "18",
+   "geometry_file": "IN.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "IN.json",
    "name": "Indiana",
-   "status": "NOT_ONBOARDED"
+   "sha256": "c9e81b63e5f4954fc1bc779c6938f2ef6092d2f1f49b636510d704aa4c8f56d7",
+   "size_bytes": 876699,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "code": "KS",
@@ -123,102 +177,228 @@
    "status": "NOT_ONBOARDED"
   },
   {
+   "as_of": "2026-12-29",
    "code": "KY",
    "county_count_expected": 120,
+   "feature_count": 120,
    "fips": "21",
+   "geometry_file": "KY.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "KY.json",
    "name": "Kentucky",
-   "status": "NOT_ONBOARDED"
+   "sha256": "7117e8fc96239a6f969e07bf2c6a9611683e50fdabe28b2330a8eb2d3a2fec2f",
+   "size_bytes": 1828792,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "LA",
    "county_count_expected": 64,
+   "feature_count": 64,
    "fips": "22",
+   "geometry_file": "LA.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "LA.json",
    "name": "Louisiana",
-   "status": "NOT_ONBOARDED"
+   "sha256": "92c6e170acc2d2be08410d0f85d96a710b365ee3701982218440b73a8a109c66",
+   "size_bytes": 1298896,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "MA",
    "county_count_expected": 14,
+   "feature_count": 14,
    "fips": "25",
+   "geometry_file": "MA.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "MA.json",
    "name": "Massachusetts",
-   "status": "NOT_ONBOARDED"
+   "sha256": "e63078b50a617b1b3a651c63cfcac78f9d5df7db27b3577afcba1c164ce693c1",
+   "size_bytes": 241336,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "MD",
    "county_count_expected": 24,
+   "feature_count": 24,
    "fips": "24",
+   "geometry_file": "MD.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "MD.json",
    "name": "Maryland",
-   "status": "NOT_ONBOARDED"
+   "sha256": "f2325c7c05b21e258eca4d193330613047263f31864bf11b8265dafd60e17f6d",
+   "size_bytes": 568511,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "ME",
    "county_count_expected": 16,
+   "feature_count": 16,
    "fips": "23",
+   "geometry_file": "ME.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "ME.json",
    "name": "Maine",
-   "status": "NOT_ONBOARDED"
+   "sha256": "c611015fae65872ef0932021c1f84ef57a5c807925c58b4c2c2df38bfa47e8d5",
+   "size_bytes": 705651,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "MI",
    "county_count_expected": 83,
+   "feature_count": 83,
    "fips": "26",
+   "geometry_file": "MI.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "MI.json",
    "name": "Michigan",
-   "status": "NOT_ONBOARDED"
+   "sha256": "c83982203b84c632d366aad5ef8286430bfe64f24c7af6dacda84946ef2e59f5",
+   "size_bytes": 473295,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "MN",
    "county_count_expected": 87,
+   "feature_count": 87,
    "fips": "27",
+   "geometry_file": "MN.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "MN.json",
    "name": "Minnesota",
-   "status": "NOT_ONBOARDED"
+   "sha256": "7d904f657d4f150ec08c4bb541e44c221267cfa15968c5aa5fb4d97a96a2f6b7",
+   "size_bytes": 1195803,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "MO",
    "county_count_expected": 115,
+   "feature_count": 115,
    "fips": "29",
+   "geometry_file": "MO.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "MO.json",
    "name": "Missouri",
-   "status": "NOT_ONBOARDED"
+   "sha256": "a6c5eab4eb43d8f0df248419a60d901e05c8dec4b40bb9ea4f3422fdb7955533",
+   "size_bytes": 1320424,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "MS",
    "county_count_expected": 82,
+   "feature_count": 82,
    "fips": "28",
+   "geometry_file": "MS.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "MS.json",
    "name": "Mississippi",
-   "status": "NOT_ONBOARDED"
+   "sha256": "01c2a9e1f87200a2a82ac8779ed3ac95c26fe432a3a6dee97563c9bcb4ad3fcc",
+   "size_bytes": 1174238,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "MT",
    "county_count_expected": 56,
+   "feature_count": 56,
    "fips": "30",
+   "geometry_file": "MT.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "MT.json",
    "name": "Montana",
-   "status": "NOT_ONBOARDED"
+   "sha256": "364de7dc1c99fc6d0754ef1324a6e440d2143d67ff0aa59630991f69cb5ec114",
+   "size_bytes": 1442021,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "NC",
    "county_count_expected": 100,
+   "feature_count": 100,
    "fips": "37",
+   "geometry_file": "NC.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "NC.json",
    "name": "North Carolina",
-   "status": "NOT_ONBOARDED"
+   "sha256": "ae3dbfa3702e99f1efea554c34aa1ecec08544fa4955f7040efdb03adaab2289",
+   "size_bytes": 2824072,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "ND",
    "county_count_expected": 53,
+   "feature_count": 53,
    "fips": "38",
+   "geometry_file": "ND.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "ND.json",
    "name": "North Dakota",
-   "status": "NOT_ONBOARDED"
+   "sha256": "ef9513b0309b6cfb9700a0df1159267f9a8c0a06903559dbe46cb8265670e350",
+   "size_bytes": 735472,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "NE",
    "county_count_expected": 93,
+   "feature_count": 93,
    "fips": "31",
+   "geometry_file": "NE.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "NE.json",
    "name": "Nebraska",
-   "status": "NOT_ONBOARDED"
+   "sha256": "ccf8b7dc078c61221fc51e716d3eb730dbd5059fd9c377d2647994d1d5ae07d9",
+   "size_bytes": 736139,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "NH",
    "county_count_expected": 10,
+   "feature_count": 10,
    "fips": "33",
+   "geometry_file": "NH.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "NH.json",
    "name": "New Hampshire",
-   "status": "NOT_ONBOARDED"
+   "sha256": "b6107543959e88383427aa5977f2921be24ce2327e826bd2d3bdcf3db10a6c86",
+   "size_bytes": 225025,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "code": "NJ",
@@ -235,46 +415,100 @@
    "status": "NOT_ONBOARDED"
   },
   {
+   "as_of": "2026-12-29",
    "code": "NV",
    "county_count_expected": 17,
+   "feature_count": 17,
    "fips": "32",
+   "geometry_file": "NV.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "NV.json",
    "name": "Nevada",
-   "status": "NOT_ONBOARDED"
+   "sha256": "63a9bc2492542190526c3d0442e13b256dfd33137b7d67ab2513caa9964688b6",
+   "size_bytes": 257652,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "NY",
    "county_count_expected": 62,
+   "feature_count": 62,
    "fips": "36",
+   "geometry_file": "NY.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "NY.json",
    "name": "New York",
-   "status": "NOT_ONBOARDED"
+   "sha256": "eba1a3863231c873b7b5143d112d25901906f784d5f3b76bf9e38e5953dcc5a9",
+   "size_bytes": 754429,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "OH",
    "county_count_expected": 88,
+   "feature_count": 88,
    "fips": "39",
+   "geometry_file": "OH.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "OH.json",
    "name": "Ohio",
-   "status": "NOT_ONBOARDED"
+   "sha256": "e7cc7089c0eaaa664c70c3b010e07ebdc160050b48060b27052c6b86860a24fe",
+   "size_bytes": 778673,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "OK",
    "county_count_expected": 77,
+   "feature_count": 77,
    "fips": "40",
+   "geometry_file": "OK.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "OK.json",
    "name": "Oklahoma",
-   "status": "NOT_ONBOARDED"
+   "sha256": "8b2e3bdc2b3bf74a0b6a223dade9aa53dc14d286d0b2b5e3247abe36caa99c61",
+   "size_bytes": 972791,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "OR",
    "county_count_expected": 36,
+   "feature_count": 36,
    "fips": "41",
+   "geometry_file": "OR.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "OR.json",
    "name": "Oregon",
-   "status": "NOT_ONBOARDED"
+   "sha256": "5af7aed86ab9dee180da7b7b4db365299c88e2f7839894f3925d7b707017f345",
+   "size_bytes": 1054072,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "PA",
    "county_count_expected": 67,
+   "feature_count": 67,
    "fips": "42",
+   "geometry_file": "PA.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "PA.json",
    "name": "Pennsylvania",
-   "status": "NOT_ONBOARDED"
+   "sha256": "80357e1d2b1ef88929d9e2322cb0c7a3a2e66de4c48bf1a71fef5321465bcb26",
+   "size_bytes": 1186180,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "code": "PR",
@@ -284,46 +518,100 @@
    "status": "NOT_ONBOARDED"
   },
   {
+   "as_of": "2026-12-29",
    "code": "RI",
    "county_count_expected": 5,
+   "feature_count": 5,
    "fips": "44",
+   "geometry_file": "RI.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "RI.json",
    "name": "Rhode Island",
-   "status": "NOT_ONBOARDED"
+   "sha256": "492517f5580cc74abc9572eddc821c5fca97ef51c7752fb75c11292201a56ce1",
+   "size_bytes": 46720,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "SC",
    "county_count_expected": 46,
+   "feature_count": 46,
    "fips": "45",
+   "geometry_file": "SC.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "SC.json",
    "name": "South Carolina",
-   "status": "NOT_ONBOARDED"
+   "sha256": "b3285daf25e3f1952383575b334404ba0655d66bec3ce394362f9c8e07afb4c0",
+   "size_bytes": 1334407,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "SD",
    "county_count_expected": 66,
+   "feature_count": 66,
    "fips": "46",
+   "geometry_file": "SD.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "SD.json",
    "name": "South Dakota",
-   "status": "NOT_ONBOARDED"
+   "sha256": "1ca81b486f6315c35355926e71301e39acb37b048e2bdc750656c1538c7957c4",
+   "size_bytes": 1103567,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "TN",
    "county_count_expected": 95,
+   "feature_count": 95,
    "fips": "47",
+   "geometry_file": "TN.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "TN.json",
    "name": "Tennessee",
-   "status": "NOT_ONBOARDED"
+   "sha256": "08deb860b44e12479ce987f94ca0dbd6e678780e872b274f8a2558a0149aa0fc",
+   "size_bytes": 1705338,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "TX",
    "county_count_expected": 254,
+   "feature_count": 254,
    "fips": "48",
+   "geometry_file": "TX.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "TX.json",
    "name": "Texas",
-   "status": "NOT_ONBOARDED"
+   "sha256": "ad13cf99fcb33ae4d419ea1fa3151e2aabc09023f984b95d0b4e20ed93421dda",
+   "size_bytes": 3952128,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "UT",
    "county_count_expected": 29,
+   "feature_count": 29,
    "fips": "49",
+   "geometry_file": "UT.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "UT.json",
    "name": "Utah",
-   "status": "NOT_ONBOARDED"
+   "sha256": "085c98f8b02fd77876c8fb32c6aa692bddda0b21756e18820c964167fdd4c153",
+   "size_bytes": 1050169,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "code": "VA",
@@ -340,32 +628,68 @@
    "status": "NOT_ONBOARDED"
   },
   {
+   "as_of": "2026-12-29",
    "code": "WA",
    "county_count_expected": 39,
+   "feature_count": 39,
    "fips": "53",
+   "geometry_file": "WA.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "WA.json",
    "name": "Washington",
-   "status": "NOT_ONBOARDED"
+   "sha256": "dc9492aa28a326ad822d2803ab95d7f3ec3bd1a70554e6843f630fff922392e6",
+   "size_bytes": 855403,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "WI",
    "county_count_expected": 72,
+   "feature_count": 72,
    "fips": "55",
+   "geometry_file": "WI.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "WI.json",
    "name": "Wisconsin",
-   "status": "NOT_ONBOARDED"
+   "sha256": "f5358f039bc447c914f37d86ff355611f912ee1a85a01596182781d5da80d1cc",
+   "size_bytes": 671248,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "WV",
    "county_count_expected": 55,
+   "feature_count": 55,
    "fips": "54",
+   "geometry_file": "WV.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "WV.json",
    "name": "West Virginia",
-   "status": "NOT_ONBOARDED"
+   "sha256": "0a52563538d32ad3ac446c4b907d51b67ea2bae5e51c5f3ddb5372553b400ea7",
+   "size_bytes": 994478,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "WY",
    "county_count_expected": 23,
+   "feature_count": 23,
    "fips": "56",
+   "geometry_file": "WY.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "WY.json",
    "name": "Wyoming",
-   "status": "NOT_ONBOARDED"
+   "sha256": "b01a9abd142060bc572f1176ecf9ef688e8c18217939a672507b86b6e96b4696",
+   "size_bytes": 386040,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   }
  ],
  "schema": "icare.county_boundaries.index.v1",
