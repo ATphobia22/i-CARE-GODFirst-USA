@@ -148,10 +148,6 @@ def validate_faith_site_coverage(code: str, fips: str, care_dir: Path) -> dict[s
         record for record in church_records
         if record.get("map_eligible") is True
         and record.get("location_precision") == "SOURCE_COORDINATES"
-        and record.get("location_verification_status") in {
-            "SOURCE_ADDRESS_AND_COORDINATES_NOT_INDEPENDENTLY_CONFIRMED",
-            "INDEPENDENTLY_VERIFIED_SOURCE_ADDRESS_AND_COORDINATES",
-        }
     ]
     return {
         "status": "PARTIAL_NOT_COMPREHENSIVE",
