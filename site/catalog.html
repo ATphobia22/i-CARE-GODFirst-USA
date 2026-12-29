@@ -452,7 +452,7 @@ init();
     $("#ast-jur-summary").innerHTML = p
       ? "<strong>" + esc(p.name) + " (" + esc(p.code) + ")</strong> — " +
         "Explore county &amp; county-equivalent geography · Census places · county subdivisions" +
-        " <span class=\\\"small\\\">(Census places may include CDPs; county subdivisions are not always legal townships)</span><br>" +
+        " <span class=\"small\">(Census places may include CDPs; county subdivisions are not always legal townships)</span><br>" +
         "<a href=\"./#" + esc(p.code) + "\">Open " + esc(p.name) + " dashboard (#" + esc(p.code) + ")</a> · " +
         "<a href=\"data/state-packages/" + esc(p.code) + "/state.json\">State package (state.json)</a> · " +
         "<a href=\"data/state-packages/" + esc(p.code) + "/sources.json\">sources.json</a> · " +
@@ -641,7 +641,7 @@ init();
           "This packet does not submit an application or certify eligibility. Human authority remains final."
       ];
     }
-    var text = lines.join("\\n");
+    var text = lines.join("\n");
     $("#ast-doc-preview").textContent = text;
     return text;
   }
