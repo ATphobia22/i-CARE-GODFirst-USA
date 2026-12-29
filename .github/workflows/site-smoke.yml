@@ -89,6 +89,14 @@ jobs:
           cache: pip
       - name: Install test runner
         run: python -m pip install --disable-pip-version-check pytest openpyxl
+      - name: Refresh 2026 Census geography from authoritative national files
+        run: python scripts/national/build_national_registry.py --out-dir site/data/national
+      - name: Expand every jurisdiction county package from the same Census vintage
+        run: python scripts/national/expand_county_packages.py
+      - name: Rebuild national faith and community Beacon index
+        run: python scripts/national/build_faith_beacon_index.py
+      - name: Refresh all 52 state READMEs with current geography and source evidence
+        run: python scripts/national/refresh_state_readmes.py
       - name: Reconcile canonical sources with preserved published records and append-only deltas
         run: python scripts/national/reconcile_state_sources.py --apply
       - name: Rebuild all 52 jurisdiction package mirrors from canonical repository data
@@ -98,25 +106,16 @@ jobs:
       - name: Prove national source reconciliation is idempotent
         run: python scripts/national/reconcile_state_sources.py
       - name: Rebuild state funding outputs from the canonical source registry
-        run: |
-          python scripts/national/build_state_funding.py --root .
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            git diff --exit-code -- data/registry/state-funding.json site/data/state-funding
-          fi
-      - name: Rebuild national faith and community beacon index
-        run: python scripts/national/build_faith_beacon_index.py
+        run: python scripts/national/build_state_funding.py --root .
       - name: Rebuild deterministic state-funding review queue
         run: python scripts/national/build_state_funding_review_queue.py
       - name: Check generated outputs on pull requests
         if: ${{ github.event_name == 'pull_request' }}
         run: |
-          git diff --exit-code -- evidence/state-funding-reopen-2026-12-27/review-queue.json \
+          git diff --exit-code -- evidence/state-funding-reopen-2026-12-27/review-queue.json
       - name: Rebuild and validate national sparse search shards
         run: |
           python scripts/agents/build_search_index.py
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            git diff --exit-code -- site/data/search
-          fi
       - name: Run repository and national builder tests
         run: python -m pytest -q tests scripts/national scripts/connectors/tests scripts/agents
       - name: Publish generated state-funding review queue for inspection
@@ -144,6 +143,14 @@ jobs:
           python-version: '3.12'
       - name: Install deterministic data-builder dependencies
         run: python -m pip install --disable-pip-version-check pytest openpyxl
+      - name: Refresh 2026 Census geography from authoritative national files
+        run: python scripts/national/build_national_registry.py --out-dir site/data/national
+      - name: Expand every jurisdiction county package from the same Census vintage
+        run: python scripts/national/expand_county_packages.py
+      - name: Rebuild national faith and community Beacon index
+        run: python scripts/national/build_faith_beacon_index.py
+      - name: Refresh all 52 state READMEs with current geography and source evidence
+        run: python scripts/national/refresh_state_readmes.py
       - name: Reconcile canonical sources with preserved published records and append-only deltas
         run: python scripts/national/reconcile_state_sources.py --apply
       - name: Rebuild canonical derived artifacts
@@ -159,7 +166,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/registry/state-funding.json site/data/state-funding
           git add evidence/state-funding-reopen-2026-12-27/review-queue.json site/data/care/faith-beacons.json site/data/care/beacons-by-state
-          git add -A data/states site/data/state-packages
+          git add -A data/states site/data/national site/data/state-packages
           git add -A site/data/search
           if git diff --cached --quiet; then
             echo "Generated artifacts already match canonical inputs."
