@@ -128,6 +128,105 @@ def validate_package(code: str, source_dir: Path) -> tuple[dict[str, Any], dict[
     return state, counties, sources, payloads
 
 
+def validate_geography_layers(code: str, fips: str, national_dir: Path) -> tuple[dict[str, Any], dict[str, int]]:
+    """Validate the three Census geography shards linked by one state package."""
+    manifest_path = national_dir / "manifest.json"
+    manifest = read_json(manifest_path)
+    require(manifest.get("status") == "AVAILABLE", "National geography manifest is not AVAILABLE")
+    require(manifest.get("schema_version") == "v3-national", "Unexpected national geography manifest schema")
+    manifest_rows = manifest.get("shards")
+    require(isinstance(manifest_rows, list), "National geography manifest has no shard list")
+    manifest_by_path = {
+        str(row.get("path") or ""): row
+        for row in manifest_rows
+        if isinstance(row, dict)
+    }
+
+    layer_specs = (
+        ("counties", "counties", r"\d{5}"),
+        ("places", "places", r"\d{7}"),
+        ("county_subdivisions", "subdivisions", r"\d{10}"),
+    )
+    layers: dict[str, dict[str, Any]] = {}
+    totals: dict[str, int] = {}
+    source_name = str(manifest.get("source") or "")
+    vintage = 0
+    as_of_values: set[str] = set()
+    for layer_name, filename, geoid_pattern in layer_specs:
+        relative = f"{fips}/{filename}.json"
+        path = national_dir / relative
+        require(path.is_file(), f"{code}: missing national geography shard {relative}")
+        content = path.read_bytes()
+        expected = manifest_by_path.get(relative)
+        require(isinstance(expected, dict), f"{code}: {relative} is absent from national manifest")
+        digest = hashlib.sha256(content).hexdigest()
+        require(digest == expected.get("sha256"), f"{code}: checksum mismatch for {relative}")
+        payload = json.loads(content.decode("utf-8"))
+        require(payload.get("schema_version") == "v3-national", f"{code}: {relative} schema mismatch")
+        require(payload.get("kind") == filename, f"{code}: {relative} kind mismatch")
+        require(str(payload.get("state_geoid") or "") == fips, f"{code}: {relative} state GEOID mismatch")
+        records = payload.get("records")
+        require(isinstance(records, list), f"{code}: {relative} records are missing")
+        require(payload.get("count") == len(records), f"{code}: {relative} count mismatch")
+        require(expected.get("count") == len(records), f"{code}: {relative} manifest count mismatch")
+        source = payload.get("source")
+        require(isinstance(source, dict), f"{code}: {relative} source provenance is missing")
+        this_vintage = source.get("vintage")
+        require(isinstance(this_vintage, int), f"{code}: {relative} vintage is not an integer")
+        require(str(source.get("name") or "") == source_name, f"{code}: {relative} source name mismatch")
+        if vintage == 0:
+            vintage = this_vintage
+        require(this_vintage == vintage, f"{code}: mixed Census vintages in state geography shards")
+        as_of = str(payload.get("as_of") or "")
+        require(as_of, f"{code}: {relative} as_of is missing")
+        as_of_values.add(as_of)
+
+        seen_geoids: set[str] = set()
+        for row in records:
+            require(isinstance(row, dict), f"{code}: non-object geography row in {relative}")
+            geoid = str(row.get("geoid") or "")
+            require(re.fullmatch(geoid_pattern, geoid) is not None, f"{code}: invalid {filename} GEOID {geoid!r}")
+            require(geoid.startswith(fips), f"{code}: {geoid} is outside state FIPS {fips}")
+            require(str(row.get("state_geoid") or "") == fips, f"{code}: {geoid} state GEOID mismatch")
+            require(geoid not in seen_geoids, f"{code}: duplicate GEOID {geoid} in {relative}")
+            seen_geoids.add(geoid)
+            if filename == "subdivisions":
+                require(str(row.get("county_geoid") or "") == geoid[:5], f"{code}: subdivision parent county mismatch for {geoid}")
+                require(str(row.get("parent_geoid") or "") == geoid[:5], f"{code}: subdivision parent GEOID mismatch for {geoid}")
+            elif filename == "places":
+                require(row.get("parent_geoid") == fips, f"{code}: place parent must remain the state for {geoid}")
+                require(row.get("county_geoid") is None, f"{code}: do not infer a county for place {geoid}")
+                require(row.get("county_assignment") == "UNAVAILABLE", f"{code}: place county assignment must remain UNAVAILABLE")
+            else:
+                require(str(row.get("parent_geoid") or "") == fips, f"{code}: county parent GEOID mismatch for {geoid}")
+
+        totals[layer_name] = len(records)
+        layers[layer_name] = {
+            "path": f"data/national/{relative}",
+            "count": len(records),
+            "schema": payload["schema_version"],
+        }
+
+    require(len(as_of_values) == 1, f"{code}: geography shards have inconsistent as_of dates")
+    as_of = next(iter(as_of_values))
+    target_vintage = 2026
+    status = "CURRENT" if vintage >= target_vintage else "STALE"
+    geography = {
+        "status": status,
+        "source": source_name,
+        "source_url": str(manifest.get("source_url") or ""),
+        "vintage": vintage,
+        "as_of": as_of,
+        "layers": layers,
+        "semantics": {
+            "county_subdivisions": "Census county subdivisions; not every subdivision is a governmental township.",
+            "places": "Census places; may include incorporated places and census-designated places.",
+            "place_county_assignment": "UNAVAILABLE unless supplied by a separate authoritative crosswalk.",
+        },
+    }
+    return geography, totals
+
+
 def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, bytes], dict[str, int]]:
     require(source_dir.is_dir(), f"Source directory does not exist: {source_dir}")
     index = read_json(index_template)
@@ -148,9 +247,19 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
     source_total = 0
     global_source_ids: set[str] = set()
     payload_by_code: dict[str, dict[str, bytes]] = {}
+    national_dir = output_dir.parent / "national"
+    geography_totals: Counter[str] = Counter()
+    geography_vintages: set[int] = set()
 
     for code in sorted(EXPECTED_CODES):
         state, counties, sources, payloads = validate_package(code, source_dir)
+        geography, geographic_counts = validate_geography_layers(
+            code, str(state["state_fips"]), national_dir
+        )
+        require(
+            geography["layers"]["counties"]["count"] == len(counties["counties"]),
+            f"{code}: state county package differs from national county shard",
+        )
         payload_by_code[code] = payloads
         package_entry = entry_by_code[code]
         package_entry["name"] = str(state["name"])
@@ -159,6 +268,9 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
         package_entry["county_count"] = len(counties["counties"])
         package_entry["source_count"] = len(sources["sources"])
         package_entry["verification_counts"] = dict(sorted(sources["verification_counts"].items()))
+        package_entry["geography"] = geography
+        geography_totals.update(geographic_counts)
+        geography_vintages.add(int(geography["vintage"]))
 
         for source in sources["sources"]:
             source_id = str(source["id"])
@@ -173,7 +285,21 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
             mirror_relative = f"site/data/state-packages/{relative}"
             manifest_hashes[mirror_relative] = hashlib.sha256(content).hexdigest()
 
+    require(len(geography_vintages) == 1, "State packages do not share one national geography vintage")
+    national_vintage = next(iter(geography_vintages))
     normalized_index["count"] = len(EXPECTED_CODES)
+    normalized_index["geography"] = {
+        "status": "CURRENT" if national_vintage >= 2026 else "STALE",
+        "source": "U.S. Census Bureau " + str(national_vintage) + " Gazetteer Files",
+        "vintage": national_vintage,
+        "jurisdictions": len(EXPECTED_CODES),
+        "layers": {
+            "counties": geography_totals["counties"],
+            "places": geography_totals["places"],
+            "county_subdivisions": geography_totals["county_subdivisions"],
+        },
+        "semantics": "County subdivisions are not always governmental townships; Census places can include census-designated places and are not all incorporated municipalities.",
+    }
     summary = normalized_index.setdefault("totals", {})
     summary["sources"] = source_total
     for level in sorted(VALID_VERIFICATION_LEVELS):
@@ -192,6 +318,9 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
         "listed": totals["listed"],
         "unavailable": totals["unavailable"],
         "manifest_entries": len(manifest_hashes),
+        "places": geography_totals["places"],
+        "county_subdivisions": geography_totals["county_subdivisions"],
+        "geography_vintage": national_vintage,
     }
     return normalized_index, manifest, payload_by_code, metrics
 
