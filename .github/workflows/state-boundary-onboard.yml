@@ -1,12 +1,19 @@
 name: Onboard 2026 Census County Boundaries
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/state-boundary-onboard.yml"
+      - "scripts/national/compile_county_boundaries.py"
+      - "scripts/national/build_county_boundary_index.py"
+      - "site/data/state-packages/index.json"
   workflow_dispatch:
     inputs:
       states:
-        description: "Comma-separated USPS jurisdiction codes (for example TX,FL), or MISSING to process every jurisdiction without a published county-boundary artifact"
+        description: "Comma-separated USPS jurisdiction codes (for example TX,FL), MISSING_STATES for every missing state, or MISSING for every missing jurisdiction"
         required: true
-        default: "MISSING"
+        default: "MISSING_STATES"
         type: string
 
 permissions:
@@ -53,7 +60,7 @@ jobs:
       - name: Resolve requested state packages
         id: selection
         env:
-          REQUESTED_STATES: ${{ inputs.states }}
+          REQUESTED_STATES: ${{ inputs.states || 'MISSING_STATES' }}
         shell: bash
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
@@ -63,11 +70,17 @@ jobs:
           index = json.loads((root / "site/data/state-packages/index.json").read_text(encoding="utf-8"))
           packages = {row["code"]: row for row in index["packages"]}
           requested = os.environ["REQUESTED_STATES"].strip().upper()
-          if requested == "MISSING":
+          state_codes = set("""
+          AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY
+          """.split())
+          if requested in {"MISSING", "MISSING_STATES"}:
               codes = [
                   code for code in sorted(packages)
-                  if not (root / "site/data/county-boundaries" / f"{code}.json").is_file()
-                  or not (root / "site/data/county-boundaries" / f"{code}.geojson.gz").is_file()
+                  if (requested == "MISSING" or code in state_codes)
+                  and (
+                      not (root / "site/data/county-boundaries" / f"{code}.json").is_file()
+                      or not (root / "site/data/county-boundaries" / f"{code}.geojson.gz").is_file()
+                  )
               ]
           else:
               codes = [part.strip() for part in requested.split(",") if part.strip()]
