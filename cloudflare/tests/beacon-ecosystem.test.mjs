@@ -366,3 +366,18 @@ test("source sync migration uses append-only audit and idempotent source initial
   assert.match(migration, /beacon_source_sync_events_no_update/);
   assert.match(migration, /ON CONFLICT\(source_id\) DO NOTHING/);
 });
+
+
+test("Indiana package adds authoritative WIC, 988 and VOAD navigation without implying i-CARE partnerships", () => {
+  const wic = INDIANA_BEACON_PACKAGE.resources.find((resource) => resource.id === "in-wic");
+  const crisis = INDIANA_BEACON_PACKAGE.resources.find((resource) => resource.id === "in-988-indiana");
+  const voad = INDIANA_BEACON_PACKAGE.resources.find((resource) => resource.id === "in-voad");
+  assert.ok(wic && wic.source_id === "in-wic");
+  assert.equal(wic.contact.phone, "1-800-522-0874");
+  assert.ok(crisis && crisis.source_id === "in-988-indiana");
+  assert.ok(crisis.directory_entries.some((entry) => entry.name === "Crisis Center, Inc."));
+  assert.ok(crisis.directory_entries.some((entry) => entry.name === "A Better Way, Inc."));
+  assert.ok(crisis.directory_entries.some((entry) => entry.name === "Mental Health America of Indiana"));
+  assert.ok(voad && voad.source_id === "in-voad-directory");
+  assert.ok([wic, crisis, voad].every((resource) => resource.partner_state === "NOT_PARTNERED"));
+});
