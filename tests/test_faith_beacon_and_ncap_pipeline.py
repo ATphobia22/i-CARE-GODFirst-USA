@@ -151,6 +151,7 @@ class NationalCommunityExpansionTests(unittest.TestCase):
         self.assertAlmostEqual(item["lon"], -87.895)
         self.assertEqual(item["availability_status"], "UNKNOWN")
         self.assertEqual(item["eligibility_status"], "NOT_ASSESSED")
+        self.assertEqual(item["partner_state"], "NOT_PARTNERED")
         self.assertEqual(item["faith_participation_policy"], "VOLUNTARY_ONLY")
         self.assertEqual(result["counts"]["map_eligible"], 1)
 
