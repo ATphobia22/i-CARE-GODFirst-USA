@@ -53,6 +53,7 @@ class StateBeaconPackageTests(unittest.TestCase):
             self.assertEqual(indiana["state_code"], "IN")
             self.assertEqual(indiana["status"], "OBSERVED")
             self.assertEqual(len(indiana["beacons"]), 1)
+            self.assertEqual(indiana["beacons"][0]["partner_state"], "NOT_PARTNERED")
             self.assertEqual(ohio["status"], "NO_REGISTERED_BEACONS")
             self.assertEqual(ohio["beacons"], [])
             manifest = json.loads((root / "site/data/care/beacons-by-state/index.json").read_text(encoding="utf-8"))
