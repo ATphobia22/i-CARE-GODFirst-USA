@@ -25,6 +25,7 @@ button:disabled{opacity:.6;cursor:wait}.notice{border-left:4px solid var(--gold)
 footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:var(--muted);font-size:.9rem}
 :focus-visible{outline:3px solid #d18b00;outline-offset:2px}
 </style>
+<script src="./lighthouse-menu.js" defer></script>
 </head>
 <body>
 <header>
@@ -96,6 +97,29 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:v
     </ol>
     <p class="muted">A church listing does not mean the church provides a particular service. A service category does not establish current capacity, hours, intake availability, coverage, partnership, or eligibility. Residents should confirm details directly with the organization or call 211 for local help. Emergency 911 · Crisis 988.</p>
   </section>
+  <section class="card" id="church-source-discovery" data-source-registry="./data/national/sources/church-discovery.json" aria-labelledby="church-source-heading">
+    <h2 id="church-source-heading">Discover congregations and faith communities by state</h2>
+    <p class="muted">Explore public source directories across traditions. This is a discovery index, not a complete census or a list of i-CARE-approved providers. Search results are not automatically added to the public Beacon registry.</p>
+    <div class="church-source-controls">
+      <div><label for="church-source-state">State or territory</label><select id="church-source-state"><option value="IN">Indiana</option></select></div>
+      <div><label for="church-source-tradition">Faith tradition or community</label><select id="church-source-tradition">
+        <option value="all">All indexed traditions</option>
+        <option value="catholic">Catholic</option><option value="orthodox">Orthodox</option>
+        <option value="baptist">Baptist</option><option value="methodist">Methodist</option>
+        <option value="lutheran">Lutheran</option><option value="episcopal">Episcopal</option>
+        <option value="pentecostal">Pentecostal / Assemblies of God</option>
+        <option value="evangelical_free">Evangelical Free</option><option value="vineyard">Vineyard</option>
+        <option value="jewish">Jewish</option><option value="muslim">Muslim</option>
+        <option value="buddhist">Buddhist</option><option value="hindu">Hindu</option>
+        <option value="sikh">Sikh</option><option value="bahai">Bahá’í</option>
+        <option value="universalist">Unitarian Universalist</option>
+        <option value="independent">Independent / non-denominational</option>
+      </select></div>
+    </div>
+    <p id="church-source-status" class="muted" role="status" aria-live="polite">Loading source-attributed discovery pathways…</p>
+    <div id="church-source-results" class="church-source-results" aria-live="polite"></div>
+    <p class="muted">Legal registration, tax-exempt status, religious affiliation, active worship, and actual service delivery are separate facts. We do not infer one from another. Source publishers control their directories and their reuse terms.</p>
+  </section>
   <section class="card" aria-labelledby="directory-heading">
     <h2 id="directory-heading">Find reviewed community organizations</h2>
     <p class="muted">Only organizations that completed independent review appear here. A published listing confirms reviewed organization information, not current service capacity, hours, intake, or eligibility.</p>
@@ -112,6 +136,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:v
   </section>
   <footer>i-CARE GODFirst USA · God First · Love · Mercy · Amazing Grace. All are welcome. <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></footer>
 </main>
+<script src="./church-discovery.js" defer></script>
 <script>
 (function(){
   const form=document.getElementById("organization-form");
