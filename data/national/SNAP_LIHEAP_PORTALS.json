@@ -1,0 +1,12 @@
+{
+  "schema": "icare.snap_liheap_state_portals.v1",
+  "as_of": "2026-12-29",
+  "honesty": "Portal identity only — never eligibility, amounts, or deadlines. Verify on official site.",
+  "federal": {
+    "snap_fns": "https://www.fns.usda.gov/snap/state-directory",
+    "liheap_acf": "https://www.acf.hhs.gov/ocs/map/liheap-map",
+    "ssa": "https://www.ssa.gov/",
+    "one_front_door": {"emergency": "911", "crisis": "988", "community": "211"}
+  },
+  "note": "Per-state SNAP/LIHEAP URLs should be opened from FNS state directory and ACF LIHEAP map and stored as listed→human_verified in each sources.json."
+}
