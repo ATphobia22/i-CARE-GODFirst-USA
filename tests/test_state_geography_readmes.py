@@ -109,7 +109,7 @@ class StateGeographyReadmeTests(unittest.TestCase):
             first = MODULE.build(root)
             self.assertEqual(first, {"jurisdictions": 52, "readmes_updated": 52, "vintage": 2026})
             georgia = (root / "data" / "states" / "GA" / "README.md").read_text(encoding="utf-8")
-            self.assertIn("Census Gazetteer (current vintage: 2026)", georgia)
+            self.assertIn("Census Gazetteer vintage:** 2026", georgia)
             self.assertIn("Census places", georgia)
             self.assertIn("Census county subdivisions", georgia)
             self.assertIn("Local congregation directory completeness:** **NOT VERIFIED**", georgia)
