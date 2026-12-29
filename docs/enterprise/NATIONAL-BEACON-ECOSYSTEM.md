@@ -23,7 +23,7 @@ All resources in the initial Indiana package have `partner_state: NOT_PARTNERED`
 
 | Path | Purpose |
 |---|---|
-| `site/data/community/national-beacon-sources.json` | Source-authority registry for national and Indiana navigation sources. |
+| `site/data/community/national-beacon-sources.json` (validated by `schemas/hsds/national-beacon-sources.schema.json`) | Source-authority registry for national and Indiana navigation sources. |
 | `site/data/community/indiana-beacon-package.json` | Indiana discovery package, including explicit non-partnership and verification states. |
 | `site/data/community/national-state-resource-index.json` | State HFA navigation, federal master directories, territory navigation, program lifecycle, and integration authorization gates. |
 | `site/data/community/icare-hsds-profile.schema.json` | Published HSDS 3.3.1-compatible organization/service/location profile with provenance requirements. |
