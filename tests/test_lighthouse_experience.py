@@ -88,7 +88,7 @@ def test_public_views_do_not_render_directory_or_map_aggregate_totals():
         'data.total)+" source-dataset matches',
         'current.length+" lighthouses shown',
         'pts.length+" state lights plotted',
-        'oppFailed+" opportunity source(s) failed',
+        "oppFailed+' opportunity source(s) failed",
     ]:
         assert forbidden not in community + lighthouses, forbidden
     for forbidden in [
