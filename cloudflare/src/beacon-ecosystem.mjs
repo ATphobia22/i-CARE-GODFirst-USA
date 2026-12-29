@@ -108,6 +108,9 @@ export function transitionBeaconVerification(current, action) {
   const next = VERIFICATION_TRANSITIONS[current.state]?.[action.decision];
   if (!next) return { ok: false, error: "The requested verification transition is not permitted." };
   const priorReviewers = Array.isArray(current.reviewer_ids) ? current.reviewer_ids : [];
+  if (action.decision === "APPROVE_INDEPENDENT_REVIEW" && new Set(priorReviewers).size < 1) {
+    return { ok: false, error: "Independent review requires a prior, distinct reviewer decision." };
+  }
   if (action.decision === "PUBLISH") {
     if (action.actor_role !== "publisher" || new Set(priorReviewers).size < 2) {
       return { ok: false, error: "Publication requires a publisher and two distinct prior reviewers." };
@@ -221,6 +224,104 @@ async function recordPartnerEvent(request, env, referralId) {
   return json(request, env, { reference: referralId, status: transitioned.value.status }, 200, true);
 }
 
+
+function verificationCredentials(env) {
+  const entries = [
+    { role: "reviewer", token: String(env.BEACON_VERIFICATION_REVIEWER_ONE_TOKEN || ""), id: String(env.BEACON_VERIFICATION_REVIEWER_ONE_ID || ""), jurisdictions: String(env.BEACON_VERIFICATION_REVIEWER_ONE_JURISDICTIONS || "") },
+    { role: "reviewer", token: String(env.BEACON_VERIFICATION_REVIEWER_TWO_TOKEN || ""), id: String(env.BEACON_VERIFICATION_REVIEWER_TWO_ID || ""), jurisdictions: String(env.BEACON_VERIFICATION_REVIEWER_TWO_JURISDICTIONS || "") },
+    { role: "publisher", token: String(env.BEACON_VERIFICATION_PUBLISHER_TOKEN || ""), id: String(env.BEACON_VERIFICATION_PUBLISHER_ID || ""), jurisdictions: String(env.BEACON_VERIFICATION_PUBLISHER_JURISDICTIONS || "") }
+  ];
+  const complete = entries.every((entry) => entry.token.length >= 32 && entry.id.length >= 1 && entry.jurisdictions.length >= 2);
+  const uniqueTokens = new Set(entries.map((entry) => entry.token)).size === entries.length;
+  const uniqueIds = new Set(entries.map((entry) => entry.id)).size === entries.length;
+  return complete && uniqueTokens && uniqueIds ? entries : null;
+}
+
+function bearer(request) {
+  const value = request.headers.get("Authorization") || "";
+  return value.startsWith("Bearer ") ? value.slice(7) : "";
+}
+
+async function createVerificationCase(request, env) {
+  if (!env.GRANTS_DB || String(env.BEACON_VERIFICATION_ADMIN_TOKEN || "").length < 32) {
+    return problem(request, env, 503, "Beacon verification administration is not configured.");
+  }
+  if (bearer(request) !== env.BEACON_VERIFICATION_ADMIN_TOKEN) return problem(request, env, 401, "Verification administration authorization is invalid.");
+  let input;
+  try { input = await readJson(request); } catch (error) { return problem(request, env, 400, error.message); }
+  if (!input || Object.keys(input).some((key) => !["resource_id","jurisdiction_code","submitter_id"].includes(key)) ||
+      !RESOURCE_BY_ID.has(input.resource_id) || typeof input.jurisdiction_code !== "string" ||
+      !/^[A-Z]{2}$/.test(input.jurisdiction_code) || typeof input.submitter_id !== "string" ||
+      !/^[A-Za-z0-9._:-]{1,128}$/.test(input.submitter_id)) {
+    return problem(request, env, 400, "A known resource, jurisdiction code, and non-personal submitter reference are required.");
+  }
+  const now = new Date().toISOString();
+  const id = crypto.randomUUID();
+  try {
+    await env.GRANTS_DB.batch([
+      env.GRANTS_DB.prepare("INSERT INTO beacon_verification_cases(id,resource_id,jurisdiction_code,submitter_id,state,created_at,updated_at) VALUES(?,?,?,?,?,?,?)")
+        .bind(id, input.resource_id, input.jurisdiction_code, input.submitter_id, "SUBMITTED", now, now),
+      env.GRANTS_DB.prepare("INSERT INTO beacon_verification_events(id,case_id,from_state,to_state,actor_id,event_type,evidence_url,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)")
+        .bind(crypto.randomUUID(), id, null, "SUBMITTED", "VERIFICATION_ADMIN", "CASE_CREATED", null,
+          JSON.stringify({ resource_id: input.resource_id, jurisdiction_code: input.jurisdiction_code }), now)
+    ]);
+  } catch (error) {
+    console.error(JSON.stringify({ event: "beacon_verification_case_create_failed", error: error?.name || "Error" }));
+    return problem(request, env, 503, "The verification case could not be created.");
+  }
+  return json(request, env, { reference: id, state: "SUBMITTED" }, 201, true);
+}
+
+async function recordVerificationEvent(request, env, caseId) {
+  if (!env.GRANTS_DB) return problem(request, env, 503, "Beacon verification storage is not configured.");
+  const credentials = verificationCredentials(env);
+  if (!credentials) return problem(request, env, 503, "Two distinct reviewers and a separately identified publisher must be configured.");
+  const token = bearer(request);
+  const actor = credentials.find((entry) => entry.token === token);
+  if (!actor) return problem(request, env, 401, "Reviewer or publisher authorization is invalid.");
+  let input;
+  try { input = await readJson(request); } catch (error) { return problem(request, env, 400, error.message); }
+  if (!input || Object.keys(input).some((key) => !["decision","evidence_url"].includes(key)) ||
+      typeof input.decision !== "string" || typeof input.evidence_url !== "string") {
+    return problem(request, env, 400, "A decision and supporting evidence URL are required.");
+  }
+  const db = env.GRANTS_DB;
+  const current = await db.prepare("SELECT id,resource_id,jurisdiction_code,submitter_id,state FROM beacon_verification_cases WHERE id=?")
+    .bind(caseId).first();
+  if (!current) return problem(request, env, 404, "Verification case not found.");
+  const scope = actor.jurisdictions.split(",").map((value) => value.trim()).filter(Boolean);
+  if (!scope.includes("*") && !scope.includes(current.jurisdiction_code)) return problem(request, env, 403, "The actor is not authorized for this jurisdiction.");
+  const prior = await db.prepare("SELECT reviewer_id FROM beacon_verification_reviews WHERE case_id=? AND reviewer_role='reviewer'")
+    .bind(caseId).all();
+  const reviewerIds = (prior.results || []).map((row) => row.reviewer_id);
+  const transitioned = transitionBeaconVerification(
+    { ...current, reviewer_ids: reviewerIds },
+    { decision: input.decision, actor_id: actor.id, actor_role: actor.role, evidence_url: input.evidence_url }
+  );
+  if (!transitioned.ok) return problem(request, env, 409, transitioned.error);
+  const now = new Date().toISOString();
+  const reviewId = crypto.randomUUID();
+  const eventId = crypto.randomUUID();
+  try {
+    const results = await db.batch([
+      db.prepare("INSERT INTO beacon_verification_reviews(id,case_id,reviewer_id,reviewer_role,decision,evidence_url,evidence_summary,created_at) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_verification_cases WHERE id=? AND state=?) AND NOT EXISTS (SELECT 1 FROM beacon_verification_reviews WHERE case_id=? AND reviewer_id=?)")
+        .bind(reviewId, caseId, actor.id, actor.role, input.decision, input.evidence_url, "Evidence URL recorded; no resident case narrative accepted.", now, caseId, current.state, caseId, actor.id),
+      db.prepare("UPDATE beacon_verification_cases SET state=?,updated_at=?,published_at=CASE WHEN ?='PUBLISHED' THEN ? ELSE published_at END WHERE id=? AND state=? AND EXISTS (SELECT 1 FROM beacon_verification_reviews WHERE id=?)")
+        .bind(transitioned.value.state, now, transitioned.value.state, now, caseId, current.state, reviewId),
+      db.prepare("INSERT INTO beacon_verification_events(id,case_id,from_state,to_state,actor_id,event_type,evidence_url,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_verification_cases WHERE id=? AND state=?)")
+        .bind(eventId, caseId, current.state, transitioned.value.state, actor.id, input.decision, input.evidence_url,
+          JSON.stringify({ actor_role: actor.role, reviewer_count: transitioned.value.reviewer_ids.length }), now, caseId, transitioned.value.state)
+    ]);
+    if (results?.[0]?.meta?.changes !== 1 || results?.[1]?.meta?.changes !== 1 || results?.[2]?.meta?.changes !== 1) {
+      return problem(request, env, 409, "The verification case changed concurrently or this actor already reviewed it.");
+    }
+  } catch (error) {
+    console.error(JSON.stringify({ event: "beacon_verification_event_failed", error: error?.name || "Error" }));
+    return problem(request, env, 503, "The verification decision could not be recorded.");
+  }
+  return json(request, env, { reference: caseId, state: transitioned.value.state }, 201, true);
+}
+
 export async function handleBeaconEcosystemRequest(request, env = {}) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/v1(?=\/)/, "");
@@ -238,6 +339,9 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
     return json(request, env, INDIANA_BEACON_PACKAGE);
   }
   if (path === "/api/beacons/referrals" && request.method === "POST") return createReferral(request, env);
+  if (path === "/api/beacons/verifications" && request.method === "POST") return createVerificationCase(request, env);
+  const verificationMatch = path.match(/^\/api\/beacons\/verifications\/([a-f0-9-]{36})\/events$/i);
+  if (verificationMatch && request.method === "POST") return recordVerificationEvent(request, env, verificationMatch[1]);
   const eventMatch = path.match(/^\/api\/beacons\/referrals\/([a-f0-9-]{36})\/events$/i);
   if (eventMatch && request.method === "POST") return recordPartnerEvent(request, env, eventMatch[1]);
   return problem(request, env, 404, "Beacon ecosystem route not found.");
