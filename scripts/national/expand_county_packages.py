@@ -1,27 +1,19 @@
 #!/usr/bin/env python3
-"""Expand every published Census county package to the full Gazetteer standard.
+"""Expand every state county package from the current national Gazetteer shards.
 
-Reads the in-repo Census 2024 Gazetteer geography registry
-(site/data/national/<state_fips>/counties.json) and the current state-package
-index/manifest, then rewrites both county mirrors
-(data/states/<XX>/counties.json and site/data/state-packages/<XX>/counties.json)
-with one canonical record shape for all 52 jurisdictions / 3,222
-counties and county-equivalents. Source counts and verification counts in the
-index are preserved; only county-depth metadata is added. County seats are not
-in the Gazetteer and remain UNAVAILABLE rather than guessed.
+Reads each jurisdiction's Census counties, places, and county-subdivision
+shards, requires a single current-vintage registry with a valid national
+manifest, then writes canonical county-package mirrors and state-level
+geography links. Counts are derived from the source shards rather than
+hard-coded. County seats remain UNAVAILABLE because the Gazetteer does not
+publish them; place-to-county assignments remain UNAVAILABLE unless a
+separate authoritative crosswalk is validated.
 """
 import hashlib, json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-AS_OF = "2026-12-26"
-SOURCE = {
-    "name": "U.S. Census Bureau 2024 Gazetteer Files",
-    "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_counties_national.zip",
-    "vintage": 2024,
-    "provenance": "OBSERVED",
-    "derived_fields": "state_fips/county_fips/parent_geoid/state_geoid/county_geoid and jurisdiction_type are DERIVED from the GEOID and Census name; name, ANSI code, land/water area and center lat/lon are copied from the Gazetteer registry. County seat is UNAVAILABLE (not a Gazetteer field).",
-}
+TARGET_GAZETTEER_YEAR = 2026
 FIELDS = ["id","geoid","fips","county_fips","state_fips","state_geoid","county_geoid",
           "parent_geoid","usps","name","basename","type","jurisdiction_type","county_equivalent_type","lsad","ansi_code",
           "land_area_sqmi","water_area_sqmi","lat","lon","center","internal_point","county_seat",
@@ -48,14 +40,47 @@ def dump(path, obj):
 def main():
     index_path = ROOT / "site/data/state-packages/index.json"
     manifest_path = ROOT / "site/data/state-packages/manifest.json"
-    index = json.loads(index_path.read_text())
-    manifest = json.loads(manifest_path.read_text())
+    national_root = ROOT / "site/data/national"
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     total = 0
+    vintages = set()
+    as_of_values = set()
     for pkg in index["packages"]:
-        code, fips = pkg["code"], pkg["fips"]
-        shard = json.loads((ROOT / f"site/data/national/{fips}/counties.json").read_text())
+        code, fips = pkg["code"], str(pkg["fips"])
+        county_shard_path = national_root / fips / "counties.json"
+        places_shard_path = national_root / fips / "places.json"
+        subdivisions_shard_path = national_root / fips / "subdivisions.json"
+        county_shard = json.loads(county_shard_path.read_text(encoding="utf-8"))
+        places_shard = json.loads(places_shard_path.read_text(encoding="utf-8"))
+        subdivisions_shard = json.loads(subdivisions_shard_path.read_text(encoding="utf-8"))
+        source_record = county_shard["source"]
+        vintage = int(source_record["vintage"])
+        as_of = str(county_shard["as_of"])
+        if vintage < TARGET_GAZETTEER_YEAR:
+            raise ValueError(
+                f"{code}: Census geography vintage {vintage} is older than required "
+                f"{TARGET_GAZETTEER_YEAR}; refusing to publish stale expansion output"
+            )
+        if any(int(shard["source"]["vintage"]) != vintage for shard in (places_shard, subdivisions_shard)):
+            raise ValueError(f"{code}: mixed Census vintages in geography shards")
+        if any(str(shard["as_of"]) != as_of for shard in (places_shard, subdivisions_shard)):
+            raise ValueError(f"{code}: inconsistent geography as_of dates")
+
+        source = {
+            "name": str(source_record["name"]),
+            "url": str(source_record["url"]),
+            "vintage": vintage,
+            "provenance": "OBSERVED",
+            "derived_fields": (
+                "state_fips/county_fips/parent_geoid/state_geoid/county_geoid and "
+                "jurisdiction_type are DERIVED from GEOID and source name; name, "
+                "ANSI code, area and representative coordinates are copied from "
+                "the Census Gazetteer. County seat is UNAVAILABLE in this source."
+            ),
+        }
         counties = []
-        for r in shard["records"]:
+        for r in county_shard["records"]:
             geoid = str(r["geoid"])
             counties.append({
                 "id": r["id"], "geoid": geoid, "fips": r["fips"],
@@ -69,15 +94,21 @@ def main():
                 "water_area_sqmi": r["water_area_sqmi"], "lat": r["lat"], "lon": r["lon"],
                 "center": {"lat": r["lat"], "lon": r["lon"]},
                 "internal_point": {"lat": r["lat"], "lon": r["lon"]},
-                "county_seat": "UNAVAILABLE", "vintage": 2024, "provenance": r["provenance"],
-                "review_state": r["review_state"], "source": SOURCE["name"], "as_of": AS_OF,
+                "county_seat": "UNAVAILABLE", "vintage": vintage, "provenance": r["provenance"],
+                "review_state": r["review_state"], "source": source["name"], "as_of": as_of,
             })
-        assert len(counties) == pkg["county_count"], (code, len(counties), pkg["county_count"])
-        assert len({c["geoid"] for c in counties}) == len(counties)
-        assert all(c["geoid"].startswith(fips) for c in counties)
+        if len(counties) != len(county_shard["records"]):
+            raise ValueError(f"{code}: county conversion did not preserve the national source rows")
+        if len({c["geoid"] for c in counties}) != len(counties):
+            raise ValueError(f"{code}: duplicate county GEOID in national shard")
+        if not all(c["geoid"].startswith(fips) for c in counties):
+            raise ValueError(f"{code}: county GEOID references a different state")
         total += len(counties)
+        vintages.add(vintage)
+        as_of_values.add(as_of)
+
         doc = {"schema": "icare.state_package.counties.v2", "state_code": code,
-               "state_fips": fips, "as_of": AS_OF, "source": SOURCE,
+               "state_fips": fips, "as_of": as_of, "source": source,
                "count": len(counties), "fields": FIELDS,
                "county_seat_status": "UNAVAILABLE — not published in the Census Gazetteer; never guessed",
                "disclaimer": "Geography/routing only; county type match is never grant eligibility.",
@@ -87,17 +118,81 @@ def main():
             dump(ROOT / rel, doc)
             if rel.startswith("site/"):
                 manifest["sha256"][rel] = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+
+        pkg["county_count"] = len(counties)
         pkg["county_package"] = {"schema": doc["schema"], "status": "expanded",
-            "fields": FIELDS, "source": SOURCE["name"], "vintage": 2024, "as_of": AS_OF,
+            "fields": FIELDS, "source": source["name"], "vintage": vintage, "as_of": as_of,
             "county_seat_status": "UNAVAILABLE"}
-    assert total == 3222, total
-    index["as_of"] = AS_OF
-    index["county_expansion"] = {"as_of": AS_OF, "jurisdictions": 52, "counties": total,
-        "standard": "Census 2024 Gazetteer full-field county package (schema icare.state_package.counties.v2)",
-        "fields": FIELDS, "county_seat_status": "UNAVAILABLE"}
-    manifest["as_of"] = AS_OF
-    dump(index_path, index); dump(manifest_path, manifest)
-    print(f"expanded 52 jurisdictions, {total} counties/county-equivalents")
+        state_path = ROOT / f"data/states/{code}/state.json"
+        state_doc = json.loads(state_path.read_text(encoding="utf-8"))
+        state_doc["vintage"] = f"Gazetteer-{vintage}"
+        state_doc["as_of"] = as_of
+        state_doc["county_count"] = len(counties)
+        state_doc["source_url"] = source["url"]
+        state_doc["scope"] = (
+            "State profile and county package; places and county subdivisions are "
+            "published as linked national Census geography shards."
+        )
+        state_doc["geography"] = {
+            "status": "CURRENT" if vintage >= TARGET_GAZETTEER_YEAR else "STALE",
+            "source": source["name"],
+            "vintage": vintage,
+            "as_of": as_of,
+            "layers": {
+                "counties": {"path": f"data/national/{fips}/counties.json", "count": len(counties)},
+                "places": {"path": f"data/national/{fips}/places.json", "count": len(places_shard["records"])},
+                "county_subdivisions": {"path": f"data/national/{fips}/subdivisions.json", "count": len(subdivisions_shard["records"])},
+            },
+            "semantics": {
+                "county_subdivisions": "Census county subdivisions; FUNCSTAT distinguishes active governmental and statistical entities.",
+                "subdivision_legal_township_status": "NOT_INDEPENDENTLY_VERIFIED without state/local legal-government evidence.",
+                "places": "Census places; LSAD 55, 57, and 62 identify Census-designated places; other places remain non-CDP without a legal-incorporation assertion.",
+                "place_incorporation_status": "UNVERIFIED unless separately matched to official Boundary and Annexation Survey/TIGER evidence.",
+                "place_county_assignment": "UNAVAILABLE unless supplied by a separate authoritative spatial crosswalk; places may cross county boundaries.",
+            },
+        }
+        state_doc["coverage_status"] = {
+            "state_profile_and_registered_sources": "COMPLETE",
+            "county_and_county_equivalent_geography": "AVAILABLE",
+            "census_places": "AVAILABLE",
+            "county_subdivisions": "AVAILABLE",
+            "municipal_incorporation_status": "PARTIAL_UNTIL_OFFICIAL_BOUNDARY_AND_ANNEXATION_SURVEY_OR_TIGER_JOIN",
+            "legal_township_status": "NOT_INDEPENDENTLY_VERIFIED",
+            "place_to_county_crosswalk": "UNAVAILABLE_UNTIL_AUTHORITATIVE_SPATIAL_JOIN",
+            "local_congregation_directory": "NOT_VERIFIED_COMPLETE",
+        }
+        dump(state_path, state_doc)
+
+    if len(vintages) != 1 or len(as_of_values) != 1:
+        raise ValueError("National geography build mixes Census vintages or as_of dates")
+    vintage = next(iter(vintages))
+    as_of = next(iter(as_of_values))
+    index["as_of"] = as_of
+    index["county_expansion"] = {
+        "as_of": as_of,
+        "jurisdictions": len(index["packages"]),
+        "counties": total,
+        "vintage": vintage,
+        "standard": f"Census {vintage} Gazetteer full-field county package (schema icare.state_package.counties.v2)",
+        "fields": FIELDS,
+        "county_seat_status": "UNAVAILABLE",
+    }
+    index["geography"] = {
+        "status": "CURRENT" if vintage >= TARGET_GAZETTEER_YEAR else "STALE",
+        "source": f"U.S. Census Bureau {vintage} Gazetteer Files",
+        "vintage": vintage,
+        "as_of": as_of,
+        "jurisdictions": len(index["packages"]),
+        "layers": {
+            "counties": total,
+            "places": sum(len(json.loads((national_root / str(p["fips"]) / "places.json").read_text(encoding="utf-8"))["records"]) for p in index["packages"]),
+            "county_subdivisions": sum(len(json.loads((national_root / str(p["fips"]) / "subdivisions.json").read_text(encoding="utf-8"))["records"]) for p in index["packages"]),
+        },
+    }
+    manifest["as_of"] = as_of
+    dump(index_path, index)
+    dump(manifest_path, manifest)
+    print(f"expanded {len(index['packages'])} jurisdictions, {total} counties/county-equivalents at Census {vintage}")
 
 if __name__ == "__main__":
     main()
