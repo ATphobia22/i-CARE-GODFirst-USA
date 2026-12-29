@@ -110,7 +110,7 @@ try {
   const serviceAreaProjection = await page.evaluate(() => {
     const query = window.GODFirstPlaceState.get();
     const records = [
-      { id: "cape", state: "IN", city: "Mount Vernon", service_counties: ["Gibson County", "Posey County", "Vanderburgh County"] },
+      { id: "cape", state: "IN", city: "Mount Vernon", service_counties: ["Gibson", "Posey", "Vanderburgh"] },
       { id: "warrick", state: "IN", city: "Newburgh", service_counties: ["Warrick County"] },
       { id: "illinois", state: "IL", city: "Mount Vernon", service_counties: ["Jefferson County"] }
     ];
@@ -132,7 +132,7 @@ try {
   const cityProjection = await page.evaluate(() => {
     const query = window.GODFirstPlaceState.get();
     const records = [
-      { id: "cape", state: "IN", city: "Mount Vernon", service_counties: ["Posey County"] },
+      { id: "cape", state: "IN", city: "Mount Vernon", service_counties: ["Posey"] },
       { id: "newburgh", state: "IN", city: "Newburgh", service_counties: ["Warrick County"] },
       { id: "other-state", state: "IL", city: "Mount Vernon", service_counties: ["Jefferson County"] }
     ];

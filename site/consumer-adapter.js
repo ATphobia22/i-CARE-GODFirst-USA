@@ -50,8 +50,8 @@
     return values;
   }
   function normalizeAreaName(value) {
-    return clean(value).normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
-      .toLocaleLowerCase().replace(/\\b(county|parish|borough|census area|municipality|municipio)\\b/g, "")
+    return clean(value).normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase().replace(/\b(county|parish|borough|census area|municipality|municipio)\b/g, "")
       .replace(/[^a-z0-9]+/g, " ").trim();
   }
   function matchesPublishedArea(record, place) {
