@@ -6,11 +6,17 @@ import { createHandler, importPublishedAudits } from "./handler.mjs";
 import { handleCommunityRequest } from "./community.mjs";
 import { handleCommunityWorkflowRequest } from "./community-workflows.mjs";
 import { handleStewardRequest } from "./steward-help.mjs";
+import { handleBeaconEcosystemRequest } from "./beacon-ecosystem.mjs";
 
 const handler = createHandler({ catalog, archive, jurisdictions });
 
 async function dispatch(request, env, ctx) {
   const pathname = new URL(request.url).pathname;
+  const beacon = await handleBeaconEcosystemRequest(request, env);
+  if (beacon) {
+    if (request.method === "HEAD") return new Response(null, { status: beacon.status, headers: beacon.headers });
+    return beacon;
+  }
   const steward = await handleStewardRequest(request, env);
   if (steward) return steward;
   if (/^\/(?:api|v1)\/community(?:\/|$)/.test(pathname)) {
