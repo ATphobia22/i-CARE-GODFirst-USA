@@ -9,7 +9,7 @@
 
 This is a source-attributed discovery index, not a national church census. No authoritative unified national church register exists. A state corporation registry is a legal-entity corroboration source, not a congregation directory. It cannot establish that a congregation is active, that a listed address is a public worship site, or that a church provides a service.
 
-The source index supports a common discovery path across Catholic, Eastern Orthodox, Protestant denominational and independent communities, Jewish congregations, Muslim mosques and Islamic centers, Buddhist temples, Hindu temples, Sikh gurdwaras, Bahá’í communities, Unitarian Universalist congregations, and other faith communities. It also includes secular legal-entity corroboration and open geospatial discovery leads.
+The source index supports a common discovery path across Catholic, Eastern Orthodox, Baptist, Methodist, Lutheran, Episcopal, Pentecostal, Presbyterian, Nazarene, Adventist, Latter-day Saint, Disciples of Christ, AME/AME Zion, Quaker/Friends, independent Christian communities, Jewish congregations, Muslim mosques and Islamic centers, Buddhist temples, Hindu temples, Sikh gurdwaras, Bahá’í communities, Unitarian Universalist congregations, and other faith communities. It also includes secular legal-entity corroboration and open geospatial discovery leads.
 
 ## National and regional source inventory
 
@@ -48,6 +48,15 @@ The source index supports a common discovery path across Catholic, Eastern Ortho
 | Tribal Leaders Directory | Bureau of Indian Affairs | all_traditions | [Source](https://www.bia.gov/service/tribal-leaders-directory) | high |
 | U.S. OpenStreetMap extracts | Geofabrik; OpenStreetMap contributors | all_traditions | [Source](https://download.geofabrik.de/north-america/us/) | high |
 | 2020 U.S. Religion Census interactive tables | Association of Statisticians of American Religious Bodies | all_traditions | [Source](https://usreligioncensus.org/interactive-tables) | high |
+| Church of Jesus Christ of Latter-day Saints — Meetinghouse Locator | The Church of Jesus Christ of Latter-day Saints | latter_day_saint | [Source](https://local.churchofjesuschrist.org/en/us) | high |
+| Seventh-day Adventist Church Locator | Seventh-day Adventist Church | adventist | [Source](https://www.adventistlocator.org/) | high |
+| Presbyterian Church (U.S.A.) Find a Church | Presbyterian Church (U.S.A.) | presbyterian | [Source](https://centernet.pcusa.org/find-a-church/) | high |
+| Church of the Nazarene — Find a Church | Church of the Nazarene | nazarene | [Source](https://findachurch.nazarene.org/) | high |
+| Christian Church (Disciples of Christ) — Find a Congregation | Christian Church (Disciples of Christ) | disciples_of_christ | [Source](https://disciples.org/find-congregation/) | high |
+| African Methodist Episcopal Church — Directory | African Methodist Episcopal Church | african_methodist_episcopal | [Source](https://www.ame-church.com/directory/) | high |
+| African Methodist Episcopal Zion Church — Locations | African Methodist Episcopal Zion Church | ame_zion | [Source](https://amezion.org/locations/) | high |
+| Friends General Conference — Quaker Finder | Friends General Conference | quaker | [Source](https://www.fgcquaker.org/find-a-meeting/) | high |
+| Church of God — Church Locator | Church of God | church_of_god | [Source](https://churchofgod.org/) | high |
 
 ## State and territorial legal-entity corroboration
 
