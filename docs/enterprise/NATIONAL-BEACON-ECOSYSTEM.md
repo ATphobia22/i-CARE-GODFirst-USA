@@ -49,6 +49,7 @@ The HSDS profile is published as a static Pages artifact at `/data/community/ica
 | `GET /api/organizations` and `GET /api/organizations?state=IN` | Returns only unexpired organization profiles that passed independent review, with evidence references and explicit non-partnership / unknown-availability semantics. |
 | `POST /api/organizations/submissions` | Public, rate-limited organization registration; accepts organization-level public facts only and returns a one-time private status token. |
 | `GET /api/organizations/submissions/{uuid}` | Returns a submission status only when the private one-time access token is supplied. |
+| `GET /api/organizations/review-queue` | Returns pending submissions only to an authorized reviewer or publisher within the credential's jurisdiction scope. |
 | `POST /api/organizations/submissions/{uuid}/events` | Reviewer/publisher-only evidence decisions; two distinct reviewers and a separate publisher are mandatory. |
 | `GET /api/beacons/health` | Reports static registry and D1/partner configuration state. |
 | `GET /api/beacons/sources` | Returns the source-authority registry and review timestamp. |
