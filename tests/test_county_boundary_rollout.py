@@ -26,9 +26,8 @@ def test_state_boundary_rollout_creates_independent_reviewable_state_branches():
     assert "workflow_dispatch:" in WORKFLOW
     assert 'default: "MISSING_STATES"' in WORKFLOW
     assert 'BRANCH="state/$STATE"' in WORKFLOW
-    assert "Pull request creation is performed by the authorized repository integration" in WORKFLOW
-    assert "git push origin \"origin/$BRANCH:refs/heads/archive/$STATE-pre-tiger-$GITHUB_RUN_ID\"" in WORKFLOW
-    assert "git push --force-with-lease --set-upstream origin \"$BRANCH\"" in WORKFLOW
+    assert '"$GITHUB_STEP_SUMMARY"' in WORKFLOW
+    assert "gh pr create" not in WORKFLOW
     assert "tl_2026_us_county.zip" in WORKFLOW
     assert "compile_county_boundaries.py" in WORKFLOW
 
