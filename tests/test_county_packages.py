@@ -56,6 +56,14 @@ def test_every_state_package_links_counties_places_and_subdivisions():
             assert shard["source"]["vintage"] == geography["vintage"]
             assert all(record["state_geoid"] == fips for record in shard["records"])
         assert package["geography"]["layers"]["counties"]["count"] == package["county_count"]
+        assert package["completeness_scope"] == "STATE_PROFILE_COUNTY_PACKAGE_AND_REGISTERED_SOURCES"
+        assert package["coverage_gaps"]["legal_township_status"] == "NOT_INDEPENDENTLY_VERIFIED"
+        assert package["coverage_gaps"]["place_to_county_crosswalk"] == "UNAVAILABLE_UNTIL_AUTHORITATIVE_SPATIAL_JOIN"
+        assert package["coverage_gaps"]["local_congregation_directory"] == "NOT_VERIFIED_COMPLETE"
+        state_doc = json.loads((ROOT/"data/states"/code/"state.json").read_text())
+        assert state_doc["geography"]["vintage"] == geography["vintage"]
+        assert state_doc["coverage_status"]["legal_township_status"] == "NOT_INDEPENDENTLY_VERIFIED"
+        assert state_doc["coverage_status"]["local_congregation_directory"] == "NOT_VERIFIED_COMPLETE"
         faith = package["faith_site_coverage"]
         assert faith["status"] == "PARTIAL_NOT_COMPREHENSIVE"
         assert faith["directory_completeness"] == "NOT_VERIFIED"
@@ -84,6 +92,9 @@ def test_published_state_package_index_schema_requires_geography_and_faith_layer
     assert index["count"] == len(index["packages"]) == 52
     assert index["geography"]["jurisdictions"] == 52
     assert index["geography"]["status"] in {"CURRENT", "STALE"}
+    assert index["coverage_scope"]["core_state_package"] == "COMPLETE"
+    assert index["coverage_scope"]["legal_township_status"] == "NOT_INDEPENDENTLY_VERIFIED"
+    assert index["coverage_scope"]["local_congregation_directory"] == "NOT_VERIFIED_COMPLETE"
     assert index["faith_site_coverage"]["status"] == "PARTIAL_NOT_COMPREHENSIVE"
     assert index["faith_site_coverage"]["directory_completeness"] == "NOT_VERIFIED"
     assert all("geography" in package and "faith_site_coverage" in package for package in index["packages"])
