@@ -1320,6 +1320,7 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
             "id": identifier, "name": name[:200], "state": state_code,
             "category": category, "url": url, "domain": parsed.netloc.lower(),
             "verification_level": verification,
+            "partner_state": "NOT_PARTNERED",
             "pillar": item.get("pillar") if item.get("pillar") in {"love", "grace", "mercy"} else None,
             "source_registry": source_label, "source_url": source_url,
             "address": address[:300] if address else None, "city": city, "zip": zip_code,
@@ -1428,6 +1429,8 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
     print(f"Included {len(ncap_local_sites)} NCAP local Community Action locator records", flush=True)
     print(f"Parsed {len(ncap_state_associations)} NCAP statewide Community Action association referrals", flush=True)
     providers = libraries + health_centers + housing_authorities + american_job_centers + workforce_boards + indiana_caa_sites + nascsp_state_contacts + acf_csbg_contacts + ncap_state_associations + ncap_local_sites
+    for provider in providers:
+        provider.setdefault("partner_state", "NOT_PARTNERED")
     seen: set[str] = set()
     unique = []
     for provider in providers:
