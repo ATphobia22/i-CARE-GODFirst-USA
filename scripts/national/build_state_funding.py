@@ -95,7 +95,7 @@ def main() -> int:
     states_doc = json.loads((root / "site/data/national/states.json").read_text(encoding="utf-8"))
     manifest_nat = json.loads((root / "site/data/national/manifest.json").read_text(encoding="utf-8"))
     source_name = str(manifest_nat.get("source") or "")
-    vintage_match = re.search(r"\\b(20\\d{2})\\b", source_name)
+    vintage_match = re.search(r"\b(20\d{2})\b", source_name)
     if not vintage_match:
         raise ValueError("National geography manifest must state its Census Gazetteer vintage")
     geography_vintage = int(vintage_match.group(1))
