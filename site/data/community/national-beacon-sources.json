@@ -142,6 +142,22 @@
       "service_availability": "PROGRAM_YEAR_CONFIRMATION_REQUIRED",
       "referral_mode": "OFFICIAL_APPLICATION_NAVIGATION",
       "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "in-local-government",
+      "name": "Indiana Local Government Directory",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "State of Indiana",
+      "url": "https://www.in.gov/localgov/",
+      "scope": [
+        "township_assistance",
+        "local_government_navigation"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "LOCAL_OFFICE_CONFIRMATION_REQUIRED",
+      "referral_mode": "DIRECT_CONTACT",
+      "reviewed_at": "2026-12-28"
     }
   ]
 }
