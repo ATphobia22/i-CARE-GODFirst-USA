@@ -411,7 +411,7 @@ export async function handleUsaStates({ env = {}, fetcher = fetch, params = null
 }
 
 // ---- GET /api/usa/counties?state_fips=18 -----------------------------------
-// County equivalents from the state package (Census 2024 Gazetteer).
+// County equivalents from the current state package; vintage is read from source metadata.
 // Geography/routing only; a county match is never eligibility.
 
 export async function handleUsaCounties({ env = {}, fetcher = fetch, params = null } = {}) {

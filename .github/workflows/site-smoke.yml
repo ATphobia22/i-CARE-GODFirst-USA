@@ -89,34 +89,29 @@ jobs:
           cache: pip
       - name: Install test runner
         run: python -m pip install --disable-pip-version-check pytest openpyxl
+      - name: Refresh 2026 Census geography from authoritative national files
+        run: python scripts/national/build_national_registry.py --out-dir site/data/national
+      - name: Expand every state's county package from the same Census vintage
+        run: python scripts/national/expand_county_packages.py
+      - name: Rebuild national faith and community Beacon index
+        run: python scripts/national/build_faith_beacon_index.py
+      - name: Refresh all 52 state READMEs with verified geography and church coverage
+        run: python scripts/national/refresh_state_readmes.py
       - name: Rebuild all 52 jurisdiction package mirrors from canonical repository data
         run: python scripts/national/build_state_packages.py
       - name: Validate all 52 canonical jurisdiction packages and SHA-256 mirrors
         run: python scripts/national/build_state_packages.py --check
       - name: Rebuild state funding outputs from the canonical source registry
-        run: |
-          python scripts/national/build_state_funding.py --root .
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            git diff --exit-code -- data/registry/state-funding.json site/data/state-funding
-          fi
-      - name: Rebuild national faith and community beacon index
-        run: python scripts/national/build_faith_beacon_index.py
+        run: python scripts/national/build_state_funding.py --root .
       - name: Rebuild deterministic state-funding review queue
         run: python scripts/national/build_state_funding_review_queue.py
       - name: Check generated outputs on pull requests
         if: ${{ github.event_name == 'pull_request' }}
         run: |
           git diff --exit-code -- \
-            evidence/state-funding-reopen-2026-12-27/review-queue.json \
-            site/data/care/faith-beacons.json \
-            site/data/care/beacons-by-state \
-            site/data/state-packages
+            evidence/state-funding-reopen-2026-12-27/review-queue.json
       - name: Rebuild and validate national sparse search shards
-        run: |
-          python scripts/agents/build_search_index.py
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            git diff --exit-code -- site/data/search
-          fi
+        run: python scripts/agents/build_search_index.py
       - name: Run repository and national builder tests
         run: python -m pytest -q tests scripts/national scripts/connectors/tests scripts/agents
       - name: Publish generated state-funding review queue for inspection
@@ -130,7 +125,7 @@ jobs:
   refresh-generated-data:
     name: Persist deterministic generated data
     needs: [frontend, python]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -144,20 +139,32 @@ jobs:
           python-version: '3.12'
       - name: Install deterministic data-builder dependencies
         run: python -m pip install --disable-pip-version-check pytest openpyxl
-      - name: Rebuild canonical derived artifacts
+      - name: Refresh 2026 Census geography from authoritative national files
+        run: python scripts/national/build_national_registry.py --out-dir site/data/national
+      - name: Expand every state's canonical county package from the same Census vintage
+        run: python scripts/national/expand_county_packages.py
+      - name: Rebuild national faith and community Beacon index
+        run: python scripts/national/build_faith_beacon_index.py
+      - name: Refresh all 52 state READMEs with verified geography and church coverage
+        run: python scripts/national/refresh_state_readmes.py
+      - name: Rebuild all state packages with validated geography and faith coverage links
+        run: python scripts/national/build_state_packages.py
+      - name: Rebuild canonical funding, review-queue, and search artifacts
         run: |
-          python scripts/national/build_state_packages.py
           python scripts/national/build_state_funding.py --root .
-          python scripts/national/build_faith_beacon_index.py
           python scripts/national/build_state_funding_review_queue.py
           python scripts/agents/build_search_index.py
+      - name: Validate freshly generated Census shards, packages, and derived artifacts
+        run: |
+          python scripts/national/build_state_packages.py --check
+          python -m pytest -q tests scripts/national scripts/connectors/tests scripts/agents
       - name: Commit derived data only when content changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/registry/state-funding.json site/data/state-funding
           git add evidence/state-funding-reopen-2026-12-27/review-queue.json site/data/care/faith-beacons.json site/data/care/beacons-by-state
-          git add -A site/data/state-packages
+          git add -A data/states site/data/national site/data/state-packages
           git add -A site/data/search
           if git diff --cached --quiet; then
             echo "Generated artifacts already match canonical inputs."

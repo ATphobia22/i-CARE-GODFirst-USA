@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grant Catalog &amp; Tools — i-CARE GODFirst Edition</title>
-<meta name="description" content="i-CARE GODFirst Edition: free national community care and grant development platform for every state, county, township and city — 52 states/DC/PR, 3,222 counties, 2,112 registered sources, 1,661 human-verified beacons, 1,306 United States Grant Matrix records, United States Grant Matrix module, dashboard and official-source evidence. Love, Grace, Mercy.">
+<meta name="description" content="i-CARE GODFirst Edition: free national community care and grant-navigation platform for every state and locality. Find help, explore trusted sources, and take the next step. Love, Mercy, Amazing Grace.">
 <link rel="canonical" href="https://tri-state-grant-matrix.pages.dev/catalog">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="i-CARE GODFirst Edition">
@@ -451,14 +451,15 @@ init();
     var p = state.pkg, g = state.geo || {};
     $("#ast-jur-summary").innerHTML = p
       ? "<strong>" + esc(p.name) + " (" + esc(p.code) + ")</strong> — " +
-        num(g.counties) + " counties &amp; county-equivalents · " +
-        num(g.places) + " cities, towns &amp; places · " +
-        num(g.subdivisions) + " townships &amp; subdivisions" +
-        " <span class=\"small\">(U.S. Census Bureau 2024 Gazetteer registry; a jurisdiction-type match is not eligibility)</span><br>" +
+        "Explore county &amp; county-equivalent geography · Census places · county subdivisions" +
+        " <span class=\"small\">(Census places may include CDPs; county subdivisions are not always legal townships)</span><br>" +
         "<a href=\"./#" + esc(p.code) + "\">Open " + esc(p.name) + " dashboard (#" + esc(p.code) + ")</a> · " +
         "<a href=\"data/state-packages/" + esc(p.code) + "/state.json\">State package (state.json)</a> · " +
         "<a href=\"data/state-packages/" + esc(p.code) + "/sources.json\">sources.json</a> · " +
         "<a href=\"data/state-packages/" + esc(p.code) + "/counties.json\">counties.json</a> · " +
+        "<a href=\"data/national/" + esc(p.fips) + "/places.json\">Census places</a> · " +
+        "<a href=\"data/national/" + esc(p.fips) + "/subdivisions.json\">County subdivisions</a> · " +
+        "<a href=\"data/care/beacons-by-state/" + esc(p.code) + ".json\">Church &amp; faith records</a> · " +
         "<a href=\"./us-grant-matrix.html#" + esc(p.code) + "\">Grant Matrix: " + esc(p.code) + "</a> · " +
         "<a href=\"data/state-funding/" + esc(p.code) + ".json\">State funding programs (JSON)</a>"
       : "Choose a state above. Geography, sources, pathways, pipeline and document tools all follow that one selection.";

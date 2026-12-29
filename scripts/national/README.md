@@ -35,6 +35,31 @@ python3 scripts/national/build_national_registry.py \
     --out-dir site/data/national --as-of 2026-12-25
 ```
 
+## State package integration
+
+After refreshing the national Census registry, rebuild the linked county
+packages, faith Beacon index, and generated state READMEs before validating
+the public state-package mirror:
+
+```bash
+python3 scripts/national/build_national_registry.py --out-dir site/data/national
+python3 scripts/national/expand_county_packages.py
+python3 scripts/national/build_faith_beacon_index.py
+python3 scripts/national/refresh_state_readmes.py
+python3 scripts/national/build_state_packages.py
+python3 scripts/national/build_state_packages.py --check
+```
+
+The state-package builder validates the checksummed Census county, place,
+and subdivision layers for every jurisdiction. It also requires the matching
+per-state faith package, records its source-backed church rows, and marks
+local congregation coverage as not verified complete. The README builder
+writes the geographic terms and faith-coverage caveats into all 52 state
+README files. The national 2026 refresh is part of
+`.github/workflows/site-smoke.yml`; it is not complete until that workflow
+has successfully downloaded the source, rebuilt the artifacts, and passed
+the post-build tests.
+
 Tests (offline, synthetic fixture — state FIPS 99/98, "Example
 State"; never publish fixture output as registry data):
 
@@ -65,24 +90,30 @@ Each shard is a self-describing envelope: `schema_version`
 
 ## Data sources
 
-U.S. Census Bureau Gazetteer files, 2024 vintage (national files,
-tab-delimited text inside zip archives). URLs are configurable
-constants at the top of `build_national_registry.py`
-(`GAZETTEER_YEAR`, `BASE_URL`, `GAZETTEER_FILES`):
+U.S. Census Bureau Gazetteer files, 2026 vintage. The 2026
+national ZIP files are pipe-delimited text; the parser also accepts
+tab-delimited legacy fixtures so historical tests remain reproducible.
+The 2026 record layouts are documented by the Census Bureau at
+https://www.census.gov/programs-surveys/geography/technical-documentation/records-layout/gaz-record-layouts/gaz26-record-layouts.html.
+URLs are configurable constants at the top of
+`build_national_registry.py` (`GAZETTEER_YEAR`, `BASE_URL`,
+`GAZETTEER_FILES`):
 
 | Kind | File |
 | --- | --- |
-| States | `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_state_national.zip` |
-| Counties | `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_counties_national.zip` |
-| Places | `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_place_national.zip` |
-| County subdivisions | `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_cousubs_national.zip` |
+| States | `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_state_national.zip` |
+| Counties | `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_counties_national.zip` |
+| Places | `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip` |
+| County subdivisions | `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_cousubs_national.zip` |
 
-Coverage honesty: the 2024 Gazetteer covers the 50 states, the
+Coverage honesty: the 2026 Gazetteer covers the 50 states, the
 District of Columbia, and Puerto Rico. The Island Areas (American
 Samoa, Guam, Northern Mariana Islands, U.S. Virgin Islands) are **not**
-in these files and therefore not in the registry. That is a source
-limitation, not a claim those jurisdictions don't exist; adding them
-needs a separate authoritative source and review.
+in these national files and therefore not in the Census geography
+registry. That is a source limitation, not a claim those jurisdictions
+do not exist; adding them requires a separate authoritative source and
+review. The build now emits `manifest.json` with each shard's count,
+size, SHA-256, source vintage, and as-of date.
 
 GEOID hierarchy: state = 2 digits; county = state + 3; county
 subdivision = county + 5; place = state + 5. **A place GEOID embeds
@@ -92,6 +123,42 @@ therefore have `parent_geoid` = state, `county_geoid: null`, and
 `county_assignment: "UNAVAILABLE"`. A place-to-county crosswalk is
 future work requiring its own source and review — it must never be
 guessed from the GEOID or the place name.
+
+
+## Geographic terminology and parent rules
+
+- **Counties:** Census counties and county equivalents are identified by
+  their five-character GEOID. County seats are not a Gazetteer field and
+  remain `UNAVAILABLE` unless separately verified from an authoritative
+  county or state source.
+- **Townships / county subdivisions:** the published Census layer is
+  `county_subdivisions`. Depending on the state, a subdivision may be a
+  minor civil division, a census county division, or another statistical
+  entity. It is incorrect to label every record a governmental township.
+  Preserve the Census name and functional status; only use "township" as
+  a legal/local-government label when an authoritative state or local
+  source establishes that status.
+- **Cities / places:** the Census `places` layer can include incorporated
+  places and census-designated places (CDPs). A CDP is a statistical
+  geography, not an incorporated municipality. The Gazetteer does not
+  provide a county assignment for every place; place GEOIDs contain the
+  state and place codes, not a county code. The builder keeps
+  `parent_geoid` at the state and `county_assignment: "UNAVAILABLE"`
+  until a separate authoritative spatial crosswalk is validated.
+- **State packages:** every jurisdiction package links three independently
+  validated shards — counties, places, and county subdivisions — through
+  its `geography` metadata. The package builder validates source vintage,
+  state FIPS/GEOID, parent relationships, row counts, and national
+  manifest SHA-256 values before publishing those references.
+- **Churches / faith communities:** church and faith-organization records
+  are a separate community layer, never a Census geography layer. A
+  denomination, diocese, or statewide association is not a local
+  congregation. The registered Beacon layer is not a comprehensive
+  national directory; records without a confirmed physical address and
+  coordinates are not treated as local map pins. Keep unknown locations,
+  operating status, services, and eligibility explicitly unavailable.
+  Church-level coverage can be called complete only after independent,
+  source-backed local congregation coverage is verified.
 
 ## Provenance and UNAVAILABLE labeling
 
@@ -114,8 +181,7 @@ guessed from the GEOID or the place name.
 
 ## Refresh cadence
 
-- Re-run when Census publishes a new Gazetteer vintage (annually;
-  the 2024 state file was posted 2025-01-23). Bump `GAZETTEER_YEAR`,
+- Re-run when Census publishes a new Gazetteer vintage (annually). Bump `GAZETTEER_YEAR`,
   re-run the full build, run the tests, and review the shard diff
   for boundary/name changes before committing — entity names and
   codes are not guaranteed stable across vintages.

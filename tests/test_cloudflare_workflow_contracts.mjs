@@ -33,7 +33,7 @@ test("generated data writes are isolated to the main-branch refresh job", () => 
   const refreshStart = workflow.indexOf("  refresh-generated-data:");
   assert.ok(refreshStart >= 0);
   const refreshJob = workflow.slice(refreshStart);
-  assert.ok(refreshJob.includes("if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}"));
+  assert.ok(refreshJob.includes("if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]' }}"));
   assert.ok(refreshJob.includes("permissions:\n      contents: write"));
   assert.ok(refreshJob.includes("git push origin HEAD:main"));
 });

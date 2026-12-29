@@ -100,6 +100,12 @@ A listing is a research lead — not proof that a program is open, that a provid
 
 **Geographic caution:** Census ZIP Code Tabulation Areas (ZCTAs) are statistical approximations, not USPS delivery-point boundaries. ZIP-based discovery is not address verification. Centroids are reference points, not parcel boundaries. Do not infer exact service-area or property containment from a centroid or a map pin.
 
+**National geography and community coverage:** The published state-package contract covers the 50 states, the District of Columbia, and Puerto Rico. Each jurisdiction package links three separate Census layers: counties and county equivalents, Census places, and county subdivisions. The 2026 Census Gazetteer is the source vintage targeted by the automated refresh pipeline. See the [national geography manifest](site/data/national/manifest.json), [state-package index](site/data/state-packages/index.json), [geography and faith coverage report](docs/enterprise/GEOGRAPHY-AND-FAITH-SITE-COVERAGE.md), and [national registry build guide](scripts/national/README.md).
+
+**Interpretation matters:** Census places include Census-designated places (CDPs), which are not incorporated municipalities. Other Census place records are not automatically treated as legally incorporated cities until matched to official Boundary and Annexation Survey/TIGER evidence. County subdivisions may be governmental or statistical; Census functional status and source naming are recorded, but legal township status requires separate state/local evidence. The Gazetteer does not assign every place to a county, so that relationship remains unavailable until an authoritative spatial crosswalk is validated. County seats are also not a Gazetteer field.
+
+**Church and faith-community coverage:** Per-jurisdiction Beacon packages are published separately from Census geography and linked from the state dashboard. They are registered-source inventories, not a comprehensive local-congregation census. A denomination, diocese, or statewide organization is not a local church facility. Local congregation coverage remains explicitly **NOT VERIFIED COMPLETE** until facility-level address and location evidence is independently checked. Faith participation is voluntary; no resident must worship, pray, or disclose religious identity to receive assistance.
+
 ### 2. United States Grant Matrix and funding research
 
 - Explore federal and state funding pathways in a shared national research view.
