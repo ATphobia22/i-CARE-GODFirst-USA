@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 const care = readFileSync(new URL("../../site/care.html", import.meta.url), "utf8");
 const gateway = readFileSync(new URL("../../site/churches.html", import.meta.url), "utf8");
 const dashboard = readFileSync(new URL("../../site/index.html", import.meta.url), "utf8");
+const agency = readFileSync(new URL("../../site/agency.html", import.meta.url), "utf8");
+import vm from "node:vm";
 
 test("public Care page uses qualitative reach reflection and does not display source totals", () => {
   assert.ok(care.includes('id="cov-status"'));
@@ -25,4 +27,13 @@ test("organization registration uses the configured national API client and expl
   assert.ok(gateway.includes("two distinct reviewers and a separate publisher"));
   assert.ok(gateway.includes("Help is never conditioned on belief"));
   assert.ok(gateway.includes("Do not enter a staff member's personal details"));
+});
+
+test("Agency Workspace review interface is syntactically valid and does not persist credentials", () => {
+  const scripts = [...agency.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match => match[1]).filter(source => source.includes("organization-review-load"));
+  assert.equal(scripts.length, 1);
+  new vm.Script(scripts[0], { filename: "site/agency.html#organization-review" });
+  assert.ok(agency.includes('type="password"'));
+  assert.ok(agency.includes('pagehide'));
+  assert.ok(!agency.includes('localStorage.setItem("organization-review-token"'));
 });
