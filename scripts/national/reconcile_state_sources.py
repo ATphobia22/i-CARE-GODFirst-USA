@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconcile canonical jurisdiction sources with published mirrors and append-only deltas.
+"""Reconcile jurisdiction source records and state-package metadata without data loss.
 
 Canonical records win when the same stable ID has conflicting field values.
 Unique mirror-only and delta-only records are restored to canonical state data.
@@ -118,6 +118,21 @@ def reconcile_package(code: str, source_dir: Path, mirror_dir: Path, apply: bool
     canonical_doc = read_json(canonical_path)
     state_doc = read_json(state_path)
     mirror_doc = read_json(mirror_path)
+    counties_doc = read_json(package_dir / "counties.json")
+    county_rows = counties_doc.get("counties")
+    if not isinstance(county_rows, list) or not county_rows:
+        raise ValueError(f"{code}: canonical county records are missing")
+    if counties_doc.get("count") != len(county_rows):
+        raise ValueError(f"{code}: county document count does not match its rows")
+    if counties_doc.get("state_code") != code:
+        raise ValueError(f"{code}: county document state_code mismatch")
+    state_fips = str(state_doc.get("state_fips") or "")
+    county_geoids = [str(row.get("geoid") or "") for row in county_rows]
+    if any(len(geoid) != 5 or not geoid.isdigit() or not geoid.startswith(state_fips) for geoid in county_geoids):
+        raise ValueError(f"{code}: county GEOID is invalid or outside its state FIPS")
+    if len(county_geoids) != len(set(county_geoids)):
+        raise ValueError(f"{code}: duplicate county GEOID")
+    county_count = len(county_rows)
 
     canonical_rows = canonical_doc.get("sources")
     mirror_rows = mirror_doc.get("sources")
@@ -146,12 +161,14 @@ def reconcile_package(code: str, source_dir: Path, mirror_dir: Path, apply: bool
         or canonical_doc.get("verification_counts") != counts
         or state_doc.get("source_count") != len(merged)
         or state_doc.get("verification_counts") != counts
+        or state_doc.get("county_count") != county_count
     )
     canonical_doc["sources"] = merged
     canonical_doc["count"] = len(merged)
     canonical_doc["verification_counts"] = counts
     state_doc["source_count"] = len(merged)
     state_doc["verification_counts"] = counts
+    state_doc["county_count"] = county_count
     if rows_changed or metadata_changed:
         canonical_doc["as_of"] = max(str(canonical_doc.get("as_of") or ""), AS_OF)
         state_doc["as_of"] = max(str(state_doc.get("as_of") or ""), AS_OF)
