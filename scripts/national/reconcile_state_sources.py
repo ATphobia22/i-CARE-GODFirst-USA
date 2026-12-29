@@ -215,6 +215,23 @@ def main() -> int:
         package_dir = args.source_dir / code
         canonical_doc = read_json(package_dir / "sources.json")
         mirror_doc = read_json(args.mirror_dir / code / "sources.json")
+        state_doc = read_json(package_dir / "state.json")
+        counties_doc = read_json(package_dir / "counties.json")
+        county_rows = counties_doc.get("counties")
+        state_fips = str(state_doc.get("state_fips") or "")
+        if (
+            not isinstance(county_rows, list)
+            or not county_rows
+            or counties_doc.get("count") != len(county_rows)
+            or counties_doc.get("state_code") != code
+        ):
+            raise ValueError(f"{code}: county package count or jurisdiction contract is invalid")
+        county_geoids = [str(row.get("geoid") or "") for row in county_rows]
+        if (
+            any(len(geoid) != 5 or not geoid.isdigit() or not geoid.startswith(state_fips) for geoid in county_geoids)
+            or len(county_geoids) != len(set(county_geoids))
+        ):
+            raise ValueError(f"{code}: county GEOIDs are invalid or duplicated")
         delta_rows: list[dict[str, Any]] = []
         for delta_path in sorted(package_dir.glob("sources*_delta.json")):
             delta_doc = read_json(delta_path)
