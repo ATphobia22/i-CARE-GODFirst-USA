@@ -1113,7 +1113,8 @@
       "partner_state": "NOT_PARTNERED",
       "service_availability": "NOT_ASSERTED",
       "referral_mode": "OFFICIAL_DIRECTORY",
-      "reviewed_at": "2026-12-29"
+      "reviewed_at": "2026-12-29",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     }
   ]
 }
