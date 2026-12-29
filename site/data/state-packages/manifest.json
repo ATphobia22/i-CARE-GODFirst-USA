@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "sha256": {
   "site/data/state-packages/AK/counties.json": "5d3ca7f91ca6c96063638700315209e03dc7910337ae1f871d66cad8dc69f273",
   "site/data/state-packages/AK/sources.json": "0dc0da1141ab3d04c9592a4e6b703f941bf43781d303cc37c41a0ff3924d23d1",
@@ -26,8 +26,8 @@
   "site/data/state-packages/DC/sources.json": "a70774eed051d91843292193004edd105aebd46be05ed5d3fcbf04fe39ebce11",
   "site/data/state-packages/DC/state.json": "5887261743f65ddeb8f44ca241c2de96aefd0c9a62eaba1ce2bf5e1c2a951704",
   "site/data/state-packages/DE/counties.json": "bb5d31777895b87a634fbcc2b7a52dc2afaa7139c35d9ead245fa3eccabe8fa1",
-  "site/data/state-packages/DE/sources.json": "0955f17974e6be58c3ee45eba54cf8f95a7c6022f63ea9bbf68b8f6410d93644",
-  "site/data/state-packages/DE/state.json": "607b3d571db845e15a182f73bf2a058a58940714c07b7435ee97d46879df9223",
+  "site/data/state-packages/DE/sources.json": "804fb582c27a86b48354288234a3548c43841031f575a4c6ab8da6f9c32ce7eb",
+  "site/data/state-packages/DE/state.json": "77d735af4dffb1a122e962c024ebb8f24bfea67d74d82b42dcb3fe5d49d9fcd0",
   "site/data/state-packages/FL/counties.json": "d7a40b4c274e62547515871e8fe8ca61873fef3c5f2707bde446fcf35f224b10",
   "site/data/state-packages/FL/sources.json": "68eea33d5d8d1ff84758ce9b1d3f365c3d429f7797574edcc60895ce7879453d",
   "site/data/state-packages/FL/state.json": "400ef6b2ee7de86f11352ee55b8b45ea0dd27b32977797cc7cbc89acf6061d00",
