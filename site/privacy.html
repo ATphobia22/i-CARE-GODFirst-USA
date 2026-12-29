@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy | i-CARE GODFirst Edition</title>
-<meta name="description" content="Privacy notice for i-CARE GODFirst Edition: no accounts, drafts stay on your device, no analytics or tracking scripts.">
+<meta name="description" content="Privacy notice for i-CARE GODFirst USA: resident discovery is anonymous, optional organization registration uses public organization details, caregiver worksheets stay local, and no analytics or tracking scripts are used.">
 <meta name="theme-color" content="#103c39">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://tri-state-grants-api.atphobia22.workers.dev; img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com; base-uri 'self'; form-action 'self'">
 <style>
@@ -22,10 +22,10 @@ main{max-width:900px;margin:0 auto;padding:24px 22px 90px}h1{font-size:clamp(26p
 <main id="main" tabindex="-1">
 <div class="eyebrow">God First · Privacy</div>
 <h1>Privacy notice</h1>
-<p>Last updated: December 25, 2026. This site is a free, public, read-only research tool. It is built so that using it does not require giving up personal information.</p>
+<p>Last updated: December 29, 2026. i-CARE GODFirst USA is a public assistance-discovery and community-organization platform. Residents can search without creating an account or submitting personal case information. Optional organization registration is a separate workflow described below.</p>
 
-<h2>No accounts</h2>
-<p>There are no user accounts, logins, passwords, or profiles. Nothing on this site asks for your name, email address, phone number, or payment information, and you should never enter such information into a draft or form here.</p>
+<h2>No resident account required</h2>
+<p>Residents can discover assistance without creating an account, signing in, or providing a name, personal email, personal phone number, payment information, or case narrative. The Agency Workspace uses separate, role-based credentials for authorized reviewers. Organization registrants receive a one-time private status token; this is not a resident account or a public profile.</p>
 
 <h2>Your drafts stay on your device</h2>
 <p>Application pipeline records, checklists, and documents you draft with the built-in tools are stored only in your own browser (local storage) on your own device. They are not uploaded to, or stored on, any server operated for this site. Clearing your browser's site data deletes them; exporting a copy (JSON/CSV/print) is under your control. If you share a device, anyone using that browser profile may see locally stored drafts.</p>
@@ -42,10 +42,22 @@ main{max-width:900px;margin:0 auto;padding:24px 22px 90px}h1{font-size:clamp(26p
 </ul>
 
 <h2>Data this site publishes</h2>
-<p>Grant, jurisdiction, and source-directory data shown here comes from public official sources and is labeled by provenance. It describes programs and public bodies, not private individuals. If you believe published data contains personal information that should not be public, please report it through the repository's issue tracker without reproducing the information itself.</p>
+<p>Grant, jurisdiction, and source-directory data shown here comes from public official sources and is labeled by provenance. The Church &amp; Ministry Gateway adds only independently reviewed public organization profiles. It does not establish current service availability, capacity, eligibility, or partnership. If you believe published data contains personal information that should not be public, report it through the repository's issue tracker without reproducing the information itself.</p>
+
+<h2>Church &amp; Ministry Gateway submissions</h2>
+<p>Organizations may voluntarily submit their public organization name, organization type, official website, public organization email or phone, public service address, city, jurisdiction, postal code, service categories, service area, and a short public description. These fields are intended for public organizational information, not private staff details or beneficiary information. Do not submit resident names, private contact details, medical information, diagnoses, case notes, immigration details, prayer requests, membership rolls, giving records, pastoral notes, or information about minors.</p>
+<p>Submissions remain private to authorized reviewers until they pass the review process. The process requires two distinct reviewers and a separate publisher. After publication, the approved public profile and its evidence references become visible in the public directory and shared Beacon search. A listing is not an i-CARE partnership or a guarantee that a service is open or available.</p>
+<p>Each registrant receives a one-time high-entropy status token. The raw token is shown once; only its SHA-256 hash is stored in the D1 database. The registrant uses the token to check private submission status. Reviewer credentials are stored as encrypted Cloudflare Worker secrets and are not stored in browser local storage. The public directory does not expose reviewer credentials or identities.</p>
+<p>Published organization listings expire from public discovery after 90 days unless they are reconfirmed through a new review. Internal submission and audit records may be retained as needed for security, accountability, and legal obligations; public expiry does not mean immediate deletion of the internal audit record.</p>
+
+<h2>Caregiver Sanctuary worksheet</h2>
+<p>The Caregiver Sanctuary worksheet runs locally in your browser. Its fields are not submitted to i-CARE, stored in the national database, or sent to an external service. Do not enter identifying or sensitive details. You can print the worksheet or clear it from the page.</p>
+
+<h2>External church-management services</h2>
+<p>No external church-management vendor is currently connected as an i-CARE partner. Any future adapter must be authorized by the organization, limited to expressly approved public data, and reviewed for privacy and security. Membership records, giving records, pastoral notes, prayer requests, private messages, attendance histories, minors' records, and resident case data are excluded from the public Beacon integration.</p>
 
 <h2>Children</h2>
-<p>This site is a general-audience public-information tool and does not knowingly collect personal information from anyone, including children.</p>
+<p>This is a general-audience platform. Organization submissions must not include personal information about children or minors. No child account or child profile is required for assistance discovery. Any future volunteer or story workflow involving minors must remain disabled until independent safeguarding, consent, and privacy controls are approved.</p>
 
 <h2>Changes</h2>
 <p>Material changes to this notice will be dated above and published with the site source, where the full history is public.</p>
