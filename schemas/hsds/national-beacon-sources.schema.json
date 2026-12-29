@@ -151,6 +151,14 @@
           "reviewed_at": {
             "type": "string",
             "format": "date"
+          },
+          "access": {
+            "type": "string",
+            "minLength": 1
+          },
+          "refresh_policy": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
