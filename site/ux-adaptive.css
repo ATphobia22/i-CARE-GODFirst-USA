@@ -1,0 +1,152 @@
+/* iCARE adaptive UX — collapsible nav, settings, device breakpoints
+   Love · Grace · Mercy — help never conditioned on belief
+*/
+:root {
+  --icare-touch: 44px;
+  --icare-nav-bg: rgba(8, 18, 32, 0.94);
+  --icare-accent: #7dd3fc;
+  --icare-text: #e8eef7;
+  --icare-muted: #9fb0c7;
+  --icare-radius: 12px;
+}
+
+html[data-icare-theme="dark"] { color-scheme: dark; }
+html[data-icare-theme="light"] { color-scheme: light; }
+html[data-icare-theme="light"] body {
+  background: #f4f7fb !important;
+  color: #0f172a !important;
+}
+
+.icare-nav-toggle,
+.icare-settings-btn,
+.icare-nav a {
+  min-height: var(--icare-touch);
+  min-width: var(--icare-touch);
+}
+
+.icare-ux-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.4rem 0.75rem;
+  background: var(--icare-nav-bg);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(125, 211, 252, 0.25);
+  color: var(--icare-text);
+  font: 600 0.9rem/1.2 system-ui, sans-serif;
+}
+.icare-ux-bar button {
+  appearance: none;
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  background: rgba(15, 40, 70, 0.9);
+  color: var(--icare-text);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  font: inherit;
+}
+.icare-ux-bar button:focus-visible {
+  outline: 2px solid var(--icare-accent);
+  outline-offset: 2px;
+}
+.icare-ux-bar .icare-ux-title {
+  flex: 1 1 auto;
+  min-width: 8rem;
+  opacity: 0.9;
+}
+
+nav[aria-label="Sections"].icare-collapsible {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  max-height: 40rem;
+  overflow: hidden;
+  transition: max-height 0.28s ease, opacity 0.2s ease, padding 0.2s ease;
+}
+nav[aria-label="Sections"].icare-collapsible.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  pointer-events: none;
+}
+html.icare-nav-collapsed nav[aria-label="Sections"] {
+  max-height: 0 !important;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.icare-settings-panel {
+  display: none;
+  position: fixed;
+  right: 0.75rem;
+  top: 3.25rem;
+  z-index: 10060;
+  width: min(22rem, calc(100vw - 1.5rem));
+  background: #0b1626;
+  color: var(--icare-text);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  border-radius: var(--icare-radius);
+  padding: 1rem;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+}
+.icare-settings-panel.is-open { display: block; }
+.icare-settings-panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+.icare-settings-panel label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.55rem 0;
+  font-size: 0.92rem;
+  color: var(--icare-muted);
+}
+.icare-settings-panel .hint {
+  font-size: 0.78rem;
+  color: var(--icare-muted);
+  margin-top: 0.75rem;
+  line-height: 1.35;
+}
+
+html[data-icare-density="compact"] .card,
+html[data-icare-density="compact"] .panel {
+  padding: 0.65rem !important;
+}
+
+@media (max-width: 720px) {
+  .icare-ux-bar { padding: 0.5rem 0.6rem; }
+  nav[aria-label="Sections"] a {
+    flex: 1 1 calc(50% - 0.5rem);
+    text-align: center;
+  }
+  #map, .leaflet-container {
+    min-height: 48vh !important;
+  }
+  .lh-paths {
+    flex-direction: column !important;
+  }
+}
+@media (max-width: 420px) {
+  nav[aria-label="Sections"] a {
+    flex: 1 1 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav[aria-label="Sections"].icare-collapsible {
+    transition: none;
+  }
+}
+@supports (padding: max(0px)) {
+  .icare-ux-bar {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+}
