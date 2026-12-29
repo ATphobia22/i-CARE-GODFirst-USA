@@ -39,3 +39,38 @@ test("flood validation bounds input size",()=>{
  const observed=Array.from({length:10001},(_,i)=>i+1);
  assert.throws(()=>validateFloodModel({observed,predicted:observed}),/10000 paired/);
 });
+
+import {fetchCensusACS,fetchEPAFacilities,fetchSAMOpportunities,fetchDataGovCatalog,fetchNOAAClimate,fetchUSGSWaterData} from "../src/federal-connectors.mjs";
+function providerResponse(data){return new Response(JSON.stringify(data),{status:200,headers:{"content-type":"application/json"}})}
+test("Census ACS adapter normalizes county estimates and margins of error",async()=>{
+ const data=[["NAME","B01003_001E","B01003_001M","B17001_002E","B17001_002M","state","county"],["Posey County, Indiana","25300","120","3000","210","18","129"]];
+ const rows=await fetchCensusACS(async()=>providerResponse(data),{state:"IN"});
+ assert.equal(rows[0].geoid,"18129");assert.equal(rows[0].population_estimate,25300);assert.equal(rows[0].population_moe,120);assert.equal(rows[0].eligibility_verified,false);
+});
+test("Census ACS rejects malformed state and unsupported vintages",async()=>{
+ await assert.rejects(fetchCensusACS(async()=>providerResponse([]),{state:"XX"}),/supported state/);
+ await assert.rejects(fetchCensusACS(async()=>providerResponse([]),{state:"IN",year:2030}),/vintage/);
+});
+test("EPA FRS adapter normalizes only records with registry identifiers",async()=>{
+ const rows=await fetchEPAFacilities(async()=>providerResponse({Results:[{RegistryId:"110000000001",FacilityName:"Water Utility",CityName:"Mount Vernon",CountyName:"Posey",Latitude83:"37.9",Longitude83:"-87.9"},{FacilityName:"unidentified"}]}),{state:"IN"});
+ assert.equal(rows.length,1);assert.equal(rows[0].registry_id,"110000000001");assert.equal(rows[0].state,"IN");
+});
+test("SAM.gov requires configured key and normalizes contract opportunities",async()=>{
+ await assert.rejects(fetchSAMOpportunities(async()=>providerResponse({}),{state:"IN"},{}),/SAM_API_KEY/);
+ const rows=await fetchSAMOpportunities(async(url)=>{assert.match(String(url),/api_key=secret/);return providerResponse({opportunitiesData:[{noticeId:"abc-123",title:"Flood response procurement",solicitationNumber:"SOL-1",postedDate:"2026-12-01",placeOfPerformance:{state:{code:"IN"}}}]})},{state:"IN"},{SAM_API_KEY:"secret"});
+ assert.equal(rows[0].notice_id,"abc-123");assert.equal(rows[0].evidence_class,"PROCUREMENT_OPPORTUNITY");
+});
+test("Data.gov Catalog connector keeps discovery separate from verification",async()=>{
+ await assert.rejects(fetchDataGovCatalog(async()=>providerResponse({}),{},{}),/DATA_GOV_API_KEY/);
+ const rows=await fetchDataGovCatalog(async(_url,init)=>{assert.equal(init.headers["X-Api-Key"],"secret");return providerResponse({results:[{id:"dataset-1",title:"County flood resilience resources",publisher:"County",landingPage:"https://county.gov/dataset"}]})},{query:"flood",limit:10},{DATA_GOV_API_KEY:"secret"});
+ assert.equal(rows[0].discovery_state,"DISCOVERED");assert.equal(rows[0].verification_state,"NOT_VERIFIED");assert.equal(rows[0].operational_state,"NOT_ACCEPTED");
+});
+test("NOAA CDO requires token and classifies values as observations",async()=>{
+ await assert.rejects(fetchNOAAClimate(async()=>providerResponse({}),{state:"IN"},{}),/NOAA_CDO_TOKEN/);
+ const rows=await fetchNOAAClimate(async(_url,init)=>{assert.equal(init.headers.token,"secret");return providerResponse({results:[{id:"GHCND:IN001",station:"GHCND:IN001",datatype:"PRCP",date:"2026-12-28",value:4,unit:"mm"}]})},{state:"IN"},{NOAA_CDO_TOKEN:"secret"});
+ assert.equal(rows[0].evidence_class,"WEATHER_OBSERVATION");assert.equal(rows[0].value,4);
+});
+test("USGS modern Water Data adapter consumes GeoJSON and preserves provisional status",async()=>{
+ const rows=await fetchUSGSWaterData(async(url)=>{assert.match(String(url),/api.waterdata.usgs.gov/);return providerResponse({features:[{id:"ts-1",properties:{monitoring_location_id:"USGS-03378500",parameter_code:"00060",value:120,unit_of_measure:"ft3/s",time:"2026-12-28T12:00:00Z",approval_status:"Provisional"}}]})},{state:"IN"});
+ assert.equal(rows[0].monitoring_location_id,"USGS-03378500");assert.equal(rows[0].approval_status,"Provisional");assert.equal(rows[0].evidence_class,"WEATHER_OBSERVATION");
+});
