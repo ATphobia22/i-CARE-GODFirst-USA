@@ -119,6 +119,24 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:v
  </script>
 </section>
 
+<style>
+.interop-context{background:#f7faf8;border:1px solid #d6e4dc;border-radius:16px;padding:18px;margin:22px 0}
+.interop-context h2{margin-top:0}.interop-context p{max-width:75ch}
+.interop-context form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.interop-context label{flex:1 1 240px}.interop-context select{width:100%;min-height:46px;padding:10px;border:1px solid #718a7c;border-radius:9px;background:#fff}
+.interop-context button{min-height:46px;padding:10px 18px;border:0;border-radius:9px;background:#173a32;color:#fff;font-weight:700}
+.context-group{border-top:1px solid #d6e4dc;margin-top:18px;padding-top:10px}
+.context-item{background:#fff;border:1px solid #dce6e0;border-radius:10px;padding:12px;margin:10px 0}
+.context-meta,.context-note,.context-empty{font-size:.92rem;color:#4a5c54}
+.context-item p{margin:5px 0}.context-item a{display:inline-block;margin-top:6px}
+</style><section class="interop-context" data-interoperability-context aria-labelledby="interoperability-context-title">
+<h2 id="interoperability-context-title">A clearer picture of community needs</h2>
+<p>Choose a state to view recent public information from government sources. Weather alerts, water observations, disaster declarations and community planning information remain clearly distinguished. This information supports the existing assistance directory; it never decides who deserves help or whether someone is eligible.</p>
+<form><label>Community or state<select required><option value="">Choose a state or territory</option></select></label><button type="submit">View community information</button></form>
+<p role="status" aria-live="polite" data-context-status>Choose a location to begin. No location is collected automatically.</p>
+<div data-context-results></div>
+<p class="context-note">Love means meeting people with dignity. Mercy means never treating a data gap as a person's failure. Grace means making the next step easier. Assistance is available regardless of belief.</p>
+</section>
   <h2>Franchise of Grace</h2>
   <p>A franchise usually spreads a business. A Franchise of Grace spreads <strong>care</strong> — the same welcome, the same honest labels, the same doors to help, planted in every community until no family is far from a beacon. Its three pillars:</p>
   <div class="grid">
@@ -353,5 +371,6 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:v
 <script src="./geography.js" defer></script>
 <script src="./consumer-adapter.js" defer></script>
 <script src="./place-state.js" defer></script>
+<script src="./api-client.js" defer></script><script src="./interoperability-context.js" defer></script>
 </body>
 </html>

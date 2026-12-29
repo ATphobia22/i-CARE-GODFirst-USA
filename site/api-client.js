@@ -84,6 +84,10 @@
     get,
     health: () => get("/healthz"),
     readiness: () => get("/readyz"),
-    version: () => get("/version")
+    version: () => get("/version"),
+    communityContext: (state) => {
+      if (typeof state !== "string" || !/^[A-Z]{2}$/.test(state)) throw new TypeError("A two-letter state code is required");
+      return get("/v1/interoperability/context?state=" + encodeURIComponent(state));
+    }
   });
 })();

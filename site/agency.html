@@ -8,6 +8,24 @@
 <main id="main"><section class="lh-hero"><p class="lh-eyebrow">Agency workspace</p><h2>Partner in serving your community.</h2>
 <p class="lh-sub">A collaborative service environment — not an analytics console. Residents never see internal review queues or administrative controls; reviewer operations stay behind authorization.</p>
 <p>Emergency <a href="tel:911">911</a> · Crisis <a href="tel:988">988</a> · Local help <a href="tel:211">211</a></p></section>
+<style>
+.interop-context{background:#f7faf8;border:1px solid #d6e4dc;border-radius:16px;padding:18px;margin:22px 0}
+.interop-context h2{margin-top:0}.interop-context p{max-width:75ch}
+.interop-context form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.interop-context label{flex:1 1 240px}.interop-context select{width:100%;min-height:46px;padding:10px;border:1px solid #718a7c;border-radius:9px;background:#fff}
+.interop-context button{min-height:46px;padding:10px 18px;border:0;border-radius:9px;background:#173a32;color:#fff;font-weight:700}
+.context-group{border-top:1px solid #d6e4dc;margin-top:18px;padding-top:10px}
+.context-item{background:#fff;border:1px solid #dce6e0;border-radius:10px;padding:12px;margin:10px 0}
+.context-meta,.context-note,.context-empty{font-size:.92rem;color:#4a5c54}
+.context-item p{margin:5px 0}.context-item a{display:inline-block;margin-top:6px}
+</style><section class="interop-context" data-interoperability-context aria-labelledby="interoperability-context-title">
+<h2 id="interoperability-context-title">A clearer picture of community needs</h2>
+<p>Choose a state to view recent public information from government sources. Weather alerts, water observations, disaster declarations and community planning information remain clearly distinguished. This information supports the existing assistance directory; it never decides who deserves help or whether someone is eligible.</p>
+<form><label>Community or state<select required><option value="">Choose a state or territory</option></select></label><button type="submit">View community information</button></form>
+<p role="status" aria-live="polite" data-context-status>Choose a location to begin. No location is collected automatically.</p>
+<div data-context-results></div>
+<p class="context-note">Love means meeting people with dignity. Mercy means never treating a data gap as a person's failure. Grace means making the next step easier. Assistance is available regardless of belief.</p>
+</section>
 <nav class="lh-paths" aria-label="Agency tasks">
 <a class="lh-path" href="./#mapsec"><strong>My Community</strong>Geography and jurisdiction context for the place you serve.</a>
 <a class="lh-path" href="./lighthouses.html"><strong>Service Directory</strong>Provider and facility information, honestly labeled.</a>
@@ -26,4 +44,5 @@
 <details><summary>Match / cost share</summary><p>Money or resources your organization contributes alongside a grant.</p></details>
 <details><summary>Eligible applicant</summary><p>Who may apply — city, township, county, tribe, nonprofit, or other type named in the notice.</p></details></section>
 </main><footer style="padding:20px;text-align:center"><section aria-label="Dedication" style="max-width:760px;margin:18px auto 4px;padding:14px 18px;border-top:1px solid rgba(127,127,127,.35);font-size:.92em;line-height:1.55;text-align:center"><p style="margin:0 0 8px"><strong>Dedication</strong></p><p style="margin:0 0 8px">Dedicated to my Parents Bill and Beverly Tucker, my Point Township Community and Church Family. Without them showing me Gods Love, Mercy, and Grace, I would have never been able to become the creative person I am today. Unconditional Love, Patience, and Forgiveness shined thru them like the Lighthouses God intended them to be and I AM grateful for them and I will never forget where I came from and appreciate the time they gave me to grow, make mistakes, learn, and heal.</p><p style="margin:0 0 8px">Everything ive coded and tried to do with any of the software projects I'm doing hopefully is a direct reflection of there lights still shining bright thru me!</p><p style="margin:0">— Anthony John Tucker</p></section></footer>
-<script src="./lighthouse.js" defer></script></body></html>
+<script src="./lighthouse.js" defer></script><script src="./api-client.js" defer></script><script src="./interoperability-context.js" defer></script>
+</body></html>
