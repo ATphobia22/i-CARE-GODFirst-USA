@@ -135,6 +135,8 @@ class NationalCommunityExpansionTests(unittest.TestCase):
                     "address": "100 Main Street", "city": "Mount Vernon", "zip": "47620",
                     "phone": "812-555-0100", "lat": "37.932", "lon": "-87.895",
                     "service_counties": ["Gibson County", "Posey County", "Vanderburgh County"],
+                    "service_localities": ["Mount Vernon"],
+                    "service_subdivisions": ["Point Township"],
                     "service_area_scope": "COUNTY_LIST",
                     "verification_level": "human_verified"
                 }]
@@ -151,6 +153,8 @@ class NationalCommunityExpansionTests(unittest.TestCase):
         self.assertEqual(item["zip"], "47620")
         self.assertEqual(item["city"], "Mount Vernon")
         self.assertEqual(item["service_counties"], ["Gibson County", "Posey County", "Vanderburgh County"])
+        self.assertEqual(item["service_localities"], ["Mount Vernon"])
+        self.assertEqual(item["service_subdivisions"], ["Point Township"])
         self.assertEqual(item["service_area_scope"], "COUNTY_LIST")
         self.assertAlmostEqual(item["lat"], 37.932)
         self.assertAlmostEqual(item["lon"], -87.895)
