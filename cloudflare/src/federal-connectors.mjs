@@ -96,9 +96,9 @@ export async function fetchUSGSHistoricalContinuous(fetcher,params={},env={}){
  return items.filter(x=>Number.isFinite(x.value)).slice(0,10000);
 }
 export async function fetchNWSNationalAlerts(fetcher,params={}){
- const url=new URL("https://api.weather.gov/alerts/active");url.searchParams.set("status","actual");url.searchParams.set("message_type","alert,update");url.searchParams.set("limit","500");
+ const url=new URL("https://api.weather.gov/alerts/active");url.searchParams.set("status","actual");url.searchParams.set("message_type","alert,update");url.searchParams.set("limit","200");
  const seen=new Set(),items=[];let next=url.toString();
- for(let page=0;page<5&&next;page++){
+ for(let page=0;page<2&&next;page++){
   const data=await json(fetcher,next,{"User-Agent":"i-CARE-GODFirst-USA/1.0"});
   if(!Array.isArray(data.features))throw Error("NWS national alerts response missing GeoJSON features");
   for(const feature of data.features){
@@ -109,7 +109,7 @@ export async function fetchNWSNationalAlerts(fetcher,params={}){
   const link=(data.links||[]).find(x=>x.rel==="next")?.href||null;
   if(link){const nextUrl=new URL(link,url);if(nextUrl.protocol!=="https:"||nextUrl.hostname!=="api.weather.gov")throw Error("NWS pagination link escaped official API host");next=nextUrl.toString()}else next=null;
  }
- return items.slice(0,MAX_ROWS);
+ return items.slice(0,400);
 }
 export const FEDERAL_CONNECTOR_SOURCES=Object.freeze([
  {id:"epa_frs",name:"EPA Facility Registry Service",level:"federal",authority:"U.S. Environmental Protection Agency",domain:"epa.gov",endpoint:"https://ofmpub.epa.gov/frs_public2/frs_rest_services.get_facilities",docs:"https://www.epa.gov/frs/frs-api",auth:"none",connector:true,evidence_class:"REFERENCE_DATA"},

@@ -206,7 +206,7 @@ jobs:
           assert isinstance(states.get("items"), list) and len(states["items"]) >= 52, states
           assert ledger.get("eligibility_verified") is False, ledger
           source_ids = {item.get("id") for item in catalog.get("sources", [])}
-          for required in {"epa_frs", "census_acs5", "sam_opportunities", "data_gov_catalog", "noaa_climate", "usgs_waterdata", "usgs_continuous"}:
+          for required in {"epa_frs", "census_acs5", "sam_opportunities", "data_gov_catalog", "noaa_climate", "usgs_waterdata", "usgs_continuous", "nws_active_alerts_national"}:
               assert required in source_ids, (required, source_ids)
           assert "HYDROLOGIC_OBSERVATION" in catalog.get("evidence_classes", []), catalog
           assert "WEATHER_OBSERVATION" in catalog.get("evidence_classes", []), catalog
