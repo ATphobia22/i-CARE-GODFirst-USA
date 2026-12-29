@@ -1,32 +1,32 @@
 {
- "schema": "icare.state_package.v1",
- "state_code": "IN",
- "state_fips": "18",
- "name": "Indiana",
- "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
- "county_count": 92,
- "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_in.html",
- "data_status": "complete",
- "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
- "package_status": "complete",
- "source_count": 36,
- "verification_counts": {
-  "human_verified": 25,
-  "connected": 6,
-  "listed": 5
- },
- "files": [
-  "README.md",
-  "state.json",
-  "counties.json",
-  "sources.json"
- ],
- "origin": "complete package in source repo; enriched copy generated from live registry+geography 2026-12-25",
- "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "one_front_door": {
-  "emergency": "911",
-  "suicide_crisis": "988",
-  "community_services": "211"
- }
+  "schema": "icare.state_package.v1",
+  "state_code": "IN",
+  "state_fips": "18",
+  "name": "Indiana",
+  "vintage": "BAS27/Gazetteer-2024",
+  "as_of": "2026-12-29",
+  "county_count": 92,
+  "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_in.html",
+  "data_status": "complete",
+  "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
+  "package_status": "complete",
+  "source_count": 39,
+  "verification_counts": {
+    "human_verified": 28,
+    "connected": 6,
+    "listed": 5
+  },
+  "files": [
+    "README.md",
+    "state.json",
+    "counties.json",
+    "sources.json"
+  ],
+  "origin": "complete package in source repo; enriched copy generated from live registry+geography 2026-12-25",
+  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
+  "one_front_door": {
+    "emergency": "911",
+    "suicide_crisis": "988",
+    "community_services": "211"
+  }
 }

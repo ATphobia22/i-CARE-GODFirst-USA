@@ -1,0 +1,101 @@
+{
+  "schema": "icare.national_community_coverage_refs.v1",
+  "as_of": "2026-12-29",
+  "honesty": "Identity/category only. Not proof of local facilities, staffing, or eligibility.",
+  "geography": [
+    {
+      "id": "us-census-gaz-counties-2024",
+      "category": "geography_counties",
+      "name": "Census 2024 National Counties Gazetteer",
+      "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_counties_national.zip",
+      "verification_level": "human_verified",
+      "count_published_in_packages": 3222
+    },
+    {
+      "id": "us-census-gaz-places-2024",
+      "category": "geography_places",
+      "name": "Census 2024 National Places Gazetteer (cities, towns, villages, CDPs)",
+      "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_place_national.zip",
+      "verification_level": "human_verified",
+      "count_in_registry": 32333,
+      "package_status": "national_registry_counts_published; per-state places.json shards next"
+    },
+    {
+      "id": "us-census-gaz-cousubs-2024",
+      "category": "geography_subdivisions",
+      "name": "Census 2024 National County Subdivisions Gazetteer (townships, MCDs, CCDs)",
+      "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_cousubs_national.zip",
+      "verification_level": "human_verified",
+      "count_in_registry": 36421,
+      "package_status": "national_registry_counts_published; per-state subdivisions.json shards next"
+    },
+    {
+      "id": "us-census-gaz-school-districts-2024",
+      "category": "geography_school_districts",
+      "name": "Census 2024 Gazetteer School District files (elementary, secondary, unified)",
+      "url": "https://www.census.gov/geographies/reference-files/2024/geo/gazetter-file.html",
+      "verification_level": "human_verified",
+      "notes": "Download elsd/scsd/unsd national zips from same 2024_Gazetteer directory"
+    }
+  ],
+  "public_safety_national": [
+    {
+      "id": "us-nasemso-state-ems-offices",
+      "category": "ems_state_offices",
+      "name": "NASEMSO State EMS Office & Region Finder",
+      "url": "https://nasemso.org/content.aspx?module_id=693382&page_id=22",
+      "verification_level": "human_verified",
+      "purpose": "Official pointer to each state's EMS office website and director roster"
+    },
+    {
+      "id": "us-nemsis",
+      "category": "ems_data",
+      "name": "National EMS Information System (NEMSIS)",
+      "url": "https://nemsis.org/",
+      "verification_level": "listed",
+      "purpose": "National EMS data standard; some state agency lists published via state repositories"
+    },
+    {
+      "id": "us-fcc-211-911",
+      "category": "dispatch",
+      "name": "FCC — Dial 211 for Essential Community Services / 911 emergency",
+      "url": "https://www.fcc.gov/consumers/guides/dial-211-essential-community-services",
+      "verification_level": "human_verified"
+    }
+  ],
+  "schools_national": [
+    {
+      "id": "us-nces-district-search",
+      "category": "education_directory",
+      "name": "NCES Search for Public School Districts",
+      "url": "https://nces.ed.gov/ccd/districtsearch/",
+      "verification_level": "human_verified",
+      "purpose": "Official federal locator for LEAs / school districts by state and name"
+    },
+    {
+      "id": "us-nces-school-search",
+      "category": "education_directory",
+      "name": "NCES Search for Public Schools",
+      "url": "https://nces.ed.gov/ccd/schoolsearch/",
+      "verification_level": "human_verified"
+    }
+  ],
+  "grants_national": [
+    {
+      "id": "us-grants-gov",
+      "category": "federal_grants",
+      "name": "Grants.gov",
+      "url": "https://www.grants.gov/",
+      "verification_level": "human_verified"
+    },
+    {
+      "id": "us-usda-rd-community-facilities",
+      "category": "federal_grants",
+      "name": "USDA Rural Development — Community Facilities Direct Loan & Grant",
+      "url": "https://www.rd.usda.gov/programs-services/community-facilities/community-facilities-direct-loan-grant-program",
+      "verification_level": "human_verified"
+    }
+  ],
+  "next_builder": "scripts/national/expand_places_subdivisions.py — same pattern as expand_county_packages.py",
+  "pilot_state_public_safety": ["IN", "OH"]
+}
