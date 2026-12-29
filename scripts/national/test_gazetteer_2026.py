@@ -114,12 +114,17 @@ class Gazetteer2026Tests(unittest.TestCase):
         self.assertEqual(places["records"][0]["funcstat"], "A")
         self.assertIsNone(places["records"][0]["county_geoid"])
         self.assertEqual(places["records"][0]["county_assignment"], "UNAVAILABLE")
+        self.assertEqual(places["records"][0]["place_classification"], "NON_CDP_CENSUS_PLACE")
+        self.assertEqual(places["records"][0]["incorporation_status"], "UNVERIFIED")
 
         subdivisions = json.loads(
             (self.output / "13" / "subdivisions.json").read_text(encoding="utf-8")
         )
         self.assertEqual(subdivisions["records"][0]["county_geoid"], "13001")
         self.assertEqual(subdivisions["records"][0]["parent_geoid"], "13001")
+        self.assertEqual(subdivisions["records"][0]["governmental_status"], "ACTIVE_GOVERNMENT")
+        self.assertEqual(subdivisions["records"][0]["name_type"], "OTHER_CENSUS_SUBDIVISION")
+        self.assertEqual(subdivisions["records"][0]["legal_township_status"], "NOT_INDEPENDENTLY_VERIFIED")
 
         manifest_path = self.output / "manifest.json"
         self.assertTrue(manifest_path.is_file())
