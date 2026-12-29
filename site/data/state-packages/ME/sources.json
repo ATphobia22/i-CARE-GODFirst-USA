@@ -4,9 +4,9 @@
   "state_fips": "23",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 38,
+  "count": 41,
   "verification_counts": {
-    "human_verified": 37,
+    "human_verified": 40,
     "listed": 1
   },
   "sources": [
@@ -153,6 +153,99 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Fetched official homepage 2026-12-25; page title 'Jewish Community Hub | Jewish Community Alliance of Southern Maine | ME' confirms identity and category."
+      }
+    },
+    {
+      "id": "beacon-me-local-biddeford-food-pantry",
+      "state": "ME",
+      "state_fips": "23",
+      "category": "food_bank",
+      "name": "Biddeford Food Pantry",
+      "url": "https://biddefordfoodpantry.org/contact/",
+      "domain": "biddefordfoodpantry.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "162 Elm Street",
+      "city": "Biddeford",
+      "zip": "04005",
+      "phone": "(207) 282-4771",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://biddefordfoodpantry.org/contact/",
+      "notes": "\"Visit the Biddeford Food Pantry\" — proves organization name; \"if you need food we will give you food for free\" — proves direct free food assistance; \"We provide food (fresh and shelf stable)\" — proves food provision; \"162 Elm Street, Biddeford, ME 04005\" — proves address, city, and ZIP; \"(207) 282-4771\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Visit the Biddeford Food Pantry\" — proves organization name; \"if you need food we will give you food for free\" — proves direct free food assistance; \"We provide food (fresh and shelf stable)\" — proves food provision; \"162 Elm Street, Biddeford, ME 04005\" — proves address, city, and ZIP; \"(207) 282-4771\" — proves phone.",
+        "source_url": "https://biddefordfoodpantry.org/contact/"
+      }
+    },
+    {
+      "id": "beacon-me-local-south-portland-food-cupboard",
+      "state": "ME",
+      "state_fips": "23",
+      "category": "food_bank",
+      "name": "South Portland Food Cupboard",
+      "url": "https://www.southportlandfoodcupboard.org/",
+      "domain": "www.southportlandfoodcupboard.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "405 Western Ave. Suite 17",
+      "city": "South Portland",
+      "zip": "04106",
+      "phone": "207-874-0379",
+      "service_counties": [
+        "Cumberland",
+        "York"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.southportlandfoodcupboard.org/",
+      "notes": "\"The South Portland Food Cupboard is a 501(c)(3) non-profit, volunteer-based food pantry\" — proves organization and direct pantry service; \"distribution of food to hungry people\" — proves direct food distribution; \"throughout South Portland, Portland, Cape Elizabeth, Scarborough, and surrounding communities in Cumberland and York counties\" — proves explicitly served counties; \"405 Western Ave. Suite 17 ... South Portland, ME 04106\" — proves address, city, and ZIP; \"207-874-0379\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"The South Portland Food Cupboard is a 501(c)(3) non-profit, volunteer-based food pantry\" — proves organization and direct pantry service; \"distribution of food to hungry people\" — proves direct food distribution; \"throughout South Portland, Portland, Cape Elizabeth, Scarborough, and surrounding communities in Cumberland and York counties\" — proves explicitly served counties; \"405 Western Ave. Suite 17 ... South Portland, ME 04106\" — proves address, city, and ZIP; \"207-874-0379\" — proves phone.",
+        "source_url": "https://www.southportlandfoodcupboard.org/"
+      }
+    },
+    {
+      "id": "beacon-me-local-waldoboro-food-pantry",
+      "state": "ME",
+      "state_fips": "23",
+      "category": "food_bank",
+      "name": "Waldoboro Food Pantry",
+      "url": "https://www.waldoborofoodpantry.org/",
+      "domain": "www.waldoborofoodpantry.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "124 Friendship Road",
+      "city": "Waldoboro",
+      "zip": "04572",
+      "phone": "207.542.3855",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://www.waldoborofoodpantry.org/",
+      "notes": "\"Waldoboro Food Pantry\" — proves organization name; \"Food Distribution Schedule: 1st & 3rd Tuesday, monthly 12 noon to 3 pm\" — proves standing direct distribution; \"primarily distributes food to residents of Waldoboro, Bremen, and Nobleboro\" — proves explicitly stated local service area; \"Physical location: 124 Friendship Road, Waldoboro, ME 04572\" — proves address, city, and ZIP; \"Call us: 207.542.3855\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Waldoboro Food Pantry\" — proves organization name; \"Food Distribution Schedule: 1st & 3rd Tuesday, monthly 12 noon to 3 pm\" — proves standing direct distribution; \"primarily distributes food to residents of Waldoboro, Bremen, and Nobleboro\" — proves explicitly stated local service area; \"Physical location: 124 Friendship Road, Waldoboro, ME 04572\" — proves address, city, and ZIP; \"Call us: 207.542.3855\" — proves phone.",
+        "source_url": "https://www.waldoborofoodpantry.org/"
       }
     },
     {

@@ -4,9 +4,9 @@
   "state_fips": "24",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 38,
+  "count": 41,
   "verification_counts": {
-    "human_verified": 32,
+    "human_verified": 35,
     "connected": 3,
     "listed": 3
   },
@@ -193,6 +193,102 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Official homepage loads (HTTP 200) at the organization's domain; title/body not machine-readable in fetch, so identity rests on domain plus directory/search evidence."
+      }
+    },
+    {
+      "id": "beacon-md-local-harford-community-action-agency-food-pantry",
+      "state": "MD",
+      "state_fips": "24",
+      "category": "food_bank",
+      "name": "Harford Community Action Agency Food Pantry",
+      "url": "https://harfordcaa.org/programs/hunger-prevention/food-pantry/",
+      "domain": "harfordcaa.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "1321-B Woodbridge Station Way",
+      "city": "Edgewood",
+      "zip": "21040",
+      "phone": "410-612-9899",
+      "service_counties": [
+        "Harford County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://harfordcaa.org/programs/hunger-prevention/food-pantry/",
+      "notes": "\"The Community Action Food Pantry and Food Bank is an emergency and / or supplemental food source that is available once every 30 days\" — proves ongoing direct food assistance; \"HCAA Food Pantry is onsite at: 1321-B Woodbridge Station Way Edgewood, MD 21040\" — proves address, city, and ZIP; \"Pantry Phone Number: 410-612-9899\" — proves pantry phone; \"Proof of residence for Harford County\" — proves explicitly identified county served.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"The Community Action Food Pantry and Food Bank is an emergency and / or supplemental food source that is available once every 30 days\" — proves ongoing direct food assistance; \"HCAA Food Pantry is onsite at: 1321-B Woodbridge Station Way Edgewood, MD 21040\" — proves address, city, and ZIP; \"Pantry Phone Number: 410-612-9899\" — proves pantry phone; \"Proof of residence for Harford County\" — proves explicitly identified county served.",
+        "source_url": "https://harfordcaa.org/programs/hunger-prevention/food-pantry/"
+      }
+    },
+    {
+      "id": "beacon-md-local-manna-food-center",
+      "state": "MD",
+      "state_fips": "24",
+      "category": "food_bank",
+      "name": "Manna Food Center",
+      "url": "https://www.mannafood.org/get-food/",
+      "domain": "www.mannafood.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "12301 Old Columbia Pike, Suite 200",
+      "city": "Silver Spring",
+      "zip": "20904",
+      "phone": "301-424-1130",
+      "service_counties": [
+        "Montgomery County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.mannafood.org/get-food/",
+      "notes": "\"We welcome all residents of Montgomery County\" — proves explicitly served county; \"Choose the day and distribution site to pick up your food\" and \"Pick up your food\" — prove direct food pickup; \"Manna boxes can weigh up to 70 lbs\" — proves food-box distribution; \"301-424-1130\" — proves phone; \"12301 Old Columbia Pike, Suite 200 Silver Spring, MD 20904\" — proves address, city, and ZIP.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"We welcome all residents of Montgomery County\" — proves explicitly served county; \"Choose the day and distribution site to pick up your food\" and \"Pick up your food\" — prove direct food pickup; \"Manna boxes can weigh up to 70 lbs\" — proves food-box distribution; \"301-424-1130\" — proves phone; \"12301 Old Columbia Pike, Suite 200 Silver Spring, MD 20904\" — proves address, city, and ZIP.",
+        "source_url": "https://www.mannafood.org/get-food/"
+      }
+    },
+    {
+      "id": "beacon-md-local-the-bowie-interfaith-pantry-and-emergency-aid-fund-inc",
+      "state": "MD",
+      "state_fips": "24",
+      "category": "food_bank",
+      "name": "The Bowie Interfaith Pantry and Emergency Aid Fund, Inc.",
+      "url": "https://bowiefoodpantry.org/services/",
+      "domain": "bowiefoodpantry.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "2614 Kenhill Drive, Suite 134",
+      "city": "Bowie",
+      "zip": "20715",
+      "phone": "301-262-6765",
+      "service_counties": [
+        "Prince George’s County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://bowiefoodpantry.org/services/",
+      "notes": "\"We provide food assistance to qualifying residents of Prince George’s County\" — proves direct service and county; \"Food distribution: Monday, Wednesday, and Friday, 9–11 a.m.\" — proves standing food distribution; \"2614 Kenhill Drive, Suite 134, Bowie, MD 20715\" — proves address, city, and ZIP; \"Phone: 301-262-6765\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"We provide food assistance to qualifying residents of Prince George’s County\" — proves direct service and county; \"Food distribution: Monday, Wednesday, and Friday, 9–11 a.m.\" — proves standing food distribution; \"2614 Kenhill Drive, Suite 134, Bowie, MD 20715\" — proves address, city, and ZIP; \"Phone: 301-262-6765\" — proves phone.",
+        "source_url": "https://bowiefoodpantry.org/services/"
       }
     },
     {
