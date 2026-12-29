@@ -1,1 +1,17 @@
-PLACEHOLDER
+{
+  "schema": "icare.state_package.sources.v1",
+  "state_code": "PR",
+  "state_fips": "72",
+  "as_of": "2026-12-29",
+  "honesty": "Listed/connected/human_verified describe source identity only — never eligibility. Emergencies: 911. Community: 211.",
+  "count": 6,
+  "verification_counts": { "listed": 6, "human_verified": 0 },
+  "sources": [
+    { "id": "us-pr-211", "state": "PR", "category": "211", "name": "211 Puerto Rico / community referral", "url": "tel:211", "official": true, "verification_level": "listed", "as_of": "2026-12-29" },
+    { "id": "us-pr-snap-fns", "state": "PR", "category": "snap", "name": "SNAP — Puerto Rico (FNS)", "url": "https://www.fns.usda.gov/snap/snap-state-popup/Puerto-Rico", "official": true, "verification_level": "listed", "as_of": "2026-12-29" },
+    { "id": "us-pr-liheap-acf", "state": "PR", "category": "liheap", "name": "LIHEAP — Puerto Rico (ACF contacts)", "url": "https://acf.gov/ocs/data/map/liheap-map-state-and-territory-contact-listing", "official": true, "verification_level": "listed", "as_of": "2026-12-29" },
+    { "id": "us-pr-ems", "state": "PR", "category": "ems_state_office", "name": "Puerto Rico Salud", "url": "https://www.salud.pr.gov/", "official": true, "verification_level": "listed", "discovered_via": "national public_safety_directory 2026-12-29", "as_of": "2026-12-29" },
+    { "id": "us-pr-fire-marshal", "state": "PR", "category": "fire_marshal", "name": "Puerto Rico Bomberos", "url": "https://www.bomberos.pr.gov/", "official": true, "verification_level": "listed", "discovered_via": "national public_safety_directory 2026-12-29", "as_of": "2026-12-29" },
+    { "id": "us-pr-state-police", "state": "PR", "category": "state_police", "name": "Puerto Rico Police", "url": "https://www.policia.pr.gov/", "official": true, "verification_level": "listed", "discovered_via": "national public_safety_directory 2026-12-29", "as_of": "2026-12-29" }
+  ]
+}
