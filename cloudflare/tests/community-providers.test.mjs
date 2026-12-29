@@ -67,6 +67,8 @@ test("provider directory never promotes a partnership without signed and reviewe
   };
   const verifiedResult = searchCommunityProviders(new URLSearchParams("zip=47620"), verified);
   assert.equal(verifiedResult.body.items[0].partner_state, "PARTNERED");
+  assert.equal(verifiedResult.body.items[0].partnership_verified_by, "AUTHORIZED_REVIEWER");
+  assert.equal(verifiedResult.body.items[0].partnership_verified_at, "2026-12-28T12:00:00.000Z");
 });
 
 test("service network filters map to provider service categories", () => {
