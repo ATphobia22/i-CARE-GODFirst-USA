@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import {
   BEACON_SOURCE_AUTHORITIES,
   INDIANA_BEACON_PACKAGE,
@@ -66,6 +67,8 @@ test("referral events enforce valid state transitions and partner identity", () 
   assert.equal(transitionReferral(referral, { event: "ACCEPTED", partner_id: "partner-b", authorized: true }).ok, false);
   assert.equal(transitionReferral(referral, { event: "SERVICE_PROVIDED", partner_id: "partner-a", authorized: true }).ok, false);
   assert.equal(transitionReferral(referral, { event: "ACCEPTED", partner_id: "partner-a", authorized: true }).value.status, "ACCEPTED");
+  assert.equal(transitionReferral({ status: "PREPARED", partner_id: null }, { event: "WITHDRAWN", actor_type: "resident", authorized: true, token_verified: false }).ok, false);
+  assert.equal(transitionReferral({ status: "PREPARED", partner_id: null }, { event: "WITHDRAWN", actor_type: "resident", authorized: true, token_verified: true }).value.status, "WITHDRAWN");
 });
 
 test("HSDS profile schema and D1 migration define organization, service, location, verification, and referral contracts", () => {
@@ -119,8 +122,32 @@ test("referral creation persists only consented metadata and defaults to residen
   const body = await response.json();
   assert.equal(body.handoff_mode, "RESIDENT_DIRECT_CONTACT");
   assert.equal(body.partner_transmission, "NOT_TRANSMITTED");
+  assert.match(body.withdrawal_token, /^[a-f0-9]{64}$/);
+  assert.equal(statements[0].args[7], createHash("sha256").update(body.withdrawal_token).digest("hex"));
+  assert.notEqual(statements[0].args[7], body.withdrawal_token);
   assert.equal(statements.length, 2);
   assert.ok(!JSON.stringify(statements).includes("resident_name"));
+});
+
+test("resident can withdraw a referral using its one-time token without partner access", async () => {
+  const token = "a".repeat(64);
+  const hash = createHash("sha256").update(token).digest("hex");
+  const current = { id: "123e4567-e89b-12d3-a456-426614174000", partner_id: null, status: "PREPARED", resident_token_hash: hash };
+  const db = {
+    prepare(sql) {
+      return { bind() {
+        return {
+          async first() { return current; },
+          async run() { return { meta: { changes: 1 } }; }
+        };
+      } };
+    }
+  };
+  const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/referrals/" + current.id + "/withdraw", {
+    method: "POST", headers: { authorization: "Bearer " + token }
+  }), { GRANTS_DB: db });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).status, "WITHDRAWN");
 });
 
 test("referral write endpoint fails closed without D1 and never transmits to an unconfigured partner", async () => {
