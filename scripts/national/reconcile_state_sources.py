@@ -182,6 +182,14 @@ def reconcile_state_package(root: Path, code: str, check: bool = False) -> dict[
     state = read_json(state_path)
     canonical = read_json(source_path)
     mirror = read_json(mirror_path)
+    counties = read_json(canonical_dir / "counties.json")
+    county_rows = counties.get("counties")
+    if not isinstance(county_rows, list) or counties.get("count") != len(county_rows):
+        raise ValueError(f"{code}: canonical county package count does not match county rows")
+    if str(counties.get("state_code") or "") != code:
+        raise ValueError(f"{code}: county package state_code mismatch")
+    if str(counties.get("state_fips") or "") != str(state.get("state_fips") or ""):
+        raise ValueError(f"{code}: county package state FIPS mismatch")
     delta = read_json(delta_path) if delta_path.is_file() else None
 
     require_code = str(state.get("state_code") or "")
@@ -218,6 +226,7 @@ def reconcile_state_package(root: Path, code: str, check: bool = False) -> dict[
 
     reconciled_state = dict(state)
     reconciled_state["as_of"] = as_of
+    reconciled_state["county_count"] = len(county_rows)
     reconciled_state["source_count"] = len(rows)
     reconciled_state["verification_counts"] = counts
     files = list(dict.fromkeys(str(item) for item in state.get("files", [])))
