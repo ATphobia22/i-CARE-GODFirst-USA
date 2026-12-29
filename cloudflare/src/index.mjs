@@ -6,11 +6,21 @@ import { createHandler, importPublishedAudits } from "./handler.mjs";
 import { handleCommunityRequest } from "./community.mjs";
 import { handleCommunityWorkflowRequest } from "./community-workflows.mjs";
 import { handleStewardRequest } from "./steward-help.mjs";
+import { handleInteroperabilityRequest, runInteroperabilityScheduledRefresh, runNwsNationalAlertRefresh } from "./interoperability.mjs";
 
 const handler = createHandler({ catalog, archive, jurisdictions });
 
 async function dispatch(request, env, ctx) {
   const pathname = new URL(request.url).pathname;
+  if (pathname.startsWith("/v1/interoperability/")) {
+    const origin = request.headers.get("Origin");
+    const allowed = String(env.PUBLIC_ORIGIN || "").split(",").map((value) => value.trim()).filter(Boolean);
+    const headers = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": request.method === "GET" ? "public, max-age=60" : "no-store", "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type" });
+    if (origin && allowed.includes(origin)) headers.set("Access-Control-Allow-Origin", origin);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    const result = await handleInteroperabilityRequest({ request, env });
+    if (result) return new Response(request.method === "HEAD" ? null : JSON.stringify(result.body), { status: result.status, headers });
+  }
   const steward = await handleStewardRequest(request, env);
   if (steward) return steward;
   if (/^\/(?:api|v1)\/community(?:\/|$)/.test(pathname)) {
@@ -37,6 +47,11 @@ export default {
     return dispatch(request, env, ctx);
   },
   scheduled(controller, env, ctx) {
+    if (controller.cron === "*/15 * * * *") {
+      ctx.waitUntil(runNwsNationalAlertRefresh(env).then((result) => console.log(JSON.stringify({ event: "nws_national_alert_refresh", ...result }))).catch((error) => console.error(JSON.stringify({ event: "nws_national_alert_refresh_failed", error: error?.name || "Error" }))));
+      return;
+    }
     handler.scheduled(controller, env, ctx);
+    ctx.waitUntil(runInteroperabilityScheduledRefresh(env).then((result) => console.log(JSON.stringify({ event: "interoperability_scheduled_refresh", ...result }))).catch((error) => console.error(JSON.stringify({ event: "interoperability_scheduled_refresh_failed", error: error?.name || "Error" }))));
   },
 };
