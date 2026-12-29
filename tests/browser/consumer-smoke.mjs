@@ -254,7 +254,7 @@ try {
   await page.locator("#usgm-q").fill("water");
   await page.locator("#usgm-applicant").selectOption("county");
   await page.locator("#usgm-place").fill("Posey");
-  const grantDeepLink = await page.evaluate(() => new URLSearchParams(location.search).toJSON());
+  const grantDeepLink = await page.evaluate(() => Object.fromEntries(new URLSearchParams(location.search)));
   assert.equal(grantDeepLink.state, "IN");
   assert.equal(grantDeepLink.q, "water");
   assert.equal(grantDeepLink.applicant, "county");
