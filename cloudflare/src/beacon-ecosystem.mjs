@@ -542,6 +542,7 @@ function nationalNavigationPackage(code) {
   ];
   const masterDirectories = Object.fromEntries(definitions.filter(([, , url]) => typeof url === "string" && url.startsWith("https://")).map(([key, , url]) => [key, url]));
   if (state?.housing_finance_agency) masterDirectories.housing_finance_agency = state.housing_finance_agency;
+  masterDirectories.liheap_state_candidate = jurisdiction.liheap_program;
   const resources = definitions.filter(([, , url]) => typeof url === "string" && url.startsWith("https://")).map(([key, name, url, sourceId, category]) => ({
     id: "state-master:" + code + ":" + key,
     record_type: "MASTER_DIRECTORY_NAVIGATION",
@@ -578,6 +579,7 @@ function nationalNavigationPackage(code) {
     state: code,
     state_name: jurisdiction.name,
     state_fips: jurisdiction.fips || null,
+    liheap_program: jurisdiction.liheap_program,
     package_status: "NATIONAL_NAVIGATION_ONLY",
     reviewed_at: NATIONAL_STATE_DIRECTORY.reviewed_at,
     disclaimer: "Official directory links are navigation aids. They do not establish local provider capacity, current intake, eligibility, an i-CARE partnership, or a completed referral.",
@@ -737,6 +739,7 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
       state_name: navigation.state_name,
       package_status: "INDIANA_PILOT_WITH_NATIONAL_NAVIGATION",
       master_directories: navigation.master_directories,
+      liheap_program: navigation.liheap_program,
       disclaimer: navigation.disclaimer,
       local_provider_lookup: navigation.local_provider_lookup,
       local_provider_records: navigation.local_provider_records,
