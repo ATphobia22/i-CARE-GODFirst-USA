@@ -128,6 +128,49 @@ def validate_package(code: str, source_dir: Path) -> tuple[dict[str, Any], dict[
     return state, counties, sources, payloads
 
 
+def validate_faith_site_coverage(code: str, fips: str, care_dir: Path) -> dict[str, Any]:
+    """Attach church and faith coverage without implying a complete directory."""
+    package_path = care_dir / "beacons-by-state" / f"{code}.json"
+    package = read_json(package_path)
+    require(package.get("schema") == "icare.state_beacon_package.v1", f"{code}: unexpected faith Beacon package schema")
+    require(str(package.get("state_code") or "") == code, f"{code}: faith Beacon package state code mismatch")
+    require(str(package.get("state_fips") or "") == fips, f"{code}: faith Beacon package FIPS mismatch")
+    require(package.get("faith_participation_policy") == "VOLUNTARY_ONLY", f"{code}: faith participation must remain voluntary")
+    require(package.get("service_access_policy") == "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT", f"{code}: assistance access cannot require worship")
+    records = package.get("beacons")
+    require(isinstance(records, list), f"{code}: faith Beacon records are missing")
+    require(package.get("count") == len(records), f"{code}: faith Beacon package count mismatch")
+    church_records = [
+        record for record in records
+        if isinstance(record, dict) and str(record.get("category") or "").lower() == "church"
+    ]
+    map_eligible_churches = [
+        record for record in church_records
+        if record.get("map_eligible") is True
+        and record.get("location_precision") == "SOURCE_COORDINATES"
+        and record.get("location_verification_status") in {
+            "SOURCE_ADDRESS_AND_COORDINATES_NOT_INDEPENDENTLY_CONFIRMED",
+            "INDEPENDENTLY_VERIFIED_SOURCE_ADDRESS_AND_COORDINATES",
+        }
+    ]
+    return {
+        "status": "PARTIAL_NOT_COMPREHENSIVE",
+        "directory_completeness": "NOT_VERIFIED",
+        "local_congregation_directory": "NOT_VERIFIED_COMPLETE",
+        "registered_organization_records": len(records),
+        "church_category_records": len(church_records),
+        "map_eligible_church_sites": len(map_eligible_churches),
+        "package_path": f"data/care/beacons-by-state/{code}.json",
+        "faith_participation_policy": package["faith_participation_policy"],
+        "service_access_policy": package["service_access_policy"],
+        "honesty": (
+            "Registered organization records are not a comprehensive census of congregations. "
+            "A denomination or diocese is not a local church facility. No record is evidence "
+            "of current operating status, service availability, or eligibility."
+        ),
+    }
+
+
 def validate_geography_layers(code: str, fips: str, national_dir: Path) -> tuple[dict[str, Any], dict[str, int]]:
     """Validate the three Census geography shards linked by one state package."""
     manifest_path = national_dir / "manifest.json"
@@ -248,6 +291,7 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
     global_source_ids: set[str] = set()
     payload_by_code: dict[str, dict[str, bytes]] = {}
     national_dir = output_dir.parent / "national"
+    care_dir = output_dir.parent / "care"
     geography_totals: Counter[str] = Counter()
     geography_vintages: set[int] = set()
 
@@ -255,6 +299,9 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
         state, counties, sources, payloads = validate_package(code, source_dir)
         geography, geographic_counts = validate_geography_layers(
             code, str(state["state_fips"]), national_dir
+        )
+        faith_site_coverage = validate_faith_site_coverage(
+            code, str(state["state_fips"]), care_dir
         )
         require(
             geography["layers"]["counties"]["count"] == len(counties["counties"]),
@@ -269,6 +316,7 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
         package_entry["source_count"] = len(sources["sources"])
         package_entry["verification_counts"] = dict(sorted(sources["verification_counts"].items()))
         package_entry["geography"] = geography
+        package_entry["faith_site_coverage"] = faith_site_coverage
         geography_totals.update(geographic_counts)
         geography_vintages.add(int(geography["vintage"]))
 
@@ -299,6 +347,14 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
             "county_subdivisions": geography_totals["county_subdivisions"],
         },
         "semantics": "County subdivisions are not always governmental townships; Census places can include census-designated places and are not all incorporated municipalities.",
+    }
+    normalized_index["faith_site_coverage"] = {
+        "status": "PARTIAL_NOT_COMPREHENSIVE",
+        "jurisdictions": len(EXPECTED_CODES),
+        "directory_completeness": "NOT_VERIFIED",
+        "standard": "Local congregation completeness requires independent official source review and facility-level evidence.",
+        "faith_participation_policy": "VOLUNTARY_ONLY",
+        "service_access_policy": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT",
     }
     summary = normalized_index.setdefault("totals", {})
     summary["sources"] = source_total
