@@ -75,5 +75,21 @@ VALUES
   ('hud-find-shelter','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
   ('in-wic','MANUAL_REVIEW','READY_FOR_REVIEW','2027-03-28','2026-12-28'),
   ('in-988-indiana','MANUAL_REVIEW','READY_FOR_REVIEW','2027-01-28','2026-12-28'),
-  ('in-voad-directory','MANUAL_REVIEW','READY_FOR_REVIEW','2027-03-28','2026-12-28')
+  ('in-voad-directory','MANUAL_REVIEW','READY_FOR_REVIEW','2027-03-28','2026-12-28'),
+  ('careportal-network','MANUAL_REVIEW','READY_FOR_REVIEW','2027-03-28','2026-12-28'),
+  ('catholic-charities-usa','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('salvation-army-locator','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('svdp-usa','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('lutheran-services-america','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('convoy-of-hope','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('samaritans-purse-us-disaster-relief','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('american-red-cross-disaster-relief','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('national-domestic-violence-hotline','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('eldercare-locator','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('immigration-legal-services-directory','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('nfcc-counseling','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('findhelp-directory','DISABLED','AWAITING_AUTHORIZATION',NULL,'2026-12-28'),
+  ('uniteus-network','DISABLED','AWAITING_AUTHORIZATION',NULL,'2026-12-28'),
+  ('mealconnect-network','DISABLED','AWAITING_AUTHORIZATION',NULL,'2026-12-28'),
+  ('techsoup-nonprofit-technology','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28')
 ON CONFLICT(source_id) DO NOTHING;
