@@ -35,6 +35,31 @@ python3 scripts/national/build_national_registry.py \
     --out-dir site/data/national --as-of 2026-12-25
 ```
 
+## State package integration
+
+After refreshing the national Census registry, rebuild the linked county
+packages, faith Beacon index, and generated state READMEs before validating
+the public state-package mirror:
+
+```bash
+python3 scripts/national/build_national_registry.py --out-dir site/data/national
+python3 scripts/national/expand_county_packages.py
+python3 scripts/national/build_faith_beacon_index.py
+python3 scripts/national/refresh_state_readmes.py
+python3 scripts/national/build_state_packages.py
+python3 scripts/national/build_state_packages.py --check
+```
+
+The state-package builder validates the checksummed Census county, place,
+and subdivision layers for every jurisdiction. It also requires the matching
+per-state faith package, records its source-backed church rows, and marks
+local congregation coverage as not verified complete. The README builder
+writes the geographic terms and faith-coverage caveats into all 52 state
+README files. The national 2026 refresh is part of
+`.github/workflows/site-smoke.yml`; it is not complete until that workflow
+has successfully downloaded the source, rebuilt the artifacts, and passed
+the post-build tests.
+
 Tests (offline, synthetic fixture — state FIPS 99/98, "Example
 State"; never publish fixture output as registry data):
 
