@@ -129,31 +129,16 @@ jobs:
               git push --set-upstream origin "$BRANCH"
             fi
 
-            PR_NUMBER="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --head "$BRANCH" --json number --jq '.[0].number // empty')"
-            if [ -z "$PR_NUMBER" ]; then
-              FEATURE_COUNT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["feature_count"])' "site/data/county-boundaries/$STATE.json")"
-              BODY_FILE="$RUNNER_TEMP/$STATE-county-boundaries-pr.md"
-              cat > "$BODY_FILE" <<EOF
-          ## Jurisdiction onboarding: $STATE
-
-          - County boundaries compiled from the official 2026 U.S. Census TIGER/Line national county shapefile.
-          - County GEOIDs cross-checked against the canonical $STATE county package.
-          - Geometry is distributed as deterministic gzip GeoJSON with a SHA-256 sidecar.
-          - Source and boundary vintage are recorded; no centroids are relabeled as polygons.
-          - County boundaries are geographic context only, not property containment, service coverage, or grant eligibility.
-
-          **County polygon features:** $FEATURE_COUNT
-
-          **Source:** https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip
-
-          Merge this jurisdiction independently after the required checks pass.
-          EOF
-              gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
-                --title "feat(geography): onboard $STATE 2026 TIGER county polygons" \
-                --body-file "$BODY_FILE"
-            else
-              echo "Updated existing $STATE pull request #$PR_NUMBER."
-            fi
+            FEATURE_COUNT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["feature_count"])' "site/data/county-boundaries/$STATE.json")"
+            {
+              echo "### $STATE — county boundary package"
+              echo "- Branch: `state/$STATE`"
+              echo "- Polygon features: $FEATURE_COUNT"
+              echo "- Source: 2026 U.S. Census TIGER/Line"
+              echo "- Artifact: `site/data/county-boundaries/$STATE.geojson.gz`"
+              echo "- Review: https://github.com/$GITHUB_REPOSITORY/tree/state/$STATE"
+              echo
+            } >> "$GITHUB_STEP_SUMMARY"
             git switch --force-create main origin/main
             echo "::endgroup::"
           done
