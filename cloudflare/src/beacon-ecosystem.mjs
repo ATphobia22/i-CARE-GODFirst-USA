@@ -1,0 +1,245 @@
+import sourcesDocument from "../../site/data/community/national-beacon-sources.json" with { type: "json" };
+import indianaDocument from "../../site/data/community/indiana-beacon-package.json" with { type: "json" };
+
+export const BEACON_SOURCE_AUTHORITIES = Object.freeze(sourcesDocument.sources);
+export const INDIANA_BEACON_PACKAGE = Object.freeze(indianaDocument);
+
+const RESOURCE_BY_ID = new Map(INDIANA_BEACON_PACKAGE.resources.map((resource) => [resource.id, resource]));
+const NEED_CATEGORIES = new Set([
+  "food","housing","utilities","mental_health","suicide_prevention","substance_use",
+  "snap","medicaid","tanf","energy_assistance","heating","veterans","local_services",
+  "emergency_assistance","burial","essential_needs","health","legal_aid","family_support",
+  "child_welfare_partner_referrals","household_goods","food_bank","pantry_network",
+  "community_clinic","civil_legal_services","homelessness","emergency_shelter"
+]);
+const REFERRAL_TRANSITIONS = Object.freeze({
+  PREPARED: new Set(["SUBMITTED","WITHDRAWN","EXPIRED"]),
+  SUBMITTED: new Set(["RECEIVED","ACCEPTED","DECLINED","REDIRECTED","UNDELIVERABLE","WITHDRAWN","EXPIRED"]),
+  RECEIVED: new Set(["ACCEPTED","DECLINED","REDIRECTED","UNDELIVERABLE","WITHDRAWN","EXPIRED"]),
+  ACCEPTED: new Set(["SERVICE_PENDING","WITHDRAWN","EXPIRED"]),
+  DECLINED: new Set(["SUBMITTED","CLOSED"]),
+  REDIRECTED: new Set(["SUBMITTED","WITHDRAWN","EXPIRED"]),
+  SERVICE_PENDING: new Set(["SERVICE_PROVIDED","UNRESOLVED","WITHDRAWN","EXPIRED"]),
+  SERVICE_PROVIDED: new Set(["CLOSED"]),
+  UNRESOLVED: new Set(["SUBMITTED","CLOSED"]),
+  UNDELIVERABLE: new Set(["SUBMITTED","CLOSED"]),
+  WITHDRAWN: new Set(["CLOSED"]),
+  EXPIRED: new Set(["CLOSED"]),
+  CLOSED: new Set()
+});
+
+const VERIFICATION_TRANSITIONS = Object.freeze({
+  SUBMITTED: { VERIFY_SOURCE: "SOURCE_VERIFIED" },
+  SOURCE_VERIFIED: { CONFIRM_PROVIDER: "PROVIDER_CONFIRMED" },
+  PROVIDER_CONFIRMED: { APPROVE_INDEPENDENT_REVIEW: "INDEPENDENT_REVIEW_COMPLETE" },
+  INDEPENDENT_REVIEW_COMPLETE: { PUBLISH: "PUBLISHED" }
+});
+
+const FORBIDDEN_KEYS = /(?:name|email|phone|address|birth|ssn|socialsecurity|medical|diagnosis|medication|immigration|case.?note|narrative|password|token|credential|contact.?person|resident.?id)/i;
+
+function json(request, env, body, status = 200, privateResponse = false) {
+  const headers = {
+    "content-type": "application/json; charset=utf-8",
+    "x-content-type-options": "nosniff",
+    "cache-control": privateResponse ? "no-store" : "public, max-age=300"
+  };
+  const origin = request.headers.get("Origin");
+  const allowed = String(env.PUBLIC_ORIGIN || "https://tri-state-grant-matrix.pages.dev")
+    .split(",").map((value) => value.trim()).filter(Boolean);
+  if (origin && allowed.includes(origin)) {
+    headers["access-control-allow-origin"] = origin;
+    headers["access-control-allow-methods"] = "GET, HEAD, POST, OPTIONS";
+    headers["access-control-allow-headers"] = "Content-Type, Authorization";
+    headers.vary = "Origin";
+  }
+  return new Response(request.method === "HEAD" ? null : JSON.stringify(body), { status, headers });
+}
+
+function problem(request, env, status, detail) {
+  return json(request, env, { status, detail }, status, true);
+}
+
+function containsForbiddenData(value, path = "") {
+  if (!value || typeof value !== "object") return false;
+  for (const [key, child] of Object.entries(value)) {
+    if (FORBIDDEN_KEYS.test(key.replace(/[^a-z]/gi, ""))) return true;
+    if (containsForbiddenData(child, path + "." + key)) return true;
+  }
+  return false;
+}
+
+export function validateBeaconReferral(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, error: "A referral object is required." };
+  const allowed = new Set(["resource_id","service_id","jurisdiction_code","need_category","consent"]);
+  if (Object.keys(input).some((key) => !allowed.has(key)) || containsForbiddenData(input)) {
+    return { ok: false, error: "Personal, contact, credential, or case information is not accepted. Submit only referral metadata." };
+  }
+  if (typeof input.resource_id !== "string" || !RESOURCE_BY_ID.has(input.resource_id)) return { ok: false, error: "The selected resource is not in the published discovery package." };
+  if (input.service_id !== undefined && (typeof input.service_id !== "string" || input.service_id.length > 128)) return { ok: false, error: "The service identifier is invalid." };
+  if (typeof input.jurisdiction_code !== "string" || !/^[A-Z]{2}$/.test(input.jurisdiction_code)) return { ok: false, error: "A two-letter jurisdiction code is required." };
+  if (typeof input.need_category !== "string" || !NEED_CATEGORIES.has(input.need_category)) return { ok: false, error: "The need category is not supported." };
+  const consent = input.consent;
+  if (!consent || consent.granted !== true || consent.scope !== "REFERRAL_METADATA" ||
+      typeof consent.granted_at !== "string" || !Number.isFinite(Date.parse(consent.granted_at))) {
+    return { ok: false, error: "Explicit, timestamped consent for referral metadata is required." };
+  }
+  if (Date.parse(consent.granted_at) > Date.now() + 300000) return { ok: false, error: "The consent timestamp cannot be in the future." };
+  return {
+    ok: true,
+    value: {
+      resource_id: input.resource_id,
+      service_id: input.service_id || null,
+      jurisdiction_code: input.jurisdiction_code,
+      need_category: input.need_category,
+      consent_scope: "REFERRAL_METADATA",
+      consent_granted_at: new Date(consent.granted_at).toISOString()
+    }
+  };
+}
+
+export function transitionBeaconVerification(current, action) {
+  if (!current || !action || typeof action !== "object") return { ok: false, error: "A current verification state and action are required." };
+  if (typeof action.actor_id !== "string" || !action.actor_id.trim() || action.actor_id === current.submitter_id) {
+    return { ok: false, error: "The submitter cannot review their own resource." };
+  }
+  if (typeof action.evidence_url !== "string" || !/^https:\/\//i.test(action.evidence_url) || action.evidence_url.length > 2048) {
+    return { ok: false, error: "A supporting HTTPS evidence URL is required." };
+  }
+  const next = VERIFICATION_TRANSITIONS[current.state]?.[action.decision];
+  if (!next) return { ok: false, error: "The requested verification transition is not permitted." };
+  const priorReviewers = Array.isArray(current.reviewer_ids) ? current.reviewer_ids : [];
+  if (action.decision === "PUBLISH") {
+    if (action.actor_role !== "publisher" || new Set(priorReviewers).size < 2) {
+      return { ok: false, error: "Publication requires a publisher and two distinct prior reviewers." };
+    }
+  } else {
+    if (action.actor_role !== "reviewer" || priorReviewers.includes(action.actor_id)) {
+      return { ok: false, error: "A distinct, authorized reviewer is required for each verification stage." };
+    }
+  }
+  return {
+    ok: true,
+    value: {
+      ...current,
+      state: next,
+      reviewer_ids: action.decision === "PUBLISH" ? priorReviewers : [...priorReviewers, action.actor_id],
+      last_evidence_url: action.evidence_url
+    }
+  };
+}
+
+export function transitionReferral(current, action) {
+  if (!current || !action || action.authorized !== true) return { ok: false, error: "An authorized partner event is required." };
+  if (typeof action.partner_id !== "string" || action.partner_id !== current.partner_id) return { ok: false, error: "The event partner does not own this referral." };
+  if (typeof action.event !== "string" || !REFERRAL_TRANSITIONS[current.status]?.has(action.event)) {
+    return { ok: false, error: "The referral state transition is not permitted." };
+  }
+  return { ok: true, value: { ...current, status: action.event } };
+}
+
+async function readJson(request) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (declared > 8192) throw new Error("Request body exceeds the permitted size.");
+  const text = await request.text();
+  if (text.length > 8192) throw new Error("Request body exceeds the permitted size.");
+  try { return JSON.parse(text); } catch { throw new Error("Request body must be valid JSON."); }
+}
+
+async function createReferral(request, env) {
+  if (!env.GRANTS_DB) return problem(request, env, 503, "Referral metadata storage is not configured.");
+  let input;
+  try { input = await readJson(request); } catch (error) { return problem(request, env, 400, error.message); }
+  const validated = validateBeaconReferral(input);
+  if (!validated.ok) return problem(request, env, 400, validated.error);
+  const resource = RESOURCE_BY_ID.get(validated.value.resource_id);
+  const now = new Date().toISOString();
+  const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const id = crypto.randomUUID();
+  const partnerId = resource.partner_state === "ACTIVE" && env.BEACON_PARTNER_ID &&
+    String(env.BEACON_ACTIVE_PARTNER_IDS || "").split(",").map((value) => value.trim()).includes(env.BEACON_PARTNER_ID)
+      ? env.BEACON_PARTNER_ID : null;
+  try {
+    const db = env.GRANTS_DB;
+    await db.batch([
+      db.prepare(
+        "INSERT INTO beacon_referrals(id,resource_id,service_id,jurisdiction_code,need_category,consent_scope,consent_granted_at,partner_id,status,created_at,updated_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)"
+      ).bind(id, validated.value.resource_id, validated.value.service_id, validated.value.jurisdiction_code,
+        validated.value.need_category, validated.value.consent_scope, validated.value.consent_granted_at,
+        partnerId, "PREPARED", now, now, expires),
+      db.prepare(
+        "INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)"
+      ).bind(crypto.randomUUID(), id, null, "PREPARED", "REFERRAL_INTENT_CREATED", "resident",
+        "ANONYMOUS_RESIDENT", partnerId, JSON.stringify({ consent_scope: "REFERRAL_METADATA", handoff_mode: partnerId ? "AUTHORIZED_PARTNER" : "RESIDENT_DIRECT_CONTACT" }), now)
+    ]);
+  } catch (error) {
+    console.error(JSON.stringify({ event: "beacon_referral_create_failed", error: error?.name || "Error" }));
+    return problem(request, env, 503, "The referral could not be recorded. Contact the resource directly using its official source.");
+  }
+  return json(request, env, {
+    reference: id,
+    status: "PREPARED",
+    handoff_mode: partnerId ? "AUTHORIZED_PARTNER" : "RESIDENT_DIRECT_CONTACT",
+    partner_transmission: partnerId ? "PENDING_AUTHORIZED_HANDOFF" : "NOT_TRANSMITTED",
+    resource: { id: resource.id, name: resource.name, url: resource.source_url },
+    expires_at: expires,
+    notice: "This records referral metadata only. No resident identity, contact details, case notes, or sensitive information were stored."
+  }, 202, true);
+}
+
+async function recordPartnerEvent(request, env, referralId) {
+  const partnerId = String(env.BEACON_PARTNER_ID || "");
+  const partnerToken = String(env.BEACON_PARTNER_TOKEN || "");
+  const activeIds = String(env.BEACON_ACTIVE_PARTNER_IDS || "").split(",").map((value) => value.trim()).filter(Boolean);
+  if (!env.GRANTS_DB || !partnerId || partnerToken.length < 32 || !activeIds.includes(partnerId)) {
+    return problem(request, env, 503, "No authorized Beacon referral partner is configured.");
+  }
+  const authorization = request.headers.get("Authorization") || "";
+  if (authorization !== "Bearer " + partnerToken) return problem(request, env, 401, "Partner authorization is invalid.");
+  let input;
+  try { input = await readJson(request); } catch (error) { return problem(request, env, 400, error.message); }
+  if (!input || Object.keys(input).some((key) => !["event","event_reference"].includes(key)) ||
+      typeof input.event !== "string" || (input.event_reference !== undefined && typeof input.event_reference !== "string")) {
+    return problem(request, env, 400, "The partner event contract is invalid.");
+  }
+  const db = env.GRANTS_DB;
+  const current = await db.prepare("SELECT id,partner_id,status FROM beacon_referrals WHERE id=?").bind(referralId).first();
+  if (!current) return problem(request, env, 404, "Referral not found.");
+  const transitioned = transitionReferral(current, { event: input.event, partner_id: partnerId, authorized: current.partner_id === partnerId });
+  if (!transitioned.ok) return problem(request, env, 409, transitioned.error);
+  const now = new Date().toISOString();
+  try {
+    await db.batch([
+      db.prepare("UPDATE beacon_referrals SET status=?,updated_at=? WHERE id=? AND status=? AND partner_id=?")
+        .bind(transitioned.value.status, now, referralId, current.status, partnerId),
+      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
+        .bind(crypto.randomUUID(), referralId, current.status, transitioned.value.status, input.event,
+          "partner", partnerId, partnerId, JSON.stringify({ event_reference: input.event_reference || null }), now)
+    ]);
+  } catch (error) {
+    console.error(JSON.stringify({ event: "beacon_referral_event_failed", error: error?.name || "Error" }));
+    return problem(request, env, 503, "The referral update could not be recorded.");
+  }
+  return json(request, env, { reference: referralId, status: transitioned.value.status }, 200, true);
+}
+
+export async function handleBeaconEcosystemRequest(request, env = {}) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/^\/v1(?=\/)/, "");
+  if (!path.startsWith("/api/beacons/")) return null;
+  if (request.method === "OPTIONS") return json(request, env, {}, 204);
+  if (path === "/api/beacons/health" && ["GET","HEAD"].includes(request.method)) {
+    return json(request, env, { status: "ok", source_registry: "PUBLISHED_STATIC", referral_storage: env.GRANTS_DB ? "CONNECTED" : "UNAVAILABLE", partner_integrations: "NOT_ASSUMED" });
+  }
+  if (path === "/api/beacons/sources" && ["GET","HEAD"].includes(request.method)) {
+    return json(request, env, { schema_version: sourcesDocument.schema_version, reviewed_at: sourcesDocument.reviewed_at, sources: BEACON_SOURCE_AUTHORITIES });
+  }
+  if (path === "/api/beacons/resources" && ["GET","HEAD"].includes(request.method)) {
+    const state = url.searchParams.get("state");
+    if (state !== "IN") return problem(request, env, 400, "Provide a supported state package using state=IN.");
+    return json(request, env, INDIANA_BEACON_PACKAGE);
+  }
+  if (path === "/api/beacons/referrals" && request.method === "POST") return createReferral(request, env);
+  const eventMatch = path.match(/^\/api\/beacons\/referrals\/([a-f0-9-]{36})\/events$/i);
+  if (eventMatch && request.method === "POST") return recordPartnerEvent(request, env, eventMatch[1]);
+  return problem(request, env, 404, "Beacon ecosystem route not found.");
+}
