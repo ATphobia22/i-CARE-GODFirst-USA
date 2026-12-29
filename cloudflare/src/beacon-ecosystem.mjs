@@ -108,24 +108,19 @@ export function transitionBeaconVerification(current, action) {
   const next = VERIFICATION_TRANSITIONS[current.state]?.[action.decision];
   if (!next) return { ok: false, error: "The requested verification transition is not permitted." };
   const priorReviewers = Array.isArray(current.reviewer_ids) ? current.reviewer_ids : [];
-  if (action.decision === "APPROVE_INDEPENDENT_REVIEW" && new Set(priorReviewers).size < 1) {
-    return { ok: false, error: "Independent review requires a prior, distinct reviewer decision." };
-  }
-  if (action.decision === "PUBLISH") {
+  if (action.decision === "APPROVE_INDEPENDENT_REVIEW" || action.decision === "PUBLISH") {
     if (action.actor_role !== "publisher" || new Set(priorReviewers).size < 2) {
-      return { ok: false, error: "Publication requires a publisher and two distinct prior reviewers." };
+      return { ok: false, error: "Independent approval and publication require a separate publisher and two distinct prior reviewers." };
     }
-  } else {
-    if (action.actor_role !== "reviewer" || priorReviewers.includes(action.actor_id)) {
-      return { ok: false, error: "A distinct, authorized reviewer is required for each verification stage." };
-    }
+  } else if (action.actor_role !== "reviewer" || priorReviewers.includes(action.actor_id)) {
+    return { ok: false, error: "A distinct, authorized reviewer is required for each verification stage." };
   }
   return {
     ok: true,
     value: {
       ...current,
       state: next,
-      reviewer_ids: action.decision === "PUBLISH" ? priorReviewers : [...priorReviewers, action.actor_id],
+      reviewer_ids: action.actor_role === "reviewer" ? [...priorReviewers, action.actor_id] : priorReviewers,
       last_evidence_url: action.evidence_url
     }
   };
