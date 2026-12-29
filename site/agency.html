@@ -58,6 +58,7 @@
     if(reviewerRole==="reviewer"&&submission.status==="SOURCE_VERIFIED")return "CONFIRM_PROVIDER";
     if(reviewerRole==="publisher"&&submission.status==="PROVIDER_CONFIRMED")return "APPROVE_INDEPENDENT_REVIEW";
     if(reviewerRole==="publisher"&&submission.status==="INDEPENDENT_REVIEW_COMPLETE")return "PUBLISH";
+    if(reviewerRole==="publisher"&&submission.status==="PUBLISHED")return "RETIRE";
     return "";
   }
   async function loadQueue(){
@@ -90,33 +91,41 @@
         });
         card.appendChild(history);
         const decision=reviewDecision(submission);
-        if(decision){
+        if(decision||reviewerRole){
           const panel=node("div",undefined,"card");
-          panel.appendChild(node("h4",decision.replaceAll("_"," ")));
+          panel.appendChild(node("h4","Evidence-based review decision"));
           const evidenceLabel=node("label","HTTPS evidence URL");const evidence=document.createElement("input");
           evidence.type="url";evidence.required=true;evidence.placeholder="https://official-source.example";evidence.maxLength=2048;
           evidenceLabel.appendChild(evidence);panel.appendChild(evidenceLabel);
           const summaryLabel=node("label","Review summary");const summary=document.createElement("textarea");
-          summary.required=true;summary.maxLength=1200;summary.rows=3;summary.placeholder="Describe what the official source confirms.";
+          summary.required=true;summary.maxLength=1200;summary.rows=3;summary.placeholder="Describe what the official source confirms or why updated confirmation is required.";
           summaryLabel.appendChild(summary);panel.appendChild(summaryLabel);
-          const action=node("button","Record "+decision.replaceAll("_"," ").toLowerCase());
-          action.type="button";
-          action.addEventListener("click",async function(){
-            let validUrl=false;try{validUrl=new URL(evidence.value).protocol==="https:";}catch{}
-            if(!validUrl||!summary.value.trim()){status.textContent="Provide an HTTPS evidence URL and a concise review summary.";return;}
-            action.disabled=true;status.textContent="Recording review decision…";
-            try{
-              const result=await api("/api/organizations/submissions/"+encodeURIComponent(submission.reference)+"/events",{
-                method:"POST",headers:{"content-type":"application/json"},
-                body:JSON.stringify({decision,evidence_url:evidence.value.trim(),evidence_summary:summary.value.trim()})
-              });
-              const body=await result.json();
-              if(!result.ok)throw new Error(body.detail||"Review decision was not accepted.");
-              status.textContent="Review decision recorded. Current status: "+body.status+".";
-              await loadQueue();
-            }catch(error){status.textContent=error.message||"Review decision failed.";action.disabled=false;}
-          });
-          panel.appendChild(action);card.appendChild(panel);
+          function addDecisionButton(nextDecision,label){
+            const action=node("button",label);action.type="button";
+            action.addEventListener("click",async function(){
+              let validUrl=false;try{validUrl=new URL(evidence.value).protocol==="https:";}catch{}
+              if(!validUrl||!summary.value.trim()){status.textContent="Provide an HTTPS evidence URL and a concise review summary.";return;}
+              action.disabled=true;status.textContent="Recording "+nextDecision.replaceAll("_"," ").toLowerCase()+"…";
+              try{
+                const result=await api("/api/organizations/submissions/"+encodeURIComponent(submission.reference)+"/events",{
+                  method:"POST",headers:{"content-type":"application/json"},
+                  body:JSON.stringify({decision:nextDecision,evidence_url:evidence.value.trim(),evidence_summary:summary.value.trim()})
+                });
+                const body=await result.json();
+                if(!result.ok)throw new Error(body.detail||"Review decision was not accepted.");
+                status.textContent="Review decision recorded. Current status: "+body.status+".";
+                await loadQueue();
+              }catch(error){status.textContent=error.message||"Review decision failed.";action.disabled=false;}
+            });
+            panel.appendChild(action);
+          }
+          if(decision)addDecisionButton(decision,"Record "+decision.replaceAll("_"," ").toLowerCase());
+          addDecisionButton("REQUEST_CONFIRMATION","Request updated confirmation");
+          const completedReviewers=(submission.review_evidence||[]).filter(item=>item.reviewer_role==="reviewer");
+          if(reviewerRole==="publisher"&&submission.status!=="PUBLISHED"&&completedReviewers.length>=2){
+            addDecisionButton("REJECT","Reject organization submission");
+          }
+          card.appendChild(panel);
         }else{
           card.appendChild(node("p","This submission is waiting for the next authorized role in the review sequence."));
         }
