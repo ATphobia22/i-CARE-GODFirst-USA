@@ -174,6 +174,10 @@ class TestNationalReferenceAdapters(unittest.TestCase):
         payload = request.call_args.args[1]
         self.assertIn("award_type_codes", payload["filters"])
         self.assertIn("04", payload["filters"]["award_type_codes"])
+        # One award-type group only (USAspending 422s on mixed groups);
+        # grants group = 02/03/04/05, no loan/insurance/F-codes mixed in.
+        self.assertLessEqual(set(payload["filters"]["award_type_codes"]),
+                             {"02", "03", "04", "05"})
         self.assertEqual(payload["limit"], 20)
 
     def test_census_tigerweb_metadata_is_reference_only(self):
