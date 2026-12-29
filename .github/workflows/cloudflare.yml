@@ -82,7 +82,7 @@ jobs:
             throw new Error("Beacon referral rate-limit binding is missing or does not match the public-write contract");
           }
           const migrations = readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort();
-          if (migrations.length < 11 || migrations.at(-1) !== "0011_national_beacon_ecosystem.sql") {
+          if (migrations.length < 12 || migrations.at(-1) !== "0012_national_resource_source_sync.sql") {
             throw new Error("The complete ordered D1 migration chain is incomplete");
           }
           const seed = readFileSync("generated/seed.sql", "utf8");
