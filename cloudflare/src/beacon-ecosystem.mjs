@@ -1,6 +1,7 @@
 import sourcesDocument from "../../site/data/community/national-beacon-sources.json" with { type: "json" };
 import indianaDocument from "../../site/data/community/indiana-beacon-package.json" with { type: "json" };
 import nationalStateDocument from "../../site/data/community/national-state-resource-index.json" with { type: "json" };
+import { handleCommunityProvidersRequest } from "./community-providers.mjs";
 
 export const BEACON_SOURCE_AUTHORITIES = Object.freeze(sourcesDocument.sources);
 export const INDIANA_BEACON_PACKAGE = Object.freeze(indianaDocument);
@@ -672,11 +673,17 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
   if (path === "/api/beacons/resources" && ["GET","HEAD"].includes(request.method)) {
     const state = String(url.searchParams.get("state") || "").toUpperCase();
     if (!/^[A-Z]{2}$/.test(state)) return problem(request, env, 400, "Provide a two-letter state or territory code using state=IN.");
-    if (state !== "IN") {
-      const navigation = nationalNavigationPackage(state);
-      if (!navigation) return problem(request, env, 404, "No national state or territory navigation record was found.");
-      return json(request, env, navigation);
+    const navigation = nationalNavigationPackage(state);
+    if (!navigation) return problem(request, env, 404, "No national state or territory navigation record was found.");
+    if (url.searchParams.has("zip")) {
+      const providerUrl = new URL("/api/community/providers", url.origin);
+      const providerParams = new URLSearchParams(url.searchParams);
+      providerParams.set("state", state);
+      providerUrl.search = providerParams.toString();
+      const providerRequest = new Request(providerUrl, { method: request.method, headers: request.headers });
+      return handleCommunityProvidersRequest(providerRequest, env);
     }
+    if (state !== "IN") return json(request, env, navigation);
     let published = [];
     let publishedAvailable = false;
     if (env.GRANTS_DB) {
