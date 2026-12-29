@@ -1,0 +1,16 @@
+{
+  "schema": "icare.sources_pack_delta.v1",
+  "state_code": "AR",
+  "as_of": "2026-12-29",
+  "entries": [
+    {"id": "us-ar-ems", "state": "AR", "category": "ems_state_office", "name": "Arkansas EMS", "url": "https://www.healthy.arkansas.gov/programs-services/topics/emergency-medical-services", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ar-fire-marshal", "state": "AR", "category": "fire_marshal", "name": "Arkansas State Fire Marshal", "url": "https://www.fire.arkansas.gov/", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ar-state-police", "state": "AR", "category": "state_police", "name": "Arkansas State Police", "url": "https://www.asp.arkansas.gov/", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ar-snap", "state": "AR", "category": "snap", "name": "SNAP — Arkansas (FNS)", "url": "https://www.fns.usda.gov/snap/snap-state-popup/Arkansas", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ar-liheap", "state": "AR", "category": "liheap", "name": "LIHEAP — Arkansas (ACF contacts)", "url": "https://acf.gov/ocs/data/map/liheap-map-state-and-territory-contact-listing", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ar-faith-discovery", "state": "AR", "category": "faith_church", "name": "National church & faith discovery index (for AR)", "url": "https://tri-state-grant-matrix.pages.dev/churches.html", "official": false, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ar-hfa-ncsha", "state": "AR", "category": "housing_hfa", "name": "State Housing Finance Agency finder (NCSHA) — AR", "url": "https://www.ncsha.org/housing-help/", "official": false, "verification_level": "listed", "as_of": "2026-12-29"}
+  ],
+  "count": 7,
+  "apply": "Merge entries into data/states/{CODE}/sources.json by id; skip if id already present."
+}

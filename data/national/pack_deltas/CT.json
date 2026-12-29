@@ -1,0 +1,16 @@
+{
+  "schema": "icare.sources_pack_delta.v1",
+  "state_code": "CT",
+  "as_of": "2026-12-29",
+  "entries": [
+    {"id": "us-ct-ems", "state": "CT", "category": "ems_state_office", "name": "Connecticut EMS", "url": "https://portal.ct.gov/dph/emergency-medical-services/ems/ems-home-page", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ct-fire-marshal", "state": "CT", "category": "fire_marshal", "name": "Connecticut Office of the State Fire Marshal", "url": "https://portal.ct.gov/DAS/Office-of-State-Fire-Marshal", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ct-state-police", "state": "CT", "category": "state_police", "name": "Connecticut State Police", "url": "https://portal.ct.gov/DESPP/Division-of-State-Police", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ct-snap", "state": "CT", "category": "snap", "name": "SNAP — Connecticut (FNS)", "url": "https://www.fns.usda.gov/snap/snap-state-popup/Connecticut", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ct-liheap", "state": "CT", "category": "liheap", "name": "LIHEAP — Connecticut (ACF contacts)", "url": "https://acf.gov/ocs/data/map/liheap-map-state-and-territory-contact-listing", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ct-faith-discovery", "state": "CT", "category": "faith_church", "name": "National church & faith discovery index (for CT)", "url": "https://tri-state-grant-matrix.pages.dev/churches.html", "official": false, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ct-hfa-ncsha", "state": "CT", "category": "housing_hfa", "name": "State Housing Finance Agency finder (NCSHA) — CT", "url": "https://www.ncsha.org/housing-help/", "official": false, "verification_level": "listed", "as_of": "2026-12-29"}
+  ],
+  "count": 7,
+  "apply": "Merge entries into data/states/{CODE}/sources.json by id; skip if id already present."
+}

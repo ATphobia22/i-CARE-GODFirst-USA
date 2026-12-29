@@ -1,0 +1,16 @@
+{
+  "schema": "icare.sources_pack_delta.v1",
+  "state_code": "DC",
+  "as_of": "2026-12-29",
+  "entries": [
+    {"id": "us-dc-ems", "state": "DC", "category": "ems_state_office", "name": "DC Fire and EMS", "url": "https://fems.dc.gov/", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-dc-fire-marshal", "state": "DC", "category": "fire_marshal", "name": "DC FEMS Fire Prevention", "url": "https://fems.dc.gov/page/fire-prevention", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-dc-state-police", "state": "DC", "category": "state_police", "name": "Metropolitan Police DC", "url": "https://mpdc.dc.gov/", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-dc-snap", "state": "DC", "category": "snap", "name": "SNAP — District of Columbia (FNS)", "url": "https://www.fns.usda.gov/snap/snap-state-popup/District-of-Columbia", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-dc-liheap", "state": "DC", "category": "liheap", "name": "LIHEAP — District of Columbia (ACF contacts)", "url": "https://acf.gov/ocs/data/map/liheap-map-state-and-territory-contact-listing", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-dc-faith-discovery", "state": "DC", "category": "faith_church", "name": "National church & faith discovery index (for DC)", "url": "https://tri-state-grant-matrix.pages.dev/churches.html", "official": false, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-dc-hfa-ncsha", "state": "DC", "category": "housing_hfa", "name": "State Housing Finance Agency finder (NCSHA) — DC", "url": "https://www.ncsha.org/housing-help/", "official": false, "verification_level": "listed", "as_of": "2026-12-29"}
+  ],
+  "count": 7,
+  "apply": "Merge entries into data/states/{CODE}/sources.json by id; skip if id already present."
+}

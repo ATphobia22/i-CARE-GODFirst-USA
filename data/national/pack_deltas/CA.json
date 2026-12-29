@@ -1,0 +1,16 @@
+{
+  "schema": "icare.sources_pack_delta.v1",
+  "state_code": "CA",
+  "as_of": "2026-12-29",
+  "entries": [
+    {"id": "us-ca-ems", "state": "CA", "category": "ems_state_office", "name": "California EMS Authority", "url": "https://emsa.ca.gov/", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ca-fire-marshal", "state": "CA", "category": "fire_marshal", "name": "California State Fire Marshal", "url": "https://osfm.fire.ca.gov/", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ca-state-police", "state": "CA", "category": "state_police", "name": "California Highway Patrol", "url": "https://www.chp.ca.gov/", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ca-snap", "state": "CA", "category": "snap", "name": "SNAP — California (FNS)", "url": "https://www.fns.usda.gov/snap/snap-state-popup/California", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ca-liheap", "state": "CA", "category": "liheap", "name": "LIHEAP — California (ACF contacts)", "url": "https://acf.gov/ocs/data/map/liheap-map-state-and-territory-contact-listing", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ca-faith-discovery", "state": "CA", "category": "faith_church", "name": "National church & faith discovery index (for CA)", "url": "https://tri-state-grant-matrix.pages.dev/churches.html", "official": false, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-ca-hfa-ncsha", "state": "CA", "category": "housing_hfa", "name": "State Housing Finance Agency finder (NCSHA) — CA", "url": "https://www.ncsha.org/housing-help/", "official": false, "verification_level": "listed", "as_of": "2026-12-29"}
+  ],
+  "count": 7,
+  "apply": "Merge entries into data/states/{CODE}/sources.json by id; skip if id already present."
+}

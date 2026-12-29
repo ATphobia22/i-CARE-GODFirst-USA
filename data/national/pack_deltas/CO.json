@@ -1,0 +1,16 @@
+{
+  "schema": "icare.sources_pack_delta.v1",
+  "state_code": "CO",
+  "as_of": "2026-12-29",
+  "entries": [
+    {"id": "us-co-ems", "state": "CO", "category": "ems_state_office", "name": "Colorado EMS", "url": "https://cdphe.colorado.gov/emergency-care", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-co-fire-marshal", "state": "CO", "category": "fire_marshal", "name": "Colorado Division of Fire Prevention and Control", "url": "https://dfpc.colorado.gov/", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-co-state-police", "state": "CO", "category": "state_police", "name": "Colorado State Patrol", "url": "https://csp.colorado.gov/", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-co-snap", "state": "CO", "category": "snap", "name": "SNAP — Colorado (FNS)", "url": "https://www.fns.usda.gov/snap/snap-state-popup/Colorado", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-co-liheap", "state": "CO", "category": "liheap", "name": "LIHEAP — Colorado (ACF contacts)", "url": "https://acf.gov/ocs/data/map/liheap-map-state-and-territory-contact-listing", "official": true, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-co-faith-discovery", "state": "CO", "category": "faith_church", "name": "National church & faith discovery index (for CO)", "url": "https://tri-state-grant-matrix.pages.dev/churches.html", "official": false, "verification_level": "listed", "as_of": "2026-12-29"},
+    {"id": "us-co-hfa-ncsha", "state": "CO", "category": "housing_hfa", "name": "State Housing Finance Agency finder (NCSHA) — CO", "url": "https://www.ncsha.org/housing-help/", "official": false, "verification_level": "listed", "as_of": "2026-12-29"}
+  ],
+  "count": 7,
+  "apply": "Merge entries into data/states/{CODE}/sources.json by id; skip if id already present."
+}
