@@ -4,9 +4,9 @@
   "state_fips": "12",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 41,
+  "count": 44,
   "verification_counts": {
-    "human_verified": 30,
+    "human_verified": 33,
     "listed": 8,
     "connected": 3
   },
@@ -178,6 +178,103 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Official page loaded (HTTP 200) at https://www.miamihabitat.org/; title 'Home' generic, identity matches domain."
+      }
+    },
+    {
+      "id": "beacon-fl-local-boca-helping-hands",
+      "state": "FL",
+      "state_fips": "12",
+      "category": "food_bank",
+      "name": "Boca Helping Hands",
+      "url": "https://bocahelpinghands.org/food-assistance/hours-locations/",
+      "domain": "bocahelpinghands.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "1500 NW 1st Ct",
+      "city": "Boca Raton",
+      "zip": "33432",
+      "phone": "(561) 417-0913",
+      "service_counties": [
+        "Palm Beach County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://bocahelpinghands.org/food-assistance/hours-locations/",
+      "notes": "\"Qualifying Florida residents can receive pantry bags filled with perishable and non-perishable groceries through our drive-thru distribution service\" — proves direct food assistance; \"available six days a week at five Palm Beach County locations\" — proves ongoing service and county coverage; \"Boca Helping Hands 1500 NW 1st Ct Boca Raton, FL 33432\" — proves organization and address; \"Ph: (561) 417-0913\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Qualifying Florida residents can receive pantry bags filled with perishable and non-perishable groceries through our drive-thru distribution service\" — proves direct food assistance; \"available six days a week at five Palm Beach County locations\" — proves ongoing service and county coverage; \"Boca Helping Hands 1500 NW 1st Ct Boca Raton, FL 33432\" — proves organization and address; \"Ph: (561) 417-0913\" — proves phone.",
+        "source_url": "https://bocahelpinghands.org/food-assistance/hours-locations/"
+      }
+    },
+    {
+      "id": "beacon-fl-local-loaves-fishes",
+      "state": "FL",
+      "state_fips": "12",
+      "category": "food_bank",
+      "name": "Loaves & Fishes",
+      "url": "https://loavesandfishesapopka.com/need-help/",
+      "domain": "loavesandfishesapopka.com",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "206 E 8th St",
+      "city": "Apopka",
+      "zip": "32703",
+      "phone": "(407) 886-6005",
+      "service_counties": [
+        "Orange County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://loavesandfishesapopka.com/need-help/",
+      "notes": "\"An emergency bag of food will be provided for Orange County residents ONLY\" — proves direct food assistance and county coverage; \"Monday-Thursday 11:30 a.m.-2:00p.m.\" — proves standing service hours; \"206 E 8th St. Apopka, Fl 32703\" — proves address; \"407 886-6005\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"An emergency bag of food will be provided for Orange County residents ONLY\" — proves direct food assistance and county coverage; \"Monday-Thursday 11:30 a.m.-2:00p.m.\" — proves standing service hours; \"206 E 8th St. Apopka, Fl 32703\" — proves address; \"407 886-6005\" — proves phone.",
+        "source_url": "https://loavesandfishesapopka.com/need-help/"
+      }
+    },
+    {
+      "id": "beacon-fl-local-manna-food-pantries",
+      "state": "FL",
+      "state_fips": "12",
+      "category": "food_bank",
+      "name": "Manna Food Pantries",
+      "url": "https://www.mannahelps.org/help/",
+      "domain": "www.mannahelps.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "3030 North E Street",
+      "city": "Pensacola",
+      "zip": "32501",
+      "phone": "850-432-2053",
+      "service_counties": [
+        "Escambia County",
+        "Santa Rosa County"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.mannahelps.org/help/",
+      "notes": "\"Food assistance at Manna is provided by appointment only\" — proves direct ongoing assistance; \"Manna is a local grassroots organization fighting hunger in Escambia and Santa Rosa counties\" — proves service counties; \"We provide groceries directly to individuals and families in need\" — proves direct food assistance; \"Main Pantry 3030 North E Street Pensacola, FL 32501\" — proves address; \"(850) 432-2053\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Food assistance at Manna is provided by appointment only\" — proves direct ongoing assistance; \"Manna is a local grassroots organization fighting hunger in Escambia and Santa Rosa counties\" — proves service counties; \"We provide groceries directly to individuals and families in need\" — proves direct food assistance; \"Main Pantry 3030 North E Street Pensacola, FL 32501\" — proves address; \"(850) 432-2053\" — proves phone.",
+        "source_url": "https://www.mannahelps.org/help/"
       }
     },
     {
