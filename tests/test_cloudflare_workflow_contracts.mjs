@@ -93,7 +93,7 @@ test("Workers Builds deployment lane is followed by live Worker and D1 API verif
   assert.ok(smoke.includes("api/usa/research/ledger"));
   assert.ok(smoke.includes("api/community/health"));
   assert.ok(smoke.includes("api/community/beacons"));
-  assert.ok(smoke.includes("eligibility_verified") && smoke.includes("false"));
+  assert.ok(smoke.includes('ledger.get("eligibility_verified") is False') && smoke.includes('"eligibility_verified": False'));
 });
 
 test("Worker observability redacts query strings before logs and traces are stored", () => {
