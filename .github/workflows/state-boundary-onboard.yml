@@ -132,10 +132,10 @@ jobs:
             FEATURE_COUNT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["feature_count"])' "site/data/county-boundaries/$STATE.json")"
             {
               echo "### $STATE — county boundary package"
-              echo "- Branch: `state/$STATE`"
+              echo "- Branch: state/$STATE"
               echo "- Polygon features: $FEATURE_COUNT"
               echo "- Source: 2026 U.S. Census TIGER/Line"
-              echo "- Artifact: `site/data/county-boundaries/$STATE.geojson.gz`"
+              echo "- Artifact: site/data/county-boundaries/$STATE.geojson.gz"
               echo "- Review: https://github.com/$GITHUB_REPOSITORY/tree/state/$STATE"
               echo
             } >> "$GITHUB_STEP_SUMMARY"
