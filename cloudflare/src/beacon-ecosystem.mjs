@@ -208,13 +208,12 @@ async function recordPartnerEvent(request, env, referralId) {
   if (!transitioned.ok) return problem(request, env, 409, transitioned.error);
   const now = new Date().toISOString();
   try {
-    await db.batch([
-      db.prepare("UPDATE beacon_referrals SET status=?,updated_at=? WHERE id=? AND status=? AND partner_id=?")
-        .bind(transitioned.value.status, now, referralId, current.status, partnerId),
-      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
-        .bind(crypto.randomUUID(), referralId, current.status, transitioned.value.status, input.event,
-          "partner", partnerId, partnerId, JSON.stringify({ event_reference: input.event_reference || null }), now)
-    ]);
+    const update = await db.prepare("UPDATE beacon_referrals SET status=?,updated_at=? WHERE id=? AND status=? AND partner_id=?")
+      .bind(transitioned.value.status, now, referralId, current.status, partnerId).run();
+    if (update?.meta?.changes !== 1) return problem(request, env, 409, "The referral changed concurrently; reload before retrying.");
+    await db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
+      .bind(crypto.randomUUID(), referralId, current.status, transitioned.value.status, input.event,
+        "partner", partnerId, partnerId, JSON.stringify({ event_reference: input.event_reference || null }), now).run();
   } catch (error) {
     console.error(JSON.stringify({ event: "beacon_referral_event_failed", error: error?.name || "Error" }));
     return problem(request, env, 503, "The referral update could not be recorded.");
@@ -226,7 +225,7 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/v1(?=\/)/, "");
   if (!path.startsWith("/api/beacons/")) return null;
-  if (request.method === "OPTIONS") return json(request, env, {}, 204);
+  if (request.method === "OPTIONS") { const preflight = json(request, env, {}, 200); return new Response(null, { status: 204, headers: preflight.headers }); }
   if (path === "/api/beacons/health" && ["GET","HEAD"].includes(request.method)) {
     return json(request, env, { status: "ok", source_registry: "PUBLISHED_STATIC", referral_storage: env.GRANTS_DB ? "CONNECTED" : "UNAVAILABLE", partner_integrations: "NOT_ASSUMED" });
   }
