@@ -149,15 +149,15 @@ jobs:
         run: python scripts/national/refresh_state_readmes.py
       - name: Rebuild all state packages with validated geography and faith coverage links
         run: python scripts/national/build_state_packages.py
-      - name: Validate freshly generated Census shards and all published state packages
-        run: |
-          python scripts/national/build_state_packages.py --check
-          python -m pytest -q tests scripts/national scripts/connectors/tests scripts/agents
-      - name: Rebuild canonical derived artifacts
+      - name: Rebuild canonical funding, review-queue, and search artifacts
         run: |
           python scripts/national/build_state_funding.py --root .
           python scripts/national/build_state_funding_review_queue.py
           python scripts/agents/build_search_index.py
+      - name: Validate freshly generated Census shards, packages, and derived artifacts
+        run: |
+          python scripts/national/build_state_packages.py --check
+          python -m pytest -q tests scripts/national scripts/connectors/tests scripts/agents
       - name: Commit derived data only when content changed
         run: |
           git config user.name "github-actions[bot]"
