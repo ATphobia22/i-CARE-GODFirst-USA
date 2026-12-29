@@ -323,7 +323,8 @@
           "contact_status",
           "availability_status",
           "eligibility_status",
-          "match_type"
+          "match_type",
+          "partner_state"
         ],
         "properties": {
           "id": {
@@ -462,6 +463,20 @@
                 "type": "string"
               }
             }
+          },
+          "partner_state": {
+            "enum": [
+              "NOT_PARTNERED",
+              "PARTNERED"
+            ]
+          },
+          "partnership_verified_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "partnership_verified_by": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
