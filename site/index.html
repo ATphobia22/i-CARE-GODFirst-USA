@@ -179,7 +179,7 @@ body.reduced *{transition:none!important;animation:none!important}
    <button type="button" id="resetmap">Reset view</button>
   </div>
   <div id="map" role="application" aria-label="Interactive map of the United States with state and lighthouse layers. A searchable state list follows the map."></div>
-  <details class="legendbox"><summary>Legend</summary><p class="legend"><span><span class="sw" style="background:#177245"></span>High human-verified share</span><span><span class="sw" style="background:#7fb069"></span>Medium</span><span><span class="sw" style="background:#e0c341"></span>Lower</span><span>🗼 Lighthouse source location — select a marker to view public source links</span><span>Gold outline = selected state</span></p></details>
+  <details class="legendbox"><summary>Legend</summary><p class="legend"><span>🗼 Lighthouse source location — approximate unless the source publishes a street address</span><span>Gold outline = selected state</span><span>Tap a marker to open its source links</span></p></details>
   <p class="small" id="mapstatus" role="status" aria-live="polite"></p>
   <p class="small">Churches, ministries, nonprofits and community partners: <a href="https://github.com/ATphobia22/i-CARE-GODFirst-USA/issues/new?template=beacon-submission.yml" target="_blank" rel="noopener noreferrer">submit a public Beacon for review</a>. Do not submit beneficiary or other sensitive personal information.</p>
   <details><summary><strong>Accessible state list (map alternative)</strong></summary>
@@ -297,8 +297,7 @@ body.reduced *{transition:none!important;animation:none!important}
     });
     if (!soon.length) {
       listEl.innerHTML = "<p>No deadlines closing in the next " + CLOSING_SOON_DAYS +
-        " days in the current snapshots. " + result.unavailable +
-        "Some dates are unavailable and are never guessed.</p>";
+      "<p class='small mut'>Some dates are unavailable and are never guessed.</p>";
       return soon;
     }
     listEl.innerHTML = "<ul style='margin:0;padding-left:1.1em'>" +
@@ -311,8 +310,7 @@ body.reduced *{transition:none!important;animation:none!important}
       }).join("") + "</ul>" +
       (soon.length > MAX_SHOWN
         ? "<p class='small mut'>More deadlines are available in the RSS/calendar feeds.</p>" : "") +
-      "<p class='small mut'>" + result.unavailable +
-      "Some dates are unavailable and are never guessed.</p>";
+      "<p class='small mut'>Some dates are unavailable and are never guessed.</p>";
     return soon;
   }
   // Local notifications: permission is requested ONLY from the button tap
