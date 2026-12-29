@@ -1,0 +1,23 @@
+{
+  "schema": "icare.nces_school_district_index.v1",
+  "as_of": "2026-12-29",
+  "honesty": "Index of official free federal sources only. No invented district lists. GEOIDs from NCES/Census only.",
+  "purpose": "National shard pattern for school districts (LEA).",
+  "official_sources": {
+    "nces_edge_hub": "https://data-nces.opendata.arcgis.com/",
+    "nces_school_locations": "https://nces.ed.gov/programs/edge/Geographic/SchoolLocations",
+    "ccd_files": "https://nces.ed.gov/ccd/files.asp",
+    "edge_docs": "https://nces.ed.gov/programs/edge/"
+  },
+  "shard_pattern": {
+    "path": "data/national/nces/lea_by_state/{STATE_CODE}.json",
+    "fields": ["LEAID", "LEA_NAME", "STATE", "GEOID", "LAT", "LON"],
+    "status": "pattern_defined — populate from NCES EDGE/CCD exports only"
+  },
+  "consumer_notes": [
+    "Local school help: official district/SEA sites",
+    "Emergency: 911",
+    "Community wraparound: 211"
+  ],
+  "shards_published": []
+}
