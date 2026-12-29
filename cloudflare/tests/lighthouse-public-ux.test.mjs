@@ -12,8 +12,25 @@ const serviceWorker = readFileSync(new URL("../../site/service-worker.js", impor
 const manifest = JSON.parse(readFileSync(new URL("../../site/manifest.webmanifest", import.meta.url), "utf8"));
 const privacy = readFileSync(new URL("../../site/privacy.html", import.meta.url), "utf8");
 const churches = readFileSync(new URL("../../site/churches.html", import.meta.url), "utf8");
+const discoveryScript = readFileSync(new URL("../../site/church-discovery.js", import.meta.url), "utf8");
 const menuCss = readFileSync(new URL("../../site/lighthouse.css", import.meta.url), "utf8");
 const menuScript = readFileSync(new URL("../../site/lighthouse-menu.js", import.meta.url), "utf8");
+function extractInlineScripts(html) {
+  const scripts = [];
+  let cursor = 0;
+  while (cursor < html.length) {
+    const opening = html.indexOf("<script", cursor);
+    if (opening < 0) break;
+    const contentStart = html.indexOf(">", opening);
+    if (contentStart < 0) break;
+    const closing = html.indexOf("</script", contentStart + 1);
+    if (closing < 0) break;
+    const source = html.slice(contentStart + 1, closing);
+    if (source.trim()) scripts.push(source);
+    cursor = closing + 8;
+  }
+  return scripts;
+}
 import vm from "node:vm";
 
 test("public Care page uses qualitative reach reflection and does not display source totals", () => {
@@ -125,6 +142,7 @@ test("Church Gateway exposes the source-attributed state and tradition discovery
   assert.ok(churches.includes('id="church-source-tradition"'));
   assert.ok(churches.includes('id="church-source-results"'));
   assert.ok(churches.includes("church-discovery.json"));
-  assert.ok(churches.includes("DISCOVERY_SOURCE_ONLY"));
-  assert.ok(churches.includes("LEGAL_ENTITY_CORROBORATION_ONLY"));
+  assert.ok(discoveryScript.includes("DISCOVERY_SOURCE_ONLY"));
+  assert.ok(discoveryScript.includes("LEGAL_ENTITY_CORROBORATION_ONLY"));
+  assert.ok(discoveryScript.includes("stateSourceIds"));
 });
