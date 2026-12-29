@@ -1,10 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script src="./api-client.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agency Workspace — i-CARE GODFirst Edition</title><meta name="description" content="A collaborative workspace for agencies and community partners: funding, referrals, Beacons, guidance. Love, Mercy, Amazing Grace.">
 <link rel="canonical" href="https://tri-state-grant-matrix.pages.dev/agency.html"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./brand-system.css"><link rel="stylesheet" href="./lighthouse.css">
-<style>body{font-family:system-ui,sans-serif;margin:0;color:#1d2733}main{max-width:1100px;margin:auto;padding:20px}header{background:#0b2a4a;color:#fff;padding:16px 20px}header a{color:#ffd75e}nav a{margin-right:14px;min-height:44px;display:inline-flex;align-items:center}</style></head>
+<style>body{font-family:system-ui,sans-serif;margin:0;color:#1d2733}main{max-width:1100px;margin:auto;padding:20px}header{background:#0b2a4a;color:#fff;padding:16px 20px}header a{color:#ffd75e}nav a{margin-right:14px;min-height:44px;display:inline-flex;align-items:center}</style><script src="./lighthouse-menu.js" defer></script>
+</head>
 <body><a class="skip" href="#main">Skip to main content</a>
-<header><strong>i-CARE GODFirst Edition</strong> · Love · Mercy · Amazing Grace<nav aria-label="Main"><a href="./">Welcome home</a><a href="./community.html">Community</a><a href="./us-grant-matrix.html">Grant Matrix</a><a href="./help.html">Help</a></nav></header>
+<header><strong>i-CARE GODFirst Edition</strong> · Love · Mercy · Amazing Grace<nav aria-label="Main"><a href="./">Welcome home</a><a href="./community.html">Community</a><a href="./us-grant-matrix.html">Grant Matrix</a><a href="./help.html">Help</a><a href="./churches.html">Organization Gateway</a><a href="./academy.html">Academy</a></nav></header>
 <main id="main"><section class="lh-hero"><p class="lh-eyebrow">Agency workspace</p><h2>Partner in serving your community.</h2>
 <p class="lh-sub">A collaborative service environment — not an analytics console. Residents never see internal review queues or administrative controls; reviewer operations stay behind authorization.</p>
 <p>Emergency <a href="tel:911">911</a> · Crisis <a href="tel:988">988</a> · Local help <a href="tel:211">211</a></p></section>
@@ -19,11 +20,123 @@
 <a class="lh-path" href="#settings"><strong>Organization Settings</strong>Roles, permissions, and jurisdiction scopes.</a>
 </nav>
 <section id="beacon-review" class="lh-empty"><h2>Beacon Review — authorized reviewers only</h2>
-<p>Status language everyone can understand: <span class="lh-status">Official source</span>, <span class="lh-status">Awaiting independent review</span>, <span class="lh-status">Information needs confirmation</span>. AI never approves a community resource; two independent human reviewers decide. Reviewer credentials are configured by the platform owner in encrypted storage — until then the review queue stays closed and submissions stay disabled, by design.</p></section>
+<p>Status language everyone can understand: <span class="lh-status">Official source</span>, <span class="lh-status">Awaiting independent review</span>, <span class="lh-status">Information needs confirmation</span>. AI never approves a community resource; two independent human reviewers decide. Reviewer credentials are configured by the platform owner in encrypted storage. Public organization registration remains separate from verification and publication.</p></section>
+<section id="organization-review" class="card" aria-labelledby="organization-review-heading">
+<h2 id="organization-review-heading">Church, Ministry &amp; Community Organization Review</h2>
+<p>Authorized reviewers and publishers can examine pending organization submissions within their assigned jurisdiction scope. The access credential is used only in this page session; it is not saved in local storage, cookies, or the national registry.</p>
+<label for="organization-review-token">Reviewer or publisher credential</label>
+<input id="organization-review-token" type="password" autocomplete="off" spellcheck="false" aria-describedby="organization-review-help">
+<p id="organization-review-help" class="small">Credentials are provisioned by the platform owner and must be stored in encrypted Worker secrets. Never paste a credential into a public form or share it with an organization applicant.</p>
+<button type="button" id="organization-review-load">Open my authorized review queue</button>
+<p id="organization-review-status" role="status" aria-live="polite"></p>
+<div id="organization-review-queue" aria-live="polite"></div>
+</section>
 <section id="settings"><h2>Organization Settings</h2><p>Roles and jurisdiction scopes are assigned by the platform owner. Help is never conditioned on belief; faith is our charter, never a gate (28 CFR Part 38 equal treatment).</p></section>
 <section class="lh-glossary"><h2>Plain-language glossary</h2>
 <details><summary>NOFO</summary><p>The official Notice of Funding Opportunity — it decides eligibility, deadlines, and requirements.</p></details>
 <details><summary>Match / cost share</summary><p>Money or resources your organization contributes alongside a grant.</p></details>
 <details><summary>Eligible applicant</summary><p>Who may apply — city, township, county, tribe, nonprofit, or other type named in the notice.</p></details></section>
 </main><footer style="padding:20px;text-align:center"><section aria-label="Dedication" style="max-width:760px;margin:18px auto 4px;padding:14px 18px;border-top:1px solid rgba(127,127,127,.35);font-size:.92em;line-height:1.55;text-align:center"><p style="margin:0 0 8px"><strong>Dedication</strong></p><p style="margin:0 0 8px">Dedicated to my Parents Bill and Beverly Tucker, my Point Township Community and Church Family. Without them showing me Gods Love, Mercy, and Grace, I would have never been able to become the creative person I am today. Unconditional Love, Patience, and Forgiveness shined thru them like the Lighthouses God intended them to be and I AM grateful for them and I will never forget where I came from and appreciate the time they gave me to grow, make mistakes, learn, and heal.</p><p style="margin:0 0 8px">Everything ive coded and tried to do with any of the software projects I'm doing hopefully is a direct reflection of there lights still shining bright thru me!</p><p style="margin:0">— Anthony John Tucker</p></section></footer>
-<script src="./lighthouse.js" defer></script></body></html>
+<script src="./lighthouse.js" defer></script><script>
+(function(){
+  "use strict";
+  const tokenInput=document.getElementById("organization-review-token");
+  const loadButton=document.getElementById("organization-review-load");
+  const status=document.getElementById("organization-review-status");
+  const queue=document.getElementById("organization-review-queue");
+  let reviewerRole="";
+  async function api(path,options){
+    return window.GODFirstApi.request(path,{...(options||{}),headers:{...((options&&options.headers)||{}),Authorization:"Bearer "+tokenInput.value.trim()}});
+  }
+  function node(tag,text,className){
+    const element=document.createElement(tag);
+    if(text!==undefined)element.textContent=text;
+    if(className)element.className=className;
+    return element;
+  }
+  function reviewDecision(submission){
+    if(reviewerRole==="reviewer"&&submission.status==="SUBMITTED")return "VERIFY_SOURCE";
+    if(reviewerRole==="reviewer"&&submission.status==="SOURCE_VERIFIED")return "CONFIRM_PROVIDER";
+    if(reviewerRole==="publisher"&&submission.status==="PROVIDER_CONFIRMED")return "APPROVE_INDEPENDENT_REVIEW";
+    if(reviewerRole==="publisher"&&submission.status==="INDEPENDENT_REVIEW_COMPLETE")return "PUBLISH";
+    if(reviewerRole==="publisher"&&submission.status==="PUBLISHED")return "RETIRE";
+    return "";
+  }
+  async function loadQueue(){
+    if(!tokenInput.value.trim()){status.textContent="Enter your assigned credential to continue.";return;}
+    loadButton.disabled=true;status.textContent="Loading authorized review queue…";queue.replaceChildren();
+    try{
+      const response=await api("/api/organizations/review-queue",{method:"GET"});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.detail||"Review queue unavailable.");
+      reviewerRole=data.reviewer_role;
+      status.textContent="Role: "+reviewerRole+". Jurisdiction scope: "+(data.jurisdiction_scope||[]).join(", ")+".";
+      if(!Array.isArray(data.submissions)||data.submissions.length===0){queue.appendChild(node("p","No pending organization submissions are awaiting your review in this scope."));return;}
+      data.submissions.forEach(function(submission){
+        const card=node("article",undefined,"card");
+        card.appendChild(node("h3",submission.name));
+        card.appendChild(node("p",submission.type.replaceAll("_"," ")+" · "+submission.city+", "+submission.jurisdiction_code+" · "+submission.status));
+        card.appendChild(node("p",submission.description||"No public description supplied."));
+        card.appendChild(node("p","Official website: "+submission.website));
+        if(submission.public_email)card.appendChild(node("p","Public email: "+submission.public_email));
+        if(submission.public_phone)card.appendChild(node("p","Public phone: "+submission.public_phone));
+        if(submission.public_address)card.appendChild(node("p","Public address: "+submission.public_address));
+        card.appendChild(node("p","Public service categories: "+(submission.service_categories||[]).join(", ").replaceAll("_"," ").toLowerCase()));
+        const history=node("details");
+        history.appendChild(node("summary","Evidence and review history"));
+        (submission.review_evidence||[]).forEach(function(item){
+          const row=node("p",item.decision+" · "+item.reviewer_role+" · "+item.reviewed_at+" — "+item.evidence_summary);
+          const link=node("a","Open evidence source");
+          link.href=item.evidence_url;link.target="_blank";link.rel="noopener noreferrer";
+          history.appendChild(row);history.appendChild(link);
+        });
+        card.appendChild(history);
+        const decision=reviewDecision(submission);
+        if(decision||reviewerRole){
+          const panel=node("div",undefined,"card");
+          panel.appendChild(node("h4","Evidence-based review decision"));
+          const evidenceLabel=node("label","HTTPS evidence URL");const evidence=document.createElement("input");
+          evidence.type="url";evidence.required=true;evidence.placeholder="https://official-source.example";evidence.maxLength=2048;
+          evidenceLabel.appendChild(evidence);panel.appendChild(evidenceLabel);
+          const summaryLabel=node("label","Review summary");const summary=document.createElement("textarea");
+          summary.required=true;summary.maxLength=1200;summary.rows=3;summary.placeholder="Describe what the official source confirms or why updated confirmation is required.";
+          summaryLabel.appendChild(summary);panel.appendChild(summaryLabel);
+          function addDecisionButton(nextDecision,label){
+            const action=node("button",label);action.type="button";
+            action.addEventListener("click",async function(){
+              let validUrl=false;try{validUrl=new URL(evidence.value).protocol==="https:";}catch{}
+              if(!validUrl||!summary.value.trim()){status.textContent="Provide an HTTPS evidence URL and a concise review summary.";return;}
+              action.disabled=true;status.textContent="Recording "+nextDecision.replaceAll("_"," ").toLowerCase()+"…";
+              try{
+                const result=await api("/api/organizations/submissions/"+encodeURIComponent(submission.reference)+"/events",{
+                  method:"POST",headers:{"content-type":"application/json"},
+                  body:JSON.stringify({decision:nextDecision,evidence_url:evidence.value.trim(),evidence_summary:summary.value.trim()})
+                });
+                const body=await result.json();
+                if(!result.ok)throw new Error(body.detail||"Review decision was not accepted.");
+                status.textContent="Review decision recorded. Current status: "+body.status+".";
+                await loadQueue();
+              }catch(error){status.textContent=error.message||"Review decision failed.";action.disabled=false;}
+            });
+            panel.appendChild(action);
+          }
+          if(decision)addDecisionButton(decision,"Record "+decision.replaceAll("_"," ").toLowerCase());
+          addDecisionButton("REQUEST_CONFIRMATION","Request updated confirmation");
+          const completedReviewers=(submission.review_evidence||[]).filter(item=>item.reviewer_role==="reviewer");
+          if(reviewerRole==="publisher"&&submission.status!=="PUBLISHED"&&completedReviewers.length>=2){
+            addDecisionButton("REJECT","Reject organization submission");
+          }
+          card.appendChild(panel);
+        }else{
+          card.appendChild(node("p","This submission is waiting for the next authorized role in the review sequence."));
+        }
+        queue.appendChild(card);
+      });
+    }catch(error){reviewerRole="";status.textContent=error.message||"Review queue unavailable.";}
+    finally{loadButton.disabled=false;}
+  }
+  loadButton.addEventListener("click",loadQueue);
+  window.addEventListener("pagehide",function(){tokenInput.value="";reviewerRole="";});
+})();
+</script>
+</body></html>

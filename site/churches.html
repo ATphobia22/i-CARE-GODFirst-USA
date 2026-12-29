@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="./api-client.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Register a church, ministry, nonprofit, public agency, tribal organization, or community group as a potential i-CARE GODFirst USA Lighthouse.">
+<meta name="theme-color" content="#0b2a4a">
+<title>Church &amp; Ministry Gateway — i-CARE GODFirst USA</title>
+<link rel="stylesheet" href="./brand-system.css">
+<link rel="stylesheet" href="./lighthouse.css">
+<style>
+:root{color-scheme:light;--navy:#0b2a4a;--teal:#0e7c86;--gold:#f2b544;--ink:#14202e;--muted:#526273;--line:#d7e1ea;--surface:#f4f7fa}
+*{box-sizing:border-box}body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:24px max(18px,calc((100vw - 920px)/2));background:linear-gradient(135deg,var(--navy),#174b68);color:white}
+header a{color:white}main{max-width:920px;margin:auto;padding:22px 16px 56px}.eyebrow{letter-spacing:.1em;text-transform:uppercase;font-size:.8rem;font-weight:800;color:#f2b544}
+h1{line-height:1.15;font-size:clamp(2rem,5vw,3.2rem);margin:.25rem 0}.lead{font-size:1.15rem;max-width:72ch}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 2px 12px #0b2a4a0d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-weight:700;margin:12px 0 5px}input,select,textarea{width:100%;min-height:46px;border:1px solid #8396a7;border-radius:9px;padding:10px 12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:100px}.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.checks label,.ack label{display:flex;gap:9px;align-items:flex-start;font-weight:500;margin:5px 0}.checks input,.ack input{width:20px;min-height:20px;flex:none;margin-top:4px}
+button{border:0;border-radius:10px;background:var(--teal);color:white;font:700 1rem system-ui;padding:13px 18px;min-height:48px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.notice{border-left:4px solid var(--gold);padding:12px 16px;background:#fff8e9;border-radius:8px}
+.status{padding:14px;border-radius:10px;background:#edf6f2;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:.92rem}.required{color:#9a3b20}
+footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:var(--muted);font-size:.9rem}
+:focus-visible{outline:3px solid #d18b00;outline-offset:2px}
+</style>
+<script src="./lighthouse-menu.js" defer></script>
+</head>
+<body>
+<header>
+  <p class="eyebrow">God First · Love · Mercy · Amazing Grace</p>
+  <h1>Church &amp; Ministry Gateway</h1>
+  <p class="lead">A welcoming place for churches, ministries, nonprofits, public agencies, tribal organizations, and community groups to offer verified public information and become a potential Lighthouse for their neighbors.</p>
+  <p><a href="./">Home</a> · <a href="./care.html">Care &amp; Beacons</a> · <a href="./community.html">Community Assistance</a></p>
+</header>
+<main>
+  <section class="card">
+    <h2>One community. Many doors. One shared light.</h2>
+    <p>Register your organization, describe the public services it actually offers, and tell neighbors how to reach it. A registration is not a partnership, a verification, a promise of capacity, or a guarantee of eligibility. Your submission remains private to reviewers until it passes independent review and is published.</p>
+    <div class="notice"><strong>Help is never conditioned on belief.</strong> Faith is part of i-CARE's founding identity, but no person may be required to pray, worship, attend religious instruction, disclose a belief, or join a congregation to receive assistance. Religious activities must remain voluntary and separate from assistance.</div>
+  </section>
+
+  <form id="organization-form" class="card">
+    <h2>Organization registration</h2>
+    <p class="muted">Enter organization-level public information only. Do not enter a staff member's personal details, resident or beneficiary names, case notes, diagnoses, immigration information, financial records, or private stories.</p>
+    <div class="grid">
+      <div><label for="organization_name">Organization name <span class="required">*</span></label><input id="organization_name" name="organization_name" maxlength="200" required autocomplete="organization"></div>
+      <div><label for="organization_type">Organization type <span class="required">*</span></label><select id="organization_type" name="organization_type" required><option value="">Choose one</option><option value="CHURCH">Church / congregation</option><option value="MINISTRY">Ministry</option><option value="NONPROFIT">Nonprofit</option><option value="PUBLIC_AGENCY">Public agency</option><option value="TRIBAL_ORGANIZATION">Tribal organization</option><option value="COMMUNITY_GROUP">Community group</option><option value="OTHER">Other</option></select></div>
+      <div><label for="website">Official website (HTTPS) <span class="required">*</span></label><input id="website" name="website" type="url" placeholder="https://example.org" required maxlength="2048"></div>
+      <div><label for="public_email">Public organization email</label><input id="public_email" name="public_email" type="email" maxlength="254" autocomplete="off" placeholder="help@example.org"></div>
+      <div><label for="public_phone">Public organization phone</label><input id="public_phone" name="public_phone" type="tel" maxlength="24" placeholder="812-555-0123"></div>
+      <div><label for="public_address">Public service location address</label><input id="public_address" name="public_address" maxlength="240" autocomplete="street-address"></div>
+      <div><label for="city">City <span class="required">*</span></label><input id="city" name="city" maxlength="100" required autocomplete="address-level2"></div>
+      <div><label for="jurisdiction_code">State or territory <span class="required">*</span></label><select id="jurisdiction_code" name="jurisdiction_code" required><option value="">Choose one</option><option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option><option>DC</option><option>AS</option><option>GU</option><option>MP</option><option>PR</option><option>VI</option></select></div>
+      <div><label for="postal_code">ZIP code</label><input id="postal_code" name="postal_code" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10" autocomplete="postal-code"></div>
+    </div>
+    <label>What does your organization publicly offer? <span class="required">*</span></label>
+    <div class="checks">
+      <label><input type="checkbox" name="service_categories" value="FOOD"> Food and meals</label>
+      <label><input type="checkbox" name="service_categories" value="HOUSING"> Housing and shelter</label>
+      <label><input type="checkbox" name="service_categories" value="UTILITIES"> Utility assistance</label>
+      <label><input type="checkbox" name="service_categories" value="FAMILY_SUPPORT"> Family support</label>
+      <label><input type="checkbox" name="service_categories" value="YOUTH"> Youth and mentoring</label>
+      <label><input type="checkbox" name="service_categories" value="SENIORS"> Older adults</label>
+      <label><input type="checkbox" name="service_categories" value="VETERANS"> Veterans</label>
+      <label><input type="checkbox" name="service_categories" value="HEALTH"> Health services</label>
+      <label><input type="checkbox" name="service_categories" value="MENTAL_HEALTH"> Mental health</label>
+      <label><input type="checkbox" name="service_categories" value="RECOVERY"> Recovery support</label>
+      <label><input type="checkbox" name="service_categories" value="DISASTER"> Disaster support</label>
+      <label><input type="checkbox" name="service_categories" value="TRANSPORTATION"> Transportation</label>
+      <label><input type="checkbox" name="service_categories" value="EDUCATION"> Education and learning</label>
+      <label><input type="checkbox" name="service_categories" value="VOLUNTEER"> Volunteer opportunities</label>
+      <label><input type="checkbox" name="service_categories" value="SPIRITUAL_CARE"> Optional spiritual care</label>
+      <label><input type="checkbox" name="service_categories" value="COMMUNITY_SPACE"> Community space</label>
+    </div>
+    <label for="service_area">Service area</label><input id="service_area" name="service_area" maxlength="300" placeholder="e.g. Posey County and nearby communities">
+    <label for="public_description">Public description</label><textarea id="public_description" name="public_description" maxlength="1200" placeholder="Describe the organization's public mission and services. Do not describe individual cases."></textarea>
+    <div class="ack">
+      <label><input type="checkbox" id="public_listing_consent" required> I am authorized to submit these organization details and consent to their public display only if the organization passes review.</label>
+      <label><input type="checkbox" id="accuracy_attestation" required> I attest that this information is accurate to the best of my knowledge and will be corrected when it changes.</label>
+      <label><input type="checkbox" id="no_beneficiary_data" required> I confirm that this submission contains no resident, client, patient, beneficiary, or case information.</label>
+    </div>
+    <p><button id="submit-button" type="submit">Submit organization for review</button></p>
+    <p class="muted">A successful submission is marked SUBMITTED. It is not publicly listed until two distinct reviewers and a separate publisher complete evidence-based review. Published entries require reconfirmation and expire from public display if not renewed.</p>
+    <div id="submission-result" class="status" role="status" aria-live="polite" hidden></div>
+  </form>
+
+  <section class="card">
+    <h2>How a Lighthouse earns public trust</h2>
+    <ol>
+      <li><strong>Submit:</strong> the organization supplies public facts and attests to accuracy.</li>
+      <li><strong>Verify the source:</strong> a reviewer checks official identity and primary-source evidence.</li>
+      <li><strong>Confirm the provider:</strong> a different reviewer checks the organization and the stated public offer.</li>
+      <li><strong>Independent review:</strong> the authorized publisher checks the evidence and separation of duties.</li>
+      <li><strong>Publish:</strong> the organization appears in public discovery with provenance and a reconfirmation date.</li>
+    </ol>
+    <p class="muted">A church listing does not mean the church provides a particular service. A service category does not establish current capacity, hours, intake availability, coverage, partnership, or eligibility. Residents should confirm details directly with the organization or call 211 for local help. Emergency 911 · Crisis 988.</p>
+  </section>
+  <section class="card" id="church-source-discovery" data-source-registry="./data/national/sources/church-discovery.json" aria-labelledby="church-source-heading">
+    <h2 id="church-source-heading">Discover congregations and faith communities by state</h2>
+    <p class="muted">Explore public source directories across traditions. This is a discovery index, not a complete census or a list of i-CARE-approved providers. Search results are not automatically added to the public Beacon registry.</p>
+    <div class="church-source-controls">
+      <div><label for="church-source-state">State or territory</label><select id="church-source-state"><option value="">Select a state</option></select></div>
+      <div><label for="church-source-query">Search source or organization name</label><input id="church-source-query" type="search" autocomplete="off" placeholder="Search a congregation, denomination, or source"></div>
+      <div><label for="church-source-tradition">Faith tradition or community</label><select id="church-source-tradition">
+        <option value="all">All indexed traditions</option>
+        <option value="catholic">Catholic</option><option value="orthodox">Orthodox</option>
+        <option value="baptist">Baptist</option><option value="methodist">Methodist</option>
+        <option value="lutheran">Lutheran</option><option value="episcopal">Episcopal</option>
+        <option value="pentecostal">Pentecostal / Assemblies of God</option>
+        <option value="evangelical_free">Evangelical Free</option><option value="vineyard">Vineyard</option>
+        <option value="jewish">Jewish</option><option value="muslim">Muslim</option>
+        <option value="buddhist">Buddhist</option><option value="hindu">Hindu</option>
+        <option value="sikh">Sikh</option><option value="bahai">Bahá’í</option>
+        <option value="universalist">Unitarian Universalist</option>
+        <option value="independent">Independent / non-denominational</option>
+        <option value="latter_day_saint">Latter-day Saint</option><option value="adventist">Seventh-day Adventist</option>
+        <option value="presbyterian">Presbyterian (PCUSA)</option><option value="nazarene">Church of the Nazarene</option>
+        <option value="disciples_of_christ">Disciples of Christ</option><option value="african_methodist_episcopal">African Methodist Episcopal</option>
+        <option value="ame_zion">AME Zion</option><option value="quaker">Quaker / Friends</option><option value="church_of_god">Church of God</option><option value="jain">Jain</option><option value="other">Other / not listed</option>
+      </select></div>
+    </div>
+    <p id="church-source-status" class="muted" role="status" aria-live="polite">Loading source-attributed discovery pathways…</p>
+    <div id="church-source-results" class="church-source-results" aria-live="polite"></div>
+    <h3>Existing state-level church and faith-community Beacon records</h3>
+    <p class="muted">These are existing statewide organization and affiliation records from the national Beacon source registry. They are not individual congregation locations. A listed name or source verification does not establish an active worship site, current service, local coverage, or partnership.</p>
+    <div id="church-beacon-results" class="church-source-results" aria-live="polite">Loading existing state-level source records…</div>
+    <p class="muted">Legal registration, tax-exempt status, religious affiliation, active worship, and actual service delivery are separate facts. We do not infer one from another. Source publishers control their directories and their reuse terms.</p>
+  </section>
+  <section class="card" aria-labelledby="directory-heading">
+    <h2 id="directory-heading">Find reviewed community organizations</h2>
+    <p class="muted">Only organizations that completed independent review appear here. A published listing confirms reviewed organization information, not current service capacity, hours, intake, or eligibility.</p>
+    <div class="grid"><div><label for="directory-state">Filter by state or territory</label><input id="directory-state" maxlength="2" pattern="[A-Za-z]{2}" placeholder="e.g. IN"></div><div style="align-self:end"><button id="directory-load" type="button">Find reviewed organizations</button></div></div>
+    <div id="directory-results" aria-live="polite" class="muted">Choose a jurisdiction or search the national directory.</div>
+  </section>
+  <section class="card" aria-labelledby="status-heading">
+    <h2 id="status-heading">Check a registration</h2>
+    <p class="muted">Use the reference and private access token shown when you submitted your organization. The token is private; never share it publicly.</p>
+    <label for="status-reference">Registration reference</label><input id="status-reference" autocomplete="off">
+    <label for="status-token">Private access token</label><input id="status-token" type="password" autocomplete="off">
+    <button id="status-check" type="button">Check registration status</button>
+    <p id="status-result" class="status" role="status" aria-live="polite" hidden></p>
+  </section>
+  <footer>i-CARE GODFirst USA · God First · Love · Mercy · Amazing Grace. All are welcome. <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></footer>
+</main>
+<script src="./church-discovery.js" defer></script>
+<script src="./church-beacons.js" defer></script>
+<script>
+(function(){
+  const form=document.getElementById("organization-form");
+  const button=document.getElementById("submit-button");
+  const result=document.getElementById("submission-result");
+
+  const directoryButton=document.getElementById("directory-load");
+  directoryButton.addEventListener("click",async function(){
+    const output=document.getElementById("directory-results");
+    const state=document.getElementById("directory-state").value.trim().toUpperCase();
+    if(state&&!/^[A-Z]{2}$/.test(state)){output.textContent="Enter a two-letter jurisdiction code.";return;}
+    output.textContent="Looking for reviewed organizations…";
+    try{
+      const data=await window.GODFirstApi.get("/api/organizations"+(state?"?state="+encodeURIComponent(state):""));
+      output.replaceChildren();
+      if(!Array.isArray(data.organizations)||data.organizations.length===0){output.textContent="No reviewed organizations are published for this selection yet. This is an invitation to help build the local network.";return;}
+      data.organizations.forEach(function(org){
+        const article=document.createElement("article");article.className="card";
+        const heading=document.createElement("h3");heading.textContent=org.name;article.appendChild(heading);
+        const location=document.createElement("p");location.textContent=[org.city,org.jurisdiction_code].filter(Boolean).join(", ");article.appendChild(location);
+        const description=document.createElement("p");description.textContent=org.description||"Organization profile reviewed; confirm current details directly.";article.appendChild(description);
+        const categories=document.createElement("p");categories.textContent="Public focus: "+(org.service_categories||[]).join(", ").replaceAll("_"," ").toLowerCase();article.appendChild(categories);
+        const link=document.createElement("a");link.href=org.website;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Visit official website";article.appendChild(link);
+        if(org.public_phone){const phone=document.createElement("p");const a=document.createElement("a");a.href="tel:"+org.public_phone;a.textContent=org.public_phone;phone.appendChild(a);article.appendChild(phone);}
+        if(org.public_email){const email=document.createElement("p");const a=document.createElement("a");a.href="mailto:"+org.public_email;a.textContent=org.public_email;email.appendChild(a);article.appendChild(email);}
+        const evidence=document.createElement("p");evidence.className="muted";evidence.textContent="Independently reviewed · Partner status not assumed · Service availability not asserted · Eligibility not assessed.";article.appendChild(evidence);
+        if(Array.isArray(org.source_evidence)&&org.source_evidence.length){
+          const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Review evidence";details.appendChild(summary);
+          org.source_evidence.forEach(function(item){
+            const line=document.createElement("p");line.textContent=item.decision+" · "+item.reviewed_at+" — "+item.evidence_summary;details.appendChild(line);
+            const source=document.createElement("a");source.href=item.evidence_url;source.target="_blank";source.rel="noopener noreferrer";source.textContent="Open evidence source";details.appendChild(source);
+          });
+          article.appendChild(details);
+        }
+        output.appendChild(article);
+      });
+    }catch(error){output.textContent=error.message||"The directory is temporarily unavailable.";}
+  });
+  document.getElementById("status-check").addEventListener("click",async function(){
+    const output=document.getElementById("status-result");
+    const reference=document.getElementById("status-reference").value.trim();
+    const token=document.getElementById("status-token").value.trim();
+    output.hidden=false;output.textContent="Checking registration…";
+    if(!/^[a-f0-9-]{36}$/i.test(reference)||!/^[a-f0-9]{64}$/i.test(token)){output.textContent="Enter the registration reference and the complete private access token.";return;}
+    try{
+      const response=await window.GODFirstApi.request("/api/organizations/submissions/"+encodeURIComponent(reference),{headers:{Authorization:"Bearer "+token}});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.detail||"Registration status could not be retrieved.");
+      const guidance=data.status==="NEEDS_CONFIRMATION"?" The public listing has expired or needs updated confirmation and is no longer discoverable. Submit a new registration with current public details to begin a fresh review.":data.status==="REJECTED"?" This registration was not approved for public listing.":data.status==="RETIRED"?" This organization has been removed from public discovery.":"";output.textContent="Registration status: "+data.status+". Submitted: "+data.submitted_at+". Last updated: "+data.updated_at+". "+(data.expires_at?"Public confirmation due: "+data.expires_at+".":"")+guidance;
+    }catch(error){output.textContent=error.message||"Registration status could not be retrieved.";}
+  });
+  form.addEventListener("submit",async function(event){
+    event.preventDefault();
+    if(!form.reportValidity()) return;
+    const data=new FormData(form);
+    const categories=data.getAll("service_categories");
+    if(categories.length===0){result.hidden=false;result.textContent="Choose at least one public service category.";return;}
+    const payload={
+      organization_name:data.get("organization_name"),organization_type:data.get("organization_type"),
+      website:data.get("website"),public_email:data.get("public_email"),public_phone:data.get("public_phone"),
+      public_address:data.get("public_address"),city:data.get("city"),jurisdiction_code:data.get("jurisdiction_code"),
+      postal_code:data.get("postal_code"),service_categories:categories,service_area:data.get("service_area"),
+      public_description:data.get("public_description"),public_listing_consent:document.getElementById("public_listing_consent").checked,
+      accuracy_attestation:document.getElementById("accuracy_attestation").checked,
+      no_beneficiary_data:document.getElementById("no_beneficiary_data").checked
+    };
+    button.disabled=true;result.hidden=false;result.textContent="Submitting securely…";
+    try{
+      const response=await window.GODFirstApi.request("/api/organizations/submissions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+      const body=await response.json();
+      if(!response.ok) throw new Error(body.detail||"The registration could not be submitted.");
+      result.textContent="Your organization has been submitted for independent review. Reference: "+body.reference+". Private access token (save it now): "+body.access_token+". This token will not be shown again. Status: "+body.status+".";
+      form.reset();
+    }catch(error){result.textContent=error.message||"The registration could not be submitted. Please try again.";}
+    finally{button.disabled=false;}
+  });
+})();
+</script>
+</body>
+</html>

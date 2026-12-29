@@ -35,6 +35,9 @@ All resources in the initial Indiana package have `partner_state: NOT_PARTNERED`
 | `cloudflare/src/beacon-ecosystem.mjs` | Worker routes, validation, state transitions, consent controls, and partner authorization. |
 | `cloudflare/migrations/0011_national_beacon_ecosystem.sql` | D1 verification, audit, referral, and append-only event tables. |
 | `cloudflare/migrations/0012_national_resource_source_sync.sql` | Source sync authorization states, schedule metadata, and append-only sync audit events. |
+| `cloudflare/src/organization-gateway.mjs` | Native organization onboarding, private submission status, two-reviewer/publisher workflow, public discovery, and 90-day reconfirmation. |
+| `cloudflare/migrations/0013_lighthouse_organization_gateway.sql` | Public organization submission, immutable review evidence, and append-only lifecycle events. |
+| `site/churches.html` | Public Church & Ministry Gateway registration, reviewed directory, and private status lookup. |
 | `cloudflare/tests/beacon-ecosystem.test.mjs` | Regression coverage for source trust, HSDS, consent, state transitions, and fail-closed behavior. |
 
 The HSDS profile is published as a static Pages artifact at `/data/community/icare-hsds-profile.schema.json` and is for public service metadata only. It is not a case-management or resident-referral payload schema. Private resident case data must never be exported as HSDS directory content.
@@ -43,12 +46,17 @@ The HSDS profile is published as a static Pages artifact at `/data/community/ica
 
 | Method and route | Contract |
 |---|---|
+| `GET /api/organizations` and `GET /api/organizations?state=IN` | Returns only unexpired organization profiles that passed independent review, with evidence references and explicit non-partnership / unknown-availability semantics. |
+| `POST /api/organizations/submissions` | Public, rate-limited organization registration; accepts organization-level public facts only and returns a one-time private status token. |
+| `GET /api/organizations/submissions/{uuid}` | Returns a submission status only when the private one-time access token is supplied. |
+| `GET /api/organizations/review-queue` | Returns pending submissions only to an authorized reviewer or publisher within the credential's jurisdiction scope. |
+| `POST /api/organizations/submissions/{uuid}/events` | Reviewer/publisher-only evidence decisions; two distinct reviewers and a separate publisher are mandatory. |
 | `GET /api/beacons/health` | Reports static registry and D1/partner configuration state. |
 | `GET /api/beacons/sources` | Returns the source-authority registry and review timestamp. |
 | `GET /api/beacons/states` and `GET /api/beacons/states?code=IN` | Returns the national state/territory navigation index or a single jurisdiction record. |
 | `GET /api/beacons/integrations` | Returns adapter authorization and integration posture. |
 | `GET /api/beacons/program-status` | Returns active/ended program lifecycle metadata. |
-| `GET /api/beacons/sync-status` | Returns safe D1 source-sync metadata; returns 503 until migration 0012 is applied. |
+| `GET /api/beacons/sync-status` | Returns safe D1 source-sync metadata; returns 503 until migration 0012 is applied. Organization onboarding additionally requires migration 0013 and the `LIGHTHOUSE_ORG_SUBMISSION_LIMITER` binding. |
 | `GET /api/beacons/resources?state=XX` | Returns jurisdiction-scoped navigation for all 50 states and DC/territories. Indiana includes the richer pilot package and human-published resources; other jurisdictions expose official master-directory links and the existing ZIP-based provider lookup contract. |
 | `POST /api/beacons/referrals` | Creates a consented, privacy-minimized referral record and returns a one-time withdrawal token. Requires D1 and the referral rate-limit binding. |
 | `POST /api/beacons/referrals/{uuid}/withdraw` | Lets the resident withdraw the referral using the one-time token; only its SHA-256 hash is stored. |

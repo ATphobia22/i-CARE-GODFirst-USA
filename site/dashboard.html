@@ -76,6 +76,7 @@ body.reduced *{transition:none!important;animation:none!important}
 </style>
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180"><meta property="og:image" content="https://tri-state-grant-matrix.pages.dev/icons/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tri-state-grant-matrix.pages.dev/icons/og-image.png"><link rel="stylesheet" href="./brand-system.css"><link rel="stylesheet" href="./lighthouse.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="./lighthouse-menu.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -87,6 +88,7 @@ body.reduced *{transition:none!important;animation:none!important}
 </header>
 <div class="shell">
 <aside class="side" aria-label="Dashboard menu">
+ <details class="dashboard-menu" open><summary>Dashboard navigation and settings</summary>
  <label for="statesel">State / Jurisdiction</label>
  <select id="statesel"><option value="">United States — All States</option></select>
  <div id="sideinfo" class="small" aria-live="polite"></div>
@@ -108,6 +110,7 @@ body.reduced *{transition:none!important;animation:none!important}
  </nav>
  <p><button id="settingsbtn" type="button">⚙️ Settings</button></p>
  <p><button id="packetbtn" type="button">🖨️ Print / Save Grant Packet (PDF)</button></p>
+ </details>
 </aside>
 <main id="main"><div id="appmain">
  <section class="lh-hero" id="welcome" aria-labelledby="lh-welcome">
@@ -141,7 +144,9 @@ body.reduced *{transition:none!important;animation:none!important}
    <a class="lh-path" href="#beacons"><strong>I need assistance</strong>Find food, housing, family support, and essential services.</a>
    <a class="lh-path" href="#mapsec"><strong>Find help nearby</strong>Discover local organizations and community resources.</a>
    <a class="lh-path" href="./us-grant-matrix.html"><strong>Funding &amp; opportunities</strong>Explore grants, programs, and public funding pathways.</a>
-   <a class="lh-path" href="./agency.html"><strong>I represent an agency</strong>Connect, coordinate, share guidance, and serve communities.</a>
+   <a class="lh-path" href="./agency.html"><strong>I represent an agency</strong>Connect, coordinate, share guidance, and serve communities.</a> 
+   <a class="lh-path" href="./churches.html"><strong>We are a church or ministry</strong>Offer trusted public information and join the Lighthouse network.</a>
+   <a class="lh-path" href="./caregivers.html"><strong>I care for someone</strong>Find caregiver support and prepare one gentle next step.</a>
   </nav>
   <p><strong>A little light goes a long way.</strong> Offer a helping hand, share a trusted resource, or become a Lighthouse in your community. <a href="./community.html">Explore Beacons of Light →</a></p>
   <div class="lh-empty" id="lh-empty" hidden><strong>We did not find a match yet — this is not a dead end.</strong><p>Try different words, choose your state below, call <a href="tel:211">211</a> for local help, or explore <a href="./lighthouses.html">Lighthouses</a> and <a href="./care.html">Care resources</a>. A person can help you find the next step.</p></div>
@@ -442,7 +447,7 @@ body.reduced *{transition:none!important;animation:none!important}
   <p class="small" style="margin:6px 0 0">Never autoplays — your tap, your choice.</p>
  </div>
 </div>
-<dialog<dialog id="settings" aria-labelledby="seth">
+<dialog id="settings" aria-labelledby="seth">
  <h2 id="seth">⚙️ Settings</h2><p class="small mut">Stored only in this browser.</p>
  <label>Theme <select id="settheme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
  <label>Text size <select id="settext"><option value="16px">Normal</option><option value="18px">Large</option><option value="20px">Extra large</option></select></label>
@@ -520,8 +525,44 @@ async function loadOptionalDashboardData(){
  await refreshLiveIntegrations();
 }
 async function loadFaithBeacons(){
- try{const data=await jget("data/care/verified-beacons.json");if(!data||data.schema!=="icare.faith_beacons.website_verified.v1"||!Array.isArray(data.items))throw new Error("Verified Beacon publication is missing or invalid");DATA.faithBeacons=data.items;DATA.beaconWebsiteAsOf=data.as_of||null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights();renderStats()}
- catch(error){DATA.faithBeacons=[];DATA.beaconWebsiteAsOf=null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}
+ let staticItems=[],asOf=null;
+ try{
+  const data=await jget("data/care/verified-beacons.json");
+  if(!data||data.schema!=="icare.faith_beacons.website_verified.v1"||!Array.isArray(data.items))throw new Error("Verified Beacon publication is missing or invalid");
+  staticItems=data.items;asOf=data.as_of||null;
+ }catch(error){console.warn("Static Beacon publication unavailable",error);}
+ let organizationItems=[];
+ try{
+  const result=await GODFirstApi.get("/api/organizations");
+  const rows=Array.isArray(result.organizations)?result.organizations:[];
+  const typeCategory={CHURCH:"faith_community",MINISTRY:"faith_community",NONPROFIT:"nonprofit",PUBLIC_AGENCY:"public_agency",TRIBAL_ORGANIZATION:"tribal",COMMUNITY_GROUP:"community_center",OTHER:"other"};
+  const serviceCategory={FOOD:"food_bank",HOUSING:"housing",UTILITIES:"utility_assistance",FAMILY_SUPPORT:"family_support",YOUTH:"youth",SENIORS:"aging",VETERANS:"veterans",HEALTH:"health",MENTAL_HEALTH:"mental_health",RECOVERY:"recovery",DISASTER:"emergency_management",TRANSPORTATION:"transportation",EDUCATION:"education",VOLUNTEER:"volunteer",SPIRITUAL_CARE:"faith_community",COMMUNITY_SPACE:"community_center"};
+  organizationItems=rows.map(org=>{
+   const serviceCategories=Array.isArray(org.service_categories)?org.service_categories:[];
+   const categories=[typeCategory[org.type]||"other",...serviceCategories.map(value=>serviceCategory[value]).filter(Boolean)];
+   return {
+    id:"org-"+org.id,record_id:org.id,name:org.name,organization_type:org.type,
+    category:categories[0],categories:[...new Set(categories)],service_categories:serviceCategories,
+    description:org.description||"",summary:org.service_area||"",
+    url:org.website,source_url:org.website,website:org.website,
+    email:org.public_email||"",phone:org.public_phone||"",address:org.address||"",
+    city:null,organization_city:org.city,state:org.jurisdiction_code,usps:org.jurisdiction_code,
+    zip:org.postal_code||"",service_area:org.service_area||"",
+    geography_scope:"state",map_eligible:false,lat:null,lon:null,
+    verification_level:"human_verified",verification_label:"Organization profile reviewed",verification_state:"INDEPENDENTLY_REVIEWED",
+    verification_scope:"organization identity and public profile reviewed; service availability not asserted",
+    website_status:"NOT_CHECKED",website_checked_at:null,
+    partner_state:"NOT_PARTNERED",service_availability:"NOT_ASSERTED",eligibility:"NOT_ASSESSED",
+    source_status:"PUBLISHED",source_type:"ORGANIZATION_GATEWAY",
+    source_evidence:Array.isArray(org.source_evidence)?org.source_evidence:[],
+    published_at:org.published_at,expires_at:org.expires_at,
+    state_geoid:org.state_geoid||null,service_counties:[],service_localities:[],service_subdivisions:[]
+   };
+  });
+ }catch(error){console.info("Live organization directory unavailable; continuing with published static Beacon records.",error);}
+ DATA.faithBeacons=[...staticItems,...organizationItems];
+ DATA.beaconWebsiteAsOf=asOf;
+ renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights();renderStats();
 }
 async function refreshLiveIntegrations(){
  const el=$("#livebadge");
@@ -541,10 +582,24 @@ function renderStats(){
  const sourceProjection=consumerProjection(DATA.currentSources||[]);
  const agencyProjection=consumerProjection(oppRows());
  const scopeName=query.place.name||query.place.geoid||"United States";
-   const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
+ const hasBeaconMatches=beaconProjection.totals.matched>0;
+ const hasSourceMatches=sourceProjection.totals.matched>0;
+ const hasAgencyMatches=agencyProjection.totals.matched>0;
+ const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
  $("#lastsync").textContent="Last sync: "+(checked?new Date(checked).toLocaleString():"UNAVAILABLE");
  const cov=DATA.coverage,summary=cov&&cov.summary&&cov.summary.bands&&Array.isArray(cov.states)?cov.summary:null;
- $("#coverageinfo").innerHTML=summary?"<p>Every state is reviewed for coverage so thin places get attention first. Source-evidence triage only — never proof of facilities, coverage or eligibility. <a href='data/coverage-scores.json'>Coverage data for agency partners</a></p>":"<p>Coverage information is unavailable right now — nothing invented. Call 211 for local help.</p>";
+ const reach=hasBeaconMatches
+  ?"Community Beacon listings match the selected geography and filters."
+  :"No verified Beacon listing currently matches this selected geography and filter.";
+ const source=hasSourceMatches
+  ?"Authoritative source information is available for this view."
+  :"Source evidence for this view is UNAVAILABLE; no coverage is inferred.";
+ const opportunity=hasAgencyMatches
+  ?"Relevant funding and agency pathways remain available for review."
+  :"No matching funding pathway is currently identified in this view.";
+ $("#coverageinfo").innerHTML=summary
+  ?"<p>"+esc(scopeName)+": "+reach+" "+source+" "+opportunity+" Source-evidence triage only — never proof of facilities, coverage, capacity, or eligibility. <a href='data/coverage-scores.json'>Coverage evidence for agency partners</a></p>"
+  :"<p>"+esc(scopeName)+": "+reach+" "+source+" "+opportunity+" Coverage information is unavailable right now — nothing invented. Call <a href='tel:211'>211</a> for local help.</p>";
 }
 function buildSelectors(){
  const opts=DATA.packages.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<option value="'+p.code+'">'+esc(p.name)+" ("+p.code+")</option>").join("");
@@ -639,7 +694,7 @@ function drawLights(){
    const cityLine=[item.city,item.state,item.zip].filter(Boolean).map(esc).join(", ");
    const contact=[item.phone?"Phone: "+esc(item.phone):"",item.email?"Email: "+esc(item.email):""].filter(Boolean).join("<br>");
    L.marker([Number(item.lat),Number(item.lon)],{icon:lhIcon(cls),title:item.name,keyboard:true})
-    .bindPopup("🗼 <strong>"+esc(item.name)+"</strong><br>"+esc(item.category.replaceAll("_"," "))+" · "+esc(item.verification_level)+" · "+(item.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+"<br>"+esc(item.address)+(cityLine?"<br>"+cityLine:"")+(contact?"<br>"+contact:"")+'<br><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.domain)+'</a><br><span class="small">Street address and coordinates are published by the source but are not independently confirmed. Services, hours, intake and capacity are unknown. Contact the organization before travelling. Faith participation is voluntary; help is not conditioned on belief or worship.</span>')
+    .bindPopup("🗼 <strong>"+esc(item.name)+"</strong><br>"+esc(item.category.replaceAll("_"," "))+" · "+esc(item.verification_label||item.verification_level)+" · "+(item.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+"<br>"+esc(item.address)+(cityLine?"<br>"+cityLine:"")+(contact?"<br>"+contact:"")+'<br><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.domain)+'</a><br><span class="small">Street address and coordinates are published by the source but are not independently confirmed. Services, hours, intake and capacity are unknown. Contact the organization before travelling. Faith participation is voluntary; help is not conditioned on belief or worship.</span>')
     .addTo(lightLayer);
   }
   const grouped=new Map();
@@ -707,8 +762,8 @@ function consumerProjection(records){
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
  const projection=consumerProjection(DATA.faithBeacons||[]);const filtered=projection.list.filter(s=>(!PILLAR||pillarOf(s).includes(PILLAR)));
- const rows=filtered;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent="Showing places that match your search and location. Contact each organization to confirm availability, eligibility, and hours.";
- $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">These source-listed organizations are shown for discovery. Website checks do not confirm services, hours, intake, capacity or eligibility.</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' · '+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
+ const rows=filtered;const hasBeaconMatches=projection.beaconBar.matched>0&&rows.length>0;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent=hasBeaconMatches?"Beacon options match this place and your selected filters. Contact each organization to confirm availability, eligibility, and hours.":"No verified Beacon listing currently matches this place and filter. This is not a dead end; call 211 or explore nearby communities.";
+ $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">These source-listed organizations are shown for discovery. Website checks do not confirm services, hours, intake, capacity or eligibility.</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+(s.verification_label||vlabel(s.verification_level))+' · '+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+" · "+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+"</p>").join("");
 }

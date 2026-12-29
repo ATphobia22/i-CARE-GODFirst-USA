@@ -7,11 +7,17 @@ import { handleCommunityRequest } from "./community.mjs";
 import { handleCommunityWorkflowRequest } from "./community-workflows.mjs";
 import { handleStewardRequest } from "./steward-help.mjs";
 import { handleBeaconEcosystemRequest, expireBeaconRecords } from "./beacon-ecosystem.mjs";
+import { handleOrganizationGatewayRequest, expireOrganizationSubmissions } from "./organization-gateway.mjs";
 
 const handler = createHandler({ catalog, archive, jurisdictions });
 
 async function dispatch(request, env, ctx) {
   const pathname = new URL(request.url).pathname;
+  const organizations = await handleOrganizationGatewayRequest(request, env);
+  if (organizations) {
+    if (request.method === "HEAD") return new Response(null, { status: organizations.status, headers: organizations.headers });
+    return organizations;
+  }
   const beacon = await handleBeaconEcosystemRequest(request, env);
   if (beacon) {
     if (request.method === "HEAD") return new Response(null, { status: beacon.status, headers: beacon.headers });
@@ -49,6 +55,11 @@ export default {
         console.log(JSON.stringify({ event: "beacon_expiry_run", ...result }));
       }).catch((error) => {
         console.error(JSON.stringify({ event: "beacon_expiry_failed", error: error?.name || "Error" }));
+      }));
+      ctx.waitUntil(expireOrganizationSubmissions(env).then((result) => {
+        console.log(JSON.stringify({ event: "lighthouse_organization_expiry_run", ...result }));
+      }).catch((error) => {
+        console.error(JSON.stringify({ event: "lighthouse_organization_expiry_failed", error: error?.name || "Error" }));
       }));
     }
   },

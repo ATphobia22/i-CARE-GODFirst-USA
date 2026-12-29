@@ -181,7 +181,52 @@ try {
   assert.ok(sourceSearch.hits.some((hit) => hit.name === "Indiana Department of Health"));
   assert.ok(sourceSearch.hits.every((hit) => hit.href.startsWith("https://")));
 
-  console.log("Browser consumer contract passed: shared GEOID projections, deep links and national source search.");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(origin + "/index.html", { waitUntil: "domcontentloaded", timeout: 30000 });
+  const globalMenu = page.locator("[data-lh-global-menu]");
+  await globalMenu.locator("summary").click();
+  await page.waitForFunction(() => document.querySelector("[data-lh-global-menu]")?.open === true && document.querySelector("[data-lh-global-menu] summary")?.getAttribute("aria-expanded") === "true");
+  const mobileMenu = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    menuWidth: document.querySelector("[data-lh-global-menu]").getBoundingClientRect().width,
+    expanded: document.querySelector("[data-lh-global-menu] summary").getAttribute("aria-expanded"),
+    columns: getComputedStyle(document.querySelector("[data-lh-global-menu] nav")).gridTemplateColumns
+  }));
+  assert.equal(mobileMenu.viewport, 375);
+  assert.ok(mobileMenu.menuWidth <= mobileMenu.viewport);
+  assert.equal(mobileMenu.expanded, "true");
+  assert.ok(mobileMenu.columns.split(" ").length <= 2);
+
+  await page.locator("#settingsbtn").click();
+  assert.equal(await page.locator("#settings").evaluate(node => node.open), true);
+  await page.locator("#setclose").click();
+  assert.equal(await page.locator("#settings").evaluate(node => node.open), false);
+
+  await page.goto(origin + "/churches.html", { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.waitForFunction(() => document.getElementById("church-source-status")?.textContent.includes("Source directory loaded."), { timeout: 15000 });
+  const jurisdictionOptions = await page.locator("#church-source-state option").count();
+  assert.equal(jurisdictionOptions, 54, "placeholder + all jurisdictions + 52 state/jurisdiction entries");
+  await page.locator("#church-source-state").selectOption("ALL");
+  await page.locator("#church-source-tradition").selectOption("jain");
+  await page.locator("#church-source-query").fill("jaina");
+  await page.waitForFunction(() => document.getElementById("church-source-results")?.textContent.includes("JAINA"));
+  const jainFinder = await page.locator("#church-source-results").innerText();
+  assert.match(jainFinder, /JAINA/);
+
+  await page.locator("#church-source-tradition").selectOption("all");
+  await page.locator("#church-source-query").fill("diocese");
+  await page.waitForFunction(() => document.querySelectorAll("#church-beacon-results .church-source-card").length > 0, { timeout: 15000 });
+  const statewideRecords = await page.locator("#church-beacon-results .church-source-card").count();
+  assert.ok(statewideRecords > 0, "global name search should find existing state-level diocesan records");
+  const statewideCaveat = await page.locator("#church-beacon-results").innerText();
+  assert.match(statewideCaveat, /physical worship location not verified/);
+  assert.match(statewideCaveat, /service availability unknown/);
+
+  await page.setViewportSize({ width: 320, height: 720 });
+  const narrowMenuWidth = await page.locator("[data-lh-global-menu]").evaluate(node => node.getBoundingClientRect().width);
+  assert.ok(narrowMenuWidth <= 320, "global navigation must fit narrow mobile screens");
+
+  console.log("Browser consumer contract passed: shared GEOID projections, deep links, responsive navigation, settings and church discovery.");
 } finally {
   if (browser) await browser.close();
   server.kill("SIGTERM");

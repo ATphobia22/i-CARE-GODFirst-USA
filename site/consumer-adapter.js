@@ -5,7 +5,7 @@
   const USPS = Object.freeze({AL:"01",AK:"02",AZ:"04",AR:"05",CA:"06",CO:"08",CT:"09",DE:"10",DC:"11",FL:"12",GA:"13",HI:"15",ID:"16",IL:"17",IN:"18",IA:"19",KS:"20",KY:"21",LA:"22",ME:"23",MD:"24",MA:"25",MI:"26",MN:"27",MS:"28",MO:"29",MT:"30",NE:"31",NV:"32",NH:"33",NJ:"34",NM:"35",NY:"36",NC:"37",ND:"38",OH:"39",OK:"40",OR:"41",PA:"42",RI:"44",SC:"45",SD:"46",TN:"47",TX:"48",UT:"49",VT:"50",VA:"51",WA:"53",WV:"54",WI:"55",WY:"56"});
   const GEO_FIELDS = Object.freeze(["geoid","geo_id","state_geoid","state_fips","fips","county_geoid","county_fips","place_geoid","place_fips","subdivision_geoid","township_geoid"]);
   const FILTER_FIELDS = Object.freeze({
-    category:["category"], verification:["verification_level","verification"],
+    category:["category","categories","service_categories"], verification:["verification_level","verification"],
     status:["status","opportunity_status"], eligible:["eligible_type","eligible_for","eligible_applicants"],
     need:["need","need_category"], agency:["agency","agency_name"],
     aln:["aln","assistance_listing"], pillar:["pillar","pillars"]
@@ -91,8 +91,8 @@
   function textMatches(record, query) {
     const needle = clean(query).toLocaleLowerCase();
     if (!needle) return true;
-    const fields = ["id","record_id","name","title","description","summary","agency","agency_name","category","program","topic","city","service_counties","service_localities","service_subdivisions"];
-    return fields.some(field => clean(record[field]).toLocaleLowerCase().includes(needle));
+    const fields = ["id","record_id","name","title","description","summary","agency","agency_name","category","categories","service_categories","program","topic","city","organization_city","service_counties","service_localities","service_subdivisions"];
+    return fields.some(field => (Array.isArray(record[field]) ? record[field].join(" ") : clean(record[field])).toLocaleLowerCase().includes(needle));
   }
   function matchesFilters(record, filters = {}) {
     for (const [filter, fields] of Object.entries(FILTER_FIELDS)) {
@@ -112,7 +112,6 @@
     if (!expectedLength) return false;
     const direct = clean(record[place.type === "subdivision" ? "subdivision_geoid" : place.type + "_geoid"]) || clean(record.geoid);
     if (direct.length >= expectedLength) return false;
-    const parents = Array.isArray(place.parentGeoids) ? place.parentGeoids.map(clean) : [];
     if (parents.some(parent => values.has(parent))) return true;
     return ![...values].some(value => value.length >= expectedLength && value.startsWith(place.geoid));
   }
