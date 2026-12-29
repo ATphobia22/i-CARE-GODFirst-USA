@@ -39,6 +39,8 @@ The Lighthouse is lit. i-CARE GODFirst USA brings residents, caregivers, churche
 
 County polygons are compiled from the official [2026 Census TIGER/Line county shapefile](https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip), whose legal boundaries are as of January 1, 2026. This is distinct from the Census Gazetteer coordinate/attribute layer: county representative points are not polygon boundaries.
 
+**Current release state (2026-12-29):** all 50 U.S. states have independently reviewed, SHA-256-manifested 2026 TIGER/Line county polygon packages published in `site/data/county-boundaries/`, matching the canonical county GEOIDs and the expected 3,143 county-equivalent features. District of Columbia and Puerto Rico remain explicitly `NOT_ONBOARDED`; they are not included in the 50-state completion claim.
+
 Each jurisdiction is reviewed on its own `state/<USPS>` branch. The workflow `.github/workflows/state-boundary-onboard.yml` accepts a comma-separated state/jurisdiction list, `MISSING_STATES` to discover all missing U.S. state packages (50 states; excludes DC and Puerto Rico), or `MISSING` to discover every missing jurisdiction package. After the compiler is released to `main`, a scoped main-branch push automatically starts the missing-state onboarding run; operators can also dispatch it manually. It downloads the national TIGER archive once, compiles each selected jurisdiction into `site/data/county-boundaries/<USPS>.geojson.gz`, writes a SHA-256 sidecar, and pushes one independent `state/<USPS>` branch per jurisdiction. The workflow summary records each compiled package; the authorized GitHub integration opens the corresponding review pull requests against `main`.
 
 Run locally after installing the pinned parser:
