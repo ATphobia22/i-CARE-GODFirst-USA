@@ -1164,5 +1164,449 @@
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
       "state_specific_provider_records": "NOT_YET_HARVESTED"
     }
+  ],
+  "territories": [
+    {
+      "code": "DC",
+      "name": "District of Columbia",
+      "fips": "11",
+      "benefit_master_directory": "https://www.usa.gov/state-social-services",
+      "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
+      "housing_directory": "https://www.ncsha.org/housing-help/"
+    },
+    {
+      "code": "AS",
+      "name": "American Samoa",
+      "benefit_master_directory": "https://www.usa.gov/state-social-services",
+      "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
+      "housing_directory": "https://www.ncsha.org/housing-help/"
+    },
+    {
+      "code": "GU",
+      "name": "Guam",
+      "benefit_master_directory": "https://www.usa.gov/state-social-services",
+      "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
+      "housing_directory": "https://www.ncsha.org/housing-help/"
+    },
+    {
+      "code": "MP",
+      "name": "Northern Mariana Islands",
+      "fips": "69",
+      "benefit_master_directory": "https://www.usa.gov/state-social-services",
+      "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
+      "housing_directory": "https://www.ncsha.org/housing-help/"
+    },
+    {
+      "code": "PR",
+      "name": "Puerto Rico",
+      "fips": "72",
+      "benefit_master_directory": "https://www.usa.gov/state-social-services",
+      "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
+      "housing_directory": "https://www.ncsha.org/housing-help/"
+    },
+    {
+      "code": "VI",
+      "name": "U.S. Virgin Islands",
+      "fips": "78",
+      "benefit_master_directory": "https://www.usa.gov/state-social-services",
+      "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
+      "housing_directory": "https://www.ncsha.org/housing-help/"
+    }
+  ],
+  "master_sources": [
+    {
+      "id": "usagov-state-social-services",
+      "name": "USA.gov State Social Services",
+      "url": "https://www.usa.gov/state-social-services",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "scope": [
+        "state_benefits",
+        "snap",
+        "tanf",
+        "wic",
+        "medicaid_chip"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "acf-liheap-state-territory-directory",
+      "name": "ACF LIHEAP State and Territory Contact Directory",
+      "url": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "scope": [
+        "liheap",
+        "energy_assistance"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "usda-snap-state-directory",
+      "name": "USDA SNAP State Directory",
+      "url": "https://www.fns.usda.gov/snap/state-directory",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "scope": [
+        "snap"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "usda-wic-state-agencies",
+      "name": "USDA WIC State Agency Directory",
+      "url": "https://www.fns.usda.gov/wic/state-agency",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "scope": [
+        "wic"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "medicaid-state-agencies",
+      "name": "Medicaid and CHIP State Agency Contacts",
+      "url": "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "scope": [
+        "medicaid",
+        "chip"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "acf-tanf-state-programs",
+      "name": "ACF TANF State Programs",
+      "url": "https://www.acf.hhs.gov/ofa/programs/temporary-assistance-families",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "scope": [
+        "tanf",
+        "cash_assistance"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "ncsha-state-hfas",
+      "name": "NCSHA State Housing Finance Agency Directory",
+      "url": "https://www.ncsha.org/housing-help/",
+      "authority_type": "NONPROFIT_ASSOCIATION",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "scope": [
+        "affordable_housing",
+        "rental_housing",
+        "homebuyer_assistance"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "988-crisis-centers",
+      "name": "988 Crisis Centers by State and U.S. Territory",
+      "url": "https://988lifeline.org/learn/our-crisis-centers/crisis-centers-by-state-and-u-s-territory/",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "scope": [
+        "suicide_prevention",
+        "mental_health_crisis"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "nvoad-state-territory",
+      "name": "National VOAD State and Territory Chapters",
+      "url": "https://www.nvoad.org/state-territory-voad/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_WEB_DIRECTORY",
+      "scope": [
+        "disaster_response",
+        "volunteer_coordination"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "hrsa-find-health-center",
+      "name": "HRSA Find a Health Center",
+      "url": "https://findahealthcenter.hrsa.gov/",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "PUBLIC_LOCATOR",
+      "scope": [
+        "primary_care",
+        "community_health_centers"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "211-ndp",
+      "name": "211 National Data Platform",
+      "url": "https://apiportal.211.org/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "AUTHORIZATION_REQUIRED_V2_PREVIEW",
+      "scope": [
+        "food",
+        "housing",
+        "utilities",
+        "health",
+        "human_services"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "hsds-3",
+      "name": "Open Referral HSDS 3.3.1",
+      "url": "https://docs.openreferral.org/en/v3.3.1/hsds/",
+      "authority_type": "OPEN_STANDARD",
+      "access": "CC_BY_SA_4_0",
+      "scope": [
+        "organizations",
+        "services",
+        "locations",
+        "accessibility",
+        "taxonomy"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "samhsa-find-treatment",
+      "name": "SAMHSA FindTreatment.gov",
+      "url": "https://findtreatment.gov/",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "THIRD_PARTY_API_ACCESS_REQUEST_REQUIRED",
+      "scope": [
+        "behavioral_health",
+        "substance_use_treatment"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "careeronestop-state-resources",
+      "name": "CareerOneStop State Resources API",
+      "url": "https://api.careeronestop.org/api-explorer/home/index/Stateresources_GetStateResources",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "API_TOKEN_REQUIRED",
+      "scope": [
+        "employment",
+        "training",
+        "unemployment",
+        "veterans",
+        "reentry"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "feeding-america-food-banks",
+      "name": "Feeding America Food Bank Locator",
+      "url": "https://www.feedingamerica.org/find-your-local-foodbank",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_WEB_LOCATOR",
+      "scope": [
+        "food",
+        "food_banks"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "community-action-partnership",
+      "name": "Community Action Agency Locator",
+      "url": "https://communityactionpartnership.com/find-a-cap/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_WEB_LOCATOR",
+      "scope": [
+        "energy_assistance",
+        "weatherization",
+        "housing",
+        "emergency_aid"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "hud-find-shelter",
+      "name": "HUD Find Shelter",
+      "url": "https://www.hud.gov/findshelter",
+      "authority_type": "FEDERAL_GOVERNMENT",
+      "access": "PUBLIC_WEB_LOCATOR",
+      "scope": [
+        "homelessness",
+        "emergency_shelter",
+        "housing"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    }
+  ],
+  "integrations": [
+    {
+      "id": "hsds-ingest",
+      "protocol": "HSDS_3_3_1",
+      "auth": "SOURCE_DEFINED",
+      "status": "STANDARD_READY_FEED_ADAPTER_REQUIRED",
+      "operations": [
+        "organizations",
+        "services",
+        "locations",
+        "taxonomy",
+        "modified_after_delta_sync"
+      ],
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "id": "211-ndp",
+      "protocol": "REST_JSON",
+      "auth": "211_DATA_STEWARD_API_KEY",
+      "status": "BLOCKED_PENDING_DATA_STEWARD_AUTHORIZATION",
+      "operations": [
+        "search",
+        "query",
+        "export"
+      ],
+      "preview": true
+    },
+    {
+      "id": "samhsa-find-treatment",
+      "protocol": "REST_API",
+      "auth": "APPROVED_EXTERNAL_SERVER_IPS_AND_API_ACCESS",
+      "status": "BLOCKED_PENDING_API_ACCESS_APPROVAL",
+      "operations": [
+        "facility_search",
+        "facility_detail"
+      ]
+    },
+    {
+      "id": "careeronestop-state-resources",
+      "protocol": "REST_JSON",
+      "auth": "BEARER_API_TOKEN",
+      "status": "BLOCKED_PENDING_API_TOKEN",
+      "operations": [
+        "state_resources"
+      ]
+    },
+    {
+      "id": "hrsa-find-health-center",
+      "protocol": "OFFICIAL_WEB_LOCATOR",
+      "auth": "PUBLIC",
+      "status": "LINK_OUT_ONLY_NO_PUBLIC_REST_API_DOCUMENTED",
+      "operations": [
+        "official_locator"
+      ]
+    },
+    {
+      "id": "acf-liheap",
+      "protocol": "OFFICIAL_WEB_DIRECTORY",
+      "auth": "PUBLIC",
+      "status": "LINK_OUT_AND_SCHEDULED_HUMAN_REVIEW",
+      "operations": [
+        "state_territory_grantee_lookup"
+      ]
+    },
+    {
+      "id": "usagov-usda-cms-acf",
+      "protocol": "OFFICIAL_WEB_DIRECTORIES",
+      "auth": "PUBLIC",
+      "status": "LINK_OUT_AND_SCHEDULED_HUMAN_REVIEW",
+      "operations": [
+        "state_agency_navigation"
+      ]
+    }
+  ],
+  "program_status": [
+    {
+      "id": "snap",
+      "name": "Supplemental Nutrition Assistance Program",
+      "status": "ACTIVE",
+      "source_id": "usda-snap-state-directory"
+    },
+    {
+      "id": "wic",
+      "name": "Special Supplemental Nutrition Program for Women, Infants, and Children",
+      "status": "ACTIVE",
+      "source_id": "usda-wic-state-agencies"
+    },
+    {
+      "id": "medicaid-chip",
+      "name": "Medicaid and CHIP",
+      "status": "ACTIVE",
+      "source_id": "medicaid-state-agencies"
+    },
+    {
+      "id": "tanf",
+      "name": "Temporary Assistance for Needy Families",
+      "status": "ACTIVE",
+      "source_id": "acf-tanf-state-programs"
+    },
+    {
+      "id": "liheap",
+      "name": "Low Income Home Energy Assistance Program",
+      "status": "ACTIVE",
+      "source_id": "acf-liheap-state-territory-directory"
+    },
+    {
+      "id": "lifeline",
+      "name": "FCC Lifeline",
+      "status": "ACTIVE_REPLACEMENT_PATHWAY",
+      "url": "https://www.lifelinesupport.org/"
+    },
+    {
+      "id": "988",
+      "name": "988 Suicide and Crisis Lifeline",
+      "status": "ACTIVE",
+      "source_id": "988-crisis-centers"
+    },
+    {
+      "id": "acp",
+      "name": "Affordable Connectivity Program",
+      "status": "ENDED",
+      "ended_on": "2024-06-01",
+      "replacement_program_id": "lifeline",
+      "publish_as_active": false
+    },
+    {
+      "id": "lihwap",
+      "name": "Low Income Household Water Assistance Program",
+      "status": "ENDED_FEDERAL_FUNDING",
+      "ended_fiscal_year": 2024,
+      "publish_as_active": false,
+      "replacement_navigation": "Local utility, 211, and Community Action Agency assistance"
+    },
+    {
+      "id": "era2",
+      "name": "Treasury Emergency Rental Assistance 2",
+      "status": "ENDED",
+      "ended_on": "2025-09-30",
+      "publish_as_active": false,
+      "replacement_navigation": "State HFA, HUD housing counseling, 211, and locally funded aid"
+    }
   ]
 }
