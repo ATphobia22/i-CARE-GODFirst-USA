@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   BEACON_SOURCE_AUTHORITIES,
   INDIANA_BEACON_PACKAGE,
@@ -31,6 +32,20 @@ test("Beacon verification requires evidence and a distinct authorized human revi
   assert.equal(approved.value.state, "INDEPENDENT_REVIEW_COMPLETE");
 });
 
+test("independent review requires two distinct prior reviewer identities before publication", () => {
+  const oneReviewer = transitionBeaconVerification(
+    { state: "PROVIDER_CONFIRMED", submitter_id: "submitter-1", reviewer_ids: [] },
+    { decision: "APPROVE_INDEPENDENT_REVIEW", actor_id: "reviewer-1", actor_role: "reviewer", evidence_url: "https://agency.gov/service" }
+  );
+  assert.equal(oneReviewer.ok, false);
+  const readyToPublish = transitionBeaconVerification(
+    { state: "INDEPENDENT_REVIEW_COMPLETE", submitter_id: "submitter-1", reviewer_ids: ["reviewer-1", "reviewer-2"] },
+    { decision: "PUBLISH", actor_id: "publisher-1", actor_role: "publisher", evidence_url: "https://agency.gov/service" }
+  );
+  assert.equal(readyToPublish.ok, true);
+  assert.equal(readyToPublish.value.state, "PUBLISHED");
+});
+
 test("Beacon verification cannot skip provider confirmation or source verification", () => {
   const result = transitionBeaconVerification(
     { state: "SUBMITTED", submitter_id: "submitter-1" },
@@ -53,12 +68,59 @@ test("referral events enforce valid state transitions and partner identity", () 
   assert.equal(transitionReferral(referral, { event: "ACCEPTED", partner_id: "partner-a", authorized: true }).value.status, "ACCEPTED");
 });
 
+test("HSDS profile schema and D1 migration define organization, service, location, verification, and referral contracts", () => {
+  const schema = JSON.parse(readFileSync(new URL("../../schemas/hsds/icare-hsds-profile.schema.json", import.meta.url), "utf8"));
+  const migration = readFileSync(new URL("../migrations/0011_national_beacon_ecosystem.sql", import.meta.url), "utf8");
+  assert.ok(schema.$defs.organization);
+  assert.ok(schema.$defs.service);
+  assert.ok(schema.$defs.location);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_verification_cases/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_referrals/);
+  assert.match(migration, /beacon_referral_events_no_update/);
+});
+
+test("verification administration and partner handoff remain disabled without explicit credentials", async () => {
+  const create = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/verifications", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ resource_id: "new-resource", jurisdiction_code: "IN", submitter_id: "submission-123", record: {
+      id: "new-resource", name: "Community Resource", source_url: "https://example.org/", need_categories: ["food"]
+    } })
+  }), {});
+  assert.equal(create.status, 503);
+  const partner = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/referrals/123e4567-e89b-12d3-a456-426614174000/events", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "ACCEPTED" })
+  }), {});
+  assert.equal(partner.status, 503);
+});
+
 test("public Beacon endpoints expose the Indiana package without claiming partnerships", async () => {
   const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/resources?state=IN"), {});
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.state, "IN");
   assert.ok(body.resources.every((resource) => resource.partner_state === "NOT_PARTNERED"));
+});
+
+test("referral creation persists only consented metadata and defaults to resident direct contact", async () => {
+  const statements = [];
+  const db = {
+    prepare(sql) { return { bind(...args) { return { sql, args }; } }; },
+    async batch(batch) { statements.push(...batch); return batch.map(() => ({ meta: { changes: 1 } })); }
+  };
+  const request = new Request("https://worker.test/api/beacons/referrals", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      resource_id: "in-211", jurisdiction_code: "IN", need_category: "housing",
+      consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z" }
+    })
+  });
+  const response = await handleBeaconEcosystemRequest(request, { GRANTS_DB: db });
+  assert.equal(response.status, 202);
+  const body = await response.json();
+  assert.equal(body.handoff_mode, "RESIDENT_DIRECT_CONTACT");
+  assert.equal(body.partner_transmission, "NOT_TRANSMITTED");
+  assert.equal(statements.length, 2);
+  assert.ok(!JSON.stringify(statements).includes("resident_name"));
 });
 
 test("referral write endpoint fails closed without D1 and never transmits to an unconfigured partner", async () => {
