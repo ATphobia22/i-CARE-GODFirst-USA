@@ -226,7 +226,51 @@ try {
   const narrowMenuWidth = await page.locator("[data-lh-global-menu]").evaluate(node => node.getBoundingClientRect().width);
   assert.ok(narrowMenuWidth <= 320, "global navigation must fit narrow mobile screens");
 
-  console.log("Browser consumer contract passed: shared GEOID projections, deep links, responsive navigation, settings and church discovery.");
+  await page.goto(origin + "/us-grant-matrix.html?state=IN", {
+    waitUntil: "domcontentloaded",
+    timeout: 30000
+  });
+  await page.waitForFunction(() => {
+    const summary = document.getElementById("usgm-summary")?.textContent || "";
+    return summary.includes("Showing relevant funding pathways") ||
+      summary.includes("No matching pathway") ||
+      summary.includes("temporarily unavailable");
+  }, { timeout: 20000 });
+  const grantEntry = await page.evaluate(() => ({
+    hasMetrics: Boolean(document.querySelector("#usgm-stats,.stat-grid")),
+    search: Boolean(document.querySelector("#usgm-q[aria-label],label[for='usgm-q']")),
+    applicant: Boolean(document.getElementById("usgm-applicant")),
+    place: Boolean(document.getElementById("usgm-place")),
+    advanced: Boolean(document.querySelector("details[aria-label='Advanced filters']")),
+    cards: document.querySelectorAll("#usgm-cards .grant-card").length,
+    summary: document.getElementById("usgm-summary")?.textContent || ""
+  }));
+  assert.equal(grantEntry.hasMetrics, false, "public grant discovery must not display aggregate KPI tiles");
+  assert.equal(grantEntry.search, true, "plain-language search must be labeled");
+  assert.equal(grantEntry.applicant, true);
+  assert.equal(grantEntry.place, true);
+  assert.equal(grantEntry.advanced, true);
+  assert.match(grantEntry.summary, /funding pathways|matching pathway|temporarily unavailable/i);
+  await page.locator("#usgm-q").fill("water");
+  await page.locator("#usgm-applicant").selectOption("county");
+  await page.locator("#usgm-place").fill("Posey");
+  const grantDeepLink = await page.evaluate(() => new URLSearchParams(location.search).toJSON());
+  assert.equal(grantDeepLink.state, "IN");
+  assert.equal(grantDeepLink.q, "water");
+  assert.equal(grantDeepLink.applicant, "county");
+  assert.equal(grantDeepLink.place, "Posey");
+  const grantSourceLinks = await page.locator("#usgm-cards a[target='_blank']").evaluateAll(nodes =>
+    nodes.map(node => ({ href: node.href, rel: node.rel })));
+  assert.ok(grantSourceLinks.every(link => link.href.startsWith("https://") && link.rel.includes("noopener")));
+  await page.setViewportSize({ width: 375, height: 812 });
+  const grantMobile = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    fields: getComputedStyle(document.querySelector(".discovery-fields")).gridTemplateColumns
+  }));
+  assert.ok(grantMobile.document <= grantMobile.viewport, "grant discovery must not overflow the mobile viewport");
+
+  console.log("Browser consumer contract passed: geography projections, deep links, responsive navigation, settings, church discovery, and guided grant discovery.");
 } finally {
   if (browser) await browser.close();
   server.kill("SIGTERM");
