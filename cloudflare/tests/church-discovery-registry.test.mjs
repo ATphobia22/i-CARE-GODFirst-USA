@@ -31,10 +31,11 @@ test("national discovery sources are attributed, tradition-aware, and permission
     assert.ok(traditions.has(tradition), `missing discovery coverage for ${tradition}`);
   }
   assert.ok(registry.national_sources.filter((source) => source.source_role === "CONGREGATION_DISCOVERY").length >= 20);
+  assert.ok(registry.national_sources.filter((source) => source.source_role === "DENOMINATIONAL_NETWORK_ROUTING").length >= 2);
   for (const source of registry.national_sources) {
     assert.match(source.url, /^https:\/\//);
     assert.ok(source.owner);
-    assert.ok(["CONGREGATION_DISCOVERY","LEGAL_ENTITY_ORGANIZATION_CORROBORATION","TRIBAL_GOVERNMENT_ROUTING","GEOSPATIAL_DISCOVERY_LEAD","AGGREGATE_COVERAGE_CONTEXT"].includes(source.source_role));
+    assert.ok(["CONGREGATION_DISCOVERY","DENOMINATIONAL_NETWORK_ROUTING","LEGAL_ENTITY_ORGANIZATION_CORROBORATION","TRIBAL_GOVERNMENT_ROUTING","GEOSPATIAL_DISCOVERY_LEAD","AGGREGATE_COVERAGE_CONTEXT"].includes(source.source_role));
     assert.ok(source.geographic_scope);
     assert.ok(source.limitations);
     assert.ok(source.access_mode);
