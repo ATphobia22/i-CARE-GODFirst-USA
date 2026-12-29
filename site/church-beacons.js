@@ -4,6 +4,7 @@
   if (!root) return;
   var stateSelect = document.getElementById("church-source-state");
   var output = document.getElementById("church-beacon-results");
+  var queryInput = document.getElementById("church-source-query");
   if (!stateSelect || !output) return;
   function add(parent, tag, value, className) {
     var node = document.createElement(tag);
@@ -15,8 +16,15 @@
   function render(items) {
     output.replaceChildren();
     var state = stateSelect.value;
+    var query = queryInput.value.trim().toLowerCase();
+    if (state === "ALL" && query.length < 2) {
+      add(output, "p", "Enter at least two characters to search the national set of existing statewide church and faith-community source records.", "muted");
+      return;
+    }
     var entries = items.filter(function (item) {
-      return item.state === state && (item.category === "church" || item.category === "faith_community");
+      var inState = state === "ALL" || item.state === state;
+      var matchesQuery = !query || (item.name + " " + (item.domain || "") + " " + (item.source_url || "")).toLowerCase().includes(query);
+      return inState && matchesQuery && (item.category === "church" || item.category === "faith_community");
     }).sort(function (a, b) { return a.name.localeCompare(b.name); });
     if (!entries.length) {
       add(output, "p", "No existing statewide faith-community source records are listed for this jurisdiction yet. Use the source finder above or invite an organization to register.", "muted");
@@ -48,6 +56,7 @@
       if (!Array.isArray(data.items)) throw new Error("Beacon data format unsupported.");
       render(data.items);
       stateSelect.addEventListener("change", function () { render(data.items); });
+      queryInput.addEventListener("input", function () { render(data.items); });
     })
     .catch(function () {
       output.textContent = "The existing statewide Beacon source records are temporarily unavailable. The national source finder remains available above.";
