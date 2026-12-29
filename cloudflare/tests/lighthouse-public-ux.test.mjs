@@ -10,6 +10,7 @@ const caregivers = readFileSync(new URL("../../site/caregivers.html", import.met
 const academy = readFileSync(new URL("../../site/academy.html", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../../site/service-worker.js", import.meta.url), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("../../site/manifest.webmanifest", import.meta.url), "utf8"));
+const privacy = readFileSync(new URL("../../site/privacy.html", import.meta.url), "utf8");
 import vm from "node:vm";
 
 test("public Care page uses qualitative reach reflection and does not display source totals", () => {
@@ -82,4 +83,12 @@ test("shared geography adapter searches and filters organization service-categor
   assert.ok(adapter.includes('category:["category","categories","service_categories"]'));
   assert.ok(adapter.includes("organization_city"));
   assert.ok(adapter.includes('record[field].join(" ")'));
+});
+
+test("Privacy notice accurately describes the new organization workflow and local caregiver worksheet", () => {
+  assert.ok(privacy.includes("public organization email or phone"));
+  assert.ok(privacy.includes("only its SHA-256 hash is stored"));
+  assert.ok(privacy.includes("Caregiver Sanctuary worksheet runs locally"));
+  assert.ok(privacy.includes("No resident account required"));
+  assert.ok(!privacy.includes("free, public, read-only research tool"));
 });
