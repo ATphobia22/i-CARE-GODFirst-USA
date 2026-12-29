@@ -1,0 +1,911 @@
+{
+  "source_id": "us-fed-usaspending",
+  "SourceURL": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+  "VerifiedAt": "2026-12-29T00:28:58Z",
+  "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+  "evidence_label": "OBSERVED",
+  "eligibility_verified": false,
+  "record_count": 100,
+  "evidence": [
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/69A36522503700AMTDC",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-69A36522503700AMTDC"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/EMW-2026-SB-05003",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-EMW-2026-SB-05003"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/69A36522503710AMTDC",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-69A36522503710AMTDC"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/236TX332N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-236TX332N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/226TX332N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-226TX332N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/69A36524521060FSPNV",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-69A36524521060FSPNV"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/256TX332N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-256TX332N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/266TX332N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-266TX332N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/247CACA3N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-247CACA3N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/216TX332N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-216TX332N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/NY-2024-015",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-NY-2024-015"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/257CACA3N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-257CACA3N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/S010A200005",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-S010A200005"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/55IH0402810",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-55IH0402810"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/2920B275N",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-2920B275N"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/DENE0009054",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-DENE0009054"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/S425D200016",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-S425D200016"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/NY-2023-106",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-NY-2023-106"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/244NY305N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-244NY305N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/264NY305N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-264NY305N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/235FL915N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-235FL915N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/IL-2025-001",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-IL-2025-001"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/H027A220116",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-H027A220116"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/257CACA4S2514",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-257CACA4S2514"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/693JJ22540000ER05NCER24381",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-693JJ22540000ER05NCER24381"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/S425D200042",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-S425D200042"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/247CACA4S2514",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-247CACA4S2514"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/DEFC0204ER54698",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-DEFC0204ER54698"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/255FL915N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-255FL915N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/267CACA4S2514",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-267CACA4S2514"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/H027A220008",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-H027A220008"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/254NY305N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-254NY305N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/S425D200022",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-S425D200022"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/265FL915N1099",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-265FL915N1099"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/2605CA5R21",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-2605CA5R21"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/267CACA3N1099",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-267CACA3N1099"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/DENE0009040",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-DENE0009040"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/255GA324N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-255GA324N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/242IL058N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-242IL058N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/693JJ22540000Y430MNI535005",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-693JJ22540000Y430MNI535005"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/266TX332N1099",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-266TX332N1099"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/267CACA7W1006",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-267CACA7W1006"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/226TX332N1099",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-226TX332N1099"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/251PA305N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-251PA305N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/257CACA7W1006",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-257CACA7W1006"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/232IL058N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-232IL058N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/265GA324N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-265GA324N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/W81XWH1820040",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-W81XWH1820040"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/247CACA7W1006",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-247CACA7W1006"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/SFEXFA26GR0002",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-SFEXFA26GR0002"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/SFEXFA26GR0004",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-SFEXFA26GR0004"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/SFEXFA26CA0105",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-SFEXFA26CA0105"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/B-25-UU-12-0002",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-B-25-UU-12-0002"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/256TX332N1099",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-256TX332N1099"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/CT-2022-005",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-CT-2022-005"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/DEGD0000964",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-DEGD0000964"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/265FL915N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-265FL915N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/232OH062N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-232OH062N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/S010A200038",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-S010A200038"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/PA-2020-023",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-PA-2020-023"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/252OH062N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-252OH062N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/267CDSS7N1175",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-267CDSS7N1175"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/1326927",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-1326927"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/262IL058N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-262IL058N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/232MI060N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-232MI060N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/265NC327N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-265NC327N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/226AZ003N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-226AZ003N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/222IL058N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-222IL058N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/693JJ22330000Y001FLTPEX275",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-693JJ22330000Y001FLTPEX275"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/221MD303N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-221MD303N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/252MI060N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-252MI060N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/55IT4005780",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-55IT4005780"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/S938A180002",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-S938A180002"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/261PA305N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-261PA305N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/1202910",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-1202910"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/S425D200041",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-S425D200041"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/H027A220072",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-H027A220072"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/227CACA5N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-227CACA5N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/693JJ22440004YP27MACAPS025BIPL",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-693JJ22440004YP27MACAPS025BIPL"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/LOG18SE221001",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-LOG18SE221001"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/4483DRIAP00000001",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-4483DRIAP00000001"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/241VA307N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-241VA307N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/266TX507W1006",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-266TX507W1006"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/211VA307N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-211VA307N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/251VA307N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-251VA307N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/254NY305N1099",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-254NY305N1099"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/S425D200028",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-S425D200028"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/245AL322N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-245AL322N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/693JJ22640000ER05MD1151028",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-693JJ22640000ER05MD1151028"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/NY-2018-052",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-NY-2018-052"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/236LA324N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-236LA324N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/B-25-DU-66-0001",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-B-25-DU-66-0001"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/HI-03-0047",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-HI-03-0047"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/DECD0000111",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-DECD0000111"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/693JJ22640018Y173PAU085001BIPS",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-693JJ22640018Y173PAU085001BIPS"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/255AL322N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-255AL322N1199"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/1647375",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-1647375"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/214NY305N1099",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-214NY305N1099"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/693JJ22530000Y001SC2764170",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-693JJ22530000Y001SC2764170"
+    },
+    {
+      "source_id": "us-fed-usaspending",
+      "SourceURL": "https://www.usaspending.gov/award/222MN061N1199",
+      "VerifiedAt": "2026-12-29T00:28:58Z",
+      "Notes": "USAspending public API award history. Records are historical award observations, not open opportunities, application links, or evidence of future eligibility.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "usaspending-222MN061N1199"
+    }
+  ]
+}

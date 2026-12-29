@@ -1,13 +1,13 @@
 {
   "schema": "tristate.connector-refresh-report.v1",
-  "ran_at": "2026-12-29T00:25:49Z",
+  "ran_at": "2026-12-29T00:28:53Z",
   "dry_run": false,
   "ran": [
     {
-      "source_id": "us-fed-grants-gov-search",
-      "connector_type": "grants_gov",
-      "count": 25,
-      "snapshot": "site/data/connectors/us-fed-grants-gov-search.json"
+      "source_id": "us-fed-usaspending",
+      "connector_type": "usaspending",
+      "count": 100,
+      "snapshot": "site/data/connectors/us-fed-usaspending.json"
     }
   ],
   "skipped": [
@@ -74,6 +74,10 @@
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "reason": "not-due: last_checked 2026-12-28T17:25:40Z, interval 24.0h"
+    },
+    {
+      "source_id": "us-fed-grants-gov-search",
+      "reason": "not-due: last_checked 2026-12-29T00:25:49Z, interval 6.0h"
     },
     {
       "source_id": "us-fed-great-lakes-authority",
@@ -3056,13 +3060,7 @@
       "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
     }
   ],
-  "errors": [
-    {
-      "source_id": "us-fed-usaspending",
-      "connector_type": "usaspending",
-      "error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"message\":\"'award_type_codes' must only contain types from one group.\",\"award_type_groups\":{\"contracts\":{\"A\":\"BPA Call\",\"B\":\"Purchase Order\",\"C\":\"Delivery Order\",\"D\":\"Definitive Contract\"},\"loans\":{\"07\":\"Direct Loan\",\"08\":\"Guaranteed/Insured Loan\",\"F003\":\"Direct Loan\",\"F004\":\"Loan Guarantee\"},\"idvs"
-    }
-  ],
+  "errors": [],
   "source_status": [
     {
       "source_id": "us-ak-agriculture",
@@ -3776,10 +3774,8 @@
     },
     {
       "source_id": "us-fed-grants-gov-search",
-      "connector_type": "grants_gov",
-      "status": "OK",
-      "record_count": 25,
-      "snapshot": "site/data/connectors/us-fed-grants-gov-search.json"
+      "status": "NOT_DUE",
+      "reason": "not-due: last_checked 2026-12-29T00:25:49Z, interval 6.0h"
     },
     {
       "source_id": "us-fed-great-lakes-authority",
@@ -3859,8 +3855,9 @@
     {
       "source_id": "us-fed-usaspending",
       "connector_type": "usaspending",
-      "status": "ERROR",
-      "error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"message\":\"'award_type_codes' must only contain types from one group.\",\"award_type_groups\":{\"contracts\":{\"A\":\"BPA Call\",\"B\":\"Purchase Order\",\"C\":\"Delivery Order\",\"D\":\"Definitive Contract\"},\"loans\":{\"07\":\"Direct Loan\",\"08\":\"Guaranteed/Insured Loan\",\"F003\":\"Direct Loan\",\"F004\":\"Loan Guarantee\"},\"idvs"
+      "status": "OK",
+      "record_count": 100,
+      "snapshot": "site/data/connectors/us-fed-usaspending.json"
     },
     {
       "source_id": "us-fed-usda-rural-development",
@@ -6885,9 +6882,9 @@
   ],
   "summary": {
     "ran": 1,
-    "skipped": 761,
-    "errors": 1
+    "skipped": 762,
+    "errors": 0
   },
   "load_warnings": [],
-  "health": "degraded"
+  "health": "ok"
 }
