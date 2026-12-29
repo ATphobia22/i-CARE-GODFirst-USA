@@ -72,7 +72,7 @@ test("NOAA CDO requires token and classifies values as observations",async()=>{
 });
 test("USGS modern Water Data adapter consumes GeoJSON and preserves provisional status",async()=>{
  const rows=await fetchUSGSWaterData(async(url)=>{assert.match(String(url),/api.waterdata.usgs.gov/);return providerResponse({features:[{id:"ts-1",properties:{monitoring_location_id:"USGS-03378500",parameter_code:"00060",value:120,unit_of_measure:"ft3/s",time:"2026-12-28T12:00:00Z",approval_status:"Provisional"}}]})},{state:"IN"});
- assert.equal(rows[0].monitoring_location_id,"USGS-03378500");assert.equal(rows[0].approval_status,"Provisional");assert.equal(rows[0].evidence_class,"WEATHER_OBSERVATION");
+ assert.equal(rows[0].monitoring_location_id,"USGS-03378500");assert.equal(rows[0].approval_status,"Provisional");assert.equal(rows[0].evidence_class,"HYDROLOGIC_OBSERVATION");
 });
 
 test("flood benchmark ingestion requires immutable approved USGS observations and independent event sources",async()=>{

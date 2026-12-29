@@ -6,6 +6,7 @@
   ];
   const labels = [
     ["weather_alerts","Weather alerts"],
+    ["climate_observations","Climate observations — not forecasts"],
     ["water_observations","Recent water observations — not forecasts"],
     ["disaster_declarations","Disaster and recovery context"],
     ["environmental_context","Environmental facility context"],
