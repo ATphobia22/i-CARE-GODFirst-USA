@@ -606,8 +606,8 @@ function initMap(){
  $("#mapplaces").innerHTML=DATA.packages.map(p=>'<option value="'+esc(p.name)+' ('+p.code+')"></option>').join("");
  jget("data/us-states.geojson").then(g=>{
   stateLayer=L.geoJSON(dispGeo(g),{style:stateStyle,
-   onEachFeature:(f,l)=>{const p=pkg(f.properties.usps);
-    l.bindPopup("<strong>"+esc(f.properties.name)+"</strong><br>"+(p?p.county_count+" counties · "+p.source_count+" sources · "+((p.verification_counts||{}).human_verified||0)+" human-verified":"")+'<br><button type="button" onclick="selectState(\''+f.properties.usps+'\')">Open dashboard</button>');
+   onEachFeature:(f,l)=>{
+    l.bindPopup("<strong>"+esc(f.properties.name)+"</strong><br>Explore official resources, community Beacons and next steps."+'<br><button type="button" onclick="selectState(\\''+f.properties.usps+'\\')">Open dashboard</button>');
     l.on({click:()=>selectState(f.properties.usps),
      mouseover:()=>{if(DATA.current!==f.properties.usps)l.setStyle({weight:2.5,color:"#0e7c7b",fillOpacity:.68})},
      mouseout:()=>refreshStateStyles()});}}).addTo(map);
@@ -631,17 +631,23 @@ function zoomToCurrent(animate=true){if(!map)return;
  if(!done){const rec=stateRec(DATA.current);if(rec)map.setView(dispPt(DATA.current,rec.lat,rec.lon),DATA.current==="AK"?4:6)}}
 function jitter(seed,i){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))%997;const a=(h+i*47)%360*Math.PI/180,r=.45+((h+i*13)%60)/55;return[Math.sin(a)*r*.7,Math.cos(a)*r]}
 function drawLights(){
- if(!map||!window.L)return; if(lightLayer)lightLayer.remove();
- lightLayer=L.markerClusterGroup?L.markerClusterGroup({maxClusterRadius:innerWidth<600?56:42,spiderfyOnMaxZoom:true,showCoverageOnHover:false,zoomToBoundsOnClick:true,disableClusteringAtZoom:7,
-  iconCreateFunction:c=>L.divIcon({className:"lh-cluster",iconSize:[27,27],html:"<div>"+c.getChildCount()+"</div>"})}):L.layerGroup();
- const cat=$("#catfilter").value,ver=$("#verfilter").value;let n=0,exactCount=0,summaryCount=0;
+ if(!map||!window.L)return;
+ if(lightLayer)lightLayer.remove();
+ lightLayer=L.markerClusterGroup?L.markerClusterGroup({
+  maxClusterRadius:innerWidth<600?56:42,
+  spiderfyOnMaxZoom:true,
+  showCoverageOnHover:false,
+  zoomToBoundsOnClick:true,
+  disableClusteringAtZoom:7,
+  iconCreateFunction:cluster=>L.divIcon({className:"lh-cluster",iconSize:[27,27],html:"<div aria-hidden=\\"true\\">🗼</div>"})
+ }):L.layerGroup();
+ const cat=$("#catfilter").value,ver=$("#verfilter").value;
  const faithCategories=new Set(["church","faith_community","nonprofit","community_center","ymca_ywca","youth","senior_center","food_bank","shelter","recovery","veterans","mutual_aid","tribal_native","tribal","other"]);
  if(cat&&faithCategories.has(cat)){
   const selected=consumerProjection(DATA.faithBeacons||[]).map.filter(s=>s.category===cat&&(!PILLAR||s.pillar===PILLAR));
   const exact=selected.filter(s=>s.map_eligible&&s.address&&Number.isFinite(Number(s.lat))&&Number.isFinite(Number(s.lon)));
   const stateOnly=selected.filter(s=>!exact.includes(s));
   for(const item of exact){
-   n++;exactCount++;
    const cls={human_verified:"hv",connected:"conn",listed:"list",unavailable:"unav"}[item.verification_level]||"list";
    const cityLine=[item.city,item.state,item.zip].filter(Boolean).map(esc).join(", ");
    const contact=[item.phone?"Phone: "+esc(item.phone):"",item.email?"Email: "+esc(item.email):""].filter(Boolean).join("<br>");
@@ -652,29 +658,33 @@ function drawLights(){
   const grouped=new Map();
   stateOnly.forEach(item=>{if(!grouped.has(item.state))grouped.set(item.state,[]);grouped.get(item.state).push(item)});
   for(const [code,items] of grouped){
-   const rec=stateRec(code);if(!rec)continue;n++;summaryCount++;
+   const rec=stateRec(code);if(!rec)continue;
    const links=items.slice(0,20).map(item=>'<li><strong>'+esc(item.name)+'</strong> '+vlabel(item.verification_level)+'<br><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.domain)+'</a></li>').join("");
    const label=cat.replaceAll("_"," ");
-   L.marker(dispPt(code,rec.lat,rec.lon),{icon:lhIcon("list",items.length),title:items.length+" "+label+" registered beacons in "+code,keyboard:true})
-    .bindPopup("🗼 <strong>"+esc(code)+" — "+items.length+" "+esc(label)+" source records</strong><br><span class='small'>State-centroid summary only. These are not physical church or facility coordinates; identity/category evidence is not service verification.</span><ul>"+links+"</ul>")
+   L.marker(dispPt(code,rec.lat,rec.lon),{icon:lhIcon("list"),title:label+" source listings in "+code,keyboard:true})
+    .bindPopup("🗼 <strong>"+esc(code)+" — "+esc(label)+" source listings</strong><br><span class='small'>State-centroid summary only. These are not physical church or facility coordinates; identity/category evidence is not service verification.</span><ul>"+links+"</ul>")
     .addTo(lightLayer);
   }
  }else if(DATA.current&&DATA.currentSources.length){
   const rec=stateRec(DATA.current);
   consumerProjection(DATA.currentSources).map.filter(s=>(!cat||s.category===cat)&&(!ver||s.verification_level===ver)&&(!PILLAR||pillarOf(s).includes(PILLAR))).forEach((s,i)=>{
-   if(!rec)return;const j=jitter(s.id||s.name,i);n++;
+   if(!rec)return;
+   const j=jitter(s.id||s.name,i);
    const cls={human_verified:"hv",connected:"conn",listed:"list",unavailable:"unav"}[s.verification_level]||"list";
    L.marker(dispPt(DATA.current,rec.lat+j[0],rec.lon+j[1]),{icon:lhIcon(cls),title:s.name,keyboard:true})
     .bindPopup("🗼 <strong>"+esc(s.name)+"</strong><br>"+esc(pillarLabel(s))+" · "+esc(s.category)+" · "+esc(s.verification_level)+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a><br><span class='small'>Approximate state-level position. Identity/category evidence only.</span>")
-    .addTo(lightLayer);});
+    .addTo(lightLayer);
+  });
  }else{
-  for(const p of DATA.packages){const rec=stateRec(p.code);if(!rec)continue;n++;
-   L.marker(dispPt(p.code,rec.lat,rec.lon),{icon:lhIcon("hv",p.source_count),title:p.name+" — "+p.source_count+" lighthouse sources",keyboard:true})
-    .bindPopup("🗼 <strong>"+esc(p.name)+"</strong><br>"+p.source_count+" lighthouse sources · "+((p.verification_counts||{}).human_verified||0)+' human-verified<br><button type="button" onclick="selectState(\''+p.code+'\')">Open state</button>')
-    .addTo(lightLayer);}
+  for(const p of DATA.packages){
+   const rec=stateRec(p.code);if(!rec)continue;
+   L.marker(dispPt(p.code,rec.lat,rec.lon),{icon:lhIcon("list"),title:p.name+" — open state resources",keyboard:true})
+    .bindPopup("🗼 <strong>"+esc(p.name)+"</strong><br>Explore official sources and community Beacons."+'<br><button type="button" onclick="selectState(\\''+p.code+'\\')">Open state</button>')
+    .addTo(lightLayer);
+  }
  }
  if($("#lyrLights").getAttribute("aria-pressed")==="true")lightLayer.addTo(map);
- $("#mapstatus").textContent=n+" lighthouse marker"+(n===1?"":"s")+" shown"+(cat&&faithCategories.has(cat)?" for "+cat.replaceAll("_"," ")+": "+exactCount+" source-address site pins and "+summaryCount+" state-level summaries; summaries are not physical locations":(DATA.current?" for "+pkg(DATA.current).name:" (one per state/DC/PR, badge = source count)"))+". Tap a marker for public source links; confirm details before travelling.";
+ $("#mapstatus").textContent="Lighthouse markers show source-listed organizations at published or approximate geographic locations. State-centroid markers are not facility locations. Open a marker for source links and confirm details before travelling.";
 }
 async function selectState(code,updateHash=true){
  DATA.current=code||"";$("#statesel").value=DATA.current;
