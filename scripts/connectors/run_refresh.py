@@ -51,15 +51,37 @@ TYPE_ALIASES = {
 }
 
 
-def load_entries(registry: Path) -> list[dict]:
+# Files under data/registry/ that are NOT connector manifests: the research
+# ledger, state-funding datasets, the registry index, and steward-agent
+# rosters (agents/). Walking them as manifests inflates the report with
+# phantom/duplicate entries and lets one malformed non-manifest file kill
+# the whole scheduled refresh.
+NON_MANIFEST_NAMES = {
+    "connector-state.json", "refresh-report.json", "index.json",
+    "source-ledger.json", "state-funding.json", "state-funding-source.json",
+}
+NON_MANIFEST_DIRS = {"agents"}
+
+
+def load_entries(registry: Path, warnings: Optional[list] = None) -> list[dict]:
+    if not registry.exists():
+        raise ConnectorError(f"Registry path does not exist: {registry}")
     files = sorted(registry.rglob("*.json")) if registry.is_dir() else [registry]
     entries: list[dict] = []
     for path in files:
-        if path.name in ("connector-state.json", "refresh-report.json") or path.name.endswith(".evidence.json"):
+        if path.name in NON_MANIFEST_NAMES or path.name.endswith(".evidence.json"):
+            continue
+        if registry.is_dir() and NON_MANIFEST_DIRS.intersection(
+                path.relative_to(registry).parts[:-1]):
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
+            # One unreadable manifest must not redden the whole run; it is
+            # reported honestly as a warning and the rest still refresh.
+            if warnings is not None:
+                warnings.append({"path": str(path), "error": str(exc)})
+                continue
             raise ConnectorError(f"Cannot read registry manifest {path}: {exc}") from exc
         if isinstance(data, list):
             entries.extend(e for e in data if isinstance(e, dict))
@@ -123,7 +145,12 @@ def _parse_iso(value: Any) -> Optional[datetime]:
 
 
 def refresh(registry: Path, out_dir: Path, state_file: Path, dry_run: bool = False, force: bool = False) -> dict:
-    entries = load_entries(registry)
+    load_warnings: list[dict] = []
+    entries = load_entries(registry, warnings=load_warnings)
+    if not entries:
+        raise ConnectorError(
+            f"No connector manifest entries found under {registry}; "
+            "registry is unreadable or empty")
     state: dict = {}
     if state_file.exists():
         try:
@@ -200,6 +227,11 @@ def refresh(registry: Path, out_dir: Path, state_file: Path, dry_run: bool = Fal
         })
     report["source_status"].sort(key=lambda item: item["source_id"])
     report["summary"] = {k: len(report[k]) for k in ("ran", "skipped", "errors")}
+    report["load_warnings"] = load_warnings
+    # Honest health: any connector error or unreadable manifest degrades the
+    # run, but degradation is reported in the report/state, not by failing
+    # the scheduled workflow (see exit_code_for_report).
+    report["health"] = "degraded" if (report["errors"] or load_warnings) else "ok"
     if not dry_run:
         out_dir.mkdir(parents=True, exist_ok=True)
         state_file.parent.mkdir(parents=True, exist_ok=True)
@@ -224,9 +256,34 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2))
-    # Fail only when nothing succeeded and something errored, so one dead
-    # feed does not block snapshots from healthy connectors in Actions.
-    return 1 if report["errors"] and not report["ran"] else 0
+    if report["errors"] or report.get("load_warnings"):
+        print(
+            "WARNING: connector refresh degraded "
+            f"(errors={len(report['errors'])}, "
+            f"load_warnings={len(report.get('load_warnings') or [])}); "
+            "see refresh-report.json / connector-state.json last_error",
+            file=sys.stderr)
+    return exit_code_for_report(report)
+
+
+def exit_code_for_report(report: dict) -> int:
+    """Exit code for a completed refresh run.
+
+    A completed run that loaded the registry and wrote an honest report is
+    a success (0) even when individual connectors errored. The previous
+    rule (fail when errors exist and nothing ran) reddened every scheduled
+    run in the common steady state: healthy connectors are not-due inside
+    their refresh interval (6h/24h/168h) while the one due connector --
+    e.g. a feed that has never succeeded, so it is always due -- errors.
+    Worse, the red step blocked the manifest-rebuild and snapshot-commit
+    steps, so state/report were never committed and the failure
+    perpetuated itself. Connector errors stay fully visible in
+    refresh-report.json (health="degraded", per-source ERROR status) and
+    connector-state.json (last_error). Non-zero is reserved for total
+    inability: registry missing/unreadable/empty (ConnectorError -> 2 in
+    main) -- never for one dead feed.
+    """
+    return 0
 
 
 if __name__ == "__main__":

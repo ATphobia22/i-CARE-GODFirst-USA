@@ -1,6 +1,6 @@
 # Project State — i-CARE GODFirst Edition (restart document)
 
-Updated 2026-12-26. Canonical repo ATphobia22/i-CARE-GODFirst-USA, site
+Updated 2026-12-28. Cloudflare Free verification + usa-source-refresh resilience fix: docs/enterprise/CLOUDFLARE-VERIFIED-2026-12-28.md (verified/corrected claims, one-deployer rule, Anthony-only reviewer activation; submissions stay disabled until then). Canonical repo ATphobia22/i-CARE-GODFirst-USA, site
 https://tri-state-grant-matrix.pages.dev/ (dashboard is homepage), Worker
 tri-state-grants-api (v2.3.0 live; v2.4.0 national APIs staged in this change).
 

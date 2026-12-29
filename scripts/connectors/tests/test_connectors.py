@@ -191,3 +191,86 @@ class TestNationalReferenceAdapters(unittest.TestCase):
         census = connector_config({"source_id":"us-fed-census-acs-tiger","connector":"census","base_url":"https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/","auth_type":"none"})
         self.assertEqual(type(build_adapter(usa)).__name__, "USASpendingAdapter")
         self.assertEqual(type(build_adapter(census)).__name__, "CensusTIGERwebAdapter")
+
+
+class TestRefreshResilience(unittest.TestCase):
+    """2026-12-28 usa-source-refresh red runs: healthy connectors not-due,
+    the one always-due connector erroring must not fail the scheduled run."""
+
+    def test_exit_code_zero_when_only_due_connector_errors(self):
+        from run_refresh import exit_code_for_report
+        report = {
+            "ran": [],
+            "skipped": [{"source_id": "healthy", "reason": "not-due: interval 168h"}],
+            "errors": [{"source_id": "dead-feed", "error": "HTTP 422"}],
+            "load_warnings": [],
+        }
+        self.assertEqual(exit_code_for_report(report), 0)
+
+    def test_exit_code_zero_when_healthy_and_degraded_mixed(self):
+        from run_refresh import exit_code_for_report
+        report = {"ran": [{"source_id": "ok"}], "skipped": [],
+                  "errors": [{"source_id": "dead", "error": "boom"}],
+                  "load_warnings": [{"path": "x.json", "error": "bad json"}]}
+        self.assertEqual(exit_code_for_report(report), 0)
+
+    def test_refresh_degraded_health_and_not_due_skip_no_network(self):
+        # One due generic connector with an unreachable feed (mocked to fail
+        # fast offline) + one not-due healthy connector: report is honest,
+        # health=degraded, and main-style exit code stays 0.
+        from run_refresh import exit_code_for_report
+        from datetime import datetime, timezone
+        registry = {"entries": [
+            {"id": "dead-feed", "connector_type": "generic_rest",
+             "feed_url": "https://example.gov/api", "refresh_hours": 1},
+            {"id": "healthy-not-due", "connector_type": "generic_rest",
+             "feed_url": "https://example.gov/ok", "refresh_hours": 168},
+        ]}
+        with tempfile.TemporaryDirectory() as tmp:
+            reg = Path(tmp) / "registry.json"
+            reg.write_text(json.dumps(registry))
+            out = Path(tmp) / "out"
+            out.mkdir()
+            state = {"healthy-not-due": {
+                "last_checked": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                "status": "ok"}}
+            (out / "connector-state.json").write_text(json.dumps(state))
+            with patch("generic.http_request", side_effect=ConnectorError("HTTP 422 test")):
+                report = refresh(reg, out, out / "connector-state.json")
+            saved_state = json.loads((out / "connector-state.json").read_text())
+        self.assertEqual(report["summary"], {"ran": 0, "skipped": 1, "errors": 1})
+        self.assertEqual(report["health"], "degraded")
+        self.assertEqual(exit_code_for_report(report), 0)
+        self.assertIn("last_error", saved_state["dead-feed"])
+        statuses = {i["source_id"]: i["status"] for i in report["source_status"]}
+        self.assertEqual(statuses["dead-feed"], "ERROR")
+        self.assertEqual(statuses["healthy-not-due"], "NOT_DUE")
+
+    def test_load_entries_skips_non_manifests_and_warns_on_bad_json(self):
+        from run_refresh import load_entries
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "federal").mkdir()
+            (root / "agents").mkdir()
+            (root / "federal" / "usaspending.json").write_text(json.dumps(
+                {"source_id": "us-fed-usaspending", "connector": "usaspending"}))
+            (root / "source-ledger.json").write_text(json.dumps(
+                {"entries": [{"source_id": "phantom-ledger-entry"}]}))
+            (root / "state-funding.json").write_text(json.dumps(
+                {"entries": [{"source_id": "phantom-funding-entry"}]}))
+            (root / "index.json").write_text(json.dumps({"entries": [{"id": "phantom-index"}]}))
+            (root / "agents" / "FEDERAL.json").write_text(json.dumps(
+                {"id": "phantom-agent", "sources_owned": ["us-fed-usaspending"]}))
+            (root / "federal" / "broken.json").write_text("{not json")
+            warnings = []
+            entries = load_entries(root, warnings=warnings)
+        self.assertEqual([e["source_id"] for e in entries], ["us-fed-usaspending"])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("broken.json", warnings[0]["path"])
+
+    def test_empty_registry_is_total_inability(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "source-ledger.json").write_text(json.dumps({"entries": []}))
+            with self.assertRaises(ConnectorError):
+                refresh(root, root / "out", root / "out" / "connector-state.json")

@@ -2,6 +2,8 @@
 
 # i-CARE GODFirst Edition — Build Report (through 2026-12-26)
 
+> **2026-12-28 update:** Cloudflare Free claim-by-claim verification, the usa-source-refresh root-cause fix, and corrected test counts (185 Node = 54 frontend + 131 cloudflare; the older "51 Node" figure is stale) are recorded in `docs/enterprise/CLOUDFLARE-VERIFIED-2026-12-28.md`. Counts below remain the 2026-12-26 evidence record.
+
 **Platform:** ATphobia22/i-CARE-GODFirst-USA · live
 <https://tri-state-grant-matrix.pages.dev/> · dashboard is the homepage `/`,
 grant catalog & tools at `/catalog`.
