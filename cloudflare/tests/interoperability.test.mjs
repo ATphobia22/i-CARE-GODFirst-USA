@@ -72,7 +72,7 @@ test("NOAA CDO requires token and classifies values as observations",async()=>{
  assert.equal(rows[0].evidence_class,"WEATHER_OBSERVATION");assert.equal(rows[0].value,4);
 });
 test("USGS modern Water Data adapter consumes GeoJSON and preserves provisional status",async()=>{
- const rows=await fetchUSGSWaterData(async(url)=>{assert.match(String(url),/api.waterdata.usgs.gov/);assert.match(String(url),/state_code=18/);return providerResponse({features:[{id:"ts-1",properties:{monitoring_location_id:"USGS-03378500",parameter_code:"00060",value:120,unit_of_measure:"ft3/s",time:"2026-12-28T12:00:00Z",approval_status:"Provisional"}}]})},{state:"IN"});
+ const rows=await fetchUSGSWaterData(async(url)=>{assert.match(String(url),/api.waterdata.usgs.gov/);assert.match(String(url),/state_code=18/);return providerResponse({features:[{id:"ts-1",properties:{monitoring_location_id:"USGS-03378500",state_code:"18",parameter_code:"00060",value:120,unit_of_measure:"ft3/s",time:"2026-12-28T12:00:00Z",approval_status:"Provisional"}}]})},{state:"IN"});
  assert.equal(rows[0].monitoring_location_id,"USGS-03378500");assert.equal(rows[0].approval_status,"Provisional");assert.equal(rows[0].evidence_class,"HYDROLOGIC_OBSERVATION");
 });
 
@@ -129,7 +129,7 @@ test("Data.gov discovery persistence upserts candidates without promoting review
 });
 
 test("USGS historical continuous adapter requests an approved gauge within the three-year query limit",async()=>{
- const rows=await fetchUSGSHistoricalContinuous(async(url)=>{const u=new URL(url);assert.equal(u.searchParams.get("state_code"),"18");assert.equal(u.searchParams.get("monitoring_location_id"),"USGS-03378500");return providerResponse({features:[{id:"sample-1",properties:{time_series_id:"ts-1",monitoring_location_id:"USGS-03378500",parameter_code:"00060",value:"240",unit_of_measure:"ft3/s",time:"2022-01-01T00:00:00Z",approval_status:"Approved"}}]})},{state:"IN",gauge_id:"USGS-03378500",start:"2022-01-01T00:00:00Z",end:"2022-01-03T00:00:00Z"});
+ const rows=await fetchUSGSHistoricalContinuous(async(url)=>{const u=new URL(url);assert.equal(u.searchParams.get("state_code"),"18");assert.equal(u.searchParams.get("monitoring_location_id"),"USGS-03378500");return providerResponse({features:[{id:"sample-1",properties:{time_series_id:"ts-1",monitoring_location_id:"USGS-03378500",state_code:"18",parameter_code:"00060",value:"240",unit_of_measure:"ft3/s",time:"2022-01-01T00:00:00Z",approval_status:"Approved"}}]})},{state:"IN",gauge_id:"USGS-03378500",start:"2022-01-01T00:00:00Z",end:"2022-01-03T00:00:00Z"});
  assert.equal(rows[0].value,240);assert.equal(rows[0].evidence_class,"HYDROLOGIC_OBSERVATION");
  await assert.rejects(fetchUSGSHistoricalContinuous(async()=>providerResponse({features:[]}),{state:"IN",gauge_id:"USGS-03378500",start:"2020-01-01T00:00:00Z",end:"2025-01-01T00:00:00Z"}),/three years/);
 });
