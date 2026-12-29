@@ -70,12 +70,12 @@ async function sha256Hex(value) {
 }
 
 function cleanText(value, maximum) {
-  return typeof value === "string" ? value.trim().replace(/\\s+/g, " ") : "";
+  return typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
 }
 
 function containsSensitivePublicText(value) {
   if (typeof value !== "string" || !value) return false;
-  return /\\b\\d{3}-\\d{2}-\\d{4}\\b|\\b(?:social security number|ssn|date of birth|medical record|diagnosis|case number|case notes)\\b|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(value);
+  return /\b\d{3}-\d{2}-\d{4}\b|\b(?:social security number|ssn|date of birth|medical record|diagnosis|case number|case notes)\b|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(value);
 }
 
 export function validateOrganizationSubmission(input) {
