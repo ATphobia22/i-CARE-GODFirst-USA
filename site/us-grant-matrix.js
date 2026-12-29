@@ -43,14 +43,22 @@
       record.jurisdiction,record.notes
     ].join(" "));
   }
+  function safeExternalHref(value) {
+    try {
+      const parsed = new URL(String(value || ""), location.origin);
+      return parsed.protocol === "https:" ? parsed.href : "";
+    } catch (_) { return ""; }
+  }
   function card(record) {
     const federalRecord = record.state === "US" || record.state === "FED";
     const scope = federalRecord ? "Federal" : (record.state_name || record.state || "State / local");
-    const officialLink = record.source_url
-      ? '<a class="action primary" href="' + esc(record.source_url) + '" target="_blank" rel="noopener noreferrer">Review official source</a>'
-      : '<span class="small">Official source link is not registered. Consult the awarding agency before relying on this listing.</span>';
-    const guidanceLink = record.documents_url && record.documents_url !== record.source_url
-      ? '<a class="action" href="' + esc(record.documents_url) + '" target="_blank" rel="noopener noreferrer">Forms and guidance</a>' : "";
+    const sourceHref = safeExternalHref(record.source_url);
+    const guidanceHref = safeExternalHref(record.documents_url);
+    const officialLink = sourceHref
+      ? '<a class="action primary" href="' + esc(sourceHref) + '" target="_blank" rel="noopener noreferrer">Review official source</a>'
+      : '<span class="small">Official source link is not registered or is not a secure HTTPS URL. Consult the awarding agency before relying on this listing.</span>';
+    const guidanceLink = guidanceHref && guidanceHref !== sourceHref
+      ? '<a class="action" href="' + esc(guidanceHref) + '" target="_blank" rel="noopener noreferrer">Forms and guidance</a>' : "";
     const applicants = record.eligible_applicants || record.applicant_types || record.eligibility_examples || "Confirm eligible applicants in the official notice.";
     const deadline = record.close_date || "Not published in this record — confirm with the agency.";
     const geography = record.geography || record.jurisdiction || record.state_name || record.state || "Confirm service geography in the official notice.";
