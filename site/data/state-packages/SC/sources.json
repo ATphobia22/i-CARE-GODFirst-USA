@@ -4,9 +4,9 @@
   "state_fips": "45",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 39,
+  "count": 40,
   "verification_counts": {
-    "human_verified": 27,
+    "human_verified": 28,
     "listed": 9,
     "connected": 3
   },
@@ -78,6 +78,58 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Official page loaded (HTTP 200); page title: 'Habitatsc.org' confirms identity/category."
+      }
+    },
+    {
+      "id": "beacon-sc-harvest-hope-food-bank",
+      "state": "SC",
+      "state_fips": "45",
+      "category": "food_bank",
+      "name": "Harvest Hope Food Bank",
+      "url": "https://www.harvesthope.org/find-food",
+      "domain": "www.harvesthope.org",
+      "official": true,
+      "discovered_via": "Official South Carolina regional food bank directory and contact pages independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "2220 Shop Road, Columbia, SC 29201",
+      "city": "Columbia",
+      "zip": "29201",
+      "phone": "803-254-4432",
+      "service_counties": [
+        "Calhoun",
+        "Chester",
+        "Chesterfield",
+        "Clarendon",
+        "Darlington",
+        "Dillon",
+        "Fairfield",
+        "Florence",
+        "Greenville",
+        "Kershaw",
+        "Laurens",
+        "Lee",
+        "Lexington",
+        "Marion",
+        "Marlboro",
+        "Newberry",
+        "Orangeburg",
+        "Richland",
+        "Saluda",
+        "Sumter"
+      ],
+      "service_states": [
+        "SC"
+      ],
+      "source_url": "https://www.harvesthope.org/about",
+      "notes": "Official About page states Harvest Hope serves twenty South Carolina counties across the Midlands, Pee Dee and Upstate, with emergency food pantries in Columbia and Greenville and a partner-agency food finder. Official Locations page identifies Columbia, Florence and Greenville regional facilities; only Columbia and Greenville are described as emergency pantries.",
+      "purpose": "Regional food assistance locator and partner pantry discovery; verify the selected local site before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "organization identity, official locator, physical regional center and published county footprint",
+        "evidence": "https://www.harvesthope.org/about"
       }
     },
     {
