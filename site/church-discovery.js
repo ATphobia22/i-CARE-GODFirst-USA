@@ -4,6 +4,7 @@
   if (!root) return;
   var stateSelect = document.getElementById("church-source-state");
   var traditionSelect = document.getElementById("church-source-tradition");
+  var queryInput = document.getElementById("church-source-query");
   var output = document.getElementById("church-source-results");
   var status = document.getElementById("church-source-status");
   var registryUrl = root.dataset.sourceRegistry || "./data/national/sources/church-discovery.json";
@@ -48,16 +49,20 @@
     var tradition = traditionSelect.value;
     output.replaceChildren();
     var state = registry.state_coverage.find(function (item) { return item.code === stateCode; });
+    var query = queryInput.value.trim().toLowerCase();
     if (state) {
       addText(output, "h3", state.name + " legal-entity lookup");
       output.appendChild(sourceCard(state, "LEGAL ENTITY CORROBORATION ONLY — this is not a church directory and does not prove an active congregation, worship location, service, or partnership."));
+    } else {
+      addText(output, "p", "Select a state or territory to open its official legal-entity lookup. National congregation finders remain available across jurisdictions.", "muted");
     }
     var stateSourceIds = state ? new Set(state.discovery_source_ids || []) : null;
     var sources = registry.national_sources.filter(function (source) {
       var availableInState = !stateSourceIds || stateSourceIds.has(source.id);
       var matchesTradition = tradition === "all" || source.traditions.includes("all_traditions") ||
         source.traditions.includes("multi_tradition") || source.traditions.includes(tradition);
-      return availableInState && matchesTradition;
+      var matchesQuery = !query || (source.name + " " + source.owner + " " + source.geographic_scope + " " + source.limitations).toLowerCase().includes(query);
+      return availableInState && matchesTradition && matchesQuery;
     });
     var congregationFinders = sources.filter(function (source) { return source.source_role === "CONGREGATION_DISCOVERY"; });
     var contextSources = sources.filter(function (source) { return source.source_role !== "CONGREGATION_DISCOVERY"; });
@@ -89,6 +94,10 @@
       placeholder.value = "";
       placeholder.textContent = "Select a state";
       stateSelect.appendChild(placeholder);
+      var allOption = document.createElement("option");
+      allOption.value = "ALL";
+      allOption.textContent = "All states and territories";
+      stateSelect.appendChild(allOption);
       data.state_coverage.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (state) {
         var option = document.createElement("option");
         option.value = state.code;
@@ -106,4 +115,5 @@
     });
   stateSelect.addEventListener("change", render);
   traditionSelect.addEventListener("change", render);
+  queryInput.addEventListener("input", render);
 })();
