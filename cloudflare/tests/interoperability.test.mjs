@@ -88,3 +88,8 @@ test("flood benchmark rejects provisional values, non-USGS observations and sing
  await assert.rejects((await import("../src/interoperability.mjs")).validateFloodBenchmark({...base,observation_source_url:"https://example.com/data"}),/official USGS/);
  await assert.rejects((await import("../src/interoperability.mjs")).validateFloodBenchmark({...base,event_source_urls:["https://www.fema.gov/disaster/1"]}),/two independent official event references/);
 });
+
+test("EPA FRS adapter supports nested Results.Facilities response schema",async()=>{
+ const rows=await fetchEPAFacilities(async()=>providerResponse({Results:{Message:"Success",Facilities:[{RegistryId:"110000000009",FacilityName:"County Water Plant",CityName:"Mount Vernon"}]}}),{state:"IN"});
+ assert.equal(rows.length,1);assert.equal(rows[0].facility_name,"County Water Plant");
+});

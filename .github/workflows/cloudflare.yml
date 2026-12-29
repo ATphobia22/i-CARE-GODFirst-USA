@@ -250,6 +250,10 @@ jobs:
           REVIEW_ADMIN_ID: ${{ secrets.COMMUNITY_REVIEW_ADMIN_ID }}
           REVIEW_ADMIN_JURISDICTIONS: ${{ secrets.COMMUNITY_REVIEW_ADMIN_JURISDICTIONS }}
           SUBMISSIONS_REQUESTED: ${{ vars.COMMUNITY_SUBMISSIONS_ENABLED }}
+          SYNC_ADMIN_TOKEN: ${{ secrets.SYNC_ADMIN_TOKEN }}
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
+          NOAA_CDO_TOKEN: ${{ secrets.NOAA_CDO_TOKEN }}
+          SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
         run: node scripts/sync-worker-secrets.mjs
 
   live_smoke:
