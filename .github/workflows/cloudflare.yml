@@ -205,6 +205,16 @@ jobs:
           assert version.get("source_version") == "2.4.0", version
           assert isinstance(states.get("items"), list) and len(states["items"]) >= 52, states
           assert ledger.get("eligibility_verified") is False, ledger
+          source_ids = {item.get("id") for item in catalog.get("sources", [])}
+          for required in {"epa_frs", "census_acs5", "sam_opportunities", "data_gov_catalog", "noaa_climate", "usgs_waterdata", "usgs_continuous"}:
+              assert required in source_ids, (required, source_ids)
+          assert "HYDROLOGIC_OBSERVATION" in catalog.get("evidence_classes", []), catalog
+          assert "WEATHER_OBSERVATION" in catalog.get("evidence_classes", []), catalog
+          assert isinstance(sources.get("sources"), list), sources
+          assert context.get("state") == "IN" and context.get("eligibility_verified") is False and context.get("operationally_accepted") is False, context
+          assert isinstance(context.get("groups"), dict), context
+          assert isinstance(discoveries.get("items"), list), discoveries
+          assert isinstance(benchmarks.get("benchmarks"), list) and benchmarks.get("operationally_accepted") is False, benchmarks
           assert community.get("status") == "ready" and community.get("networks", 0) >= 1, community
           assert isinstance(beacons.get("items"), list), beacons
           print(json.dumps({
@@ -278,16 +288,27 @@ jobs:
           for route in readyz version api/usa/states api/usa/research/ledger api/community/health api/community/beacons api/community/facilities api/community/crisis-watch api/community/service-gaps; do
             curl --fail --silent --show-error "$API_ORIGIN/$route" > "$RUNNER_TEMP/$(echo "$route" | tr '/' '_').json"
           done
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/catalog" > "$RUNNER_TEMP/interoperability_catalog.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/sources" > "$RUNNER_TEMP/interoperability_sources.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/context?state=IN" > "$RUNNER_TEMP/interoperability_context.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/discoveries?limit=10" > "$RUNNER_TEMP/interoperability_discoveries.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/benchmarks" > "$RUNNER_TEMP/interoperability_benchmarks.json"
+          INTEROP_WRITE_HTTP=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -X POST -H "Content-Type: application/json" -d '{}' "$API_ORIGIN/v1/interoperability/sync/nws_alerts")
           REVIEW_HTTP=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$API_ORIGIN/api/community/review-queue")
           case "$REVIEW_HTTP" in
             401|503) ;;
             *) echo "::error::Unauthenticated reviewer queue returned unexpected HTTP $REVIEW_HTTP"; exit 1 ;;
           esac
-          python - "$RUNNER_TEMP" "$REVIEW_HTTP" <<'PY'
+          case "$INTEROP_WRITE_HTTP" in
+            401|503) ;;
+            *) echo "::error::Unauthenticated interoperability sync returned unexpected HTTP $INTEROP_WRITE_HTTP"; exit 1 ;;
+          esac
+          python - "$RUNNER_TEMP" "$REVIEW_HTTP" "$INTEROP_WRITE_HTTP" <<'PY'
           import json, sys
           from pathlib import Path
           root = Path(sys.argv[1])
           review_http = int(sys.argv[2])
+          interop_write_http = int(sys.argv[3])
           def load(name):
               return json.loads((root / name).read_text())
           ready = load("readyz.json")
@@ -299,6 +320,11 @@ jobs:
           facilities = load("api_community_facilities.json")
           crisis = load("api_community_crisis-watch.json")
           gaps = load("api_community_service-gaps.json")
+          catalog = load("interoperability_catalog.json")
+          sources = load("interoperability_sources.json")
+          context = load("interoperability_context.json")
+          discoveries = load("interoperability_discoveries.json")
+          benchmarks = load("interoperability_benchmarks.json")
           assert ready.get("status") == "ready", ready
           assert version.get("source_version") == "2.4.0", version
           assert isinstance(states.get("items"), list) and len(states["items"]) >= 52, states
@@ -316,6 +342,7 @@ jobs:
               "crisis_watch": len(crisis["items"]),
               "service_gaps": len(gaps["items"]),
               "review_queue_unauthenticated_http": review_http,
+              "interoperability_write_unauthenticated_http": interop_write_http,
               "eligibility_verified": False
           }, sort_keys=True))
           PY
