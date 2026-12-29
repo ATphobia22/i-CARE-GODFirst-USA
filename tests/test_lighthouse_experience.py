@@ -77,3 +77,29 @@ def test_public_resource_directories_do_not_show_aggregate_counters():
     assert '<th>Human-verified</th>' not in HOME
     assert 'p.county_count+" counties' not in HOME
     assert 'p.source_count+" sources' not in HOME
+
+
+def test_public_views_do_not_render_directory_or_map_aggregate_totals():
+    community = (ROOT / "site/community.html").read_text()
+    lighthouses = (ROOT / "site/lighthouses.html").read_text()
+    for forbidden in [
+        'data.total+" reference resources',
+        "data.dataset_counts",
+        'data.total)+" source-dataset matches',
+        'current.length+" lighthouses shown',
+        'pts.length+" state lights plotted',
+        'oppFailed+" opportunity source(s) failed',
+    ]:
+        assert forbidden not in community + lighthouses, forbidden
+    for forbidden in [
+        "All 52 packages complete",
+        "p.county_count",
+        "p.source_count",
+        "items.length+",
+        "n+\" lighthouse marker",
+        "rows.length+\" of \"+filtered.length",
+        "t.sources",
+        "d.count",
+        "pipe.length",
+    ]:
+        assert forbidden not in HOME, forbidden
