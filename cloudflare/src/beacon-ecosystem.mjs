@@ -249,18 +249,24 @@ async function createVerificationCase(request, env) {
   if (bearer(request) !== env.BEACON_VERIFICATION_ADMIN_TOKEN) return problem(request, env, 401, "Verification administration authorization is invalid.");
   let input;
   try { input = await readJson(request); } catch (error) { return problem(request, env, 400, error.message); }
-  if (!input || Object.keys(input).some((key) => !["resource_id","jurisdiction_code","submitter_id"].includes(key)) ||
-      !RESOURCE_BY_ID.has(input.resource_id) || typeof input.jurisdiction_code !== "string" ||
-      !/^[A-Z]{2}$/.test(input.jurisdiction_code) || typeof input.submitter_id !== "string" ||
-      !/^[A-Za-z0-9._:-]{1,128}$/.test(input.submitter_id)) {
-    return problem(request, env, 400, "A known resource, jurisdiction code, and non-personal submitter reference are required.");
+  if (!input || Object.keys(input).some((key) => !["resource_id","jurisdiction_code","submitter_id","record"].includes(key)) ||
+      typeof input.resource_id !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(input.resource_id) ||
+      typeof input.jurisdiction_code !== "string" || !/^[A-Z]{2}$/.test(input.jurisdiction_code) ||
+      typeof input.submitter_id !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(input.submitter_id) ||
+      !input.record || typeof input.record !== "object" || Array.isArray(input.record) ||
+      containsForbiddenData(input.record) || input.record.id !== input.resource_id ||
+      typeof input.record.name !== "string" || !input.record.name.trim() || input.record.name.length > 300 ||
+      typeof input.record.source_url !== "string" || !/^https:\/\//i.test(input.record.source_url) ||
+      !Array.isArray(input.record.need_categories) || input.record.need_categories.length < 1 ||
+      input.record.need_categories.some((category) => typeof category !== "string" || !NEED_CATEGORIES.has(category))) {
+    return problem(request, env, 400, "A resource identifier, jurisdiction, non-personal submitter reference, and privacy-screened resource record are required.");
   }
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
   try {
     await env.GRANTS_DB.batch([
-      env.GRANTS_DB.prepare("INSERT INTO beacon_verification_cases(id,resource_id,jurisdiction_code,submitter_id,state,created_at,updated_at) VALUES(?,?,?,?,?,?,?)")
-        .bind(id, input.resource_id, input.jurisdiction_code, input.submitter_id, "SUBMITTED", now, now),
+      env.GRANTS_DB.prepare("INSERT INTO beacon_verification_cases(id,resource_id,jurisdiction_code,submitter_id,record_json,state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)")
+        .bind(id, input.resource_id, input.jurisdiction_code, input.submitter_id, JSON.stringify(input.record), "SUBMITTED", now, now),
       env.GRANTS_DB.prepare("INSERT INTO beacon_verification_events(id,case_id,from_state,to_state,actor_id,event_type,evidence_url,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)")
         .bind(crypto.randomUUID(), id, null, "SUBMITTED", "VERIFICATION_ADMIN", "CASE_CREATED", null,
           JSON.stringify({ resource_id: input.resource_id, jurisdiction_code: input.jurisdiction_code }), now)
@@ -336,7 +342,33 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
   if (path === "/api/beacons/resources" && ["GET","HEAD"].includes(request.method)) {
     const state = url.searchParams.get("state");
     if (state !== "IN") return problem(request, env, 400, "Provide a supported state package using state=IN.");
-    return json(request, env, INDIANA_BEACON_PACKAGE);
+    let published = [];
+    if (env.GRANTS_DB) {
+      try {
+        const result = await env.GRANTS_DB.prepare(
+          "SELECT resource_id,record_json,published_at,expires_at FROM beacon_verification_cases WHERE jurisdiction_code=? AND state='PUBLISHED' AND (expires_at IS NULL OR expires_at>?) ORDER BY published_at DESC LIMIT 250"
+        ).bind(state, new Date().toISOString()).all();
+        published = (result.results || []).map((row) => ({
+          ...JSON.parse(row.record_json),
+          id: row.resource_id,
+          publication_state: "HUMAN_VERIFIED",
+          verification_state: "INDEPENDENT_REVIEW_COMPLETE",
+          partner_state: "NOT_PARTNERED",
+          published_at: row.published_at,
+          expires_at: row.expires_at
+        }));
+      } catch (error) {
+        console.error(JSON.stringify({ event: "beacon_published_records_unavailable", error: error?.name || "Error" }));
+      }
+    }
+    const base = state === "IN" ? INDIANA_BEACON_PACKAGE.resources : [];
+    const publishedIds = new Set(published.map((resource) => resource.id));
+    return json(request, env, {
+      ...INDIANA_BEACON_PACKAGE,
+      state,
+      resources: [...base.filter((resource) => !publishedIds.has(resource.id)), ...published],
+      published_records_available: Boolean(env.GRANTS_DB)
+    });
   }
   if (path === "/api/beacons/referrals" && request.method === "POST") return createReferral(request, env);
   if (path === "/api/beacons/verifications" && request.method === "POST") return createVerificationCase(request, env);
