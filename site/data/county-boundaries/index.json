@@ -1,0 +1,374 @@
+{
+ "as_of": "2026-12-29",
+ "coverage_scope": "The 50 states, District of Columbia, and Puerto Rico as represented in the canonical state-package index.",
+ "honesty": "Published county polygons establish geographic context only. They do not establish a service area, a property boundary, a provider facility, or grant/program eligibility. NOT_ONBOARDED means no reviewed polygon artifact is published yet.",
+ "packages": [
+  {
+   "code": "AK",
+   "county_count_expected": 30,
+   "fips": "02",
+   "name": "Alaska",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "AL",
+   "county_count_expected": 67,
+   "fips": "01",
+   "name": "Alabama",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "AR",
+   "county_count_expected": 75,
+   "fips": "05",
+   "name": "Arkansas",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "AZ",
+   "county_count_expected": 15,
+   "fips": "04",
+   "name": "Arizona",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "CA",
+   "county_count_expected": 58,
+   "fips": "06",
+   "name": "California",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "CO",
+   "county_count_expected": 64,
+   "fips": "08",
+   "name": "Colorado",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "CT",
+   "county_count_expected": 9,
+   "fips": "09",
+   "name": "Connecticut",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "DC",
+   "county_count_expected": 1,
+   "fips": "11",
+   "name": "District of Columbia",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "DE",
+   "county_count_expected": 3,
+   "fips": "10",
+   "name": "Delaware",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "FL",
+   "county_count_expected": 67,
+   "fips": "12",
+   "name": "Florida",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "GA",
+   "county_count_expected": 159,
+   "fips": "13",
+   "name": "Georgia",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "HI",
+   "county_count_expected": 5,
+   "fips": "15",
+   "name": "Hawaii",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "IA",
+   "county_count_expected": 99,
+   "fips": "19",
+   "name": "Iowa",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "ID",
+   "county_count_expected": 44,
+   "fips": "16",
+   "name": "Idaho",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "IL",
+   "county_count_expected": 102,
+   "fips": "17",
+   "name": "Illinois",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "IN",
+   "county_count_expected": 92,
+   "fips": "18",
+   "name": "Indiana",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "KS",
+   "county_count_expected": 105,
+   "fips": "20",
+   "name": "Kansas",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "KY",
+   "county_count_expected": 120,
+   "fips": "21",
+   "name": "Kentucky",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "LA",
+   "county_count_expected": 64,
+   "fips": "22",
+   "name": "Louisiana",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "MA",
+   "county_count_expected": 14,
+   "fips": "25",
+   "name": "Massachusetts",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "MD",
+   "county_count_expected": 24,
+   "fips": "24",
+   "name": "Maryland",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "ME",
+   "county_count_expected": 16,
+   "fips": "23",
+   "name": "Maine",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "MI",
+   "county_count_expected": 83,
+   "fips": "26",
+   "name": "Michigan",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "MN",
+   "county_count_expected": 87,
+   "fips": "27",
+   "name": "Minnesota",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "MO",
+   "county_count_expected": 115,
+   "fips": "29",
+   "name": "Missouri",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "MS",
+   "county_count_expected": 82,
+   "fips": "28",
+   "name": "Mississippi",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "MT",
+   "county_count_expected": 56,
+   "fips": "30",
+   "name": "Montana",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "NC",
+   "county_count_expected": 100,
+   "fips": "37",
+   "name": "North Carolina",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "ND",
+   "county_count_expected": 53,
+   "fips": "38",
+   "name": "North Dakota",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "NE",
+   "county_count_expected": 93,
+   "fips": "31",
+   "name": "Nebraska",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "NH",
+   "county_count_expected": 10,
+   "fips": "33",
+   "name": "New Hampshire",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "NJ",
+   "county_count_expected": 21,
+   "fips": "34",
+   "name": "New Jersey",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "NM",
+   "county_count_expected": 33,
+   "fips": "35",
+   "name": "New Mexico",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "NV",
+   "county_count_expected": 17,
+   "fips": "32",
+   "name": "Nevada",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "NY",
+   "county_count_expected": 62,
+   "fips": "36",
+   "name": "New York",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "OH",
+   "county_count_expected": 88,
+   "fips": "39",
+   "name": "Ohio",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "OK",
+   "county_count_expected": 77,
+   "fips": "40",
+   "name": "Oklahoma",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "OR",
+   "county_count_expected": 36,
+   "fips": "41",
+   "name": "Oregon",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "PA",
+   "county_count_expected": 67,
+   "fips": "42",
+   "name": "Pennsylvania",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "PR",
+   "county_count_expected": 78,
+   "fips": "72",
+   "name": "Puerto Rico",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "RI",
+   "county_count_expected": 5,
+   "fips": "44",
+   "name": "Rhode Island",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "SC",
+   "county_count_expected": 46,
+   "fips": "45",
+   "name": "South Carolina",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "SD",
+   "county_count_expected": 66,
+   "fips": "46",
+   "name": "South Dakota",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "TN",
+   "county_count_expected": 95,
+   "fips": "47",
+   "name": "Tennessee",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "TX",
+   "county_count_expected": 254,
+   "fips": "48",
+   "name": "Texas",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "UT",
+   "county_count_expected": 29,
+   "fips": "49",
+   "name": "Utah",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "VA",
+   "county_count_expected": 133,
+   "fips": "51",
+   "name": "Virginia",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "VT",
+   "county_count_expected": 14,
+   "fips": "50",
+   "name": "Vermont",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "WA",
+   "county_count_expected": 39,
+   "fips": "53",
+   "name": "Washington",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "WI",
+   "county_count_expected": 72,
+   "fips": "55",
+   "name": "Wisconsin",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "WV",
+   "county_count_expected": 55,
+   "fips": "54",
+   "name": "West Virginia",
+   "status": "NOT_ONBOARDED"
+  },
+  {
+   "code": "WY",
+   "county_count_expected": 23,
+   "fips": "56",
+   "name": "Wyoming",
+   "status": "NOT_ONBOARDED"
+  }
+ ],
+ "schema": "icare.county_boundaries.index.v1",
+ "source": "U.S. Census Bureau TIGER/Line 2026 county polygon shapefile",
+ "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip"
+}
