@@ -43,6 +43,17 @@ These entry points share the existing Cloudflare Pages + Workers + D1 architectu
 8. Lighthouse Academy learning paths and practical verification exercises.
 9. Dashboard navigation, PWA shortcuts, sitemap, and offline shell cache for new entry points.
 10. Regression tests for review policy, no-count public UX, and private reviewer console behavior.
+11. A source-attributed church and faith-community discovery registry with 33 national/regional sources and state-specific legal-entity corroboration for 50 states, DC, and Puerto Rico.
+12. A shared, keyboard-accessible collapsible Lighthouse navigation menu across public modules; dashboard navigation and settings are collapsible, with responsive layouts and service-worker caching.
+13. A state- and tradition-filtered discovery browser on the Church & Ministry Gateway. It keeps source-only leads separate from reviewed Beacons and does not imply source completeness, permission for bulk ingestion, or service availability.
+
+## Church and faith-community discovery — scope and trust boundary
+
+The source registry is `site/data/national/sources/church-discovery.json`. It records publisher, source URL, tradition coverage, geographic scope, access mode, known limitations, confidence, and refresh guidance. Every state/jurisdiction record has a source list and a legal-entity corroboration link. The DC BOSS portal and Puerto Rico Department of State registry are included as official jurisdictional references.
+
+No authoritative unified national church register was found. State corporation registries do not enumerate every congregation and do not prove active worship, public worship location, or service delivery. Search-only denominational locators remain links for manual discovery unless the publisher grants explicit written permission for automation and republication. IRS records are incomplete for churches; absence from IRS exemption/filing data is not evidence that a congregation does not exist. OpenStreetMap is a discovery lead with attribution and ODbL obligations, not a verified directory.
+
+The discovery browser may display links and source caveats. It must never create a public Beacon, service claim, partnership, or exact map pin from a search result alone. The organization must opt in, attest to public information, provide evidence, pass the existing independent review and separate-publisher workflow, and publish a source-backed public location before the existing Beacon consumers can treat it as a reviewed record.
 
 ## Stories of Hope and Wall of Light — safety gate
 
