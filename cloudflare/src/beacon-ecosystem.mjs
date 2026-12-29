@@ -154,6 +154,11 @@ async function createReferral(request, env) {
   try { input = await readJson(request); } catch (error) { return problem(request, env, 400, error.message); }
   const validated = validateBeaconReferral(input);
   if (!validated.ok) return problem(request, env, 400, validated.error);
+  const limiter = env.BEACON_REFERRAL_LIMITER;
+  if (!limiter || typeof limiter.limit !== "function") return problem(request, env, 503, "Referral rate limiting is not configured.");
+  const clientKey = request.headers.get("CF-Connecting-IP") || "unavailable-client";
+  const limit = await limiter.limit({ key: clientKey });
+  if (!limit?.success) return problem(request, env, 429, "Please wait before preparing another referral.");
   const resource = RESOURCE_BY_ID.get(validated.value.resource_id);
   const now = new Date().toISOString();
   const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
