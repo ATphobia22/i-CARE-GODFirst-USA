@@ -578,16 +578,15 @@ function renderStateTable(filter=""){
  const projection=consumerProjection(DATA.packages);
  const rows=projection.table.filter(p=>(p.name||"").toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name));
  const scope=projection.query.place.name||projection.query.place.geoid||"United States";
- $("#statetable tbody").innerHTML=rows.length?rows.map(p=>"<tr><td>"+esc(p.name)+"</td><td>"+p.county_count+"</td><td>"+p.source_count+"</td><td>"+((p.verification_counts||{}).human_verified||0)+'</td><td><a href="#'+p.code+'" data-state="'+p.code+'">Open</a></td></tr>').join(""):'<tr><td colspan="5">No state-package rows at '+esc(scope)+' scope. County, place and subdivision records are not replaced with statewide totals.</td></tr>';
+ $("#statetable tbody").innerHTML=rows.length?rows.map(p=>"<tr><td>"+esc(p.name)+'</td><td><a href="#'+p.code+'" data-state="'+p.code+'">Open</a></td></tr>').join(""):'<tr><td colspan="2">No state-package rows at '+esc(scope)+' scope. Choose another geographic view or call 211 for local navigation.</td></tr>';
  document.querySelectorAll("[data-state]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();selectState(a.dataset.state)}));
 }
 const LH_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd75e" d="M12 2l1.8 3.2H10.2L12 2zm-2.4 4.6h4.8l.7 3H9l.6-3zM9.4 11h5.2l1 9H8.4l1-9zm-6-5l4.6 1.8-.7 1.7L3.4 6zm18 0l-4.7 3.5-.7-1.7L20.6 6z"/></svg>';
-function lhIcon(cls,count){return L.divIcon({className:"lh-icon",iconSize:[19,19],iconAnchor:[10,17],popupAnchor:[0,-20],
- html:'<div class="lh-pin '+cls+'">'+LH_SVG+(count?'<span class="lh-count">'+count+"</span>":"")+"</div>"})}
-function stateStyle(f){const p=pkg(f.properties.usps),sel=DATA.current===f.properties.usps;
- const hv=p?((p.verification_counts||{}).human_verified||0)/Math.max(1,p.source_count):0;
+function lhIcon(cls){return L.divIcon({className:"lh-icon",iconSize:[19,19],iconAnchor:[10,17],popupAnchor:[0,-20],
+ html:'<div class="lh-pin '+cls+'">'+LH_SVG+"</div>"})}
+function stateStyle(f){const sel=DATA.current===f.properties.usps;
  return{color:sel?"#c99700":"#0b2a4a",weight:sel?3.5:1.1,opacity:1,
-  fillColor:hv>=.7?"#177245":hv>=.5?"#7fb069":"#e0c341",fillOpacity:sel?.88:.78}}
+  fillColor:sel?"#f4d77a":"#e7e3d8",fillOpacity:sel?.88:.58}}
 function refreshStateStyles(){if(stateLayer)stateLayer.setStyle(stateStyle)}
 function fixAntimeridian(g){const walk=c=>{if(typeof c[0]==="number"){if(c[0]>0)c[0]-=360}else c.forEach(walk)};
  g.features.forEach(f=>{if(f.properties.usps==="AK")walk(f.geometry.coordinates)});return g}
