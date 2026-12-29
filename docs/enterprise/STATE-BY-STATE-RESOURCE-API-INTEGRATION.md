@@ -86,9 +86,9 @@ The national index records these primary sources. Public directories are link-ou
 | [988 centers by state/territory](https://988lifeline.org/learn/our-crisis-centers/crisis-centers-by-state-and-u-s-territory/) | Local crisis-center directory | Public directory; 988 remains the urgent national entry point |
 | [National VOAD chapters](https://www.nvoad.org/state-territory-voad/) | Disaster coordination and chapter discovery | Public directory; connect through local COADs |
 | [HRSA Find a Health Center](https://findahealthcenter.hrsa.gov/) | Federally funded health center locator | Official locator; no public REST API documented in the reviewed locator material |
-| [211 National Data Platform](https://apiportal.211.org/) | Broad local human-services directory | V2 preview; authorization keys require 211 data-steward permission |
-| [SAMHSA FindTreatment.gov](https://findtreatment.gov/) | Behavioral health and SUD treatment facility data | Third-party API access request required |
-| [CareerOneStop State Resources API](https://api.careeronestop.org/api-explorer/home/index/Stateresources_GetStateResources) | Employment, training, unemployment, veterans, reentry | Bearer API token required |
+| [211 National Data Platform](https://apiportal.211.org/) | Broad local human-services directory | V2 preview; third-party subscriptions require written authorization from the applicable 211 center and are limited to 211 centers/designated service partners; no i-CARE credential is assumed |
+| [SAMHSA FindTreatment.gov](https://findtreatment.gov/) | Behavioral health and SUD treatment facility data | API access request must include external server IPs, intended use, request frequency and technical contacts; approval is not assumed |
+| [CareerOneStop State Resources API](https://api.careeronestop.org/api-explorer/home/index/Stateresources_GetStateResources) | Employment, training, unemployment, veterans, reentry | Bearer API token required; no token is provisioned in the repository |
 | [Feeding America food bank locator](https://www.feedingamerica.org/find-your-local-foodbank) | Food bank discovery | Public locator; local agency capacity not asserted |
 | [Community Action Partnership locator](https://communityactionpartnership.com/find-a-cap/) | CAA discovery for energy, weatherization, and crisis support | Public locator |
 | [HUD Find Shelter](https://www.hud.gov/findshelter) | Emergency shelter and CoC navigation | Public locator |
