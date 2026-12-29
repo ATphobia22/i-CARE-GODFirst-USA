@@ -25,7 +25,7 @@
       var inState = state === "ALL" || item.state === state;
       var matchesQuery = !query || (item.name + " " + (item.domain || "") + " " + (item.source_url || "")).toLowerCase().includes(query);
       return inState && matchesQuery && (item.category === "church" || item.category === "faith_community");
-    }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    }).sort(function (a, b) { return a.state.localeCompare(b.state) || a.name.localeCompare(b.name); });
     if (!entries.length) {
       add(output, "p", "No existing statewide faith-community source records are listed for this jurisdiction yet. Use the source finder above or invite an organization to register.", "muted");
       return;
@@ -35,7 +35,7 @@
       card.className = "church-source-card";
       add(card, "h3", item.name);
       add(card, "p", item.category === "church" ? "Church or denominational body" : "Faith-community organization", "muted");
-      add(card, "p", "Statewide source record · physical worship location not verified · service availability unknown.", "source-role");
+      add(card, "p", "Statewide source record · " + item.state + " · physical worship location not verified · service availability unknown.", "source-role");
       if (item.source_url && /^https:\/\//.test(item.source_url)) {
         var link = document.createElement("a");
         link.href = item.source_url;
