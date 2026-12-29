@@ -459,3 +459,21 @@ test("every state and territory resource route returns scoped navigation without
   const unsupported = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/resources?state=ZZ"), {});
   assert.equal(unsupported.status, 404);
 });
+
+
+test("national directory rejects a fabricated jurisdiction code even when record counts remain unchanged", () => {
+  const altered = structuredClone(NATIONAL_STATE_DIRECTORY);
+  altered.states.find((state) => state.code === "TX").code = "XX";
+  const result = validateNationalStateDirectory(altered);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some((error) => /complete 50-state postal-code set/i.test(error)));
+});
+
+test("national directory requires every territory and every authoritative master source", () => {
+  const missingTerritory = structuredClone(NATIONAL_STATE_DIRECTORY);
+  missingTerritory.coverage.territories = missingTerritory.coverage.territories.filter((code) => code !== "PR");
+  assert.equal(validateNationalStateDirectory(missingTerritory).ok, false);
+  const missingSource = structuredClone(NATIONAL_STATE_DIRECTORY);
+  missingSource.master_sources = missingSource.master_sources.filter((source) => source.id !== "acf-liheap-state-territory-directory");
+  assert.equal(validateNationalStateDirectory(missingSource).ok, false);
+});
