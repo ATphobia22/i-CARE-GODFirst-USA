@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS flood_event_benchmarks (
  event_start TEXT NOT NULL,
  event_end TEXT NOT NULL,
  unit TEXT NOT NULL,
+ flood_threshold REAL NOT NULL CHECK(flood_threshold > 0),
+ threshold_source_url TEXT NOT NULL CHECK(threshold_source_url LIKE 'https://%'),
  observation_count INTEGER NOT NULL CHECK(observation_count BETWEEN 30 AND 10000),
  dataset_sha256 TEXT NOT NULL CHECK(length(dataset_sha256)=64),
  observation_source_url TEXT NOT NULL CHECK(observation_source_url LIKE 'https://%'),
