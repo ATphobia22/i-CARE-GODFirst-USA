@@ -239,6 +239,15 @@ jobs:
           assert interop_context.get("state") == "IN" and interop_context.get("eligibility_verified") is False and interop_context.get("operationally_accepted") is False, interop_context
           assert isinstance(interop_discoveries.get("items"), list), interop_discoveries
           assert isinstance(interop_benchmarks.get("benchmarks"), list) and interop_benchmarks.get("operationally_accepted") is False, interop_benchmarks
+          source_ids = {item.get("id") for item in interop_catalog.get("sources", [])}
+          for required in {"epa_frs", "census_acs5", "sam_opportunities", "data_gov_catalog", "noaa_climate", "usgs_waterdata", "usgs_continuous", "nws_active_alerts_national"}:
+              assert required in source_ids, (required, source_ids)
+          assert "HYDROLOGIC_OBSERVATION" in interop_catalog.get("evidence_classes", []), interop_catalog
+          assert "WEATHER_OBSERVATION" in interop_catalog.get("evidence_classes", []), interop_catalog
+          assert isinstance(interop_sources.get("sources"), list), interop_sources
+          assert interop_context.get("state") == "IN" and interop_context.get("eligibility_verified") is False and interop_context.get("operationally_accepted") is False, interop_context
+          assert isinstance(interop_discoveries.get("items"), list), interop_discoveries
+          assert isinstance(interop_benchmarks.get("benchmarks"), list) and interop_benchmarks.get("operationally_accepted") is False, interop_benchmarks
           assert ready.get("status") == "ready", ready
           assert version.get("source_version") == "2.4.0", version
           assert isinstance(states.get("items"), list) and len(states["items"]) >= 52, states
@@ -335,16 +344,27 @@ jobs:
           for route in readyz version api/usa/states api/usa/research/ledger api/community/health api/community/beacons api/community/facilities api/community/crisis-watch api/community/service-gaps api/beacons/states api/beacons/integrations api/beacons/program-status api/beacons/sync-status; do
             curl --fail --silent --show-error "$API_ORIGIN/$route" > "$RUNNER_TEMP/$(echo "$route" | tr '/' '_').json"
           done
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/catalog" > "$RUNNER_TEMP/interop-catalog.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/sources" > "$RUNNER_TEMP/interop-sources.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/context?state=IN" > "$RUNNER_TEMP/interop-context.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/discoveries?limit=10" > "$RUNNER_TEMP/interop-discoveries.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/benchmarks" > "$RUNNER_TEMP/interop-benchmarks.json"
+          INTEROP_WRITE_HTTP=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -X POST -H "Content-Type: application/json" -d '{}' "$API_ORIGIN/v1/interoperability/sync/nws_alerts")
           REVIEW_HTTP=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$API_ORIGIN/api/community/review-queue")
           case "$REVIEW_HTTP" in
             401|503) ;;
             *) echo "::error::Unauthenticated reviewer queue returned unexpected HTTP $REVIEW_HTTP"; exit 1 ;;
           esac
-          python - "$RUNNER_TEMP" "$REVIEW_HTTP" <<'PY'
+          case "$INTEROP_WRITE_HTTP" in
+            401|503) ;;
+            *) echo "::error::Unauthenticated interoperability sync returned unexpected HTTP $INTEROP_WRITE_HTTP"; exit 1 ;;
+          esac
+          python - "$RUNNER_TEMP" "$REVIEW_HTTP" "$INTEROP_WRITE_HTTP" <<'PY'
           import json, sys
           from pathlib import Path
           root = Path(sys.argv[1])
           review_http = int(sys.argv[2])
+          interop_write_http = int(sys.argv[3])
           def load(name):
               return json.loads((root / name).read_text())
           ready = load("readyz.json")
@@ -360,6 +380,11 @@ jobs:
           integrations = load("api_beacons_integrations.json")
           programs = load("api_beacons_program-status.json")
           source_sync = load("api_beacons_sync-status.json")
+          interop_catalog = load("interop-catalog.json")
+          interop_sources = load("interop-sources.json")
+          interop_context = load("interop-context.json")
+          interop_discoveries = load("interop-discoveries.json")
+          interop_benchmarks = load("interop-benchmarks.json")
           assert national.get("coverage", {}).get("states") == "ALL_50_STATES", national
           assert isinstance(national.get("states"), list) and len(national["states"]) == 50, national
           assert any(item.get("id") == "211-ndp" and "PENDING" in item.get("status", "") for item in integrations.get("integrations", [])), integrations
@@ -384,6 +409,7 @@ jobs:
               "crisis_watch": len(crisis["items"]),
               "service_gaps": len(gaps["items"]),
               "review_queue_unauthenticated_http": review_http,
+              "interoperability_write_unauthenticated_http": interop_write_http,
               "eligibility_verified": False
           }, sort_keys=True))
           PY
