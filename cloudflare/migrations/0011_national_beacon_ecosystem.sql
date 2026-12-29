@@ -79,6 +79,7 @@ CREATE TABLE IF NOT EXISTS beacon_referrals (
   need_category TEXT NOT NULL,
   consent_scope TEXT NOT NULL CHECK (consent_scope = 'REFERRAL_METADATA'),
   consent_granted_at TEXT NOT NULL,
+  resident_token_hash TEXT NOT NULL,
   partner_id TEXT,
   status TEXT NOT NULL CHECK (status IN (
     'PREPARED','SUBMITTED','RECEIVED','ACCEPTED','DECLINED',
