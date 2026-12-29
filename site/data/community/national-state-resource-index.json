@@ -1741,11 +1741,14 @@
         "hud_public_housing_authorities",
         "dol_american_job_centers",
         "dol_local_workforce_boards",
+        "census_zcta",
+        "census_zcta_county",
+        "incaa_indiana",
         "acf_csbg_state_territory_contacts",
         "ncap_state_associations",
         "ncap_local_community_action_agencies"
       ],
-      "coverage": "ALL_50_STATES_AND_SUPPORTED_TERRITORIES",
+      "coverage": "ALL_50_STATES_DC_US_TERRITORIES_AND_FREELY_ASSOCIATED_STATES",
       "manifest_path": "data/community/providers-manifest.json",
       "api_endpoint": "/api/community/providers",
       "beacon_api_endpoint": "/api/beacons/resources?state={STATE}&zip={ZIP}",
@@ -1755,6 +1758,11 @@
         "ZIP_GEOGRAPHY_APPROXIMATES_POSTAL_ZIP",
         "SOURCE_DATASET_MATCH_IS_NOT_PARTNERSHIP",
         "LOCAL_SERVICE_AREA_REQUIRES_PROVIDER_CONFIRMATION"
+      ],
+      "additional_jurisdictions": [
+        "FM",
+        "MH",
+        "PW"
       ]
     },
     {
