@@ -65,8 +65,8 @@ export function validateNationalStateDirectory(document) {
     for (const field of ["benefits_master_directory","liheap_master_directory","snap_master_directory","wic_master_directory","medicaid_master_directory","tanf_master_directory","crisis_master_directory","voad_master_directory","health_locator"]) {
       if (typeof state[field] !== "string" || !state[field].startsWith("https://")) errors.push("State master directory links must be HTTPS.");
     }
-    if (state.local_211_api_access !== "AUTHORIZATION_REQUIRED" || state.state_specific_provider_records !== "NOT_YET_HARVESTED") {
-      errors.push("Unapproved 211 access and unharvested state provider records must remain gated.");
+    if (state.local_211_api_access !== "AUTHORIZATION_REQUIRED" || state.state_specific_provider_records !== "PARTIAL_NATIONAL_PROVIDER_SNAPSHOT_CATEGORY_GAPS") {
+      errors.push("211 authorization and partial provider-category coverage must remain explicit.");
     }
   }
   for (const jurisdiction of [...document.states, ...(Array.isArray(document.territories) ? document.territories : [])]) {
@@ -605,6 +605,7 @@ function nationalNavigationPackage(code) {
       note: "Use the resident's ZIP code to search source-derived providers. Current service availability and eligibility remain unverified unless a separate, unexpired human service-status review is shown."
     },
     local_provider_records: "ZIP_REQUIRED_FOR_LOCATION_SEARCH",
+    provider_record_coverage: jurisdiction.state_specific_provider_records || "PARTIAL_NATIONAL_PROVIDER_SNAPSHOT_CATEGORY_GAPS",
     partner_state: "NOT_PARTNERED"
   };
 }
@@ -750,6 +751,7 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
       disclaimer: navigation.disclaimer,
       local_provider_lookup: navigation.local_provider_lookup,
       local_provider_records: navigation.local_provider_records,
+      provider_record_coverage: navigation.provider_record_coverage,
       partner_state: "NOT_PARTNERED",
       resources: [...base.filter((resource) => !publishedIds.has(resource.id)), ...published],
       published_records_available: publishedAvailable
