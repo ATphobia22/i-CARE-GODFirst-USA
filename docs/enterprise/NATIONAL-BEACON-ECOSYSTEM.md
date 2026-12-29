@@ -17,7 +17,7 @@ The Indiana discovery package intentionally distinguishes:
 - `NOT_PARTNERED`: there is no executed integration or referral agreement.
 - `LOCAL_CONFIRMATION_REQUIRED`: residents must confirm service availability with the local provider.
 
-All resources in the initial Indiana package have `partner_state: NOT_PARTNERED`. No CarePortal, Findhelp, Unite Us, nonprofit, church, clinic, or government agency is represented as an active i-CARE integration by virtue of appearing in this directory.
+All resources in the initial Indiana package have `partner_state: NOT_PARTNERED`. No CarePortal, Findhelp, Unite Us, nonprofit, church, clinic, or government agency is represented as an active i-CARE integration by virtue of appearing in this directory. Published Beacon and provider records also default to `partner_state: NOT_PARTNERED`. The provider API emits `PARTNERED` only when a record carries an explicit verification flag, agreement identifier, verification timestamp, and authorized verifier. Website reachability and source identity alone never create partnership status.
 
 ## Files
 
