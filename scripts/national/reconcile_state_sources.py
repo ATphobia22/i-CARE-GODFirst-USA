@@ -191,18 +191,38 @@ def main() -> int:
     else:
         codes = sorted(path.name for path in args.source_dir.iterdir() if path.is_dir())
 
-    results = []
+    # Preflight the complete national merge before writing any jurisdiction.
+    # A late global-ID collision must never leave a partially reconciled tree.
     global_ids: dict[str, str] = {}
     for code in codes:
-        result = reconcile_package(code, args.source_dir, args.mirror_dir, args.apply)
-        results.append(result)
-        sources = read_json(args.source_dir / code / "sources.json")
-        for row in sources["sources"]:
+        package_dir = args.source_dir / code
+        canonical_doc = read_json(package_dir / "sources.json")
+        mirror_doc = read_json(args.mirror_dir / code / "sources.json")
+        delta_rows: list[dict[str, Any]] = []
+        for delta_path in sorted(package_dir.glob("sources*_delta.json")):
+            delta_doc = read_json(delta_path)
+            if delta_doc.get("state_code") != code or delta_doc.get("operation") != "append_if_missing":
+                raise ValueError(f"{code}: invalid append-only delta contract in {delta_path.name}")
+            entries = delta_doc.get("entries")
+            if not isinstance(entries, list):
+                raise ValueError(f"{code}: delta entries must be an array in {delta_path.name}")
+            delta_rows.extend(entries)
+        merged, _ = merge_source_records(
+            canonical_doc.get("sources") or [],
+            mirror_doc.get("sources") or [],
+            delta_rows,
+        )
+        for row in merged:
             source_id = str(row["id"])
             previous = global_ids.get(source_id)
             if previous and previous != code:
                 raise ValueError(f"Duplicate source id across jurisdictions: {source_id} ({previous}, {code})")
             global_ids[source_id] = code
+
+    results = [
+        reconcile_package(code, args.source_dir, args.mirror_dir, args.apply)
+        for code in codes
+    ]
 
     changed = sum(1 for item in results if item["changed"])
     mirror_restored = sum(item["mirror_rows_restored"] for item in results)
