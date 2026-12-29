@@ -94,7 +94,7 @@ jobs:
           print("states=" + ",".join(codes))
           print("selected_count=" + str(len(codes)))
           PY
-      - name: Create one state branch and pull request per selected jurisdiction
+      - name: Create one state branch and publish a review manifest per selected jurisdiction
         env:
           GH_TOKEN: ${{ github.token }}
           STATES: ${{ steps.selection.outputs.states }}
