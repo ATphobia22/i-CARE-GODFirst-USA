@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Authoritative discovery endpoints for i-CARE GODFirst USA. Listing establishes source authority only; it does not establish provider partnership, service availability, eligibility, or an operational referral integration.",
+  "reviewed_at": "2026-12-28",
+  "sources": [
+    {
+      "id": "988-lifeline",
+      "name": "988 Suicide & Crisis Lifeline",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "U.S. Department of Health and Human Services / SAMHSA",
+      "url": "https://988lifeline.org/",
+      "scope": [
+        "mental_health_crisis",
+        "suicide_prevention"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECT_CONTACT",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "211-national",
+      "name": "211",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "United Way Worldwide / 211 network",
+      "url": "https://211.org/",
+      "scope": [
+        "food",
+        "housing",
+        "utilities",
+        "local_services"
+      ],
+      "source_status": "OFFICIAL_NETWORK_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "LOCAL_CONFIRMATION_REQUIRED",
+      "referral_mode": "DIRECT_CONTACT",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "usa-gov-benefit-finder",
+      "name": "USA.gov Benefit Finder",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "U.S. General Services Administration",
+      "url": "https://www.usa.gov/benefit-finder",
+      "scope": [
+        "public_benefits",
+        "food",
+        "housing",
+        "health_coverage",
+        "disability"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_APPLICATION_NAVIGATION",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "samhsa-helpline",
+      "name": "SAMHSA National Helpline and FindTreatment.gov",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Substance Abuse and Mental Health Services Administration",
+      "url": "https://www.samhsa.gov/find-help",
+      "scope": [
+        "substance_use",
+        "behavioral_health"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECT_CONTACT",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "hud-find-shelter",
+      "name": "HUD Find Shelter",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "U.S. Department of Housing and Urban Development",
+      "url": "https://www.hud.gov/findshelter",
+      "scope": [
+        "homelessness",
+        "emergency_shelter",
+        "housing"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "LOCAL_CONFIRMATION_REQUIRED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "in-211",
+      "name": "Indiana 211",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "Indiana 211",
+      "url": "https://in211.communityos.org/",
+      "scope": [
+        "food",
+        "housing",
+        "utilities",
+        "mental_health",
+        "veterans",
+        "local_services"
+      ],
+      "source_status": "OFFICIAL_NETWORK_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "LOCAL_CONFIRMATION_REQUIRED",
+      "referral_mode": "DIRECT_CONTACT",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "in-fssa-benefits",
+      "name": "Indiana FSSA Benefits Portal",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Indiana Family and Social Services Administration",
+      "url": "https://fssabenefits.in.gov/",
+      "scope": [
+        "snap",
+        "medicaid",
+        "tanf"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_APPLICATION_NAVIGATION",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "in-eap",
+      "name": "Indiana Energy Assistance Program",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Indiana Housing and Community Development Authority",
+      "url": "https://www.in.gov/ihcda/homeowners-and-renters/low-income-home-energy-assistance-program-liheap/",
+      "scope": [
+        "utilities",
+        "energy_assistance",
+        "heating"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "PROGRAM_YEAR_CONFIRMATION_REQUIRED",
+      "referral_mode": "OFFICIAL_APPLICATION_NAVIGATION",
+      "reviewed_at": "2026-12-28"
+    }
+  ]
+}
