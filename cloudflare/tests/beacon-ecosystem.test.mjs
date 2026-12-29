@@ -233,8 +233,6 @@ test("national state directory covers all 50 states and routes ended federal pro
   assert.ok(NATIONAL_STATE_DIRECTORY.master_sources.some((source) => source.id === "acf-liheap-state-territory-directory"));
   assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "snap" && program.status === "ACTIVE"));
   assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "acp" && program.status === "ENDED"));
-  assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "lihw ap" && program.status === "ENDED") === false);
-  assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "lihw ap" ) === false);
   assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "lihw ap" ) === false);
   const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/states"), {});
   assert.equal(response.status, 200);
