@@ -33,3 +33,29 @@ def test_archive_redacted_present():
     for f in ["source-archive/I-CARE-GODFirst/data/seed/MANIFEST.json","source-archive/I-CARE-GODFirst/scripts/validate-seed.py","source-archive/I-CARE-GODFirst/tests/test_seed_data.py"]:
         assert (ROOT/f).exists(), f
     assert (ROOT/"docs/enterprise/FINISH-ALL-2026-12-26.md").exists()
+
+def test_living_lighthouse_platform_routes_and_public_catalog_are_action_oriented():
+    home = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    for label in (
+        "THE LIVING LIGHTHOUSE",
+        "One Nation. Every Community. Every Opportunity.",
+        "Welcome · Discover · Find hope",
+        "One Connected National Platform",
+        "Shared geography · Verified sources · Connected services · Human oversight",
+        "Community Care Grant Matrix",
+        "Geographic Explorer",
+        "Beacon Network",
+        "Agency Workspace",
+        "Lighthouse Academy",
+    ):
+        assert label in home
+    for route in (
+        "./us-grant-matrix.html", "#mapsec", "./community.html",
+        "./agency.html", "./academy.html", "./care.html",
+    ):
+        assert route in home
+    catalog = (ROOT / "site" / "catalog.html").read_text(encoding="utf-8")
+    assert '<div class="nat-grid"' not in catalog
+    assert '<div class="stat-grid" aria-live="polite" hidden>' in catalog
+    for public_metric in ("2,112", "1,661", "1,306", "3,222", "32,333", "36,421"):
+        assert public_metric not in catalog
