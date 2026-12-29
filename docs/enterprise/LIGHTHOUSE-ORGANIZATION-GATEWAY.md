@@ -37,7 +37,9 @@ The API returns a random registration reference and a one-time 256-bit access to
 
 ## Review and publication state machine
 
-\`SUBMITTED → SOURCE_VERIFIED → PROVIDER_CONFIRMED → INDEPENDENT_REVIEW_COMPLETE → PUBLISHED\`
+\`SUBMITTED → SOURCE_VERIFIED → PROVIDER_CONFIRMED → INDEPENDENT_REVIEW_COMPLETE → PUBLISHED
+
+At any review stage, an authorized reviewer or publisher may request updated confirmation. A separate publisher may reject a submission after the two-reviewer sequence, or retire a previously published organization. Requesting confirmation, rejection, or retirement removes the record from public discovery.\`
 
 - A first authorized reviewer verifies the organization's identity using primary-source evidence.
 - A second, distinct authorized reviewer confirms the provider and the public offer.
