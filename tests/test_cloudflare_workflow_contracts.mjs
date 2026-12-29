@@ -10,6 +10,8 @@ const cloudflareWorkflow = readFileSync(resolve(root, ".github/workflows/cloudfl
 const workerWorkflow = cloudflareWorkflow;
 const wranglerConfig = readFileSync(resolve(root, "cloudflare/wrangler.jsonc"), "utf8");
 const cloudflareRunbook = readFileSync(resolve(root, "docs/enterprise/CLOUDFLARE-FREE-TIER-RUNBOOK.md"), "utf8");
+const workerSecretSync = readFileSync(resolve(root, "cloudflare/scripts/sync-worker-secrets.mjs"), "utf8");
+const workerSecretValidation = readFileSync(resolve(root, "cloudflare/scripts/worker-secrets.mjs"), "utf8");
 
 test("site verification workflow defaults to read-only repository permissions", () => {
   assert.ok(workflow.includes("permissions:\n  contents: read"));
@@ -66,7 +68,9 @@ test("production deploy synchronizes reviewer secrets atomically and defaults su
   assert.ok(config.includes("one[1] === two[1]"));
   assert.ok(config.includes('COMMUNITY_SUBMISSIONS_ENABLED: "false"'));
   assert.ok(config.includes('env.SUBMISSIONS_REQUESTED === "true"'));
-  assert.ok(config.includes('wrangler secret bulk "$RUNNER_TEMP/icare-worker-secrets.json"'));
+  assert.ok(config.includes("node scripts/sync-worker-secrets.mjs"));
+  assert.ok(workerSecretSync.includes('"secret", "bulk"'));
+  assert.ok(workerSecretValidation.includes("buildWorkerSecretPayload"));
   assert.ok(config.includes("rm -f"));
   assert.ok(config.includes("/api/community/health"));
 });
@@ -78,6 +82,8 @@ test("Workers Builds deployment lane is followed by live Worker and D1 API verif
   assert.ok(sync.includes("CLOUDFLARE_API_TOKEN"));
   assert.ok(sync.includes("wrangler secret bulk"));
   assert.ok(smoke.includes("needs: [verify, sync_worker_secrets]"));
+  assert.ok(workerWorkflow.includes("  sync_worker_secrets:"));
+  assert.ok(workerWorkflow.includes("vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS != 'true'"));
   assert.ok(smoke.includes("vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS != 'true'"));
   assert.ok(smoke.includes("/healthz"));
   assert.ok(smoke.includes("/readyz"));
