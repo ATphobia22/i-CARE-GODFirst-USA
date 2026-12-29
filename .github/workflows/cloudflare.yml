@@ -82,7 +82,7 @@ jobs:
             throw new Error("Beacon referral rate-limit binding is missing or does not match the public-write contract");
           }
           const migrations = readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort();
-          if (migrations.length < 12 || migrations.at(-1) !== "0012_national_resource_source_sync.sql") {
+          if (migrations.length < 14 || migrations.at(-1) !== "0014_data_gov_discovery_candidates.sql") {
             throw new Error("The complete ordered D1 migration chain is incomplete");
           }
           const seed = readFileSync("generated/seed.sql", "utf8");
@@ -189,16 +189,56 @@ jobs:
           curl --fail --silent --show-error "$API_ORIGIN/api/usa/research/ledger" > "$RUNNER_TEMP/icare-ledger.json"
           curl --fail --silent --show-error "$API_ORIGIN/api/community/health" > "$RUNNER_TEMP/icare-community-health.json"
           curl --fail --silent --show-error "$API_ORIGIN/api/community/beacons" > "$RUNNER_TEMP/icare-beacons.json"
-          python - "$RUNNER_TEMP" <<'PY'
+          curl --fail --silent --show-error "$API_ORIGIN/api/beacons/states" > "$RUNNER_TEMP/icare-national-states.json"
+          curl --fail --silent --show-error "$API_ORIGIN/api/beacons/integrations" > "$RUNNER_TEMP/icare-integrations.json"
+          curl --fail --silent --show-error "$API_ORIGIN/api/beacons/program-status" > "$RUNNER_TEMP/icare-program-status.json"
+          curl --fail --silent --show-error "$API_ORIGIN/api/beacons/sync-status" > "$RUNNER_TEMP/icare-source-sync.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/catalog" > "$RUNNER_TEMP/interop-catalog.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/sources" > "$RUNNER_TEMP/interop-sources.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/context?state=IN" > "$RUNNER_TEMP/interop-context.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/discoveries?limit=10" > "$RUNNER_TEMP/interop-discoveries.json"
+          curl --fail --silent --show-error "$API_ORIGIN/v1/interoperability/benchmarks" > "$RUNNER_TEMP/interop-benchmarks.json"
+          INTEROP_WRITE_HTTP=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -X POST -H "Content-Type: application/json" -d '{}' "$API_ORIGIN/v1/interoperability/sync/nws_alerts")
+          case "$INTEROP_WRITE_HTTP" in
+            401|503) ;;
+            *) echo "::error::Unauthenticated interoperability sync returned unexpected HTTP $INTEROP_WRITE_HTTP"; exit 1 ;;
+          esac
+          python - "$RUNNER_TEMP" "$INTEROP_WRITE_HTTP" <<'PY'
           import json, sys
           from pathlib import Path
           root = Path(sys.argv[1])
+          interop_write_http = int(sys.argv[2])
           ready = json.loads((root / "icare-ready.json").read_text())
           version = json.loads((root / "icare-version.json").read_text())
           states = json.loads((root / "icare-states.json").read_text())
           ledger = json.loads((root / "icare-ledger.json").read_text())
           community = json.loads((root / "icare-community-health.json").read_text())
           beacons = json.loads((root / "icare-beacons.json").read_text())
+          national = json.loads((root / "icare-national-states.json").read_text())
+          integrations = json.loads((root / "icare-integrations.json").read_text())
+          programs = json.loads((root / "icare-program-status.json").read_text())
+          source_sync = json.loads((root / "icare-source-sync.json").read_text())
+          interop_catalog = json.loads((root / "interop-catalog.json").read_text())
+          interop_sources = json.loads((root / "interop-sources.json").read_text())
+          interop_context = json.loads((root / "interop-context.json").read_text())
+          interop_discoveries = json.loads((root / "interop-discoveries.json").read_text())
+          interop_benchmarks = json.loads((root / "interop-benchmarks.json").read_text())
+          assert national.get("coverage", {}).get("states") == "ALL_50_STATES", national
+          assert isinstance(national.get("states"), list) and len(national["states"]) == 50, national
+          assert any(item.get("id") == "211-ndp" and "PENDING" in item.get("status", "") for item in integrations.get("integrations", [])), integrations
+          for ended_id in ("acp", "lihwap", "era2"):
+              ended = next((item for item in programs.get("programs", []) if item.get("id") == ended_id), None)
+              assert ended and ended.get("publish_as_active") is False, programs
+          assert any(item.get("source_id") == "211-ndp" and item.get("state") == "AWAITING_AUTHORIZATION" for item in source_sync.get("sources", [])), source_sync
+          source_ids = {item.get("id") for item in interop_catalog.get("sources", [])}
+          for required in {"epa_frs", "census_acs5", "sam_opportunities", "data_gov_catalog", "noaa_climate", "usgs_waterdata", "usgs_continuous", "nws_active_alerts_national"}:
+              assert required in source_ids, (required, source_ids)
+          assert "HYDROLOGIC_OBSERVATION" in interop_catalog.get("evidence_classes", []), interop_catalog
+          assert "WEATHER_OBSERVATION" in interop_catalog.get("evidence_classes", []), interop_catalog
+          assert isinstance(interop_sources.get("sources"), list), interop_sources
+          assert interop_context.get("state") == "IN" and interop_context.get("eligibility_verified") is False and interop_context.get("operationally_accepted") is False, interop_context
+          assert isinstance(interop_discoveries.get("items"), list), interop_discoveries
+          assert isinstance(interop_benchmarks.get("benchmarks"), list) and interop_benchmarks.get("operationally_accepted") is False, interop_benchmarks
           assert ready.get("status") == "ready", ready
           assert version.get("source_version") == "2.4.0", version
           assert isinstance(states.get("items"), list) and len(states["items"]) >= 52, states
@@ -212,6 +252,7 @@ jobs:
               "beacon_records": len(beacons["items"]),
               "community_networks": community["networks"],
               "eligibility_verified": False,
+              "interoperability_write_unauthenticated_http": interop_write_http,
           }, sort_keys=True))
           PY
 
@@ -223,25 +264,32 @@ jobs:
       vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      HAS_CLOUDFLARE_API_CREDENTIALS: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
     steps:
       - uses: actions/checkout@v7
+        if: env.HAS_CLOUDFLARE_API_CREDENTIALS == 'true'
       - uses: actions/setup-node@v7
+        if: env.HAS_CLOUDFLARE_API_CREDENTIALS == 'true'
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: cloudflare/package.json
       - name: Install Wrangler for secure Worker secret synchronization
+        if: env.HAS_CLOUDFLARE_API_CREDENTIALS == 'true'
         working-directory: cloudflare
         run: |
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Apply additive D1 source-sync migration chain
+        if: env.HAS_CLOUDFLARE_API_CREDENTIALS == 'true'
         working-directory: cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler d1 migrations apply GRANTS_DB --remote
       - name: Synchronize reviewer credentials and submissions gate
+        if: env.HAS_CLOUDFLARE_API_CREDENTIALS == 'true'
         working-directory: cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -273,6 +321,17 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --retry 24 --retry-delay 5 --retry-connrefused "$API_ORIGIN/healthz" > "$RUNNER_TEMP/icare-health.json"
+          for attempt in $(seq 1 24); do
+            if curl --fail --silent --show-error "$API_ORIGIN/api/beacons/sync-status" > "$RUNNER_TEMP/api_beacons_sync-status.json" &&
+               curl --fail --silent --show-error "$API_ORIGIN/api/beacons/states" > "$RUNNER_TEMP/api_beacons_states.json"; then
+              break
+            fi
+            if [ "$attempt" -eq 24 ]; then
+              echo "::error::National Beacon API or D1 source-sync migration did not become ready"
+              exit 1
+            fi
+            sleep 5
+          done
           for route in readyz version api/usa/states api/usa/research/ledger api/community/health api/community/beacons api/community/facilities api/community/crisis-watch api/community/service-gaps api/beacons/states api/beacons/integrations api/beacons/program-status api/beacons/sync-status; do
             curl --fail --silent --show-error "$API_ORIGIN/$route" > "$RUNNER_TEMP/$(echo "$route" | tr '/' '_').json"
           done
