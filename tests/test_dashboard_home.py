@@ -6,7 +6,8 @@ def test_dashboard_is_homepage():
     assert idx==dash
     assert 'Full Map' in idx and 'Dedicated to my Parents Bill and Beverly Tucker' in idx
     assert 'rel="canonical" href="https://tri-state-grant-matrix.pages.dev/"' in idx
-    assert '2,112' in idx and '1,661' in idx
+    assert "2,112" not in idx and "1,661" not in idx
+    assert "registered sources</b>" not in idx
 def test_catalog_preserved_and_linked():
     cat=read('site/catalog.html')
     assert 'Grant Catalog' in cat and 'rel="canonical" href="https://tri-state-grant-matrix.pages.dev/catalog"' in cat
