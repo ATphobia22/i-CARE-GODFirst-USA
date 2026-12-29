@@ -8,10 +8,11 @@ const SERVICE_CATEGORIES = new Set([
   "TRANSPORTATION", "EDUCATION", "VOLUNTEER", "SPIRITUAL_CARE", "COMMUNITY_SPACE"
 ]);
 const TRANSITIONS = Object.freeze({
-  SUBMITTED: { VERIFY_SOURCE: "SOURCE_VERIFIED" },
-  SOURCE_VERIFIED: { CONFIRM_PROVIDER: "PROVIDER_CONFIRMED" },
-  PROVIDER_CONFIRMED: { APPROVE_INDEPENDENT_REVIEW: "INDEPENDENT_REVIEW_COMPLETE" },
-  INDEPENDENT_REVIEW_COMPLETE: { PUBLISH: "PUBLISHED" }
+  SUBMITTED: { VERIFY_SOURCE: "SOURCE_VERIFIED", REQUEST_CONFIRMATION: "NEEDS_CONFIRMATION", REJECT: "REJECTED" },
+  SOURCE_VERIFIED: { CONFIRM_PROVIDER: "PROVIDER_CONFIRMED", REQUEST_CONFIRMATION: "NEEDS_CONFIRMATION", REJECT: "REJECTED" },
+  PROVIDER_CONFIRMED: { APPROVE_INDEPENDENT_REVIEW: "INDEPENDENT_REVIEW_COMPLETE", REQUEST_CONFIRMATION: "NEEDS_CONFIRMATION", REJECT: "REJECTED" },
+  INDEPENDENT_REVIEW_COMPLETE: { PUBLISH: "PUBLISHED", REQUEST_CONFIRMATION: "NEEDS_CONFIRMATION", REJECT: "REJECTED" },
+  PUBLISHED: { REQUEST_CONFIRMATION: "NEEDS_CONFIRMATION", RETIRE: "RETIRED" }
 });
 
 function response(request, env, body, status = 200, privateResponse = false) {
@@ -142,14 +143,24 @@ export function transitionOrganizationSubmission(current, action, priorReviews =
     return { ok: false, error: "A concise evidence summary is required." };
   }
   const reviewers = priorReviews.filter((review) => review.reviewer_role === "reviewer");
+  const distinctReviewers = new Set(reviewers.map((review) => review.reviewer_id));
   if (action.reviewer_role === "reviewer") {
-    if (!["VERIFY_SOURCE", "CONFIRM_PROVIDER"].includes(action.decision)) return { ok: false, error: "Reviewers may verify identity or confirm the provider; publication is reserved for the publisher." };
+    if (action.decision === "REQUEST_CONFIRMATION") return { ok: true, value: { ...current, status: next } };
+    if (!["VERIFY_SOURCE", "CONFIRM_PROVIDER"].includes(action.decision)) {
+      return { ok: false, error: "Reviewers may verify identity, confirm the provider, or request updated confirmation." };
+    }
     if (reviewers.some((review) => review.reviewer_id === action.reviewer_id)) return { ok: false, error: "Two distinct reviewers are required." };
     if (action.decision === "VERIFY_SOURCE" && reviewers.length !== 0) return { ok: false, error: "Source verification must be the first review." };
     if (action.decision === "CONFIRM_PROVIDER" && (reviewers.length !== 1 || reviewers[0].decision !== "VERIFY_SOURCE")) return { ok: false, error: "Provider confirmation requires a different reviewer after source verification." };
   } else if (action.reviewer_role === "publisher") {
-    if (!["APPROVE_INDEPENDENT_REVIEW", "PUBLISH"].includes(action.decision)) return { ok: false, error: "The publisher may complete independent review and publish." };
-    if (reviewers.length !== 2 || new Set(reviewers.map((review) => review.reviewer_id)).size !== 2) return { ok: false, error: "Two distinct reviewer decisions are required before publication." };
+    if (action.decision === "REQUEST_CONFIRMATION") {
+      if (reviewers.some((review) => review.reviewer_id === action.reviewer_id)) return { ok: false, error: "The publisher must be distinct from reviewers." };
+      return { ok: true, value: { ...current, status: next } };
+    }
+    if (!["APPROVE_INDEPENDENT_REVIEW", "PUBLISH", "REJECT", "RETIRE"].includes(action.decision)) {
+      return { ok: false, error: "The publisher may approve, publish, reject, retire, or request updated confirmation." };
+    }
+    if (reviewers.length !== 2 || distinctReviewers.size !== 2) return { ok: false, error: "Two distinct reviewer decisions are required before publisher action." };
     if (reviewers.some((review) => review.reviewer_id === action.reviewer_id)) return { ok: false, error: "The publisher must be distinct from both reviewers." };
     if (action.decision === "PUBLISH" && !priorReviews.some((review) => review.reviewer_role === "publisher" && review.decision === "APPROVE_INDEPENDENT_REVIEW")) {
       return { ok: false, error: "Independent publisher approval is required before publication." };
@@ -232,7 +243,7 @@ async function organizationReviewQueue(request, env) {
   const scoped = !jurisdictions.includes("*");
   if (scoped && jurisdictions.length === 0) return problem(request, env, 403, "No jurisdiction scope is assigned to this reviewer.");
   const scopeSql = scoped ? " AND jurisdiction_code IN (" + jurisdictions.map(() => "?").join(",") + ")" : "";
-  const query = "SELECT id,organization_name,organization_type,website,public_email,public_phone,public_address,city,jurisdiction_code,postal_code,service_categories_json,service_area,public_description,status,created_at,updated_at,(SELECT json_group_array(json_object('decision',r.decision,'reviewer_role',r.reviewer_role,'evidence_url',r.evidence_url,'evidence_summary',r.evidence_summary,'reviewed_at',r.created_at)) FROM lighthouse_organization_reviews r WHERE r.submission_id=s.id) AS evidence_json FROM lighthouse_organization_submissions s WHERE status IN ('SUBMITTED','SOURCE_VERIFIED','PROVIDER_CONFIRMED','INDEPENDENT_REVIEW_COMPLETE')" + scopeSql + " ORDER BY created_at LIMIT 100";
+  const query = "SELECT id,organization_name,organization_type,website,public_email,public_phone,public_address,city,jurisdiction_code,postal_code,service_categories_json,service_area,public_description,status,created_at,updated_at,(SELECT json_group_array(json_object('decision',r.decision,'reviewer_role',r.reviewer_role,'evidence_url',r.evidence_url,'evidence_summary',r.evidence_summary,'reviewed_at',r.created_at)) FROM lighthouse_organization_reviews r WHERE r.submission_id=s.id) AS evidence_json FROM lighthouse_organization_submissions s WHERE status IN ('SUBMITTED','SOURCE_VERIFIED','PROVIDER_CONFIRMED','INDEPENDENT_REVIEW_COMPLETE','PUBLISHED')" + scopeSql + " ORDER BY created_at LIMIT 100";
   try {
     const result = await env.GRANTS_DB.prepare(query).bind(...(scoped ? jurisdictions : [])).all();
     return response(request, env, {
