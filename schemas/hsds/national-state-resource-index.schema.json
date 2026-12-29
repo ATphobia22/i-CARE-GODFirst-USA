@@ -378,6 +378,9 @@
               "pattern": "^[A-Z]{2}$"
             },
             "uniqueItems": true
+          },
+          "additional_jurisdictions_endpoint": {
+            "type": "string"
           }
         },
         "additionalProperties": false
