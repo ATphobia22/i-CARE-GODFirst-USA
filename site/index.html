@@ -632,14 +632,14 @@ function drawLights(){
    const cityLine=[item.city,item.state,item.zip].filter(Boolean).map(esc).join(", ");
    const contact=[item.phone?"Phone: "+esc(item.phone):"",item.email?"Email: "+esc(item.email):""].filter(Boolean).join("<br>");
    L.marker([Number(item.lat),Number(item.lon)],{icon:lhIcon(cls),title:item.name,keyboard:true})
-    .bindPopup("🗼 <strong>"+esc(item.name)+"</strong><br>"+esc(item.category.replaceAll("_"," "))+" · "+esc(item.verification_level)+" · Not an i-CARE partner<br>"+esc(item.address)+(cityLine?"<br>"+cityLine:"")+(contact?"<br>"+contact:"")+'<br><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.domain)+'</a><br><span class="small">Street address and coordinates are published by the source but are not independently confirmed. Services, hours, intake and capacity are unknown. Contact the organization before travelling. Faith participation is voluntary; help is not conditioned on belief or worship.</span>')
+    .bindPopup("🗼 <strong>"+esc(item.name)+"</strong><br>"+esc(item.category.replaceAll("_"," "))+" · "+esc(item.verification_level)+" · "+(item.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+"<br>"+esc(item.address)+(cityLine?"<br>"+cityLine:"")+(contact?"<br>"+contact:"")+'<br><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.domain)+'</a><br><span class="small">Street address and coordinates are published by the source but are not independently confirmed. Services, hours, intake and capacity are unknown. Contact the organization before travelling. Faith participation is voluntary; help is not conditioned on belief or worship.</span>')
     .addTo(lightLayer);
   }
   const grouped=new Map();
   stateOnly.forEach(item=>{if(!grouped.has(item.state))grouped.set(item.state,[]);grouped.get(item.state).push(item)});
   for(const [code,items] of grouped){
    const rec=stateRec(code);if(!rec)continue;
-   const links=items.slice(0,20).map(item=>'<li><strong>'+esc(item.name)+'</strong> '+vlabel(item.verification_level)+' · Not an i-CARE partner<br><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.domain)+'</a></li>').join("");
+   const links=items.slice(0,20).map(item=>'<li><strong>'+esc(item.name)+'</strong> '+vlabel(item.verification_level)+' · '+(item.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+'<br><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.domain)+'</a></li>').join("");
    const label=cat.replaceAll("_"," ");
    L.marker(dispPt(code,rec.lat,rec.lon),{icon:lhIcon("list"),title:label+" source listings in "+code,keyboard:true})
     .bindPopup("🗼 <strong>"+esc(code)+" — "+esc(label)+" source listings</strong><br><span class='small'>State-centroid summary only. These are not physical church or facility coordinates; identity/category evidence is not service verification.</span><ul>"+links+"</ul>")
@@ -652,7 +652,7 @@ function drawLights(){
    const j=jitter(s.id||s.name,i);
    const cls={human_verified:"hv",connected:"conn",listed:"list",unavailable:"unav"}[s.verification_level]||"list";
    L.marker(dispPt(DATA.current,rec.lat+j[0],rec.lon+j[1]),{icon:lhIcon(cls),title:s.name,keyboard:true})
-    .bindPopup("🗼 <strong>"+esc(s.name)+"</strong><br>"+esc(pillarLabel(s))+" · "+esc(s.category)+" · "+esc(s.verification_level)+' · Not an i-CARE partner<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a><br><span class='small'>Approximate state-level position. Identity/category evidence only.</span>")
+    .bindPopup("🗼 <strong>"+esc(s.name)+"</strong><br>"+esc(pillarLabel(s))+" · "+esc(s.category)+" · "+esc(s.verification_level)+' · '+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+'<br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a><br><span class='small'>Approximate state-level position. Identity/category evidence only.</span>")
     .addTo(lightLayer);
   });
  }else{
@@ -701,9 +701,9 @@ function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
  const projection=consumerProjection(DATA.faithBeacons||[]);const filtered=projection.list.filter(s=>(!PILLAR||pillarOf(s).includes(PILLAR)));
  const rows=filtered;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent="Showing places that match your search and location. Contact each organization to confirm availability, eligibility, and hours.";
- $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">These source-listed organizations are shown for discovery. Website checks do not confirm services, hours, intake, capacity or eligibility.</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' · Not an i-CARE partner <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
+ $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">These source-listed organizations are shown for discovery. Website checks do not confirm services, hours, intake, capacity or eligibility.</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' · '+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
- $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+" · Not an i-CARE partner</p>").join("");
+ $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+" · "+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+"</p>").join("");
 }
 function oppRows(){const seen=new Map();for(const[k,v]of Object.entries(DATA.discovery))for(const h of(v.hits||[]))if(!seen.has(h.id))seen.set(h.id,{...h,topic:k,geography_scope:h.geography_scope||"national"});
  return[...seen.values()].sort((a,b)=>new Date(a.closeDate)-new Date(b.closeDate))}
