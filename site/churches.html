@@ -152,7 +152,7 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:v
       const response=await window.GODFirstApi.request("/api/organizations/submissions/"+encodeURIComponent(reference),{headers:{Authorization:"Bearer "+token}});
       const data=await response.json();
       if(!response.ok)throw new Error(data.detail||"Registration status could not be retrieved.");
-      output.textContent="Registration status: "+data.status+". Submitted: "+data.submitted_at+". Last updated: "+data.updated_at+". "+(data.expires_at?"Public confirmation due: "+data.expires_at+".":"");
+      const guidance=data.status==="NEEDS_CONFIRMATION"?" The public listing has expired or needs updated confirmation and is no longer discoverable. Submit a new registration with current public details to begin a fresh review.":data.status==="REJECTED"?" This registration was not approved for public listing.":data.status==="RETIRED"?" This organization has been removed from public discovery.":"";output.textContent="Registration status: "+data.status+". Submitted: "+data.submitted_at+". Last updated: "+data.updated_at+". "+(data.expires_at?"Public confirmation due: "+data.expires_at+".":"")+guidance;
     }catch(error){output.textContent=error.message||"Registration status could not be retrieved.";}
   });
   form.addEventListener("submit",async function(event){
