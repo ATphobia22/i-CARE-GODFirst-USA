@@ -18,7 +18,7 @@ def test_home_and_dashboard_share_the_verified_county_polygon_explorer():
     assert 'crypto.subtle.digest("SHA-256",compressed)' in HOME
     assert 'window.GODFirstPlaceState.setPlace({geoid,type:"county"' in HOME
     assert "County polygon geometry is unavailable" in HOME
-    assert "They do not prove service coverage" in HOME
+    assert "County boundaries provide geographic context only; they do not prove service coverage" in HOME\n    assert "County boundary SHA-256 verification failed" in HOME
 
 
 def test_state_boundary_rollout_creates_independent_reviewable_state_branches():
