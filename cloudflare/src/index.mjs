@@ -6,7 +6,7 @@ import { createHandler, importPublishedAudits } from "./handler.mjs";
 import { handleCommunityRequest } from "./community.mjs";
 import { handleCommunityWorkflowRequest } from "./community-workflows.mjs";
 import { handleStewardRequest } from "./steward-help.mjs";
-import { handleBeaconEcosystemRequest } from "./beacon-ecosystem.mjs";
+import { handleBeaconEcosystemRequest, expireBeaconRecords } from "./beacon-ecosystem.mjs";
 
 const handler = createHandler({ catalog, archive, jurisdictions });
 
@@ -44,5 +44,12 @@ export default {
   },
   scheduled(controller, env, ctx) {
     handler.scheduled(controller, env, ctx);
+    if (ctx?.waitUntil) {
+      ctx.waitUntil(expireBeaconRecords(env).then((result) => {
+        console.log(JSON.stringify({ event: "beacon_expiry_run", ...result }));
+      }).catch((error) => {
+        console.error(JSON.stringify({ event: "beacon_expiry_failed", error: error?.name || "Error" }));
+      }));
+    }
   },
 };
