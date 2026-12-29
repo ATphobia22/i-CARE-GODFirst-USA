@@ -91,5 +91,13 @@ VALUES
   ('findhelp-directory','DISABLED','AWAITING_AUTHORIZATION',NULL,'2026-12-28'),
   ('uniteus-network','DISABLED','AWAITING_AUTHORIZATION',NULL,'2026-12-28'),
   ('mealconnect-network','DISABLED','AWAITING_AUTHORIZATION',NULL,'2026-12-28'),
-  ('techsoup-nonprofit-technology','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28')
+  ('techsoup-nonprofit-technology','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('988-lifeline','LINK_ONLY','NOT_CONFIGURED','2027-01-28','2026-12-28'),
+  ('211-national','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('usa-gov-benefit-finder','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('samhsa-helpline','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('in-211','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('in-fssa-benefits','LINK_ONLY','NOT_CONFIGURED','2027-03-28','2026-12-28'),
+  ('in-eap','MANUAL_REVIEW','READY_FOR_REVIEW','2027-01-28','2026-12-28'),
+  ('in-local-government','MANUAL_REVIEW','READY_FOR_REVIEW','2027-03-28','2026-12-28')
 ON CONFLICT(source_id) DO NOTHING;
