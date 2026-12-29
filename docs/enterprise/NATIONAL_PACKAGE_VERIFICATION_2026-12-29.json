@@ -1,1 +1,26 @@
-PLACEHOLDER
+{
+  "schema": "icare.national_package_verification.v1",
+  "as_of": "2026-12-29",
+  "repo": "ATphobia22/i-CARE-GODFirst-USA",
+  "summary": {
+    "jurisdictions_complete": 52,
+    "all_package_status": "complete",
+    "registered_sources_baseline": 2112,
+    "human_verified_baseline": 1661,
+    "note": "Full pass 2026-12-29: every state/DC/PR package verified complete with 211 or equivalent referral, food bank, library, faith/church, and nonprofit/community lighthouse categories present. GA and PR received explicit 211 human_verified entries this pass."
+  },
+  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented. Essential help is never conditioned on belief.",
+  "love_grace_mercy": "Packages surface organizations that feed the hungry, shelter neighbors, open libraries, and walk with communities — evidence of Love, Mercy, and Amazing Grace in action.",
+  "expansions_this_pass": [
+    {
+      "state": "GA",
+      "added": "referral_211",
+      "url": "https://www.unitedwayga.org/"
+    },
+    {
+      "state": "PR",
+      "added": "referral_211",
+      "url": "https://www.211pr.org/"
+    }
+  ]
+}
