@@ -265,10 +265,15 @@ def main() -> int:
     delta_restored = sum(item["delta_rows_restored"] for item in results)
     conflicts = sum(len(item["conflicting_ids_canonical_preferred"]) for item in results)
     total_rows = sum(item["rows_after"] for item in results)
+    verification_totals: Counter[str] = Counter()
+    for code in codes:
+        source_doc = read_json(args.source_dir / code / "sources.json")
+        verification_totals.update(normalized_counts(source_doc["sources"]))
     print(
         f"source reconciliation: {len(results)} jurisdictions; {changed} changed; "
         f"{mirror_restored} published-only rows restored; {delta_restored} delta rows restored; "
-        f"{conflicts} canonical-preferred conflicts; {total_rows} source rows"
+        f"{conflicts} canonical-preferred conflicts; {total_rows} source rows; "
+        f"verification_counts={json.dumps(dict(sorted(verification_totals.items())), sort_keys=True)}"
     )
     return 0
 
