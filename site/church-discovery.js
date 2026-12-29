@@ -44,9 +44,12 @@
       output.appendChild(sourceCard(state, "LEGAL ENTITY CORROBORATION ONLY — this is not a church directory and does not prove an active congregation, worship location, service, or partnership."));
     }
     addText(output, "h3", "National and regional congregation finders");
+    var stateSourceIds = state ? new Set(state.discovery_source_ids || []) : null;
     var sources = registry.national_sources.filter(function (source) {
-      return tradition === "all" || source.traditions.includes("all_traditions") ||
+      var availableInState = !stateSourceIds || stateSourceIds.has(source.id);
+      var matchesTradition = tradition === "all" || source.traditions.includes("all_traditions") ||
         source.traditions.includes("multi_tradition") || source.traditions.includes(tradition);
+      return availableInState && matchesTradition;
     });
     if (!sources.length) addText(output, "p", "No source finder is currently indexed for this tradition. Use the organization registration pathway or contact the platform team to nominate an authoritative source.", "muted");
     sources.forEach(function (source) {
