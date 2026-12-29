@@ -91,7 +91,7 @@
   function textMatches(record, query) {
     const needle = clean(query).toLocaleLowerCase();
     if (!needle) return true;
-    const fields = ["id","record_id","name","title","description","summary","agency","agency_name","category","program","topic","city","service_counties","service_localities"];
+    const fields = ["id","record_id","name","title","description","summary","agency","agency_name","category","program","topic","city","service_counties","service_localities","service_subdivisions"];
     return fields.some(field => clean(record[field]).toLocaleLowerCase().includes(needle));
   }
   function matchesFilters(record, filters = {}) {
