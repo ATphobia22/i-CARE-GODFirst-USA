@@ -56,7 +56,7 @@ test("organization registration uses the configured national API client and expl
 });
 
 test("Agency Workspace review interface is syntactically valid and does not persist credentials", () => {
-  const scripts = [...agency.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match => match[1]).filter(source => source.includes("organization-review-load"));
+  const scripts = extractInlineScripts(agency).filter(source => source.includes("organization-review-load"));
   assert.equal(scripts.length, 1);
   new vm.Script(scripts[0], { filename: "site/agency.html#organization-review" });
   assert.ok(agency.includes('type="password"'));
