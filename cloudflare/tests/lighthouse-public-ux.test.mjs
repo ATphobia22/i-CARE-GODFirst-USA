@@ -62,3 +62,21 @@ test("Lighthouse Academy and PWA shortcuts are connected without account or beli
   assert.ok(manifest.shortcuts.some(item => item.name === "Caregiver Sanctuary" && item.url === "/caregivers.html"));
   assert.ok(manifest.shortcuts.some(item => item.name === "Lighthouse Academy" && item.url === "/academy.html"));
 });
+
+test("published organization profiles join the shared dashboard geography consumers without invented map pins", () => {
+  for (const path of ["../../site/index.html", "../../site/dashboard.html"]) {
+    const html = readFileSync(new URL(path, import.meta.url), "utf8");
+    assert.ok(html.includes('GODFirstApi.get("/api/organizations")'));
+    assert.ok(html.includes('verification_state:"INDEPENDENTLY_REVIEWED"'));
+    assert.ok(html.includes('partner_state:"NOT_PARTNERED"'));
+    assert.ok(html.includes('service_availability:"NOT_ASSERTED"'));
+    assert.ok(html.includes("map_eligible:false"));
+    assert.ok(html.includes("consumerProjection(DATA.faithBeacons||[])"));
+  }
+});
+
+test("shared geography adapter searches and filters organization service-category arrays", () => {
+  const adapter = readFileSync(new URL("../../site/consumer-adapter.js", import.meta.url), "utf8");
+  assert.ok(adapter.includes('category:["category","categories","service_categories"]'));
+  assert.ok(adapter.includes('record[field].join(" ")'));
+});
