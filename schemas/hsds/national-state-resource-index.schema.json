@@ -79,7 +79,8 @@
           "voad_master_directory",
           "health_locator",
           "local_211_api_access",
-          "state_specific_provider_records"
+          "state_specific_provider_records",
+          "liheap_program"
         ],
         "properties": {
           "code": {
@@ -219,6 +220,9 @@
           "state_specific_provider_records": {
             "type": "string",
             "const": "NOT_YET_HARVESTED"
+          },
+          "liheap_program": {
+            "$ref": "#/$defs/liheap_program_candidate"
           }
         },
         "additionalProperties": false
@@ -230,7 +234,8 @@
         "type": "object",
         "required": [
           "code",
-          "name"
+          "name",
+          "liheap_program"
         ],
         "properties": {
           "code": {
@@ -253,6 +258,9 @@
           "housing_directory": {
             "type": "string",
             "format": "uri"
+          },
+          "liheap_program": {
+            "$ref": "#/$defs/liheap_program_candidate"
           }
         },
         "additionalProperties": false
@@ -430,6 +438,114 @@
           }
         },
         "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "liheap_program_candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "program_name",
+        "jurisdiction_code",
+        "jurisdiction_name",
+        "state_fips",
+        "url",
+        "phone",
+        "source_provenance",
+        "source_label",
+        "candidate_as_of",
+        "source_status",
+        "verification_state",
+        "publication_state",
+        "partner_state",
+        "service_availability",
+        "url_security",
+        "phone_verification",
+        "program_year",
+        "notes"
+      ],
+      "properties": {
+        "program_name": {
+          "const": "Low Income Home Energy Assistance Program (LIHEAP)"
+        },
+        "jurisdiction_code": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "jurisdiction_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state_fips": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{2}$"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^https?://"
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_provenance": {
+          "const": "USER_SUPPLIED_RESEARCH"
+        },
+        "source_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_as_of": {
+          "type": "string",
+          "format": "date"
+        },
+        "source_status": {
+          "const": "USER_SUPPLIED_CANDIDATE"
+        },
+        "verification_state": {
+          "const": "REVALIDATION_REQUIRED"
+        },
+        "publication_state": {
+          "const": "DISCOVERY_ONLY"
+        },
+        "partner_state": {
+          "const": "NOT_PARTNERED"
+        },
+        "service_availability": {
+          "const": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED"
+        },
+        "url_security": {
+          "enum": [
+            "NOT_PUBLISHED_IN_SUPPLIED_DIRECTORY",
+            "HTTPS_SCHEME_NOT_REVALIDATED",
+            "TLS_REDIRECT_NOT_VERIFIED"
+          ]
+        },
+        "phone_verification": {
+          "enum": [
+            "NOT_REVALIDATED",
+            "NOT_PUBLISHED"
+          ]
+        },
+        "program_year": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     }
   }
