@@ -228,7 +228,9 @@ jobs:
           cache-dependency-path: cloudflare/package.json
       - name: Install Wrangler for secure Worker secret synchronization
         working-directory: cloudflare
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
       - name: Synchronize reviewer credentials and submissions gate
         working-directory: cloudflare
         env:
