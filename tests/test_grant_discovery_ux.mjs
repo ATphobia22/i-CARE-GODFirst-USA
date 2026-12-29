@@ -1,9 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 
 const html = readFileSync(new URL("../site/us-grant-matrix.html", import.meta.url), "utf8");
 const js = readFileSync(new URL("../site/us-grant-matrix.js", import.meta.url), "utf8");
+
+test("grant discovery runtime parses as executable JavaScript", () => {
+  assert.doesNotThrow(() => new vm.Script(js, { filename: "site/us-grant-matrix.js" }));
+});
 
 test("public grant discovery starts with a plain-language, accessible path", () => {
   assert.match(html, /Find funding for your community/);
