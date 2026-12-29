@@ -468,7 +468,8 @@ The platform's engineering decisions are evidence-led and cost-aware. The follow
 - [File operations security reference](docs/enterprise/FILE-OPERATIONS-SECURITY-REFERENCE.md) — adopts FileRise-inspired authorization, filename validation, archive safety, and save-recovery requirements without introducing a separate PHP file server.
 - [Cloudflare Free-tier operations runbook](docs/enterprise/CLOUDFLARE-FREE-TIER-RUNBOOK.md) — production topology, quotas, deployment lanes, and operational verification.
 - [National Beacon Ecosystem](docs/enterprise/NATIONAL-BEACON-ECOSYSTEM.md) — HSDS-compatible directory profile, source-authority registry, Indiana discovery package, human verification, privacy-minimized referrals, partner gates, and D1 migrations 0011–0013.
-- [Lighthouse Organization Gateway](docs/enterprise/LIGHTHOUSE-ORGANIZATION-GATEWAY.md) — native church, ministry, nonprofit, public-agency, tribal, and community-group onboarding with independent review, privacy boundaries, public discovery, and optional vendor adapters.
+- [Lighthouse Organization Gateway](docs/enterprise/LIGHTHOUSE-ORGANIZATION-GATEWAY.md)
+- [One Living Lighthouse Experience Architecture](docs/enterprise/ONE-LIVING-LIGHTHOUSE-EXPERIENCE-ARCHITECTURE.md) — maps the Welcome Desk, Hope Desk, Caregiver Sanctuary, Lighthouse Academy, Agency Workspace, community planting, and the moderation gates for stories and volunteer workflows. — native church, ministry, nonprofit, public-agency, tribal, and community-group onboarding with independent review, privacy boundaries, public discovery, and optional vendor adapters.
 - [State-by-State Resource API Integration](docs/enterprise/STATE-BY-STATE-RESOURCE-API-INTEGRATION.md) — 50-state HFA baseline, federal master directories, source authorization gates, program lifecycle, and national Beacon API contracts.
 - [Zero-dollar architecture](docs/enterprise/ZERO-DOLLAR.md) — the no-card, self-hostable design constraints.
 
