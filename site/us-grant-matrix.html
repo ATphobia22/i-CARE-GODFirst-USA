@@ -39,44 +39,61 @@ main{max-width:1320px;margin:0 auto;padding:24px 22px 90px}h1{font-size:clamp(28
 footer{max-width:1320px;margin:0 auto;padding:0 22px 60px}
 @media(max-width:980px){.controls{grid-template-columns:1fr 1fr}.stat-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:680px){main{padding:16px 13px 60px}.controls,.card-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr 1fr}header{padding:14px}}
-</style><link rel="stylesheet" href="./a11y.css"><link rel="stylesheet" href="./brand-system.css"><link rel="stylesheet" href="./lighthouse.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</style><link rel="stylesheet" href="./a11y.css"><link rel="stylesheet" href="./brand-system.css"><link rel="stylesheet" href="./lighthouse.css"><link rel="stylesheet" href="./grant-discovery.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="./lighthouse-menu.js" defer></script>
 </head>
 <body><a class="skip-link" href="#main">Skip to main content</a>
 <header><div class="logo"><span class="mark" aria-hidden="true">≋</span><div>i-CARE GODFirst Edition<small>NATIONAL COMMUNITY CARE &amp; GRANT DEVELOPMENT · LOVE · GRACE · MERCY</small></div></div>
-<nav aria-label="Platform"><a href="./">Home</a> · <a href="./">Dashboard</a> · <a href="./apply.html">Application Criteria</a> · <a href="./lighthouses.html">Lighthouses</a> · <a href="./us-grant-matrix.html" aria-current="page">United States Grant Matrix</a><a href="./agency.html">Agency Workspace</a></nav></header>
+<nav aria-label="Platform"><a href="./">Home</a> · <a href="./">Dashboard</a> · <a href="./apply.html">Application Criteria</a> · <a href="./lighthouses.html">Lighthouses</a> · <a href="./us-grant-matrix.html" aria-current="page">United States Grant Matrix</a><a href="./agency.html">Agency Workspace</a> · <a href="./community.html">Community Network</a> · <a href="./academy.html">Lighthouse Academy</a></nav></header>
 <main id="main" tabindex="-1">
 <div class="eyebrow">God First · Every state · Every county · Every township · Every city</div>
 <h1>United States Grant Matrix</h1>
 <p class="lead">The national grant module inside i-CARE GODFirst Edition — federal opportunities, state grant pathways for <strong>all 50 states + DC + Puerto Rico, DC &amp; Puerto Rico</strong>, and the verified-depth catalog, in one matrix for every county, township, city, town, village, utility, and public-service department. No community left behind, whatever its size or finances. Technology informs people; it never silently governs them — human authority remains final.</p>
-<div class="stat-grid" id="usgm-stats" aria-live="polite">
-<div class="stat"><b>52</b><span>States, DC &amp; Puerto Rico</span></div>
-<div class="stat"><b id="st-records">—</b><span>Matrix records</span></div>
-<div class="stat"><b id="st-fed">—</b><span>Federal opportunities</span></div>
-<div class="stat"><b id="st-path">—</b><span>State pathways</span></div>
-<div class="stat"><b id="st-cur">—</b><span>Curated programs</span></div>
-<div class="stat"><b id="st-stateprog">—</b><span>State funding programs</span></div>
-</div>
-<div class="notice"><strong>Evidence caution.</strong> Listed or connected is not verified. Pathway records are official doors to check on a cadence — they carry no deadline or amount unless an official source published one. Eligibility shown is examples only; verify eligibility, geography, deadlines, and amounts in the current NOFO / agency guidance. This platform is for the entire United States — all states, all communities, all families. Every family is home, because all are God's creations and all His children. All are welcome; faith is our charter, never a gate on who is served. 367 state funding programs researched 2026-12-26 (6–8 per state/DC/PR; 294 human-verified, 73 listed) are integrated as state-program records — funding type labeled grant vs revolving loan (SRF is a loan, not a grant), deadline UNAVAILABLE with cadence where unpublished. The 101-program curated catalog is integrated into this same matrix as verified-depth records (federal + Indiana, Illinois, Kentucky scope tags are data truth, not a boundary on who is served).</div>
+<div class="notice"><strong>Evidence before action.</strong> A listing is a starting point, not a promise of funding or a finding of eligibility. Confirm applicant rules, service geography, deadlines, match requirements, and available amounts in the current official notice. Faith is our charter, never a condition of service. Everyone is welcome.</div>
 
 <section class="panel" aria-labelledby="usgm-find">
-<h2 id="usgm-find">Find funding anywhere in America</h2>
-<div class="controls">
-<label>Search programs, agencies, topics<input id="usgm-q" type="search" placeholder="flood, housing, wastewater, broadband…"></label>
-<label>Scope<select id="usgm-scope" aria-label="Scope"><option value="ALL">All — federal + every state</option><option value="US">Federal only</option></select></label>
-<label>Category<select id="usgm-cat"><option value="">All categories</option></select></label>
-<label>Sort<select id="usgm-sort"><option value="opportunity">Opportunities first</option><option value="deadline">Deadline soonest</option><option value="title">Title A–Z</option></select></label>
+<h2 id="usgm-find">Find funding for your community</h2>
+<div class="discovery-intro">
+<p>Tell us what you are working on, where your community is, and who is applying. We will help you find funding pathways to review — without deciding eligibility for you.</p>
+<aside class="pathway-note"><strong>Start with your next step.</strong><br>Search in everyday language. Open advanced filters only if you need them.</aside>
 </div>
-<div class="toolrow"><span class="small" id="usgm-summary" role="status" aria-live="polite">Loading United States Grant Matrix…</span>
+<form id="usgm-search-form" role="search" aria-label="Find funding opportunities">
+<div class="discovery-fields">
+<label for="usgm-q">What are you trying to accomplish?<input id="usgm-q" name="q" type="search" autocomplete="off" placeholder="Repair a flood-damaged road, expand food access, replace a water system…"></label>
+<label for="usgm-scope">Where is the project?<select id="usgm-scope" name="state" aria-label="State or jurisdiction"><option value="ALL">United States — all states and jurisdictions</option><option value="US">Federal opportunities</option></select></label>
+<label for="usgm-applicant">Who is applying?<select id="usgm-applicant" name="applicant"><option value="">I am not sure yet</option><option value="city">City / municipality</option><option value="county">County government</option><option value="township">Township / town</option><option value="tribal">Tribal government</option><option value="nonprofit">Nonprofit organization</option><option value="state">State government</option><option value="public">Public agency / utility</option><option value="education">School / higher education</option></select></label>
+<label for="usgm-place">County, city, township, or community<input id="usgm-place" name="place" type="search" autocomplete="address-level2" placeholder="Enter a place name (optional)"></label>
+</div>
+<details class="advanced-filters" aria-label="Advanced filters"><summary>Refine your search (project area, funding type, notice status, and sorting)</summary>
+<div class="advanced-controls">
+<label for="usgm-cat">Project area<select id="usgm-cat" name="area"><option value="">All project areas</option></select></label>
+<label for="usgm-funding">Funding type<select id="usgm-funding" name="funding"><option value="">All funding types</option><option value="grant">Grant</option><option value="loan">Loan / revolving fund</option><option value="cooperative">Cooperative agreement</option><option value="technical">Technical assistance</option></select></label>
+<label for="usgm-status">Notice status<select id="usgm-status" name="status"><option value="">Any status</option><option value="open">Open</option><option value="closing_soon">Closing soon</option><option value="pathway">Ongoing pathway</option><option value="program">Program pathway</option><option value="closed">Closed / past cycle</option><option value="unavailable">Official notice unavailable</option></select></label>
+<label for="usgm-sort">Order results<select id="usgm-sort" name="sort"><option value="opportunity">Most actionable first</option><option value="deadline">Deadline soonest</option><option value="title">Program name A–Z</option></select></label>
+</div></details>
+<div class="discovery-actions"><button class="action primary" id="usgm-submit" type="submit">Find funding pathways</button><button class="action" id="usgm-clear" type="button">Clear search</button></div>
+</form>
+<div class="toolrow"><span class="small" id="usgm-summary" role="status" aria-live="polite">Preparing your funding discovery path…</span>
 <a class="action" id="usgm-dashboard" href="./">Open state dashboard</a>
 <a class="action" href="./lighthouses.html">Lighthouses</a></div>
 <div class="card-grid" id="usgm-cards" aria-live="polite"></div>
-<div class="toolrow"><button class="action primary" id="usgm-more" type="button">Show more</button></div>
+<div class="toolrow"><button class="action primary" id="usgm-more" type="button">Show more opportunities</button></div>
+</section>
+
+<section class="panel" aria-labelledby="usgm-next-steps">
+<h2 id="usgm-next-steps">Your next step can start here</h2>
+<p class="small">Funding is only one part of community care. These connected spaces help residents, nonprofits, churches, public agencies, and local leaders move from information to coordinated action.</p>
+<div class="trust-steps">
+<div class="trust-step"><strong>Prepare with confidence</strong><p>Understand application requirements, build a project outline, and gather questions before approaching an awarding agency.</p><p><a href="./apply.html">Application preparation guidance</a></p></div>
+<div class="trust-step"><strong>Connect community care</strong><p>Find community resources, share verified public information, and help neighbors discover a next step.</p><p><a href="./community.html">Community assistance network</a></p></div>
+<div class="trust-step"><strong>Coordinate as an agency</strong><p>Review community needs, manage authorized workflows, and coordinate public-service information with human oversight.</p><p><a href="./agency.html">Agency workspace</a></p></div>
+</div>
+<p><a href="./academy.html">Explore Lighthouse Academy</a> for plain-language learning and practical guidance.</p>
 </section>
 
 <section class="panel" aria-labelledby="usgm-geo">
-<h2 id="usgm-geo">Your county, township, or city</h2>
-<p class="small">National geography: 3,222 counties &amp; county-equivalents, 32,333 places, 36,421 townships &amp; subdivisions (U.S. Census Bureau 2024 Gazetteer). Pick a state to open its dashboard and geography shards; the 120-unit mapped jurisdiction picker (county → city/town/village/township applicant-type filter, the worked example for every state package) remains on the <a href="./catalog.html#grant-matrix">home page</a>. A type match is not eligibility — verify in the NOFO.</p>
+<h2 id="usgm-geo">Explore funding by state and community</h2>
+<p class="small">Choose a state or jurisdiction to explore local and federal pathways. The national map and shared geography tools are available from the <a href="./">Lighthouse home dashboard</a>. Geographic matching helps you find a starting point; each funding notice determines the actual service area and eligible applicants.</p>
 <div class="geo-grid" id="usgm-states"></div>
 </section>
 </main>
