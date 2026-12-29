@@ -13,6 +13,7 @@ const manifest = JSON.parse(readFileSync(new URL("../../site/manifest.webmanifes
 const privacy = readFileSync(new URL("../../site/privacy.html", import.meta.url), "utf8");
 const churches = readFileSync(new URL("../../site/churches.html", import.meta.url), "utf8");
 const discoveryScript = readFileSync(new URL("../../site/church-discovery.js", import.meta.url), "utf8");
+const churchBeaconsScript = readFileSync(new URL("../../site/church-beacons.js", import.meta.url), "utf8");
 const menuCss = readFileSync(new URL("../../site/lighthouse.css", import.meta.url), "utf8");
 const menuScript = readFileSync(new URL("../../site/lighthouse-menu.js", import.meta.url), "utf8");
 function extractInlineScripts(html) {
@@ -149,8 +150,14 @@ test("Church Gateway exposes the source-attributed state and tradition discovery
   assert.ok(discoveryScript.includes("LEGAL_ENTITY_CORROBORATION_ONLY"));
   assert.ok(discoveryScript.includes("stateSourceIds"));
   assert.ok(discoveryScript.includes("source.portal_url"));
+  assert.ok(churches.includes('id="church-beacon-results"'));
+  assert.ok(churches.includes("church-beacons.js"));
+  assert.ok(churchBeaconsScript.includes("faith-beacons.json"));
+  assert.ok(churchBeaconsScript.includes("STATE_CENTROID_ONLY"));
+  new vm.Script(churchBeaconsScript, { filename: "site/church-beacons.js" });
   assert.ok(dashboard.includes("<details class=\"dashboard-menu\" open>"));
   assert.ok(serviceWorker.includes("./lighthouse-menu.js"));
   assert.ok(serviceWorker.includes("./church-discovery.js"));
+  assert.ok(serviceWorker.includes("./church-beacons.js"));
   assert.ok(serviceWorker.includes("./data/national/sources/church-discovery.json"));
 });
