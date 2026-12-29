@@ -5,7 +5,7 @@
     "utilities",
     "productivity"
   ],
-  "description": "Free national community care and grant development platform for every state, county, township and city. Listed/connected only \u2014 verify eligibility in the agency notice. God First, Love, Grace, Mercy.",
+  "description": "Free national community care and grant development platform for every state, county, township and city. Listed/connected only — verify eligibility in the agency notice. God First, Love, Grace, Mercy.",
   "dir": "ltr",
   "display": "standalone",
   "icons": [
@@ -105,6 +105,32 @@
       "name": "Grant Catalog & Tools",
       "short_name": "Catalog",
       "url": "/catalog"
+    },
+    {
+      "description": "A calm local-only planning space and trusted caregiver support pathways.",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ],
+      "name": "Caregiver Sanctuary",
+      "short_name": "Caregivers",
+      "url": "/caregivers"
+    },
+    {
+      "description": "Open learning paths for residents, caregivers, churches, community groups, and agencies.",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ],
+      "name": "Lighthouse Academy",
+      "short_name": "Academy",
+      "url": "/academy"
     }
   ],
   "start_url": "/",
