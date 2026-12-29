@@ -66,6 +66,12 @@ test("referral creation requires explicit consent and rejects resident case data
   assert.equal(validateBeaconReferral({ ...base, consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z" } }).ok, true);
   assert.equal(validateBeaconReferral({ ...base, consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z" }, resident_name: "Private Person" }).ok, false);
   assert.equal(validateBeaconReferral({ ...base, consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z", notes: "private case details" } }).ok, false);
+  assert.equal(validateBeaconReferral({
+    resource_id: "in-township-assistance",
+    jurisdiction_code: "IN",
+    need_category: "utilities",
+    consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z" }
+  }).ok, false);
 });
 
 test("referral events enforce valid state transitions and partner identity", () => {
