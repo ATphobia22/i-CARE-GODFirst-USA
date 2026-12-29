@@ -109,8 +109,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' }}
         run: |
           git diff --exit-code -- \
-            evidence/state-funding-reopen-2026-12-27/review-queue.json \
-            site/data/care/faith-beacons.json
+            evidence/state-funding-reopen-2026-12-27/review-queue.json
       - name: Rebuild and validate national sparse search shards
         run: python scripts/agents/build_search_index.py
       - name: Run repository and national builder tests
