@@ -29,17 +29,19 @@ def write_state_beacon_packages(root: Path, national_index: dict[str, Any]) -> d
         raise ValueError("Canonical jurisdiction package index schema is invalid")
 
     jurisdictions: dict[str, dict[str, str]] = {}
+    seen_fips: set[str] = set()
     for record in package_index["packages"]:
         if not isinstance(record, dict):
             raise ValueError("Jurisdiction index contains a non-object entry")
         code = str(record.get("code") or "").upper()
         fips = str(record.get("fips") or "")
         name = " ".join(str(record.get("name") or "").split())
-        if not re.fullmatch(r"[A-Z]{2}", code) or not re.fullmatch(r"\\d{2}", fips) or not name:
+        if not re.fullmatch(r"[A-Z]{2}", code) or not re.fullmatch(r"\d{2}", fips) or not name:
             raise ValueError(f"Jurisdiction index entry is incomplete: {record!r}")
-        if code in jurisdictions or fips in {item["fips"] for item in jurisdictions.values()}:
+        if code in jurisdictions or fips in seen_fips:
             raise ValueError(f"Duplicate jurisdiction code or FIPS: {code}/{fips}")
         jurisdictions[code] = {"code": code, "fips": fips, "name": name}
+        seen_fips.add(fips)
 
     reverse_fips = {code: fips for fips, code in STATE_FIPS_TO_CODE.items()}
     for beacon in national_index.get("items", []):
@@ -85,7 +87,7 @@ def write_state_beacon_packages(root: Path, national_index: dict[str, Any]) -> d
             "beacons": records,
         }
         target = output_dir / (code + ".json")
-        target.write_text(json.dumps(package, ensure_ascii=False, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        target.write_text(json.dumps(package, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         total_beacons += len(records)
         manifest_entries.append({
             "code": code,
@@ -105,7 +107,7 @@ def write_state_beacon_packages(root: Path, national_index: dict[str, Any]) -> d
         "national_index": "data/care/faith-beacons.json",
         "jurisdictions": manifest_entries,
     }
-    (output_dir / "index.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    (output_dir / "index.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     expected = {entry["code"] + ".json" for entry in manifest_entries} | {"index.json"}
     for stale in output_dir.glob("*.json"):
         if stale.name not in expected:
@@ -118,7 +120,7 @@ def main() -> int:
     output = root / "site" / "data" / "care" / "faith-beacons.json"
     document = build_faith_beacon_index(root)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     manifest = write_state_beacon_packages(root, document)
     print(json.dumps({
         "national": document["counts"],
