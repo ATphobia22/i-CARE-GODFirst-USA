@@ -131,6 +131,19 @@
       "name": "Lighthouse Academy",
       "short_name": "Academy",
       "url": "/academy.html"
+    },
+    {
+      "description": "Register a church, ministry, nonprofit, public agency, tribal organization, or community group for independent review.",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ],
+      "name": "Church & Ministry Gateway",
+      "short_name": "Organization Gateway",
+      "url": "/churches.html"
     }
   ],
   "start_url": "/",
