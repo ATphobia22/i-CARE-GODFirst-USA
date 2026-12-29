@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS lighthouse_organization_reviews (
   submission_id TEXT NOT NULL REFERENCES lighthouse_organization_submissions(id),
   reviewer_id TEXT NOT NULL,
   reviewer_role TEXT NOT NULL CHECK (reviewer_role IN ('reviewer','publisher')),
-  decision TEXT NOT NULL CHECK (decision IN ('VERIFY_SOURCE','CONFIRM_PROVIDER','APPROVE_INDEPENDENT_REVIEW','PUBLISH')),
+  decision TEXT NOT NULL CHECK (decision IN ('VERIFY_SOURCE','CONFIRM_PROVIDER','APPROVE_INDEPENDENT_REVIEW','PUBLISH','REQUEST_CONFIRMATION','REJECT','RETIRE')),
   evidence_url TEXT NOT NULL CHECK (evidence_url LIKE 'https://%'),
   evidence_summary TEXT NOT NULL CHECK (length(evidence_summary) BETWEEN 1 AND 1200),
   created_at TEXT NOT NULL,
