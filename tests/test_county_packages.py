@@ -8,7 +8,6 @@ FIELDS = {"id","geoid","fips","county_fips","state_fips","state_geoid","county_g
 def test_all_52_county_packages_expanded():
     idx = json.loads((ROOT/"site/data/state-packages/index.json").read_text())
     national = json.loads((ROOT/"site/data/national/manifest.json").read_text())
-    vintage = national["totals"]
     expected_vintage = int(national["schema_version"].split("-")[-1]) if national["schema_version"].split("-")[-1].isdigit() else int(national["source"].split()[3])
     assert idx["county_expansion"]["counties"] == sum(p["county_count"] for p in idx["packages"])
     assert idx["county_expansion"]["vintage"] == expected_vintage
@@ -57,6 +56,24 @@ def test_every_state_package_links_counties_places_and_subdivisions():
             assert shard["source"]["vintage"] == geography["vintage"]
             assert all(record["state_geoid"] == fips for record in shard["records"])
         assert package["geography"]["layers"]["counties"]["count"] == package["county_count"]
+        faith = package["faith_site_coverage"]
+        assert faith["status"] == "PARTIAL_NOT_COMPREHENSIVE"
+        assert faith["directory_completeness"] == "NOT_VERIFIED"
+        assert faith["local_congregation_directory"] == "NOT_VERIFIED_COMPLETE"
+        assert faith["faith_participation_policy"] == "VOLUNTARY_ONLY"
+        assert faith["service_access_policy"] == "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT"
+        faith_package = json.loads((ROOT/"site"/faith["package_path"]).read_text())
+        assert faith_package["state_code"] == code
+        assert faith_package["state_fips"] == fips
+        assert faith["registered_organization_records"] == len(faith_package["beacons"])
+        assert faith["church_category_records"] == sum(
+            item["category"] == "church" for item in faith_package["beacons"]
+        )
+        assert faith["map_eligible_church_sites"] == sum(
+            item["category"] == "church" and item["map_eligible"] is True
+            and item["location_precision"] == "SOURCE_COORDINATES"
+            for item in faith_package["beacons"]
+        )
 
 
 def test_national_geography_manifest_checksums_cover_every_state_layer():
