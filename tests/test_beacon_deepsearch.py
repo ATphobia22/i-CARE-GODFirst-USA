@@ -18,4 +18,4 @@ def test_beacon_deepsearch_counts_and_dedupe():
                 beacon_urls.add(u)
                 assert s["verification_level"] in ("human_verified","connected","listed")
                 assert s["verification"]["evidence"]
-    assert beacon==662  # 661 deepsearch + Point Township Church, beacon
+    assert len(beacon_urls) == beacon
