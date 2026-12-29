@@ -12,7 +12,7 @@ Live connector paths: OpenFEMA declarations, Grants.gov search2, NWS active aler
 ## Routes
 GET /v1/interoperability/catalog
 GET /v1/interoperability/sources
-POST /v1/interoperability/sync/{source_id}
+POST /v1/interoperability/register\nPOST /v1/interoperability/sync/{source_id}
 POST /v1/interoperability/verify/{source_id}
 POST /v1/interoperability/model-validation/{source_id}
 POST /v1/interoperability/accept/{source_id}

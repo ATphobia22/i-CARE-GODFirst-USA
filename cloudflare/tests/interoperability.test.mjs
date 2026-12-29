@@ -23,3 +23,7 @@ test("flood forecast acceptance requires verification and every operational test
  assert.equal(evaluateOperationalAcceptance({source,verified:false,checks,purpose:"flood_forecasting",modelValidation}).accepted,false);
  assert.equal(evaluateOperationalAcceptance({source,verified:true,checks,purpose:"flood_forecasting",modelValidation}).accepted,true);
 });
+
+test("registration rejects malformed authority domains",()=>{
+ assert.throws(()=>validateRegistration({id:"town_feed",name:"Town",authority:"Town",domain:"com",level:"municipal",endpoint:"https://data.com/api"}),/domain is invalid/);
+});
