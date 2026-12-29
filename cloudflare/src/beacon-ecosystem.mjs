@@ -437,7 +437,8 @@ export async function expireBeaconRecords(env, now = new Date()) {
 
 export async function handleBeaconEcosystemRequest(request, env = {}) {
   const url = new URL(request.url);
-  const path = url.pathname.replace(/^\/v1(?=\/)/, "");
+  let path = url.pathname.replace(/^\/v1(?=\/)/, "");
+  if (path.startsWith("/beacons/")) path = "/api" + path;
   if (!path.startsWith("/api/beacons/")) return null;
   if (request.method === "OPTIONS") { const preflight = json(request, env, {}, 200); return new Response(null, { status: 204, headers: preflight.headers }); }
   if (path === "/api/beacons/health" && ["GET","HEAD"].includes(request.method)) {
