@@ -304,7 +304,7 @@ jobs:
           assert national.get("coverage", {}).get("states") == "ALL_50_STATES", national
           assert isinstance(national.get("states"), list) and len(national["states"]) == 50, national
           assert any(item.get("id") == "211-ndp" and "PENDING" in item.get("status", "") for item in integrations.get("integrations", [])), integrations
-          for ended_id in ("acp", "lihw ap".replace(" ", ""), "era2"):
+          for ended_id in ("acp", "lihwap", "era2"):
               ended = next((item for item in programs.get("programs", []) if item.get("id") == ended_id), None)
               assert ended and ended.get("publish_as_active") is False, programs
           assert any(item.get("source_id") == "211-ndp" and item.get("state") == "AWAITING_AUTHORIZATION" for item in source_sync.get("sources", [])), source_sync
