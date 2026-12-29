@@ -9,7 +9,7 @@
 
 This is a source-attributed discovery index, not a national church census. No authoritative unified national church register exists. A state corporation registry is a legal-entity corroboration source, not a congregation directory. It cannot establish that a congregation is active, that a listed address is a public worship site, or that a church provides a service.
 
-The source index supports a common discovery path across Catholic, Eastern Orthodox, Baptist, Methodist, Lutheran, Episcopal, Pentecostal, Presbyterian, Nazarene, Adventist, Latter-day Saint, Disciples of Christ, AME/AME Zion, Quaker/Friends, independent Christian communities, Jewish congregations, Muslim mosques and Islamic centers, Buddhist temples, Hindu temples, Sikh gurdwaras, Bahá’í communities, Unitarian Universalist congregations, and other faith communities. It also includes secular legal-entity corroboration and open geospatial discovery leads.
+The source index supports a common discovery path across Catholic, Eastern Orthodox, Baptist, Methodist, Lutheran, Episcopal, Pentecostal, Presbyterian, Nazarene, Adventist, Latter-day Saint, Disciples of Christ, AME/AME Zion, Quaker/Friends, independent Christian communities, Jewish congregations, Muslim mosques and Islamic centers, Buddhist temples, Hindu temples, Sikh gurdwaras, Bahá’í communities, Jain centers, Unitarian Universalist congregations, and other faith communities. It also includes secular legal-entity corroboration and open geospatial discovery leads.
 
 ## National and regional source inventory
 
@@ -139,7 +139,7 @@ Faith communities and secular organizations are discoverable on equal terms. The
 
 ## Known limitations and next operational gates
 
-- The 33 national/regional sources do not represent every denomination, independent congregation, or community.
+- The 43 national/regional source records (33 congregation finders, 3 denominational routing sources, and 7 cross-check/context sources) do not represent every denomination, independent congregation, or community.
 - State legal registries do not cover all unincorporated congregations, branches, or locations operated under umbrella entities.
 - The state-specific regional Baptist finders are included only for their stated footprints; they do not represent all Baptist communities.
 - Public search availability is not bulk-ingestion permission. No search-only source is marked as bulk-authorized.
