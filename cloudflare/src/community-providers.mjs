@@ -143,6 +143,7 @@ function normalizeProvider(provider) {
     geocode_precision: provider.geocode_precision || "UNAVAILABLE",
     source_id: provider.source_id,
     partner_state: partnershipVerified ? "PARTNERED" : "NOT_PARTNERED",
+    ...(partnershipVerified ? { partnership_verified_at: provider.partnership_verified_at, partnership_verified_by: "AUTHORIZED_REVIEWER" } : {}),
     source_url: url.href,
     source_as_of: provider.source_as_of || null,
     services: Array.isArray(provider.services) ? provider.services : [],
