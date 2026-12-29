@@ -57,3 +57,8 @@ test("external grant source links are restricted to HTTPS", () => {
   assert.match(js, /parsed\.protocol === "https:"/);
   assert.match(js, /noopener noreferrer/);
 });
+
+test("deep-link restoration handles text inputs separately from select options", () => {
+  assert.match(js, /control\.tagName === "SELECT"/);
+  assert.match(js, /else \{\s*control\.value = value;/);
+});
