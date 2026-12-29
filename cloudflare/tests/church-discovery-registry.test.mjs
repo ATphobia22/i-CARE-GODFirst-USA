@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const registry = JSON.parse(readFileSync(new URL("../../site/data/national/sources/church-discovery.json", import.meta.url), "utf8"));
 
-test("church discovery source registry covers all 50 states without claiming a church census", () => {
+test("church discovery source registry covers all 50 states plus DC and Puerto Rico without claiming a church census", () => {
   assert.equal(registry.schema, "icare.church_discovery_sources.v1");
   assert.equal(registry.state_coverage.length, 52);
   assert.ok(registry.state_coverage.some((state) => state.code === "DC"));
