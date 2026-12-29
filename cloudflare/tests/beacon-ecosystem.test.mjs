@@ -113,7 +113,7 @@ test("verification case creation stores an approved public record shape behind a
         partner_state: "NOT_PARTNERED"
       }
     })
-  }), { GRANTS_DB: db, BEACON_VERIFICATION_ADMIN_TOKEN: "a".repeat(40) });
+  }), { GRANTS_DB: db, BEACON_VERIFICATION_ADMIN_TOKEN: "a".repeat(40), BEACON_VERIFICATION_ADMIN_ID: "admin-1" });
   assert.equal(response.status, 201);
   assert.equal(statements.length, 2);
   assert.ok(statements[0].sql.includes("record_json"));
