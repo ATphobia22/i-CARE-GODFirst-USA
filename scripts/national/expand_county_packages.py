@@ -9,7 +9,7 @@ hard-coded. County seats remain UNAVAILABLE because the Gazetteer does not
 publish them; place-to-county assignments remain UNAVAILABLE unless a
 separate authoritative crosswalk is validated.
 """
-import hashlib, json
+import argparse, hashlib, json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,6 +38,12 @@ def dump(path, obj):
     path.write_text(json.dumps(obj, indent=1, ensure_ascii=False) + "\n")
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--state", help="USPS jurisdiction code to compile on a dedicated state/XX branch")
+    parser.add_argument("--state-only", action="store_true", help="Update only the selected canonical package and its county mirror; leave national index/manifest to the main refresh job")
+    args = parser.parse_args()
+    if args.state_only and not args.state:
+        parser.error("--state-only requires --state")
     index_path = ROOT / "site/data/state-packages/index.json"
     manifest_path = ROOT / "site/data/state-packages/manifest.json"
     national_root = ROOT / "site/data/national"
@@ -46,7 +52,15 @@ def main():
     total = 0
     vintages = set()
     as_of_values = set()
-    for pkg in index["packages"]:
+    packages = index["packages"]
+    if args.state:
+        code_filter = args.state.strip().upper()
+        packages = [pkg for pkg in packages if pkg["code"] == code_filter]
+        if not packages:
+            raise ValueError(f"Unknown jurisdiction code: {code_filter}")
+        if not args.state_only:
+            raise ValueError("A single-state build must use --state-only to avoid writing a partial national index")
+    for pkg in packages:
         code, fips = pkg["code"], str(pkg["fips"])
         county_shard_path = national_root / fips / "counties.json"
         places_shard_path = national_root / fips / "places.json"
@@ -162,6 +176,12 @@ def main():
             "local_congregation_directory": "NOT_VERIFIED_COMPLETE",
         }
         dump(state_path, state_doc)
+
+    if args.state_only:
+        if len(vintages) != 1 or len(as_of_values) != 1:
+            raise ValueError("Single-state geography build mixes Census vintages or as_of dates")
+        print(f"expanded {packages[0]['code']} with {total} county/county-equivalent boundaries at Census {next(iter(vintages))}; national index and manifest deferred to the main refresh job")
+        return
 
     if len(vintages) != 1 or len(as_of_values) != 1:
         raise ValueError("National geography build mixes Census vintages or as_of dates")
