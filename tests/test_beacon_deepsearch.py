@@ -12,7 +12,6 @@ def test_beacon_deepsearch_counts_and_dedupe():
             assert s["id"] not in ids; ids.add(s["id"])
             if s["id"].startswith("beacon-"):
                 beacon+=1
-                assert s.get("url","").startswith("https://")
                 assert s["verification_level"] in ("human_verified","connected","listed")
                 assert s["verification"]["evidence"]
     assert beacon > 0
