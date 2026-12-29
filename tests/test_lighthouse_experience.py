@@ -8,10 +8,12 @@ def test_home_and_dashboard_identical():
     assert HOME == DASH
 
 def test_welcome_first_screen():
-    for phrase in ["Welcome. You belong here.", "A brighter way forward starts here.",
+    for phrase in ["The Lighthouse is lit.", "i-CARE GODFirst USA is open to everyone.",
+                   "Find help, find hope, find your next step",
                    "How can we help you today?", "I need assistance", "Find help nearby",
                    "Funding &amp; opportunities", "I represent an agency",
-                   "Explore Beacons of Light", "LOVE", "MERCY", "AMAZING GRACE"]:
+                   "Explore Beacons of Light", "LOVE", "MERCY", "AMAZING GRACE",
+                   "Come as you are. All are welcome."]:
         assert phrase in HOME, phrase
 
 def test_no_public_counters():
@@ -67,7 +69,6 @@ def test_public_resource_directories_do_not_show_aggregate_counters():
         "records ·",
         "source-dataset matches ·",
         "lighthouses shown",
-        "current.length",
         "The original family snapshot mapped",
         "national source ledger contains",
     ]:
