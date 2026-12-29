@@ -554,7 +554,10 @@ test("national index declares the published static provider snapshot and its dat
   assert.equal(integration.protocol, "STATIC_JSON_GZIP_AND_ZIP_SEARCH");
   assert.equal(integration.auth, "PUBLIC");
   assert.equal(integration.status, "PUBLISHED_STATIC_SNAPSHOT");
+  assert.ok(integration.data_sources.includes("imls_pls"));
+  assert.ok(integration.data_sources.includes("census_zcta"));
   assert.ok(integration.data_sources.includes("acf_csbg_state_territory_contacts"));
   assert.ok(integration.data_sources.includes("ncap_local_community_action_agencies"));
+  assert.deepEqual(integration.additional_jurisdictions, ["FM", "MH", "PW"]);
   assert.ok(integration.limitations.includes("PROVIDER_AVAILABILITY_UNKNOWN"));
 });
