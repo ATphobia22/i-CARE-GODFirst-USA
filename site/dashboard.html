@@ -150,7 +150,6 @@ body.reduced *{transition:none!important;animation:none!important}
    <p><strong>NOFO</strong> — the official Notice of Funding Opportunity; it decides the rules. <strong>Match / cost share</strong> — money or resources your organization must contribute alongside a grant. <strong>Eligible applicant</strong> — who is allowed to apply (for example a city, township, county, tribe, or nonprofit). Always confirm in the official notice; this platform never decides eligibility.</p></details>
   </div>
  </section>
-
  <section class="card" id="overview" aria-labelledby="ovh">
   <h2 id="ovh">One Front Door — help, hope, and a next step</h2>
   <p id="ovtext">Care resources, verified beacons, and active grant opportunities for every state, county, township, city, community and family. Every family is home, because all are God's creations and all His children. All are welcome; faith is our charter, never a gate on who is served.</p>
@@ -163,7 +162,6 @@ body.reduced *{transition:none!important;animation:none!important}
   </div>
   <p class="small mut">This platform is not a government agency and not an emergency system. In an emergency call 911. Eligibility is decided only by each program's official notice (NOFO) and reviewers.</p>
  </section>
-
  <section class="card mapwrap" id="mapsec" aria-labelledby="maph" style="margin-top:14px">
   <h2 id="maph">🗺️ Full Map — States &amp; Lighthouse Layers</h2>
   <p class="small mut">Click a state to open its dashboard. Lighthouse markers show registered sources at approximate state-level positions (state center offsets) — identity/category evidence only, never proof of facilities, coverage or eligibility. Alaska, Hawaii and Puerto Rico are shown as scaled insets (standard U.S. map presentation) so every state fills the frame — inset positions are for display, approximate. Basemap © OpenStreetMap contributors (ODbL); state boundaries U.S. Census Bureau cartographic boundaries (public domain) via us-atlas (ISC).</p>
@@ -189,13 +187,11 @@ body.reduced *{transition:none!important;animation:none!important}
    <div style="overflow:auto;max-height:420px"><table id="statetable"><thead><tr><th>State</th><th>Open</th></tr></thead><tbody></tbody></table></div>
   </details>
  </section>
-
  <div class="grid" style="margin-top:14px">
   <section class="card" id="beacons"><h2>🗼 Registered Beacon Locations</h2><p class="small mut">Love · Grace · Mercy — churches, ministries and community partners. Exact pins appear only when a public street address and source coordinates are published; other records remain state-level summaries. Locations are not independently confirmed and service availability is unknown. Faith participation is voluntary; assistance is never conditioned on belief, prayer or worship.</p><p class="small"><a href="https://github.com/ATphobia22/i-CARE-GODFirst-USA/issues/new?template=beacon-submission.yml" target="_blank" rel="noopener noreferrer">Submit a church, ministry or community Beacon for verification</a></p><div id="beaconbar" class="small mut" aria-live="polite"></div><div id="beaconlist" aria-live="polite">Loading…</div></section>
   <section class="card" id="opportunities"><h2>💰 Grants.gov — Live Opportunities</h2><p class="small mut" id="oppmeta">Real-time federal funding opportunities; verify eligibility in the official NOFO.</p><div id="opplist" style="overflow:auto;max-height:520px">Loading…</div>
   <h3>Key Grant Deadlines</h3><div id="deadlines">Loading…</div></section>
  </div>
-
  <div class="grid" style="margin-top:14px"><section class="card" id="deadline-alerts" aria-labelledby="da-title">
   <h2 id="da-title">🔔 Deadline Alerts</h2>
   <p class="small mut">Closing in the next 45 days, from Grants.gov discovery
@@ -229,14 +225,12 @@ body.reduced *{transition:none!important;animation:none!important}
   var btn = document.getElementById("da-notify");
   var note = document.getElementById("da-notify-note");
   if (!listEl) return;
-
   // Calendar subscription needs an absolute webcal:// URL.
   var webcal = document.getElementById("da-webcal");
   if (webcal && /^https?:$/.test(location.protocol)) {
     webcal.href = "webcal://" + location.host +
       location.pathname.replace(/[^/]*$/, "") + "deadlines.ics";
   }
-
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -268,7 +262,6 @@ body.reduced *{transition:none!important;animation:none!important}
   function saveState(s) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
   }
-
   function collect(discovery, catalog) {
     var rows = [], seen = {}, unavailable = 0, k, i, h, p, d;
     for (k in (discovery || {})) {
@@ -298,7 +291,6 @@ body.reduced *{transition:none!important;animation:none!important}
     rows.sort(function (a, b) { return a.when - b.when; });
     return { rows: rows, unavailable: unavailable };
   }
-
   function render(result) {
     var soon = result.rows.filter(function (r) {
       return daysUntil(r.when) <= CLOSING_SOON_DAYS;
@@ -306,7 +298,7 @@ body.reduced *{transition:none!important;animation:none!important}
     if (!soon.length) {
       listEl.innerHTML = "<p>No deadlines closing in the next " + CLOSING_SOON_DAYS +
         " days in the current snapshots. " + result.unavailable +
-        " records have UNAVAILABLE dates and are not guessed.</p>";
+        "Some dates are unavailable and are never guessed.</p>";
       return soon;
     }
     listEl.innerHTML = "<ul style='margin:0;padding-left:1.1em'>" +
@@ -318,13 +310,11 @@ body.reduced *{transition:none!important;animation:none!important}
           ")<br><span class='small mut'>" + esc(r.source) + "</span></li>";
       }).join("") + "</ul>" +
       (soon.length > MAX_SHOWN
-        ? "<p class='small mut'>…and " + (soon.length - MAX_SHOWN) +
-          " more in the RSS/calendar feeds.</p>" : "") +
+        ? "<p class='small mut'>More deadlines are available in the RSS/calendar feeds.</p>" : "") +
       "<p class='small mut'>" + result.unavailable +
-      " records have UNAVAILABLE dates and are not guessed.</p>";
+      "Some dates are unavailable and are never guessed.</p>";
     return soon;
   }
-
   // Local notifications: permission is requested ONLY from the button tap
   // below. On later visits, if the user opted in and permission is already
   // granted, deadlines newly inside the notify window (not in last-seen)
@@ -349,7 +339,6 @@ body.reduced *{transition:none!important;animation:none!important}
     fresh.forEach(function (r) { state.seen[r.key] = iso(r.when); });
     if (fresh.length) saveState(state);
   }
-
   function paintButton() {
     if (!("Notification" in window)) {
       btn.hidden = true;
@@ -373,7 +362,6 @@ body.reduced *{transition:none!important;animation:none!important}
       note.textContent = "Asks permission only when you tap; stored only in this browser.";
     }
   }
-
   btn.addEventListener("click", function () {
     var state = loadState();
     if (state.opted && Notification.permission === "granted") {
@@ -391,7 +379,6 @@ body.reduced *{transition:none!important;animation:none!important}
       paintButton();
     }).catch(function () { paintButton(); });
   });
-
   function jget(u) {
     return fetch(u, { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error(u + " " + r.status);
@@ -420,12 +407,10 @@ body.reduced *{transition:none!important;animation:none!important}
   <section class="card" id="sources"><h2>🗄️ Data &amp; Sources</h2><div id="sourceinfo">Loading…</div>
    <p><button type="button" id="packetbtn2">🖨️ Print / Save this package (PDF)</button></p></section>
  </div>
-
  <section class="card" id="schema" style="margin-top:14px"><h2>🧬 National Data Schema — Entity-Relationship (ER) Diagram</h2>
   <div class="er" id="erdiagram"></div>
   <p class="small mut">Legend: PK = Primary Key · FK = Foreign Key · 1—Many relationships. SourceEvidence carries provenance, timestamps and verification level for every record.</p>
  </section>
-
  <div class="grid" style="margin-top:14px">
   <section class="card"><h2>🔌 Grants.gov Integration (Secure)</h2><ul id="integration">
    <li>✅ Connected to Grants.gov API (production discovery snapshots)</li>
@@ -448,7 +433,6 @@ body.reduced *{transition:none!important;animation:none!important}
 <section id="packet" aria-label="Printable grant packet"></section>
 </main>
 </div>
-
 <div class="player" id="player">
  <button type="button" id="playbtn" aria-pressed="false" aria-label="Play Oak Grove Mercy">▶</button>
  <button type="button" id="expandbtn" aria-expanded="false" aria-controls="playerpanel">🎵 Oak Grove Mercy</button>
@@ -460,7 +444,6 @@ body.reduced *{transition:none!important;animation:none!important}
   <p class="small" style="margin:6px 0 0">Never autoplays — your tap, your choice.</p>
  </div>
 </div>
-
 <dialog<dialog id="settings" aria-labelledby="seth">
  <h2 id="seth">⚙️ Settings</h2><p class="small mut">Stored only in this browser.</p>
  <label>Theme <select id="settheme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
@@ -470,7 +453,6 @@ body.reduced *{transition:none!important;animation:none!important}
  <label>Home state <select id="sethome"><option value="">United States — All States</option></select></label>
  <p><button type="button" id="setclose">Save &amp; close</button></p>
 </dialog>
-
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha256-Hk4dIpcqOSb0hZjgyvFOP+cEmDXUKKNE/tT542ZbNQg=" crossorigin="anonymous"></script>
 <script>
@@ -541,7 +523,7 @@ async function loadOptionalDashboardData(){
 }
 async function loadFaithBeacons(){
  try{const data=await jget("data/care/verified-beacons.json");if(!data||data.schema!=="icare.faith_beacons.website_verified.v1"||!Array.isArray(data.items))throw new Error("Verified Beacon publication is missing or invalid");DATA.faithBeacons=data.items;DATA.beaconWebsiteAsOf=data.as_of||null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights();renderStats()}
- catch(error){$("#beaconlist").innerHTML="<p>Verified national Beacon publication unavailable. Records without current website evidence are intentionally not displayed.</p>";renderStats()}
+ $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">These source-listed organizations are shown for discovery. Website checks do not confirm services, hours, intake, capacity or eligibility.</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
 }
 async function refreshLiveIntegrations(){
  const el=$("#livebadge");
@@ -720,8 +702,8 @@ function consumerProjection(records){
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
  const projection=consumerProjection(DATA.faithBeacons||[]);const filtered=projection.list.filter(s=>(!PILLAR||pillarOf(s).includes(PILLAR)));
- const rows=filtered,untagged=sourceRows.filter(s=>!pillarOf(s).length).length;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent="Showing places that match your search and location. Contact each organization to confirm availability, eligibility, and hours.";
- $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">Showing "+rows.length+" of "+filtered.length+" matching records · "+untagged+" untagged (UNAVAILABLE pillar, shown under All only) · websites checked "+esc(DATA.beaconWebsiteAsOf||"date unavailable")+" · service availability not verified</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
+ const rows=filtered;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent="Showing places that match your search and location. Contact each organization to confirm availability, eligibility, and hours.";
+ $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">These source-listed organizations are shown for discovery. Website checks do not confirm services, hours, intake, capacity or eligibility.</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+"</p>").join("");
 }
@@ -738,16 +720,15 @@ function renderDeadlines(){
  rows.map(r=>"<tr><td>"+esc(r.title)+"</td><td>"+esc(r.closeDate)+"</td><td>"+status(r.closeDate)+"</td><td>Grants.gov</td></tr>").join("")+
  "</tbody></table><p class='small mut'>State deadlines live in each state package / Grant Matrix pathways with refresh cadence; unpublished dates stay UNAVAILABLE, never invented.</p>"}
 function renderSources(p){
- $("#sourceinfo").innerHTML=p?("<p><strong>"+esc(p.name)+" package:</strong> "+p.county_count+" counties · "+p.source_count+" sources · "+((p.verification_counts||{}).human_verified||0)+" human-verified.</p>"+
+ $("#sourceinfo").innerHTML=p?("<p><strong>"+esc(p.name)+" state package:</strong> Official agency and source records are available below. Source labels describe evidence, not service eligibility or availability.</p>"+
  '<p><a href="data/state-packages/'+p.code+'/state.json">state.json</a> · <a href="data/state-packages/'+p.code+'/counties.json">counties.json</a> · <a href="data/state-packages/'+p.code+'/sources.json">sources.json</a> · <a href="data/state-packages/index.json">all packages index</a></p>')
- :"<p>367 state funding programs researched 2026-12-26 across all 52 jurisdictions (294 human-verified, 73 listed; grant vs revolving-loan labeled; deadline UNAVAILABLE + cadence where unpublished) — select a state for its list. <a href='data/state-funding/index.json'>State funding index</a></p><p>52 complete four-file state packages, national geography registry, source registry, connector manifests and steward agents — every record provenance-labeled with timestamps.</p><p><a href='data/state-packages/index.json'>State packages index</a> · <a href='./lighthouses.html'>Lighthouses</a></p>";
+ :" <p>State funding programs are drawn from official agency and grant sources. Verification labels describe source evidence, not eligibility. Grant versus revolving-loan pathways are identified; unpublished deadlines remain unavailable. Select a state to review its program links. <a href='data/state-funding/index.json'>State funding index</a></p><p>National geography, state packages, source registries, connector manifests and steward workflows preserve provenance and refresh dates.</p><p><a href='data/state-packages/index.json'>State packages index</a> · <a href='./lighthouses.html'>Lighthouses</a></p>";
  if(p){const code=p.code;const host=document.createElement("div");host.id="statefunding";host.innerHTML="<p class='small mut'>Loading "+esc(p.name)+" state funding programs…</p>";$("#sourceinfo").appendChild(host);
   jget("data/state-funding/"+code+".json").then(d=>{if(DATA.current!==code)return;
-   host.innerHTML="<h3>"+esc(p.name)+" state funding programs ("+d.count+")</h3><p class='small mut'>"+esc(d.verification_counts.human_verified||0)+" human-verified · "+esc(d.verification_counts.listed||0)+" listed — identity/category evidence only, never eligibility. SRF/revolving = loan, not grant.</p>"+
+   host.innerHTML="<h3>"+esc(p.name)+" state funding programs</h3><p class='small mut'>Source verification describes identity and category evidence only, never eligibility. SRF/revolving = loan, not grant.</p>"+
    d.programs.map(r=>"<p><strong>"+esc(r.program)+"</strong> <span class='pill'>"+esc(r.funding_label)+"</span> <span class='pill'>"+esc(r.verification)+"</span><br><span class='small mut'>"+esc(r.agency)+"<br>Deadline: "+esc(r.deadline||"UNAVAILABLE")+" · Cadence: "+esc(r.cadence||"UNAVAILABLE")+"<br>Eligible applicants: "+esc((r.eligible_applicants||[]).join(", ")||"UNAVAILABLE")+"</span><br><a href='"+esc(r.url)+"' target='_blank' rel='noopener'>Official source</a></p>").join("")+
    "<p><a href='data/state-funding/"+code+".json'>"+code+" state funding JSON</a> · <a href='./us-grant-matrix.html#"+code+"'>Grant Matrix: "+code+"</a></p>"})
   .catch(()=>{host.innerHTML="<p class='small mut'>State funding programs UNAVAILABLE right now — missing data is never invented.</p>"})}
- const pipe=store.get("tristate-grant-pipeline-v1",[]);
  $("#pipelineinfo").textContent="Your saved application notes stay in this browser. Drafts and pipeline never leave this device.";
 }
 function renderER(){
