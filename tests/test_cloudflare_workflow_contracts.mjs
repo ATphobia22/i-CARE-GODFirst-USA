@@ -63,15 +63,15 @@ test("production deploy synchronizes reviewer secrets atomically and defaults su
   assert.ok(config.includes("secrets.COMMUNITY_REVIEWER_TWO_ID"));
   assert.ok(config.includes("secrets.COMMUNITY_REVIEWER_ONE_JURISDICTIONS"));
   assert.ok(config.includes("secrets.COMMUNITY_REVIEWER_TWO_JURISDICTIONS"));
-  assert.ok(config.includes("if (any && !complete)"));
-  assert.ok(config.includes("one[0] === two[0]"));
-  assert.ok(config.includes("one[1] === two[1]"));
-  assert.ok(config.includes('COMMUNITY_SUBMISSIONS_ENABLED: "false"'));
-  assert.ok(config.includes('env.SUBMISSIONS_REQUESTED === "true"'));
+  assert.ok(workerSecretValidation.includes("if (any && !complete)"));
+  assert.ok(workerSecretValidation.includes("one[0] === two[0]"));
+  assert.ok(workerSecretValidation.includes("one[1] === two[1]"));
+  assert.ok(workerSecretValidation.includes('COMMUNITY_SUBMISSIONS_ENABLED: "false"'));
+  assert.ok(workerSecretValidation.includes('env.SUBMISSIONS_REQUESTED === "true"'));
   assert.ok(config.includes("node scripts/sync-worker-secrets.mjs"));
   assert.ok(workerSecretSync.includes('"secret", "bulk"'));
   assert.ok(workerSecretValidation.includes("buildWorkerSecretPayload"));
-  assert.ok(config.includes("rm -f"));
+  assert.ok(workerSecretSync.includes("unlinkSync(file)"));
   assert.ok(config.includes("/api/community/health"));
 });
 
@@ -80,7 +80,8 @@ test("Workers Builds deployment lane is followed by live Worker and D1 API verif
   const smoke = workerWorkflow.slice(workerWorkflow.indexOf("  live_smoke:"));
   assert.ok(sync.includes("needs: verify"));
   assert.ok(sync.includes("CLOUDFLARE_API_TOKEN"));
-  assert.ok(sync.includes("wrangler secret bulk"));
+  assert.ok(sync.includes("node scripts/sync-worker-secrets.mjs"));
+  assert.ok(workerSecretSync.includes('"secret", "bulk"'));
   assert.ok(smoke.includes("needs: [verify, sync_worker_secrets]"));
   assert.ok(workerWorkflow.includes("  sync_worker_secrets:"));
   assert.ok(workerWorkflow.includes("vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS != 'true'"));
