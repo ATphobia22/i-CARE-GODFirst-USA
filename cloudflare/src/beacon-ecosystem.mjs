@@ -139,6 +139,7 @@ export function validateBeaconReferral(input) {
   }
   if (typeof input.resource_id !== "string" || !RESOURCE_BY_ID.has(input.resource_id)) return { ok: false, error: "The selected resource is not in the published discovery package." };
   const resource = RESOURCE_BY_ID.get(input.resource_id);
+  if (resource.record_type === "STATE_CRISIS_ENTRY_POINT") return { ok: false, error: "Crisis services cannot be placed in an ordinary referral queue; contact 988 directly." };
   if (resource.publication_state === "DISCOVERY_ONLY" || resource.verification_state === "NOT_VERIFIED") {
     return { ok: false, error: "This resource is still a discovery candidate and cannot receive a referral intent." };
   }
