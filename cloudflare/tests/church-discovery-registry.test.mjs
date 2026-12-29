@@ -10,7 +10,10 @@ test("church discovery source registry covers all 50 states without claiming a c
   assert.equal(registry.state_coverage.length, 50);
   assert.equal(new Set(registry.state_coverage.map((state) => state.code)).size, 50);
   assert.equal(registry.state_coverage.some((state) => state.code === "IN"), true);
+  const sourceIds = new Set(registry.national_sources.map((source) => source.id));
   for (const state of registry.state_coverage) {
+    assert.ok(Array.isArray(state.discovery_source_ids) && state.discovery_source_ids.length > 0);
+    for (const sourceId of state.discovery_source_ids) assert.ok(sourceIds.has(sourceId));
     assert.match(state.url, /^https:\/\//);
     assert.equal(state.source_role, "LEGAL_ENTITY_CORROBORATION_ONLY");
     assert.equal(state.proves_active_congregation, false);
