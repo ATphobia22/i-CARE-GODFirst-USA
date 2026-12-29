@@ -76,6 +76,19 @@ def test_every_state_package_links_counties_places_and_subdivisions():
         )
 
 
+def test_published_state_package_index_schema_requires_geography_and_faith_layers():
+    schema = json.loads((ROOT/"schemas/state-package-index.schema.json").read_text())
+    index = json.loads((ROOT/"site/data/state-packages/index.json").read_text())
+    assert schema["properties"]["schema"]["const"] == index["schema"]
+    assert {"geography", "faith_site_coverage", "packages"} <= set(schema["required"])
+    assert index["count"] == len(index["packages"]) == 52
+    assert index["geography"]["jurisdictions"] == 52
+    assert index["geography"]["status"] in {"CURRENT", "STALE"}
+    assert index["faith_site_coverage"]["status"] == "PARTIAL_NOT_COMPREHENSIVE"
+    assert index["faith_site_coverage"]["directory_completeness"] == "NOT_VERIFIED"
+    assert all("geography" in package and "faith_site_coverage" in package for package in index["packages"])
+
+
 def test_national_geography_manifest_checksums_cover_every_state_layer():
     manifest = json.loads((ROOT/"site/data/national/manifest.json").read_text())
     entries = {item["path"]: item for item in manifest["shards"]}
