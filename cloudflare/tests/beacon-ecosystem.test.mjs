@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import {
   BEACON_SOURCE_AUTHORITIES,
   INDIANA_BEACON_PACKAGE,
+  NATIONAL_STATE_DIRECTORY,
   transitionBeaconVerification,
   validateBeaconReferral,
   transitionReferral,
@@ -222,4 +223,21 @@ test("referral write endpoint fails closed without D1 and never transmits to an 
   });
   const response = await handleBeaconEcosystemRequest(request, {});
   assert.equal(response.status, 503);
+});
+
+
+test("national state directory covers all 50 states and routes ended federal programs away from active listings", async () => {
+  assert.equal(NATIONAL_STATE_DIRECTORY.states.length, 50);
+  assert.equal(new Set(NATIONAL_STATE_DIRECTORY.states.map((state) => state.code)).size, 50);
+  assert.ok(NATIONAL_STATE_DIRECTORY.states.every((state) => state.housing_finance_agency?.url?.startsWith("https://")));
+  assert.ok(NATIONAL_STATE_DIRECTORY.master_sources.some((source) => source.id === "acf-liheap-state-territory-directory"));
+  assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "snap" && program.status === "ACTIVE"));
+  assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "acp" && program.status === "ENDED"));
+  assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "lihw ap" && program.status === "ENDED") === false);
+  assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "lihw ap" ) === false);
+  assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "lihw ap" ) === false);
+  const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/states"), {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.states.length, 50);
 });
