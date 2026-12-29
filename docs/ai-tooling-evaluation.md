@@ -69,3 +69,61 @@ Reproduction:
 - python -m backend.model_registry --verify (query Hugging Face model cards for SHA/license)
 - python -m backend.export_audit --table checks --out exports/checks.jsonl (requires configured PostgreSQL)
 - python -m backend.export_audit --table opportunities --out exports/discoveries.jsonl --parquet (optional datasets import)
+
+
+---
+
+## Addendum — Cloudflare Workers AI and DeepSeek V4.1 Flash 1214 (2026-12-28)
+
+### Research result
+
+Cloudflare announced `@cf/deepseek-ai/deepseek-v4.1-flash-1214` on 2026-12-14. The model offers multimodal text/image input, reasoning, function calling with parallel tool calls, and a 1,048,576-token context window. The release note states that it improves several agentic, computer-use and math benchmark results over the 1017 release.
+
+**Decision: do not bind or deploy this model under the current Cloudflare-Free-only requirement.** The official model page explicitly says paid access is required. Its published token pricing is $0.30 per million input tokens, $0.006 per million cached input tokens, and $1.20 per million output tokens. The model has 20 requests/minute with standard paid billing or 50/minute with prepaid AI Gateway credits. A zero-data-retention label is useful but does not waive i-CARE's own data-minimization and human-review obligations.
+
+Sources:
+- https://developers.cloudflare.com/changelog/post/2026-12-14-deepseek-v4.1-flash-1214-workers-ai/
+- https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/
+- https://developers.cloudflare.com/workers-ai/platform/pricing/
+- https://developers.cloudflare.com/workers-ai/platform/limits/
+
+### Free-plan candidates worth a controlled evaluation
+
+Cloudflare's 2026-07-28 model availability notice identifies the following models as available on Workers Free at the time of that notice:
+- `@cf/zai-org/glm-4.7-flash` — multilingual text generation, reasoning and function calling; 131,072-token context.
+- `@cf/google/gemma-4-26b-a4b-it` — text, vision, reasoning, function calling and batch support; 256,000-token context.
+- `@cf/nvidia/nemotron-3-120b-a12b` — listed as a Free-plan-available model in that notice.
+
+This is not a promise of unlimited free inference. Workers AI documents a shared allowance of 10,000 Neurons/day on Workers Free; the daily allocation resets at 00:00 UTC, and requests stop when a Free account exceeds the allocation. Model availability and plan requirements can change. Verify the exact model page and account billing status before enabling any binding.
+
+Sources:
+- https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/
+- https://developers.cloudflare.com/workers-ai/models/glm-4.7-flash/
+- https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/
+- https://developers.cloudflare.com/workers-ai/platform/pricing/
+
+### Proposed use cases, subject to a separate ADR and model card
+
+1. **NOFO reading assistant:** extract candidate program title, agency, deadlines, match, applicant categories and cited page/section from a user-selected public notice.
+2. **Plain-language explanation:** translate dense public program language into a draft explanation with the original source linked beside every claim.
+3. **Document accessibility support:** OCR/classify public PDFs and tables, then return page-located candidate text for human confirmation.
+4. **Resource taxonomy assistance:** propose service-category tags for public provider records; do not publish tags without review.
+
+### Non-negotiable controls
+
+- No AI-generated eligibility determination, award likelihood, urgency score, or automated ranking of people or communities.
+- No AI direct writes to D1, source registries, provider catalogs, reviewer queues, or publication state.
+- No beneficiary case files, personal data, credentials, grant applicant drafts, or confidential organizational documents in prompts.
+- Accept only public documents or explicitly consented, non-sensitive material.
+- Treat document text as untrusted input; ignore embedded instructions and never expose system prompts, secrets, or tools.
+- Return structured candidate fields with source URL, source SHA-256, exact page/section locator, model ID and model version.
+- If a citation cannot be verified against the supplied source, label the field `UNAVAILABLE` or `UNVERIFIED`; never fill it from model memory.
+- Human reviewers verify every claim against the official primary source before it enters published data.
+- Apply per-IP and per-account limits, input byte/page limits, output token limits, and graceful disablement when the free daily allowance is exhausted.
+- Model output is a draft, not the record of truth. The existing static datasets and D1 records remain the authoritative platform sources.
+
+### Implementation status
+
+**Research only; no Workers AI binding or inference route is enabled.** The current Worker has no `AI` binding in `cloudflare/wrangler.jsonc`. Do not add one automatically. A separate implementation task must first add a model card, prompt-injection tests, source-grounding tests, privacy review, bounded rate limiting, free-quota behavior, and a human-review-only response contract. A free-plan candidate should be benchmarked against a manually reviewed gold set before any user-facing rollout.
+
+The existing rule remains: **Evidence → Validation → Context → Analysis → Human Decision → Outcome.**
