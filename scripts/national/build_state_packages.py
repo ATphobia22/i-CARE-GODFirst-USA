@@ -232,10 +232,30 @@ def validate_geography_layers(code: str, fips: str, national_dir: Path) -> tuple
             if filename == "subdivisions":
                 require(str(row.get("county_geoid") or "") == geoid[:5], f"{code}: subdivision parent county mismatch for {geoid}")
                 require(str(row.get("parent_geoid") or "") == geoid[:5], f"{code}: subdivision parent GEOID mismatch for {geoid}")
+                require(row.get("legal_township_status") == "NOT_INDEPENDENTLY_VERIFIED", f"{code}: unsupported legal township claim for {geoid}")
+                require(row.get("governmental_status") in {
+                    "ACTIVE_GOVERNMENT",
+                    "ACTIVE_PARTIALLY_CONSOLIDATED_GOVERNMENT",
+                    "STATISTICAL_ENTITY",
+                    "GEOGRAPHY_HIERARCHY_FILLER",
+                    "INACTIVE_GOVERNMENT",
+                    "NONFUNCTIONING_LEGAL_ENTITY",
+                    "UNAVAILABLE",
+                }, f"{code}: invalid subdivision functional classification for {geoid}")
+                require(row.get("name_type") in {
+                    "CHARTER_TOWNSHIP_NAMED", "TOWNSHIP_NAMED", "TOWN_NAMED",
+                    "BOROUGH_NAMED", "CITY_NAMED", "VILLAGE_NAMED",
+                    "CENSUS_DIVISION_NAMED", "OTHER_CENSUS_SUBDIVISION",
+                }, f"{code}: missing subdivision source-name classification for {geoid}")
             elif filename == "places":
                 require(row.get("parent_geoid") == fips, f"{code}: place parent must remain the state for {geoid}")
                 require(row.get("county_geoid") is None, f"{code}: do not infer a county for place {geoid}")
                 require(row.get("county_assignment") == "UNAVAILABLE", f"{code}: place county assignment must remain UNAVAILABLE")
+                is_cdp = str(row.get("lsad") or "") in {"55", "57", "62"}
+                expected_class = "CENSUS_DESIGNATED_PLACE" if is_cdp else "NON_CDP_CENSUS_PLACE"
+                expected_incorporation = "NOT_INCORPORATED_CDP" if is_cdp else "UNVERIFIED"
+                require(row.get("place_classification") == expected_class, f"{code}: place classification does not match Census LSAD for {geoid}")
+                require(row.get("incorporation_status") == expected_incorporation, f"{code}: incorrect incorporation status for {geoid}")
             else:
                 require(str(row.get("parent_geoid") or "") == fips, f"{code}: county parent GEOID mismatch for {geoid}")
 
@@ -258,9 +278,11 @@ def validate_geography_layers(code: str, fips: str, national_dir: Path) -> tuple
         "as_of": as_of,
         "layers": layers,
         "semantics": {
-            "county_subdivisions": "Census county subdivisions; not every subdivision is a governmental township.",
-            "places": "Census places; may include incorporated places and census-designated places.",
-            "place_county_assignment": "UNAVAILABLE unless supplied by a separate authoritative crosswalk.",
+            "county_subdivisions": "Census county subdivisions; FUNCSTAT distinguishes active governmental, statistical, and other entities; not every subdivision is a governmental township.",
+            "subdivision_legal_township_status": "NOT_INDEPENDENTLY_VERIFIED unless separate state/local legal-government evidence is joined.",
+            "places": "Census places; LSAD 55, 57, and 62 identify Census-designated places; other records remain non-CDP Census places without a separate incorporation confirmation.",
+            "place_incorporation_status": "UNVERIFIED for non-CDP places unless separately matched to Census Boundary and Annexation Survey/TIGER legal-place evidence.",
+            "place_county_assignment": "UNAVAILABLE unless supplied by a separate authoritative spatial crosswalk; places can cross county boundaries.",
         },
     }
     return geography, totals
