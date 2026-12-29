@@ -95,6 +95,8 @@ jobs:
         run: python scripts/national/build_state_packages.py
       - name: Validate all 52 canonical jurisdiction packages and SHA-256 mirrors
         run: python scripts/national/build_state_packages.py --check
+      - name: Prove national source reconciliation is idempotent
+        run: python scripts/national/reconcile_state_sources.py
       - name: Rebuild state funding outputs from the canonical source registry
         run: |
           python scripts/national/build_state_funding.py --root .
