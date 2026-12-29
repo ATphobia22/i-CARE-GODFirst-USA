@@ -30,5 +30,5 @@ def test_state_package_builder_check_mode_validates_all_public_mirrors() -> None
     assert "validated 52 jurisdiction packages" in result.stdout
     assert "3222 counties" in result.stdout
     import re
-    assert re.search(r"\\d+ sources", result.stdout)
+    assert re.search(r"\d+ sources", result.stdout)
     assert "156 SHA-256 entries" in result.stdout
