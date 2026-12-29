@@ -35,7 +35,7 @@ const VERIFICATION_TRANSITIONS = Object.freeze({
   INDEPENDENT_REVIEW_COMPLETE: { PUBLISH: "PUBLISHED" }
 });
 
-const FORBIDDEN_KEYS = /(?:resident.?name|full.?name|first.?name|last.?name|email|phone|address|contact|date.?of.?birth|ssn|social.?security|medical|diagnosis|medication|immigration|case.?note|narrative|password|token|credential|resident.?id)/i;
+const FORBIDDEN_KEYS = /(?:resident.?name|full.?name|first.?name|last.?name|person.?name|client.?name|beneficiary.?name|patient.?name|email|phone|address|contact|date.?of.?birth|ssn|social.?security|medical|diagnosis|medication|immigration|case.?note|narrative|password|token|credential|resident.?id)/i;
 
 function json(request, env, body, status = 200, privateResponse = false) {
   const headers = {
@@ -75,9 +75,11 @@ export function validateBeaconReferral(input) {
     return { ok: false, error: "Personal, contact, credential, or case information is not accepted. Submit only referral metadata." };
   }
   if (typeof input.resource_id !== "string" || !RESOURCE_BY_ID.has(input.resource_id)) return { ok: false, error: "The selected resource is not in the published discovery package." };
+  const resource = RESOURCE_BY_ID.get(input.resource_id);
   if (input.service_id !== undefined && (typeof input.service_id !== "string" || input.service_id.length > 128)) return { ok: false, error: "The service identifier is invalid." };
   if (typeof input.jurisdiction_code !== "string" || !/^[A-Z]{2}$/.test(input.jurisdiction_code)) return { ok: false, error: "A two-letter jurisdiction code is required." };
-  if (typeof input.need_category !== "string" || !NEED_CATEGORIES.has(input.need_category)) return { ok: false, error: "The need category is not supported." };
+  if (resource.geography?.state && resource.geography.state !== input.jurisdiction_code) return { ok: false, error: "The selected resource does not serve the requested jurisdiction." };
+  if (typeof input.need_category !== "string" || !NEED_CATEGORIES.has(input.need_category) || !resource.need_categories.includes(input.need_category)) return { ok: false, error: "The need category is not supported by the selected resource." };
   const consent = input.consent;
   if (!consent || typeof consent !== "object" || Array.isArray(consent) ||
       Object.keys(consent).some((key) => !["granted","scope","granted_at"].includes(key)) ||
@@ -104,8 +106,10 @@ export function transitionBeaconVerification(current, action) {
   if (typeof action.actor_id !== "string" || !action.actor_id.trim() || action.actor_id === current.submitter_id) {
     return { ok: false, error: "The submitter cannot review their own resource." };
   }
-  if (typeof action.evidence_url !== "string" || !/^https:\/\//i.test(action.evidence_url) || action.evidence_url.length > 2048) {
-    return { ok: false, error: "A supporting HTTPS evidence URL is required." };
+  let evidence;
+  try { evidence = new URL(action.evidence_url); } catch { return { ok: false, error: "A supporting HTTPS evidence URL is required." }; }
+  if (evidence.protocol !== "https:" || evidence.username || evidence.password || evidence.search || evidence.hash || action.evidence_url.length > 2048) {
+    return { ok: false, error: "Evidence must be an HTTPS URL without embedded credentials, query data, or fragments." };
   }
   const next = VERIFICATION_TRANSITIONS[current.state]?.[action.decision];
   if (!next) return { ok: false, error: "The requested verification transition is not permitted." };
@@ -254,7 +258,8 @@ async function recordPartnerEvent(request, env, referralId) {
   let input;
   try { input = await readJson(request); } catch (error) { return problem(request, env, 400, error.message); }
   if (!input || Object.keys(input).some((key) => !["event","event_reference"].includes(key)) ||
-      typeof input.event !== "string" || (input.event_reference !== undefined && typeof input.event_reference !== "string")) {
+      typeof input.event !== "string" || (input.event_reference !== undefined &&
+        (typeof input.event_reference !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(input.event_reference)))) {
     return problem(request, env, 400, "The partner event contract is invalid.");
   }
   const db = env.GRANTS_DB;
@@ -315,9 +320,15 @@ async function createVerificationCase(request, env) {
       !input.record || typeof input.record !== "object" || Array.isArray(input.record) ||
       containsForbiddenData(input.record) || Object.keys(input.record).some((key) => !["id","name","source_url","record_type","need_categories","geography","website_url","service_availability","publication_state","verification_state","partner_state","referral_mode","source_id","program_year","application_window"].includes(key)) || input.record.id !== input.resource_id ||
       typeof input.record.name !== "string" || !input.record.name.trim() || input.record.name.length > 300 ||
-      typeof input.record.source_url !== "string" || !/^https:\/\//i.test(input.record.source_url) ||
-      !Array.isArray(input.record.need_categories) || input.record.need_categories.length < 1 ||
-      input.record.need_categories.some((category) => typeof category !== "string" || !NEED_CATEGORIES.has(category))) {
+      typeof input.record.source_url !== "string" || !/^https:\/\//i.test(input.record.source_url) || input.record.source_url.length > 2048 ||
+      !Array.isArray(input.record.need_categories) || input.record.need_categories.length < 1 || input.record.need_categories.length > 20 ||
+      new Set(input.record.need_categories).size !== input.record.need_categories.length ||
+      input.record.need_categories.some((category) => typeof category !== "string" || !NEED_CATEGORIES.has(category)) ||
+      (input.record.geography !== undefined && (!input.record.geography || typeof input.record.geography !== "object" || Array.isArray(input.record.geography) ||
+        Object.keys(input.record.geography).some((key) => !["state","state_fips","county_fips","place_geoid","subdivision_geoid","coverage"].includes(key)) ||
+        (input.record.geography.state && input.record.geography.state !== input.jurisdiction_code))) ||
+      (input.record.record_type !== undefined && !["PROVIDER_CANDIDATE","PUBLIC_NAVIGATION_SOURCE","GOVERNMENT_BENEFIT_PORTAL","GOVERNMENT_BENEFIT_PROGRAM","LOCAL_GOVERNMENT_NAVIGATION"].includes(input.record.record_type)) ||
+      (input.record.website_url !== undefined && (typeof input.record.website_url !== "string" || !/^https:\/\//i.test(input.record.website_url) || input.record.website_url.length > 2048))) {
     return problem(request, env, 400, "A resource identifier, jurisdiction, non-personal submitter reference, and privacy-screened resource record are required.");
   }
   const now = new Date().toISOString();
