@@ -42,6 +42,7 @@
         if (item.status) card.append(element("p","context-meta","Status: " + item.status));
         if (item.value !== undefined) card.append(element("p","context-meta","Observation: " + item.value + (item.unit ? " " + item.unit : "")));
         if (item.observed_at) card.append(element("p","context-meta","Observed: " + item.observed_at));
+        if (item.expires) card.append(element("p","context-meta","Alert expires: " + item.expires));
         const link = safeLink(item.source_url);
         if (link) {
           const a = element("a","");a.href=link;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open original source";
