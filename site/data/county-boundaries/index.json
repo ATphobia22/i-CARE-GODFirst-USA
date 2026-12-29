@@ -59,11 +59,20 @@
    "status": "NOT_ONBOARDED"
   },
   {
+   "as_of": "2026-12-29",
    "code": "CA",
    "county_count_expected": 58,
+   "feature_count": 58,
    "fips": "06",
+   "geometry_file": "CA.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "CA.json",
    "name": "California",
-   "status": "NOT_ONBOARDED"
+   "sha256": "f306bfaf0b1f84a3b8593a8a4be3992ee47cfbe6ff4d62a14136070116a76968",
+   "size_bytes": 1750147,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "code": "CO",
@@ -170,11 +179,20 @@
    "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "KS",
    "county_count_expected": 105,
+   "feature_count": 105,
    "fips": "20",
+   "geometry_file": "KS.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "KS.json",
    "name": "Kansas",
-   "status": "NOT_ONBOARDED"
+   "sha256": "de27e48a703551e74613660c256c2f32bd1327e5b57095dbbe13677deef962ff",
+   "size_bytes": 838444,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "as_of": "2026-12-29",
@@ -401,18 +419,36 @@
    "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "NJ",
    "county_count_expected": 21,
+   "feature_count": 21,
    "fips": "34",
+   "geometry_file": "NJ.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "NJ.json",
    "name": "New Jersey",
-   "status": "NOT_ONBOARDED"
+   "sha256": "8c2800eeb229b87eb2100b91ed3b819d178d0753f5476cd29e66cf45de5d62d2",
+   "size_bytes": 846575,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "NM",
    "county_count_expected": 33,
+   "feature_count": 33,
    "fips": "35",
+   "geometry_file": "NM.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "NM.json",
    "name": "New Mexico",
-   "status": "NOT_ONBOARDED"
+   "sha256": "351fefae6654449bc45c288a0f6b851aec0bfd639f983301fd83d2a7a0392c40",
+   "size_bytes": 382405,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "as_of": "2026-12-29",
@@ -614,18 +650,36 @@
    "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "VA",
    "county_count_expected": 133,
+   "feature_count": 133,
    "fips": "51",
+   "geometry_file": "VA.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "VA.json",
    "name": "Virginia",
-   "status": "NOT_ONBOARDED"
+   "sha256": "480ffff9d94375d0ddba4ba436a8d1f1b47a06628805ccd45c1da8a47577b103",
+   "size_bytes": 3284145,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "VT",
    "county_count_expected": 14,
+   "feature_count": 14,
    "fips": "50",
+   "geometry_file": "VT.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "VT.json",
    "name": "Vermont",
-   "status": "NOT_ONBOARDED"
+   "sha256": "da9ba44c726d8da1141b968139fb5e25bbfdbfdf59800012d9fafce35827309c",
+   "size_bytes": 164877,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "as_of": "2026-12-29",
