@@ -301,9 +301,59 @@ test("national state directory covers all 50 states and routes ended federal pro
   assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "acp" && program.status === "ENDED"));
   assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "lihw ap".replace(" ", "") && program.status === "ENDED_FEDERAL_FUNDING"));
   assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "era2" && program.status === "ENDED"));
-  assert.ok(NATIONAL_STATE_DIRECTORY.program_status.some((program) => program.id === "lihw ap" || program.id === "era2"));
+
   const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/states"), {});
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.states.length, 50);
+});
+
+
+test("national directory schema, state master links, and source integration gates are internally consistent", () => {
+  const schema = JSON.parse(readFileSync(new URL("../../schemas/hsds/national-state-resource-index.schema.json", import.meta.url), "utf8"));
+  const index = JSON.parse(readFileSync(new URL("../../site/data/community/national-state-resource-index.json", import.meta.url), "utf8"));
+  assert.equal(schema.properties.coverage.properties.states.const, "ALL_50_STATES");
+  assert.equal(index.states.length, 50);
+  assert.equal(new Set(index.states.map((state) => state.fips)).size, 50);
+  assert.ok(index.states.every((state) => state.housing_finance_agency.partner_state === "NOT_PARTNERED"));
+  assert.ok(index.states.every((state) => state.local_211_api_access === "AUTHORIZATION_REQUIRED"));
+  assert.ok(index.integrations.find((integration) => integration.id === "211-ndp").status.includes("PENDING"));
+  assert.ok(index.integrations.find((integration) => integration.id === "careeronestop-state-resources").status.includes("PENDING"));
+  assert.ok(index.program_status.filter((program) => ["acp", "lihw ap".replace(" ", ""), "era2"].includes(program.id)).every((program) => program.publish_as_active === false));
+});
+
+test("national directory exposes state, integration, and program lifecycle routes without public KPI counts", async () => {
+  const statesResponse = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/states"), {});
+  const states = await statesResponse.json();
+  assert.equal(states.coverage.states, "ALL_50_STATES");
+  assert.equal(states.states.length, 50);
+  const integrationsResponse = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/integrations"), {});
+  const integrations = await integrationsResponse.json();
+  assert.ok(integrations.integrations.some((item) => item.id === "211-ndp"));
+  const programsResponse = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/program-status"), {});
+  const programs = await programsResponse.json();
+  assert.equal(programs.programs.find((item) => item.id === "acp").status, "ENDED");
+});
+
+test("source sync status requires the D1 migration and returns only safe operational metadata", async () => {
+  const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/sync-status"), {});
+  assert.equal(response.status, 503);
+  const db = {
+    prepare(sql) {
+      return { async all() { return { results: [{ source_id: "211-ndp", sync_mode: "AUTHORIZED_API_DELTA", state: "AWAITING_AUTHORIZATION", last_attempt_at: null, last_success_at: null, next_review_at: null, updated_at: "2026-12-28" }] }; } };
+    }
+  };
+  const connected = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/sync-status"), { GRANTS_DB: db });
+  assert.equal(connected.status, 200);
+  const body = await connected.json();
+  assert.equal(body.sources[0].source_id, "211-ndp");
+  assert.equal(Object.hasOwn(body.sources[0], "last_cursor"), false);
+});
+
+test("source sync migration uses append-only audit and idempotent source initialization", () => {
+  const migration = readFileSync(new URL("../migrations/0012_national_resource_source_sync.sql", import.meta.url), "utf8");
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_source_sync_state/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_source_sync_events/);
+  assert.match(migration, /beacon_source_sync_events_no_update/);
+  assert.match(migration, /ON CONFLICT\(source_id\) DO NOTHING/);
 });
