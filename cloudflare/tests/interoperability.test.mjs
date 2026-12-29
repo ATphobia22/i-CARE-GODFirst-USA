@@ -125,3 +125,8 @@ test("NWS national alert feed fans multi-state alerts into separate jurisdiction
  const rows=await fetchNWSNationalAlerts(async(url,init)=>{assert.match(String(url),/alerts\/active/);assert.equal(init.headers["User-Agent"],"i-CARE-GODFirst-USA/1.0");return providerResponse({features:[{id:"https://api.weather.gov/alerts/123",properties:{headline:"Flood Warning",event:"Flood Warning",severity:"Severe",urgency:"Immediate",certainty:"Observed",sent:"2026-12-29T00:00:00Z",expires:"2026-12-29T06:00:00Z",areaDesc:"Posey County; Henderson County",geocode:{UGC:["INC129","KYZ081"]}}}]})});
  assert.equal(rows.length,2);assert.deepEqual(rows.map(x=>x.state).sort(),["IN","KY"]);assert.ok(rows.every(x=>x.evidence_class==="WEATHER_ALERT"));
 });
+
+test("USGS latest continuous adapter supports national results and maps state FIPS",async()=>{
+ const rows=await fetchUSGSWaterData(async(url)=>{const u=new URL(url);assert.equal(u.searchParams.has("state_code"),false);return providerResponse({features:[{id:"ts-national",properties:{monitoring_location_id:"USGS-03378500",state_code:"18",parameter_code:"00060",value:75,unit_of_measure:"ft3/s",time:"2026-12-29T00:00:00Z",approval_status:"Approved"}}]})},{limit:100});
+ assert.equal(rows.length,1);assert.equal(rows[0].state,"IN");assert.equal(rows[0].evidence_class,"HYDROLOGIC_OBSERVATION");
+});

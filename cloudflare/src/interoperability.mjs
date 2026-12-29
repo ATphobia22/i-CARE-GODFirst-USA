@@ -142,16 +142,17 @@ export async function runInteroperabilityScheduledRefresh(env={},fetcher=fetch,n
  if(!env.GRANTS_DB)return {status:"SKIPPED",reason:"D1 binding GRANTS_DB is not configured",refreshed:0};
  const slot=Math.floor(now.getTime()/(6*60*60*1000)),start=(slot*5)%NATIONAL_REFRESH_STATES.length;
  const states=Array.from({length:5},(_,i)=>NATIONAL_REFRESH_STATES[(start+i)%NATIONAL_REFRESH_STATES.length]);
- const sources=["usgs_waterdata","epa_frs"];if(env.CENSUS_API_KEY)sources.push("census_acs5");
+ const sources=["epa_frs"];if(env.CENSUS_API_KEY)sources.push("census_acs5");
  if(env.NOAA_CDO_TOKEN)sources.push("noaa_climate");
  if(env.SAM_API_KEY)sources.push("sam_opportunities");
  const tasks=[];
  for(const state of states)for(const source of sources)tasks.push({source,state});
+ tasks.push({source:"usgs_waterdata",state:null});
  if(env.DATA_GOV_API_KEY)for(const org_type of ["Federal Government","State Government","County Government","City Government","Tribal","Non-Profit"])tasks.push({source:"data_gov_catalog",state:null,org_type});
  const results=[];
  for(let i=0;i<tasks.length;i+=8){
   const batch=await Promise.allSettled(tasks.slice(i,i+8).map(async task=>{
-   const body=task.source==="data_gov_catalog"?{query:"flood emergency assistance resilience climate public health community services",org_type:task.org_type,limit:50}:{state:task.state,limit:50};
+   const body=task.source==="data_gov_catalog"?{query:"flood emergency assistance resilience climate public health community services",org_type:task.org_type,limit:50}:task.state?{state:task.state,limit:50}:{limit:100};
    const request=new Request("https://worker.internal/v1/interoperability/sync/"+task.source,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
    const response=await handleInteroperabilityRequest({request,env,fetcher,trustedInternal:true});
    return {source:task.source,state:task.state,status:response?.status||500,body:response?.body||{}};
