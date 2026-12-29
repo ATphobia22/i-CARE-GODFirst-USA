@@ -52,11 +52,20 @@
    "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "AZ",
    "county_count_expected": 15,
+   "feature_count": 15,
    "fips": "04",
+   "geometry_file": "AZ.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "AZ.json",
    "name": "Arizona",
-   "status": "NOT_ONBOARDED"
+   "sha256": "3d45b2b0e46968b4f05b69a40c42dade210510c46e98e0cfe04c1ea1e00af6a5",
+   "size_bytes": 611477,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "as_of": "2026-12-29",
