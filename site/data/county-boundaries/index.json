@@ -203,11 +203,20 @@
    "vintage": 2026
   },
   {
+   "as_of": "2026-12-29",
    "code": "ID",
    "county_count_expected": 44,
+   "feature_count": 44,
    "fips": "16",
+   "geometry_file": "ID.geojson.gz",
+   "legal_boundaries_as_of": "2026-01-01",
+   "metadata_file": "ID.json",
    "name": "Idaho",
-   "status": "NOT_ONBOARDED"
+   "sha256": "f5c49bfb3f6872e3b36c384110be4a03da271eef85c8ecf6da690933df915dc4",
+   "size_bytes": 1217251,
+   "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip",
+   "status": "PUBLISHED",
+   "vintage": 2026
   },
   {
    "as_of": "2026-12-29",
