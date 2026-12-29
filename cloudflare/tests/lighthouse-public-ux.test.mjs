@@ -140,6 +140,7 @@ test("shared Lighthouse menu is keyboard accessible and adapts across screen wid
 
 test("Church Gateway exposes the source-attributed state and tradition discovery browser", () => {
   assert.ok(churches.includes('id="church-source-state"'));
+  assert.ok(churches.includes('id="church-source-query"'));
   assert.ok(churches.includes('id="church-source-tradition"'));
   assert.ok(churches.includes('id="church-source-results"'));
   assert.ok(churches.includes("church-discovery.json"));
@@ -156,6 +157,8 @@ test("Church Gateway exposes the source-attributed state and tradition discovery
   assert.ok(churches.includes("church-beacons.js"));
   assert.ok(churchBeaconsScript.includes("faith-beacons.json"));
   assert.ok(churchBeaconsScript.includes("physical worship location not verified"));
+  assert.ok(churchBeaconsScript.includes("query.length < 2"));
+  assert.ok(churchBeaconsScript.includes('state === "ALL"'));
   new vm.Script(churchBeaconsScript, { filename: "site/church-beacons.js" });
   assert.ok(dashboard.includes("<details class=\"dashboard-menu\" open>"));
   assert.ok(serviceWorker.includes("./lighthouse-menu.js"));
