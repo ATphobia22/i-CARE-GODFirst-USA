@@ -15,9 +15,10 @@ Outputs:
   site/data/state-funding/manifest.json  SHA-256 per file
   data/registry/state-funding.json    combined mirror
 
-Geography counts (counties/places/subdivisions per state) come from
-the Census 2024 Gazetteer national manifest, proving township/city
-completeness alongside the funding depth.
+Geography counts (counties/places/subdivisions per state) are read from
+the current national Census Gazetteer manifest. They describe Census
+geographies only; they do not prove township, municipal, provider, or
+church-directory completeness.
 """
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ import argparse
 import collections
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -92,6 +94,15 @@ def main() -> int:
     collisions = {c["id"]: c["existing"] for c in source.get("collisions", [])}
     states_doc = json.loads((root / "site/data/national/states.json").read_text(encoding="utf-8"))
     manifest_nat = json.loads((root / "site/data/national/manifest.json").read_text(encoding="utf-8"))
+    source_name = str(manifest_nat.get("source") or "")
+    vintage_match = re.search(r"\b(20\d{2})\b", source_name)
+    if not vintage_match:
+        raise ValueError("National geography manifest must state its Census Gazetteer vintage")
+    geography_vintage = int(vintage_match.group(1))
+    geography_as_of = str(manifest_nat.get("as_of") or "UNAVAILABLE")
+    geography_status = "CURRENT" if geography_vintage >= 2026 else "STALE"
+    if manifest_nat.get("status") != "AVAILABLE":
+        raise ValueError("National Census geography manifest is not AVAILABLE")
     geo = {}
     fips_to_code = {s["fips"]: s["usps"] for s in states_doc["records"]}
     for shard in manifest_nat["shards"]:
@@ -120,8 +131,11 @@ def main() -> int:
                 "counties": geo.get(code, {}).get("counties"),
                 "places": geo.get(code, {}).get("places"),
                 "subdivisions": geo.get(code, {}).get("subdivisions"),
-                "source": "U.S. Census Bureau 2024 Gazetteer national registry",
-                "note": "Township/city completeness counts; places' county assignment UNAVAILABLE in Gazetteer.",
+                "source": source_name,
+                "vintage": geography_vintage,
+                "as_of": geography_as_of,
+                "status": geography_status,
+                "note": "Census place and county-subdivision counts only; CDPs are not incorporated municipalities, county subdivisions are not always townships, and place county assignment remains UNAVAILABLE unless separately crosswalked.",
             },
             "programs": rows,
         }
