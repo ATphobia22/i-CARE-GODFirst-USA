@@ -38,9 +38,13 @@ def test_source_index_scopes_are_distinct_and_labeled():
     assert package_totals["sources"]==2112
     assert package_totals["human_verified"]==1661
     care=open(os.path.join(STAGE,"site/care.html"),encoding="utf-8").read()
-    assert "808 entries" in care and "620 human-verified" in care
-    assert "762 state/federal rows" in care and "46 supplemental ledger entries" in care
-    assert "2,112 source rows" in care and "1,661 human-verified" in care
+    # Public-facing Care experience is intentionally qualitative, not a source-count dashboard.
+    assert 'id="cov-status"' in care
+    assert 'id="cov-count"' not in care and 'id="cov-nearest"' not in care
+    for public_metric in ("808 entries", "620 human-verified", "762 state/federal rows",
+                          "46 supplemental ledger entries", "2,112 source rows", "1,661 human-verified",
+                          "61 beacons across 22 towns"):
+        assert public_metric not in care
     about=open(os.path.join(STAGE,"docs/enterprise/ABOUT.md"),encoding="utf-8").read()
     assert "State-package source layer: 2,112" in about
     assert "National source ledger: 808" in about
