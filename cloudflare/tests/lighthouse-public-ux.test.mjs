@@ -12,6 +12,8 @@ const serviceWorker = readFileSync(new URL("../../site/service-worker.js", impor
 const manifest = JSON.parse(readFileSync(new URL("../../site/manifest.webmanifest", import.meta.url), "utf8"));
 const privacy = readFileSync(new URL("../../site/privacy.html", import.meta.url), "utf8");
 const churches = readFileSync(new URL("../../site/churches.html", import.meta.url), "utf8");
+const menuCss = readFileSync(new URL("../../site/lighthouse.css", import.meta.url), "utf8");
+const menuScript = readFileSync(new URL("../../site/lighthouse-menu.js", import.meta.url), "utf8");
 import vm from "node:vm";
 
 test("public Care page uses qualitative reach reflection and does not display source totals", () => {
@@ -103,4 +105,26 @@ test("Public organization registration and caregiver page scripts parse without 
   pageScripts.forEach((source, index) => new vm.Script(source, { filename: index === 0 ? "site/churches.html" : "site/caregivers.html" }));
   assert.ok(!churches.includes("localStorage.setItem"));
   assert.ok(!caregivers.includes("localStorage.setItem"));
+});
+
+test("shared Lighthouse menu is keyboard accessible and adapts across screen widths", () => {
+  assert.ok(menuScript.includes("createElement(\"details\")"));
+  assert.ok(menuScript.includes("createElement(\"summary\")"));
+  assert.ok(menuScript.includes("Escape"));
+  assert.ok(menuScript.includes("aria-label"));
+  assert.ok(menuCss.includes(".lh-global-menu"));
+  assert.ok(menuCss.includes("@media(max-width:600px)"));
+  for (const page of ["index.html", "dashboard.html", "care.html", "churches.html", "caregivers.html", "academy.html", "agency.html", "lighthouses.html"]) {
+    const html = readFileSync(new URL("../../site/" + page, import.meta.url), "utf8");
+    assert.ok(html.includes("lighthouse-menu.js"), page + " must load the shared Lighthouse menu");
+  }
+});
+
+test("Church Gateway exposes the source-attributed state and tradition discovery browser", () => {
+  assert.ok(churches.includes('id="church-source-state"'));
+  assert.ok(churches.includes('id="church-source-tradition"'));
+  assert.ok(churches.includes('id="church-source-results"'));
+  assert.ok(churches.includes("church-discovery.json"));
+  assert.ok(churches.includes("DISCOVERY_SOURCE_ONLY"));
+  assert.ok(churches.includes("LEGAL_ENTITY_CORROBORATION_ONLY"));
 });
