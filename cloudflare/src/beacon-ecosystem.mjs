@@ -6,6 +6,15 @@ export const BEACON_SOURCE_AUTHORITIES = Object.freeze(sourcesDocument.sources);
 export const INDIANA_BEACON_PACKAGE = Object.freeze(indianaDocument);
 export const NATIONAL_STATE_DIRECTORY = Object.freeze(nationalStateDocument);
 
+const EXPECTED_STATE_CODES = new Set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
+const EXPECTED_TERRITORY_CODES = new Set(["DC", "AS", "GU", "MP", "PR", "VI"]);
+const REQUIRED_MASTER_SOURCE_IDS = [
+  "usagov-state-social-services", "acf-liheap-state-territory-directory",
+  "usda-snap-state-directory", "usda-wic-state-agencies", "medicaid-state-agencies",
+  "acf-tanf-state-programs", "ncsha-state-hfas", "988-crisis-centers",
+  "nvoad-state-territory", "hrsa-find-health-center"
+];
+
 export function validateNationalStateDirectory(document) {
   const errors = [];
   if (!document || typeof document !== "object" || !Array.isArray(document.states) || document.states.length !== 50) {
@@ -13,7 +22,27 @@ export function validateNationalStateDirectory(document) {
   }
   const codes = new Set();
   const fips = new Set();
-  const sourceIds = new Set((document.master_sources || []).map((source) => source.id));
+  const masterSources = Array.isArray(document.master_sources) ? document.master_sources : [];
+  const sourceIds = new Set(masterSources.map((source) => source.id));
+  if (sourceIds.size !== masterSources.length || REQUIRED_MASTER_SOURCE_IDS.some((id) => !sourceIds.has(id))) {
+    errors.push("The national directory must retain every unique authoritative master-source reference.");
+  }
+  if ([...EXPECTED_STATE_CODES].some((code) => !document.states.some((state) => state.code === code)) ||
+      document.states.some((state) => !EXPECTED_STATE_CODES.has(state.code))) {
+    errors.push("The national directory must contain the complete 50-state postal-code set.");
+  }
+  const territoryCodes = Array.isArray(document.coverage?.territories) ? document.coverage.territories : [];
+  if (territoryCodes.length !== EXPECTED_TERRITORY_CODES.size ||
+      territoryCodes.some((code) => !EXPECTED_TERRITORY_CODES.has(code)) ||
+      [...EXPECTED_TERRITORY_CODES].some((code) => !territoryCodes.includes(code))) {
+    errors.push("The national directory must identify DC and all five U.S. territories.");
+  }
+  for (const source of masterSources) {
+    if (typeof source.id !== "string" || typeof source.url !== "string" || !source.url.startsWith("https://") ||
+        source.partner_state !== "NOT_PARTNERED" || source.service_availability !== "NOT_ASSERTED") {
+      errors.push("Every master source must have an HTTPS authority URL and explicit non-partnership semantics.");
+    }
+  }
   for (const state of document.states) {
     if (!/^[A-Z]{2}$/.test(state.code || "") || codes.has(state.code)) errors.push("State codes must be unique two-letter uppercase codes.");
     if (!/^\d{2}$/.test(state.fips || "") || fips.has(state.fips)) errors.push("State FIPS codes must be unique two-digit strings.");
