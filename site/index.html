@@ -546,7 +546,7 @@ async function loadFaithBeacons(){
     description:org.description||"",summary:org.service_area||"",
     url:org.website,source_url:org.website,website:org.website,
     email:org.public_email||"",phone:org.public_phone||"",address:org.address||"",
-    city:org.city,state:org.jurisdiction_code,usps:org.jurisdiction_code,
+    city:null,organization_city:org.city,state:org.jurisdiction_code,usps:org.jurisdiction_code,
     zip:org.postal_code||"",service_area:org.service_area||"",
     geography_scope:"state",map_eligible:false,lat:null,lon:null,
     verification_level:"human_verified",verification_label:"Organization profile reviewed",verification_state:"INDEPENDENTLY_REVIEWED",
