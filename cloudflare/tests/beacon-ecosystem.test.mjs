@@ -493,6 +493,7 @@ test("every state and territory resource route returns scoped navigation without
     assert.equal(typeof body.master_directories, "object");
     assert.ok(Object.keys(body.master_directories).length > 0);
     assert.equal(body.local_provider_lookup.state_filter, jurisdiction.code);
+    assert.equal(body.provider_record_coverage, "PARTIAL_NATIONAL_PROVIDER_SNAPSHOT_CATEGORY_GAPS");
     assert.equal(body.partner_state, "NOT_PARTNERED");
     assert.equal(body.liheap_program.verification_state, "REVALIDATION_REQUIRED");
     assert.equal(body.master_directories.liheap_state_candidate.jurisdiction_code, jurisdiction.code);
