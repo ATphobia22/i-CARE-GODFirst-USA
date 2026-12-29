@@ -11,6 +11,7 @@ const academy = readFileSync(new URL("../../site/academy.html", import.meta.url)
 const serviceWorker = readFileSync(new URL("../../site/service-worker.js", import.meta.url), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("../../site/manifest.webmanifest", import.meta.url), "utf8"));
 const privacy = readFileSync(new URL("../../site/privacy.html", import.meta.url), "utf8");
+const churches = readFileSync(new URL("../../site/churches.html", import.meta.url), "utf8");
 import vm from "node:vm";
 
 test("public Care page uses qualitative reach reflection and does not display source totals", () => {
@@ -91,4 +92,15 @@ test("Privacy notice accurately describes the new organization workflow and loca
   assert.ok(privacy.includes("Caregiver Sanctuary worksheet runs locally"));
   assert.ok(privacy.includes("No resident account required"));
   assert.ok(!privacy.includes("free, public, read-only research tool"));
+});
+
+test("Public organization registration and caregiver page scripts parse without storing applicant data", () => {
+  const pageScripts = [
+    ...[...churches.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match => match[1]),
+    ...[...caregivers.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match => match[1])
+  ].filter(source => source.trim());
+  assert.equal(pageScripts.length, 2);
+  pageScripts.forEach((source, index) => new vm.Script(source, { filename: index === 0 ? "site/churches.html" : "site/caregivers.html" }));
+  assert.ok(!churches.includes("localStorage.setItem"));
+  assert.ok(!caregivers.includes("localStorage.setItem"));
 });
