@@ -586,6 +586,7 @@ def make_provider(source_id: str, source_url: str, category: str, row_values: di
         "website": website[:500] or None, "lat": lat, "lon": lon,
         "geocode_precision": "SOURCE_COORDINATES" if lat is not None and lon is not None else "ZIP_CENTROID_PENDING",
         "source_id": source_id, "source_url": source_url,
+        "partner_state": "NOT_PARTNERED",
         "source_as_of": source_as_of,
         "services": {
             "library": ["library-access", "digital-access", "literacy", "public-computers", "community-learning"],
