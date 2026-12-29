@@ -16,6 +16,10 @@ def _index():
 
 def test_52_jurisdictions_at_least_6_each():
     idx = _index()
+    national = json.loads((ROOT / "site/data/national/manifest.json").read_text())
+    assert idx["totals"]["geography"] == national["totals"]
+    geography_source = national["source"]
+    geography_vintage = int(geography_source.split()[3])
     assert idx["totals"]["jurisdictions"] == 52
     assert len(idx["states"]) == 52
     total = 0
@@ -28,12 +32,15 @@ def test_52_jurisdictions_at_least_6_each():
         assert doc["geography"]["counties"] >= 1
         assert doc["geography"]["places"] is not None
         assert doc["geography"]["subdivisions"] is not None
+        assert doc["geography"]["source"] == geography_source
+        assert doc["geography"]["vintage"] == geography_vintage
+        assert doc["geography"]["as_of"] == national["as_of"]
+        assert doc["geography"]["status"] in {"CURRENT", "STALE"}
+        assert "not always townships" in doc["geography"]["note"]
         total += s["count"]
     assert total == idx["totals"]["programs"] == 367
     assert idx["totals"]["human_verified"] == 294
     assert idx["totals"]["listed"] == 73
-    assert idx["totals"]["geography"] == {
-        "states": 52, "counties": 3222, "places": 32333, "subdivisions": 36421}
 
 
 def test_unique_ids_urls_enums_deadlines():
