@@ -836,7 +836,9 @@
       "coverage_ratio": null,
       "source_total": null,
       "warning": "FY2024 outlet dataset; source inclusion does not establish current branch hours, services or accessibility.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     },
     {
       "id": "hrsa-health-centers-dataset",
@@ -860,7 +862,9 @@
       "coverage_ratio": null,
       "source_total": null,
       "warning": "Source dataset match only. Verify site status, services, new-patient intake, insurance and sliding-fee terms with the health center.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     },
     {
       "id": "hud-public-housing-authorities",
@@ -883,7 +887,9 @@
       "coverage_ratio": null,
       "source_total": null,
       "warning": "Dataset location is not proof of an open waitlist, local intake or eligibility.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     },
     {
       "id": "dol-american-job-centers",
@@ -907,7 +913,9 @@
       "coverage_ratio": null,
       "source_total": null,
       "warning": "Confirm center hours, walk-in availability and current services directly.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     },
     {
       "id": "dol-local-workforce-boards",
@@ -931,7 +939,9 @@
       "coverage_ratio": null,
       "source_total": null,
       "warning": "Board listing routes residents to local workforce services; it is not a direct service appointment.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     },
     {
       "id": "census-zcta-gazetteer",
@@ -954,7 +964,9 @@
       "coverage_ratio": null,
       "source_total": null,
       "warning": "ZCTAs approximate USPS ZIP geography; centroids are not exact postal delivery areas or service boundaries.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     },
     {
       "id": "census-zcta-county-crosswalk",
@@ -977,7 +989,9 @@
       "coverage_ratio": null,
       "source_total": null,
       "warning": "County overlap is a geographic relationship, not a legal determination of residence or service eligibility.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     },
     {
       "id": "indiana-community-action-association",
@@ -1000,7 +1014,9 @@
       "coverage_ratio": null,
       "source_total": null,
       "warning": "Source page includes 2024-2025 EAP dates; use as contact locator only and confirm current intake.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     },
     {
       "id": "acf-csbg-state-territory-contacts",
@@ -1024,7 +1040,9 @@
       "coverage_ratio": null,
       "source_total": null,
       "warning": "Program contacts route residents to the responsible state or territory network. They do not establish local intake or current service availability.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     },
     {
       "id": "ncap-state-associations",
@@ -1047,7 +1065,9 @@
       "coverage_ratio": null,
       "source_total": null,
       "warning": "Statewide network contacts only; not local agencies, direct service locations, or confirmation of current intake.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     },
     {
       "id": "ncap-local-community-action-agencies",
@@ -1073,7 +1093,9 @@
       "coverage_ratio": 0.9573,
       "source_total": 961,
       "warning": "NCAP publishes these organization and office records. This does not independently confirm contact details, service-area boundaries, program availability, capacity, intake hours or eligibility.",
-      "reviewed_at": "2026-12-28"
+      "reviewed_at": "2026-12-28",
+      "access": "PUBLIC_DATASET_OR_LOCATOR",
+      "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
     }
   ]
 }
