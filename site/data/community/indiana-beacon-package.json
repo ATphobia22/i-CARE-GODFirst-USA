@@ -88,7 +88,7 @@
       "id": "in-township-assistance",
       "record_type": "LOCAL_GOVERNMENT_NAVIGATION",
       "name": "Indiana Township Trustee Assistance",
-      "source_id": "in-211",
+      "source_id": "in-local-government",
       "source_url": "https://www.in.gov/localgov/",
       "need_categories": [
         "emergency_assistance",
