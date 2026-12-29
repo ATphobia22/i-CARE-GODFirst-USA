@@ -49,11 +49,30 @@
     }
     return values;
   }
+  function normalizeAreaName(value) {
+    return clean(value).normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+      .toLocaleLowerCase().replace(/\\b(county|parish|borough|census area|municipality|municipio)\\b/g, "")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function matchesPublishedArea(record, place) {
+    const wanted = normalizeAreaName(place.name);
+    if (!wanted) return false;
+    const fields = place.type === "county"
+      ? [record.county, record.county_name, ...(Array.isArray(record.service_counties) ? record.service_counties : [])]
+      : place.type === "place"
+        ? [record.city, record.locality, ...(Array.isArray(record.service_localities) ? record.service_localities : [])]
+        : place.type === "subdivision"
+          ? [record.subdivision, record.subdivision_name, ...(Array.isArray(record.service_subdivisions) ? record.service_subdivisions : [])]
+          : [];
+    return fields.some(value => normalizeAreaName(value) === wanted);
+  }
   function matchesGeography(record = {}, place = {}) {
     record = record || {};
     const id = clean(place.geoid), type = clean(place.type) || "nation";
     if (!id || type === "nation" || record.geography_scope === "national" || record.geography === "national") return true;
     const values = geoValues(record);
+    const parents = Array.isArray(place.parentGeoids) ? place.parentGeoids.map(clean).filter(Boolean) : [];
+    if (["county","place","subdivision"].includes(type) && parents.some(parent => values.has(parent)) && matchesPublishedArea(record, place)) return true;
     if (!values.size) return false;
     if (values.has(id)) return true;
     if (type === "state") return [...values].some(value => value.startsWith(id) && value.length > id.length);
@@ -72,7 +91,7 @@
   function textMatches(record, query) {
     const needle = clean(query).toLocaleLowerCase();
     if (!needle) return true;
-    const fields = ["id","record_id","name","title","description","summary","agency","agency_name","category","program","topic"];
+    const fields = ["id","record_id","name","title","description","summary","agency","agency_name","category","program","topic","city","service_counties","service_localities"];
     return fields.some(field => clean(record[field]).toLocaleLowerCase().includes(needle));
   }
   function matchesFilters(record, filters = {}) {
@@ -85,6 +104,8 @@
   function missingScopeEvidence(record, place = {}) {
     if (!place.geoid || place.type === "nation") return false;
     const values = geoValues(record);
+    const parents = Array.isArray(place.parentGeoids) ? place.parentGeoids.map(clean).filter(Boolean) : [];
+    if (["county","place","subdivision"].includes(place.type) && parents.some(parent => values.has(parent)) && matchesPublishedArea(record, place)) return false;
     if (!values.size) return true;
     if (place.type === "state") return ![...values].some(value => value.length >= 2);
     const expectedLength = place.type === "county" ? 5 : place.type === "place" ? 7 : place.type === "subdivision" ? 10 : 0;

@@ -99,6 +99,47 @@ try {
   assert.match(countyProjection.search, /place=18129/);
   assert.match(countyProjection.search, /placeType=county/);
 
+  await page.evaluate(() => {
+    window.GODFirstPlaceState.setPlace({
+      geoid: "18129",
+      type: "county",
+      name: "Posey County",
+      parentGeoids: ["18"]
+    });
+  });
+  const serviceAreaProjection = await page.evaluate(() => {
+    const query = window.GODFirstPlaceState.get();
+    const records = [
+      { id: "cape", state: "IN", city: "Mount Vernon", service_counties: ["Gibson County", "Posey County", "Vanderburgh County"] },
+      { id: "warrick", state: "IN", city: "Newburgh", service_counties: ["Warrick County"] },
+      { id: "illinois", state: "IL", city: "Mount Vernon", service_counties: ["Jefferson County"] }
+    ];
+    const result = window.GODFirstConsumers.project({ query, records });
+    return { map: result.map.map(row => row.id), list: result.list.map(row => row.id), unlocated: result.totals.unlocated };
+  });
+  assert.deepEqual(serviceAreaProjection.map, ["cape"]);
+  assert.deepEqual(serviceAreaProjection.map, serviceAreaProjection.list);
+  assert.equal(serviceAreaProjection.unlocated, 2);
+
+  await page.evaluate(() => {
+    window.GODFirstPlaceState.setPlace({
+      geoid: "1850000",
+      type: "place",
+      name: "Mount Vernon",
+      parentGeoids: ["18129", "18"]
+    });
+  });
+  const cityProjection = await page.evaluate(() => {
+    const query = window.GODFirstPlaceState.get();
+    const records = [
+      { id: "cape", state: "IN", city: "Mount Vernon", service_counties: ["Posey County"] },
+      { id: "newburgh", state: "IN", city: "Newburgh", service_counties: ["Warrick County"] },
+      { id: "other-state", state: "IL", city: "Mount Vernon", service_counties: ["Jefferson County"] }
+    ];
+    return window.GODFirstConsumers.project({ query, records }).list.map(row => row.id);
+  });
+  assert.deepEqual(cityProjection, ["cape"]);
+
   await page.goto(origin + "/source-search.html?q=health&jurisdiction=IN", {
     waitUntil: "domcontentloaded",
     timeout: 30000

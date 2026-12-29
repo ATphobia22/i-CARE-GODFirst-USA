@@ -1300,6 +1300,22 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
         if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[A-Za-z]{2,}", email):
             email = None
 
+        service_counties = []
+        for raw_county in item.get("service_counties", []) if isinstance(item.get("service_counties", []), list) else []:
+            county_name = " ".join(str(raw_county).split()).strip()
+            if county_name and len(county_name) <= 120 and county_name.casefold() not in {value.casefold() for value in service_counties}:
+                service_counties.append(county_name)
+        service_counties.sort(key=str.casefold)
+        service_localities = []
+        for raw_locality in item.get("service_localities", []) if isinstance(item.get("service_localities", []), list) else []:
+            locality_name = " ".join(str(raw_locality).split()).strip()
+            if locality_name and len(locality_name) <= 120 and locality_name.casefold() not in {value.casefold() for value in service_localities}:
+                service_localities.append(locality_name)
+        service_localities.sort(key=str.casefold)
+        service_area_scope = str(item.get("service_area_scope") or ("COUNTY_LIST" if service_counties else "LOCALITY_LIST" if service_localities else "UNSPECIFIED")).strip().upper()
+        if service_area_scope not in {"COUNTY_LIST", "LOCALITY_LIST", "STATEWIDE", "REGIONAL", "UNSPECIFIED"}:
+            service_area_scope = "UNSPECIFIED"
+
         service_claims = []
         for claim in item.get("service_claims", []) if isinstance(item.get("service_claims", []), list) else []:
             if not isinstance(claim, dict):
@@ -1329,6 +1345,9 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
             "lat": lat, "lon": lon, "location_precision": location_precision,
             "location_verification_status": location_status, "map_eligible": map_eligible,
             "service_claims": service_claims,
+            "service_counties": service_counties,
+            "service_localities": service_localities,
+            "service_area_scope": service_area_scope,
             "faith_participation_policy": "VOLUNTARY_ONLY",
             "service_access_policy": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT",
             "availability_status": "UNKNOWN", "eligibility_status": "NOT_ASSESSED",
@@ -1345,6 +1364,11 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
                 winner["pillar"] = candidate["pillar"]
             if candidate["service_claims"] and not winner.get("service_claims"):
                 winner["service_claims"] = candidate["service_claims"]
+            for field in ("service_counties", "service_localities"):
+                merged = {str(value) for value in (existing.get(field, []) + candidate.get(field, [])) if str(value).strip()}
+                winner[field] = sorted(merged, key=str.casefold)
+            if candidate["service_area_scope"] != "UNSPECIFIED" and winner.get("service_area_scope") == "UNSPECIFIED":
+                winner["service_area_scope"] = candidate["service_area_scope"]
             records[key] = winner
 
     packages_dir = root / "site" / "data" / "state-packages"
