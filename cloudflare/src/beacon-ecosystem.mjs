@@ -35,7 +35,7 @@ const VERIFICATION_TRANSITIONS = Object.freeze({
   INDEPENDENT_REVIEW_COMPLETE: { PUBLISH: "PUBLISHED" }
 });
 
-const FORBIDDEN_KEYS = /(?:name|email|phone|address|birth|ssn|socialsecurity|medical|diagnosis|medication|immigration|case.?note|narrative|password|token|credential|contact.?person|resident.?id)/i;
+const FORBIDDEN_KEYS = /(?:resident.?name|full.?name|first.?name|last.?name|personal.?email|personal.?phone|home.?address|date.?of.?birth|ssn|social.?security|medical|diagnosis|medication|immigration|case.?note|narrative|password|token|credential|contact.?person|resident.?id)/i;
 
 function json(request, env, body, status = 200, privateResponse = false) {
   const headers = {
@@ -254,7 +254,7 @@ async function createVerificationCase(request, env) {
       typeof input.jurisdiction_code !== "string" || !/^[A-Z]{2}$/.test(input.jurisdiction_code) ||
       typeof input.submitter_id !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(input.submitter_id) ||
       !input.record || typeof input.record !== "object" || Array.isArray(input.record) ||
-      containsForbiddenData(input.record) || input.record.id !== input.resource_id ||
+      containsForbiddenData(input.record) || Object.keys(input.record).some((key) => !["id","name","source_url","record_type","description","need_categories","geography","website_url","public_contact_url","service_availability","publication_state","verification_state","partner_state","referral_mode","source_id","program_year","application_window"].includes(key)) || input.record.id !== input.resource_id ||
       typeof input.record.name !== "string" || !input.record.name.trim() || input.record.name.length > 300 ||
       typeof input.record.source_url !== "string" || !/^https:\/\//i.test(input.record.source_url) ||
       !Array.isArray(input.record.need_categories) || input.record.need_categories.length < 1 ||
@@ -343,11 +343,13 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
     const state = url.searchParams.get("state");
     if (state !== "IN") return problem(request, env, 400, "Provide a supported state package using state=IN.");
     let published = [];
+    let publishedAvailable = false;
     if (env.GRANTS_DB) {
       try {
         const result = await env.GRANTS_DB.prepare(
           "SELECT resource_id,record_json,published_at,expires_at FROM beacon_verification_cases WHERE jurisdiction_code=? AND state='PUBLISHED' AND (expires_at IS NULL OR expires_at>?) ORDER BY published_at DESC LIMIT 250"
         ).bind(state, new Date().toISOString()).all();
+        publishedAvailable = true;
         published = (result.results || []).map((row) => ({
           ...JSON.parse(row.record_json),
           id: row.resource_id,
@@ -367,7 +369,7 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
       ...INDIANA_BEACON_PACKAGE,
       state,
       resources: [...base.filter((resource) => !publishedIds.has(resource.id)), ...published],
-      published_records_available: Boolean(env.GRANTS_DB)
+      published_records_available: publishedAvailable
     });
   }
   if (path === "/api/beacons/referrals" && request.method === "POST") return createReferral(request, env);
