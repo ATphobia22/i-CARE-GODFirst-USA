@@ -494,6 +494,8 @@ test("every state and territory resource route returns scoped navigation without
     assert.ok(Object.keys(body.master_directories).length > 0);
     assert.equal(body.local_provider_lookup.state_filter, jurisdiction.code);
     assert.equal(body.partner_state, "NOT_PARTNERED");
+    assert.equal(body.liheap_program.verification_state, "REVALIDATION_REQUIRED");
+    assert.equal(body.master_directories.liheap_state_candidate.jurisdiction_code, jurisdiction.code);
     assert.ok(body.resources.every((resource) => resource.partner_state === "NOT_PARTNERED"));
   }
   const unsupported = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/resources?state=ZZ"), {});
