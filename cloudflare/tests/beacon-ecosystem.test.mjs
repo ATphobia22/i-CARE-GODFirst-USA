@@ -387,3 +387,15 @@ test("Indiana package adds authoritative WIC, 988 and VOAD navigation without im
   assert.ok(voad && voad.source_id === "in-voad-directory");
   assert.ok([wic, crisis, voad].every((resource) => resource.partner_state === "NOT_PARTNERED"));
 });
+
+
+test("crisis entry points cannot be queued as ordinary referrals", () => {
+  const result = validateBeaconReferral({
+    resource_id: "in-988-indiana",
+    jurisdiction_code: "IN",
+    need_category: "mental_health_crisis",
+    consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z" }
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /contact 988 directly/i);
+});
