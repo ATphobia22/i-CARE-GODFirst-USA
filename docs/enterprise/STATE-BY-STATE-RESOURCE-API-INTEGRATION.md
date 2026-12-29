@@ -91,6 +91,23 @@ The national index records these primary sources. Public directories are link-ou
 | [Community Action Partnership locator](https://communityactionpartnership.com/find-a-cap/) | CAA discovery for energy, weatherization, and crisis support | Public locator |
 | [HUD Find Shelter](https://www.hud.gov/findshelter) | Emergency shelter and CoC navigation | Public locator |
 
+| [CarePortal](https://careportal.org/) | Child and family needs through authorized child-serving agencies and local church response networks | Agency/church network onboarding required; not an i-CARE partner |
+| [Catholic Charities USA](https://www.catholiccharitiesusa.org/about-us/find-a-local-agency/) | Local agency locator for food, housing, disaster, and other services | Public locator; local agency confirms eligibility and capacity |
+| [The Salvation Army](https://www.salvationarmyusa.org/location-finder/) | Local service and location finder | Public locator; local service confirmation required |
+| [Society of St. Vincent de Paul USA](https://ssvpusa.org/) | Local conference and council navigation for material and emergency aid | National council does not provide direct local assistance |
+| [Lutheran Services in America](https://lutheranservices.org/our-network/) | Member organization directory and state service mapping | Public network directory; individual member availability must be confirmed |
+| [Convoy of Hope](https://convoyofhope.org/initiatives/disaster-relief/) | Disaster response and volunteer mobilization | Public program information; deployment is event- and geography-dependent |
+| [Samaritan's Purse U.S. Disaster Relief](https://www.samaritanspurse.org/disaster/about-u-s-disaster-relief/) | Disaster recovery, volunteer and rebuild programs | Public program information; no standing local capacity inferred |
+| [American Red Cross Disaster Relief](https://www.redcross.org/about-us/our-work/disaster-relief.html) | Shelter, feeding, and disaster assistance navigation | Public help and shelter navigation |
+| [National Domestic Violence Hotline](https://www.thehotline.org/get-help/) | Confidential crisis support and local provider directory | Direct hotline is distinct from an ordinary referral queue |
+| [ACL Eldercare Locator](https://eldercare.acl.gov/) | Area Agencies on Aging and caregiver support navigation | Official public locator |
+| [National Immigration Legal Services Directory](https://www.immigrationadvocates.org/nonprofit/legaldirectory/) | State/county immigration legal services discovery | Public directory; representation and intake must be confirmed |
+| [National Foundation for Credit Counseling](https://www.nfcc.org/) | Credit and debt counseling navigation | Public counselor locator; service terms vary by member |
+| [Findhelp](https://www.findhelp.org/) | Consumer resource search and enterprise referral ecosystem | Link-out by default; enterprise closed-loop features require contract |
+| [Unite Us](https://uniteus.com/) | Enterprise social-care coordination and outcomes | Disabled pending network agreement and partner onboarding |
+| [MealConnect](https://mealconnect.org/) | Food rescue and food-bank matching | Link-out pending organization onboarding |
+| [TechSoup](https://www.techsoup.org/) | Nonprofit software, cybersecurity, and capacity resources | Eligibility verification required; not a resident assistance program |
+
 ### Adapter contracts
 
 #### HSDS feed adapter
