@@ -46,7 +46,7 @@ The HSDS profile is published as a static Pages artifact at `/data/community/ica
 | `GET /api/beacons/integrations` | Returns adapter authorization and integration posture. |
 | `GET /api/beacons/program-status` | Returns active/ended program lifecycle metadata. |
 | `GET /api/beacons/sync-status` | Returns safe D1 source-sync metadata; returns 503 until migration 0012 is applied. |
-| `GET /api/beacons/resources?state=IN` | Returns the Indiana discovery package and, when D1 migration is present, human-published resources. |
+| `GET /api/beacons/resources?state=XX` | Returns jurisdiction-scoped navigation for all 50 states and DC/territories. Indiana includes the richer pilot package and human-published resources; other jurisdictions expose official master-directory links and the existing ZIP-based provider lookup contract. |
 | `POST /api/beacons/referrals` | Creates a consented, privacy-minimized referral record and returns a one-time withdrawal token. Requires D1 and the referral rate-limit binding. |
 | `POST /api/beacons/referrals/{uuid}/withdraw` | Lets the resident withdraw the referral using the one-time token; only its SHA-256 hash is stored. |
 | `POST /api/beacons/referrals/{uuid}/events` | Accepts partner lifecycle events only when an explicitly configured partner owns the referral. |
@@ -54,6 +54,15 @@ The HSDS profile is published as a static Pages artifact at `/data/community/ica
 | `POST /api/beacons/verifications/{uuid}/events` | Advances a verification case using configured, jurisdiction-scoped reviewers and a separate publisher. |
 
 All routes also accept the `/v1` prefix. Public read endpoints do not require authentication. Private writes are `no-store`.
+
+### National state resource lookup
+
+`GET /api/beacons/resources?state=AL` and the equivalent route for every supported state/territory return official, state-scoped directory navigation. A national navigation record is not a provider record, a verified service location, a current intake status, or an i-CARE partnership. Indiana retains the richer discovery package.
+
+Each jurisdiction response includes `local_provider_lookup`, which points to the existing `GET /api/community/providers` endpoint. Supply a five-digit ZIP and the state code to search the published national provider snapshot by Census ZIP-area geography and the applicable nearby state shards. The provider API preserves source provenance and geographic caveats; it does not infer exact postal boundaries, service eligibility, current intake, or capacity. Unexpired human service-status observations may be displayed for the specific provider/service only.
+
+National state master-directory resources use `SOURCE_LISTED`, `SOURCE_AUTHORITY_RECORDED`, `NOT_PARTNERED`, and `OFFICIAL_MASTER_DIRECTORY_LINK_ONLY`. They are navigation records and cannot be submitted as provider referral targets. The existing Indiana referral metadata endpoint remains limited to its explicit resource package; it does not transmit resident data to any provider.
+
 
 ### Referral creation
 
