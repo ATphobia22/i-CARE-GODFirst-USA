@@ -115,10 +115,7 @@ test("Privacy notice accurately describes the new organization workflow and loca
 });
 
 test("Public organization registration and caregiver page scripts parse without storing applicant data", () => {
-  const pageScripts = [
-    ...[...churches.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match => match[1]),
-    ...[...caregivers.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match => match[1])
-  ].filter(source => source.trim());
+  const pageScripts = [...extractInlineScripts(churches), ...extractInlineScripts(caregivers)];
   assert.equal(pageScripts.length, 2);
   pageScripts.forEach((source, index) => new vm.Script(source, { filename: index === 0 ? "site/churches.html" : "site/caregivers.html" }));
   assert.ok(!churches.includes("localStorage.setItem"));
@@ -149,6 +146,7 @@ test("Church Gateway exposes the source-attributed state and tradition discovery
   assert.ok(discoveryScript.includes("DISCOVERY_SOURCE_ONLY"));
   assert.ok(discoveryScript.includes("LEGAL_ENTITY_CORROBORATION_ONLY"));
   assert.ok(discoveryScript.includes("stateSourceIds"));
+  assert.ok(discoveryScript.includes('stateSelect.dispatchEvent(new Event("change"))'));
   assert.ok(discoveryScript.includes("source.portal_url"));
   assert.ok(churches.includes('id="church-beacon-results"'));
   assert.ok(churches.includes("church-beacons.js"));
