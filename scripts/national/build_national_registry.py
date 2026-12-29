@@ -20,10 +20,10 @@ Every shard this script writes carries that disclaimer verbatim.
 
 DATA SOURCE
 -----------
-U.S. Census Bureau Gazetteer files (national, tab-delimited text inside
-zip archives). The Gazetteer provides geographic identifier codes,
+U.S. Census Bureau Gazetteer files (national, pipe-delimited text for
+2026 and tab-delimited text for legacy vintages, inside zip archives). The Gazetteer provides geographic identifier codes,
 names, area measurements, and representative latitude/longitude for
-selected geographic area types. The 2024 files cover the 50 states,
+selected geographic area types. The 2026 files cover the 50 states,
 the District of Columbia, and Puerto Rico; the Island Areas
 (American Samoa, Guam, Northern Mariana Islands, U.S. Virgin Islands)
 are NOT included in these files, so they do not appear in the
@@ -94,6 +94,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import sys
@@ -108,16 +109,16 @@ from pathlib import Path
 
 SCHEMA_VERSION = "v3-national"
 
-GAZETTEER_YEAR = 2024
+GAZETTEER_YEAR = 2026
 BASE_URL = (
     "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/"
     f"{GAZETTEER_YEAR}_Gazetteer"
 )
 
 # kind -> national zip file name under BASE_URL.
-# Census naming (2024 vintage, verified against the directory listing):
-#   2024_Gaz_state_national.zip, 2024_Gaz_counties_national.zip,
-#   2024_Gaz_place_national.zip, 2024_Gaz_cousubs_national.zip
+# Census naming (2026 vintage, verified against the Census Gazetteer page):
+#   2026_Gaz_state_national.zip, 2026_Gaz_counties_national.zip,
+#   2026_Gaz_place_national.zip, 2026_Gaz_cousubs_national.zip
 GAZETTEER_FILES = {
     "states": f"{GAZETTEER_YEAR}_Gaz_state_national.zip",
     "counties": f"{GAZETTEER_YEAR}_Gaz_counties_national.zip",
@@ -178,12 +179,15 @@ def source_url(kind: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# Input: download or fixture, zip or plain text, tab-delimited rows.
+# Input: download or fixture, zip or plain text, pipe-delimited (2026) or tab-delimited (legacy) rows.
 # --------------------------------------------------------------------------
 
 def _rows_from_text(text: str) -> list[dict[str, str]]:
-    """Parse tab-delimited Gazetteer text into stripped dict rows."""
-    reader = csv.DictReader(io.StringIO(text), delimiter="\t")
+    """Parse pipe-delimited 2026 or tab-delimited legacy Gazetteer rows."""
+    text = text.lstrip("\ufeff")
+    header = next((line for line in text.splitlines() if line.strip()), "")
+    delimiter = "|" if header.count("|") > header.count("\t") else "\t"
+    reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
     if reader.fieldnames is None:
         raise ValueError("Gazetteer text has no header row")
     # Census pads fields with trailing spaces; strip keys and values.
@@ -302,10 +306,15 @@ def build_county_records(rows: list[dict[str, str]]) -> list[dict]:
     return sorted(records, key=lambda r: r["geoid"])
 
 
+CDP_LSAD_CODES = frozenset({"55", "57", "62"})
+
+
 def build_place_records(rows: list[dict[str, str]]) -> list[dict]:
     records = []
     for row in rows:
         geoid = (row.get("GEOID") or "").zfill(7)
+        lsad = (row.get("LSAD") or "").strip() or None
+        is_cdp = lsad in CDP_LSAD_CODES
         record = {
             "id": f"place:{geoid}",
             "geoid": geoid,
@@ -317,18 +326,56 @@ def build_place_records(rows: list[dict[str, str]]) -> list[dict]:
             "county_geoid": None,
             "county_assignment": "UNAVAILABLE",
             "parent_geoid": geoid[:2],
-            "lsad": row.get("LSAD") or None,
+            "lsad": lsad,
             "funcstat": row.get("FUNCSTAT") or None,
+            "place_classification": (
+                "CENSUS_DESIGNATED_PLACE" if is_cdp else "NON_CDP_CENSUS_PLACE"
+            ),
+            "incorporation_status": (
+                "NOT_INCORPORATED_CDP" if is_cdp else "UNVERIFIED"
+            ),
         }
         record.update(_common(row))
         records.append(record)
     return sorted(records, key=lambda r: r["geoid"])
 
 
+def _subdivision_name_type(name: str | None) -> str:
+    normalized = (name or "").strip().casefold()
+    if normalized.endswith("charter township"):
+        return "CHARTER_TOWNSHIP_NAMED"
+    if normalized.endswith("township"):
+        return "TOWNSHIP_NAMED"
+    if normalized.endswith("town"):
+        return "TOWN_NAMED"
+    if normalized.endswith("borough"):
+        return "BOROUGH_NAMED"
+    if normalized.endswith("city"):
+        return "CITY_NAMED"
+    if normalized.endswith("village"):
+        return "VILLAGE_NAMED"
+    if normalized.endswith("ccd") or normalized.endswith("census division"):
+        return "CENSUS_DIVISION_NAMED"
+    return "OTHER_CENSUS_SUBDIVISION"
+
+
+def _governmental_status(funcstat: str | None) -> str:
+    return {
+        "A": "ACTIVE_GOVERNMENT",
+        "B": "ACTIVE_PARTIALLY_CONSOLIDATED_GOVERNMENT",
+        "S": "STATISTICAL_ENTITY",
+        "F": "GEOGRAPHY_HIERARCHY_FILLER",
+        "I": "INACTIVE_GOVERNMENT",
+        "N": "NONFUNCTIONING_LEGAL_ENTITY",
+    }.get((funcstat or "").strip(), "UNAVAILABLE")
+
+
 def build_subdivision_records(rows: list[dict[str, str]]) -> list[dict]:
     records = []
     for row in rows:
         geoid = (row.get("GEOID") or "").zfill(10)
+        funcstat = (row.get("FUNCSTAT") or "").strip() or None
+        name = row.get("NAME")
         record = {
             "id": f"subdivision:{geoid}",
             "geoid": geoid,
@@ -337,7 +384,10 @@ def build_subdivision_records(rows: list[dict[str, str]]) -> list[dict]:
             "state_geoid": geoid[:2],
             "county_geoid": geoid[:5],
             "parent_geoid": geoid[:5],
-            "funcstat": row.get("FUNCSTAT") or None,
+            "funcstat": funcstat,
+            "governmental_status": _governmental_status(funcstat),
+            "name_type": _subdivision_name_type(name),
+            "legal_township_status": "NOT_INDEPENDENTLY_VERIFIED",
         }
         record.update(_common(row))
         records.append(record)
@@ -436,6 +486,50 @@ def build(out_dir: Path, fixture_dir: Path | None = None,
             "records": len(records),
             "states": len(by_state),
         }
+
+    # Publish a reproducible index and SHA-256 digest for every generated shard.
+    manifest_shards: list[dict[str, object]] = []
+    totals: dict[str, int] = {"states": len(states)}
+    for kind in ("counties", "places", "subdivisions"):
+        totals[kind] = int(summary["shards"][kind]["records"])
+        for state_geoid in sorted(known_states):
+            relative = f"{state_geoid}/{kind}.json"
+            target = out_dir / relative
+            content = target.read_bytes()
+            envelope = json.loads(content.decode("utf-8"))
+            manifest_shards.append({
+                "path": relative,
+                "kind": kind,
+                "count": int(envelope["count"]),
+                "bytes": len(content),
+                "sha256": hashlib.sha256(content).hexdigest(),
+            })
+    manifest = {
+        "schema_version": SCHEMA_VERSION,
+        "as_of": as_of,
+        "source": SOURCE_NAME,
+        "source_url": BASE_URL + "/",
+        "status": "AVAILABLE",
+        "disclaimer": (
+            "Geography/routing registry only. Place records are not assigned "
+            "to counties by this source; county subdivisions are not necessarily "
+            "governmental townships. Geography type is not eligibility."
+        ),
+        "coverage": {
+            "included": "50 states, District of Columbia, Puerto Rico",
+            "excluded": [
+                "American Samoa",
+                "Guam",
+                "Northern Mariana Islands",
+                "U.S. Virgin Islands",
+            ],
+            "excluded_reason": "The 2026 Gazetteer national files do not include the Island Areas.",
+        },
+        "totals": totals,
+        "shards": manifest_shards,
+    }
+    _write_json(out_dir / "manifest.json", manifest)
+    summary["manifest_shards"] = len(manifest_shards)
     return summary
 
 
