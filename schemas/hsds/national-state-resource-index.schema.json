@@ -344,6 +344,32 @@
           },
           "preview": {
             "type": "boolean"
+          },
+          "data_sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "manifest_path": {
+            "type": "string"
+          },
+          "api_endpoint": {
+            "type": "string"
+          },
+          "beacon_api_endpoint": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
           }
         },
         "additionalProperties": false
