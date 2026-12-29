@@ -399,3 +399,14 @@ test("crisis entry points cannot be queued as ordinary referrals", () => {
   assert.equal(result.ok, false);
   assert.match(result.error, /contact 988 directly/i);
 });
+
+
+test("national faith-based and specialist networks are source-listed, unpartnered, and not treated as live referral integrations", () => {
+  const ids = new Set(BEACON_SOURCE_AUTHORITIES.map((source) => source.id));
+  for (const id of ["careportal-network","catholic-charities-usa","salvation-army-locator","svdp-usa","lutheran-services-america","convoy-of-hope","samaritans-purse-us-disaster-relief","american-red-cross-disaster-relief","national-domestic-violence-hotline","eldercare-locator","immigration-legal-services-directory","nfcc-counseling"]) {
+    assert.ok(ids.has(id), id);
+  }
+  assert.ok(BEACON_SOURCE_AUTHORITIES.filter((source) => ids.has(source.id)).every((source) => source.partner_state === "NOT_PARTNERED"));
+  assert.ok(NATIONAL_STATE_DIRECTORY.integrations.find((item) => item.id === "uniteus-network").status.includes("PENDING"));
+  assert.ok(NATIONAL_STATE_DIRECTORY.integrations.find((item) => item.id === "findhelp-directory").status.includes("CONTRACT"));
+});
