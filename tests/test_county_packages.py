@@ -7,7 +7,11 @@ FIELDS = {"id","geoid","fips","county_fips","state_fips","state_geoid","county_g
 
 def test_all_52_county_packages_expanded():
     idx = json.loads((ROOT/"site/data/state-packages/index.json").read_text())
-    assert idx["county_expansion"]["counties"] == 3222
+    national = json.loads((ROOT/"site/data/national/manifest.json").read_text())
+    vintage = national["totals"]
+    expected_vintage = int(national["schema_version"].split("-")[-1]) if national["schema_version"].split("-")[-1].isdigit() else int(national["source"].split()[3])
+    assert idx["county_expansion"]["counties"] == sum(p["county_count"] for p in idx["packages"])
+    assert idx["county_expansion"]["vintage"] == expected_vintage
     total, geoids = 0, set()
     for p in idx["packages"]:
         docs = [json.loads((ROOT/f"data/states/{p['code']}/counties.json").read_text()),
@@ -16,7 +20,7 @@ def test_all_52_county_packages_expanded():
         doc = docs[0]
         assert doc["schema"] == "icare.state_package.counties.v2"
         assert doc["count"] == p["county_count"] == len(doc["counties"])
-        assert doc["source"]["vintage"] == 2024
+        assert doc["source"]["vintage"] == expected_vintage
         total += doc["count"]
         for c in doc["counties"]:
             assert FIELDS <= set(c), (p["code"], c)
@@ -25,7 +29,53 @@ def test_all_52_county_packages_expanded():
             assert c["center"] == {"lat": c["lat"], "lon": c["lon"]}
             assert c["county_seat"] == "UNAVAILABLE"
             assert c["geoid"] not in geoids; geoids.add(c["geoid"])
-    assert total == len(geoids) == 3222
+    assert total == len(geoids) == national["totals"]["counties"]
+
+
+def test_every_state_package_links_counties_places_and_subdivisions():
+    idx = json.loads((ROOT/"site/data/state-packages/index.json").read_text())
+    national = json.loads((ROOT/"site/data/national/manifest.json").read_text())
+    assert len(idx["packages"]) == 52
+    for package in idx["packages"]:
+        code, fips = package["code"], package["fips"]
+        geography = package["geography"]
+        assert geography["source"] == national["source"]
+        assert geography["vintage"] == int(national["source"].split()[3])
+        assert geography["status"] in {"CURRENT", "STALE"}
+        assert set(geography["layers"]) == {"counties", "places", "county_subdivisions"}
+        for layer, kind in (
+            ("counties", "counties"),
+            ("places", "places"),
+            ("county_subdivisions", "subdivisions"),
+        ):
+            entry = geography["layers"][layer]
+            expected_path = f"data/national/{fips}/{kind}.json"
+            assert entry["path"] == expected_path
+            shard = json.loads((ROOT/"site"/expected_path).read_text())
+            assert entry["count"] == shard["count"] == len(shard["records"])
+            assert shard["state_geoid"] == fips
+            assert shard["source"]["vintage"] == geography["vintage"]
+            assert all(record["state_geoid"] == fips for record in shard["records"])
+        assert package["geography"]["layers"]["counties"]["count"] == package["county_count"]
+
+
+def test_national_geography_manifest_checksums_cover_every_state_layer():
+    manifest = json.loads((ROOT/"site/data/national/manifest.json").read_text())
+    entries = {item["path"]: item for item in manifest["shards"]}
+    index = json.loads((ROOT/"site/data/state-packages/index.json").read_text())
+    expected = {
+        f"{package['fips']}/{kind}.json"
+        for package in index["packages"]
+        for kind in ("counties", "places", "subdivisions")
+    }
+    assert set(entries) == expected
+    for relative, entry in entries.items():
+        path = ROOT/"site/data/national"/relative
+        content = path.read_bytes()
+        assert hashlib.sha256(content).hexdigest() == entry["sha256"]
+        payload = json.loads(content)
+        assert entry["count"] == payload["count"] == len(payload["records"])
+        assert entry["bytes"] == len(content)
 
 def test_county_manifest_hashes():
     m = json.loads((ROOT/"site/data/state-packages/manifest.json").read_text())["sha256"]
