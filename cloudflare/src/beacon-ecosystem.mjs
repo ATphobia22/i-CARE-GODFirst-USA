@@ -127,8 +127,12 @@ export function transitionBeaconVerification(current, action) {
 }
 
 export function transitionReferral(current, action) {
-  if (!current || !action || action.authorized !== true) return { ok: false, error: "An authorized partner event is required." };
-  if (typeof action.partner_id !== "string" || action.partner_id !== current.partner_id) return { ok: false, error: "The event partner does not own this referral." };
+  if (!current || !action || action.authorized !== true) return { ok: false, error: "An authorized actor is required." };
+  if (action.actor_type === "resident") {
+    if (action.event !== "WITHDRAWN" || action.token_verified !== true) return { ok: false, error: "Residents may only withdraw their own referral using its private access token." };
+  } else if (typeof action.partner_id !== "string" || action.partner_id !== current.partner_id) {
+    return { ok: false, error: "The event partner does not own this referral." };
+  }
   if (typeof action.event !== "string" || !REFERRAL_TRANSITIONS[current.status]?.has(action.event)) {
     return { ok: false, error: "The referral state transition is not permitted." };
   }
@@ -141,6 +145,18 @@ async function readJson(request) {
   const text = await request.text();
   if (text.length > 8192) throw new Error("Request body exceeds the permitted size.");
   try { return JSON.parse(text); } catch { throw new Error("Request body must be valid JSON."); }
+}
+
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function constantTimeEqual(left, right) {
+  if (typeof left !== "string" || typeof right !== "string" || left.length !== right.length) return false;
+  let difference = 0;
+  for (let index = 0; index < left.length; index++) difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  return difference === 0;
 }
 
 async function createReferral(request, env) {
@@ -158,6 +174,8 @@ async function createReferral(request, env) {
   const now = new Date().toISOString();
   const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   const id = crypto.randomUUID();
+  const withdrawalToken = [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const withdrawalTokenHash = await sha256Hex(withdrawalToken);
   const partnerId = resource.partner_state === "ACTIVE" && env.BEACON_PARTNER_ID &&
     String(env.BEACON_ACTIVE_PARTNER_IDS || "").split(",").map((value) => value.trim()).includes(env.BEACON_PARTNER_ID)
       ? env.BEACON_PARTNER_ID : null;
@@ -185,8 +203,36 @@ async function createReferral(request, env) {
     partner_transmission: partnerId ? "PENDING_AUTHORIZED_HANDOFF" : "NOT_TRANSMITTED",
     resource: { id: resource.id, name: resource.name, url: resource.source_url },
     expires_at: expires,
-    notice: "This records referral metadata only. No resident identity, contact details, case notes, or sensitive information were stored."
+    withdrawal_token: withdrawalToken,
+    notice: "This records referral metadata only. Keep the withdrawal token private. No resident identity, contact details, case notes, or sensitive information were stored."
   }, 202, true);
+}
+
+async function withdrawReferral(request, env, referralId) {
+  if (!env.GRANTS_DB) return problem(request, env, 503, "Referral storage is not configured.");
+  const token = bearer(request);
+  if (!/^[a-f0-9]{64}$/.test(token)) return problem(request, env, 401, "A valid referral withdrawal token is required.");
+  const db = env.GRANTS_DB;
+  const current = await db.prepare("SELECT id,partner_id,status,resident_token_hash FROM beacon_referrals WHERE id=?")
+    .bind(referralId).first();
+  if (!current || !constantTimeEqual(await sha256Hex(token), current.resident_token_hash)) {
+    return problem(request, env, 404, "Referral not found or withdrawal token invalid.");
+  }
+  const transitioned = transitionReferral(current, { event: "WITHDRAWN", actor_type: "resident", authorized: true, token_verified: true });
+  if (!transitioned.ok) return problem(request, env, 409, transitioned.error);
+  const now = new Date().toISOString();
+  try {
+    const update = await db.prepare("UPDATE beacon_referrals SET status='WITHDRAWN',updated_at=? WHERE id=? AND status=?")
+      .bind(now, referralId, current.status).run();
+    if (update?.meta?.changes !== 1) return problem(request, env, 409, "The referral changed concurrently; reload before retrying.");
+    await db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
+      .bind(crypto.randomUUID(), referralId, current.status, "WITHDRAWN", "RESIDENT_WITHDREW_CONSENT",
+        "resident", "RESIDENT_TOKEN", current.partner_id, JSON.stringify({ consent_scope: "REFERRAL_METADATA" }), now).run();
+  } catch (error) {
+    console.error(JSON.stringify({ event: "beacon_referral_withdraw_failed", error: error?.name || "Error" }));
+    return problem(request, env, 503, "The referral withdrawal could not be recorded.");
+  }
+  return json(request, env, { reference: referralId, status: "WITHDRAWN" }, 200, true);
 }
 
 async function recordPartnerEvent(request, env, referralId) {
