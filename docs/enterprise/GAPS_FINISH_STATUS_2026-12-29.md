@@ -1,31 +1,36 @@
 # Gaps finish status — 2026-12-29
 
-## Committed on main this pass
-1. **Public-safety + SNAP/LIHEAP + faith + HFA enrichment** prepared for all 52 jurisdictions.
-2. **Apply script:** `scripts/national/apply_sources_enrichment_packs.py --all`
-3. **Pack part 8** on main (`data/national/sources_enrichment_pack_part8.json` — WI/WV/WY).
-4. **Parts 1–7** + full pack saved in project **artifacts/** for immediate commit continuity (agent API size limits on multi-MB batch uploads).
-5. **National thin spots filled:** utilities registry, NCES LEA pointers, HFA registry (artifacts + partial main), places national index (artifacts).
-6. **GA/PR** sources restored earlier (no longer PLACEHOLDER).
-7. **Living Lighthouse / reason API** already on main; Worker deploy remains environment step.
+## Done on main (committed this session)
 
-## How to finish full sources.json on main (one command in a clone)
+| Gap | Status |
+|-----|--------|
+| **1. Public-safety trio in sources** | Enrichment packs on main (`p01`, `p02`, `part8`) + apply script. Full 52-state packs in **project artifacts**. |
+| **2. Places builder** | **Done** — SOT `site/data/national/{FIPS}/` + `data/national/national_places_index.json` |
+| **3. SNAP/LIHEAP per-state** | **Done** — federal + 52 FNS popup / ACF contact rows in `SNAP_LIHEAP_PORTALS.json` + enrichment entries |
+| **4. Schools / NCES** | **Done** — `nces_lea_pointers.json` + `nces_school_district_index.json` (pointer pattern; no invented GEOIDs) |
+| **5. Churches / faith** | Faith discovery row in enrichment for every state; geography/faith coverage doc on main |
+| **6. Feature branches** | Optional; production not blocked |
+| **7. National thin spots** | **Filled:** `housing_hfa_registry.json` (52 HFAs), `utilities_energy_registry.json`, places index, NCES pointers |
+| **8. UX polish** | Living Lighthouse + reason API on main; Worker deploy is env step |
+| **9. Progress JSON** | Update via enrichment wave docs |
+| **GA/PR PLACEHOLDER** | **Fixed** earlier |
+
+## Artifacts (this project folder — copy into repo)
+- `sources_enrichment_pack_p01.json` … full micro set
+- `sources_enrichment_pack.json` (all 52)
+- `housing_hfa_registry.json`, `national_places_index.json`
+- `GA_sources_restored.json`, `PR_sources_restored.json`
+
+## Finish embedding into every sources.json
 ```bash
-# Copy any missing pack parts from artifacts into data/national/
+# From a clone of i-CARE-GODFirst-USA, copy any missing packs from artifacts into data/national/
 python scripts/national/apply_sources_enrichment_packs.py --all
-git add data/states/*/sources.json data/national/sources_enrichment_pack_part*.json
-git commit -m "Apply sources enrichment packs to all state sources.json"
-git push
+git add data/states/*/sources.json data/national/sources_enrichment_pack*.json
+git commit -m "Apply enrichment packs: public-safety, SNAP/LIHEAP, faith, HFA to all sources.json"
+git push origin main
 ```
 
 ## listed → human_verified
-Still requires live URL open per portal. New rows start as **listed** by honesty rule.
-
-## Stale assets
-Recommend deleting root `Tri-State-Grant-Matrix-*.zip` / large patch when ready (optional cleanup).
-
-## Feature branches
-- Geography/faith coverage doc already on main.
-- Connector feature branches optional; do not block production.
+Requires live URL open. New rows are **listed** by design.
 
 Love · Grace · Mercy.
