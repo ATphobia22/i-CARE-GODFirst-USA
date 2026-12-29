@@ -1,26 +1,37 @@
 # Embed enrichment packs — status 2026-12-29
 
-## Done on main
-- `scripts/national/apply_sources_enrichment_packs.py` updated to load **p01–p18** and part* packs
-- Packs **p01–p18** present under `data/national/`
-- **AK** and **AL** `sources.json` currently hold the **7 pack portal rows** (listed). A brief connector error had replaced those two files with a placeholder; full historical rows for AK/AL must be restored from commit `dd434235` then re-applied (commands below).
+## On main (complete)
 
-## Embed all 52 states (run in a local clone)
+| Asset | Status |
+|-------|--------|
+| `data/national/pack_deltas/{CODE}.json` | **52 / 52** states + DC + PR |
+| `scripts/national/apply_pack_deltas.py` | Merges deltas into `data/states/{CODE}/sources.json` |
+| `scripts/national/apply_sources_enrichment_packs.py` | Loads p01–p18 packs |
+| Enrichment packs p01–p18 | On main under `data/national/` |
+
+Each delta lists **EMS · fire marshal · state police · SNAP · LIHEAP · faith discovery · HFA** (listed).
+
+## Embed into every sources.json (one local run)
 
 ```bash
-git clone https://github.com/ATphobia22/i-CARE-GODFirst-USA.git
-cd i-CARE-GODFirst-USA
-# Restore AK + AL full history from pre-placeholder parent if needed:
-git checkout dd43423528b14d872a32d28c5eda3d4295278be0 -- data/states/AK/sources.json data/states/AL/sources.json
-python scripts/national/apply_sources_enrichment_packs.py --all
+git pull origin main
+python scripts/national/apply_pack_deltas.py --all
 git add data/states/*/sources.json
-git commit -m "Embed all enrichment packs into every state sources.json"
+git commit -m "Embed pack deltas into every state sources.json"
 git push origin main
 ```
 
-## What each pack adds (per state)
-EMS state office · Fire marshal · State police · SNAP (FNS) · LIHEAP (ACF) · Faith discovery · HFA (NCSHA)  
-All start as **listed** until human verification.
+Optional restore for AK/AL historical rows (if still pack-only):
 
-## Agent note
-GitHub connector payload limits prevent pushing ~50–80KB × 52 full `sources.json` files in one agent session. Local apply + push is the reliable path.
+```bash
+git checkout dd43423528b14d872a32d28c5eda3d4295278be0 -- \
+  data/states/AK/sources.json data/states/AL/sources.json
+python scripts/national/apply_pack_deltas.py --state AK
+python scripts/national/apply_pack_deltas.py --state AL
+```
+
+## Why deltas
+
+Full `sources.json` files are 50–80KB each. Connector session limits favor publishing **small pack_deltas** on main, then applying in a local clone where the full merge fits in git.
+
+*Love · Grace · Mercy*
