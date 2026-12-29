@@ -73,6 +73,29 @@ class Gazetteer2026Tests(unittest.TestCase):
         self.assertEqual(pipe_rows[0]["GEOID"], "13001")
         self.assertEqual(tab_rows[0]["GEOID"], "13001")
 
+    def test_place_and_subdivision_legal_semantics_are_explicit(self) -> None:
+        places = registry.build_place_records([
+            {"GEOID": "1304000", "NAME": "Atlanta city", "LSAD": "25", "FUNCSTAT": "A"},
+            {"GEOID": "1304200", "NAME": "Example CDP", "LSAD": "57", "FUNCSTAT": "S"},
+        ])
+        by_geoid = {row["geoid"]: row for row in places}
+        self.assertEqual(by_geoid["1304200"]["place_classification"], "CENSUS_DESIGNATED_PLACE")
+        self.assertEqual(by_geoid["1304200"]["incorporation_status"], "NOT_INCORPORATED_CDP")
+        self.assertEqual(by_geoid["1304000"]["place_classification"], "NON_CDP_CENSUS_PLACE")
+        self.assertEqual(by_geoid["1304000"]["incorporation_status"], "UNVERIFIED")
+        self.assertEqual(by_geoid["1304000"]["lsad"], "25")
+
+        subdivisions = registry.build_subdivision_records([
+            {"GEOID": "1300100001", "NAME": "Example township", "FUNCSTAT": "A"},
+            {"GEOID": "1300100002", "NAME": "Example CCD", "FUNCSTAT": "S"},
+        ])
+        by_subdivision = {row["geoid"]: row for row in subdivisions}
+        self.assertEqual(by_subdivision["1300100001"]["governmental_status"], "ACTIVE_GOVERNMENT")
+        self.assertEqual(by_subdivision["1300100001"]["name_type"], "TOWNSHIP_NAMED")
+        self.assertEqual(by_subdivision["1300100001"]["legal_township_status"], "NOT_INDEPENDENTLY_VERIFIED")
+        self.assertEqual(by_subdivision["1300100002"]["governmental_status"], "STATISTICAL_ENTITY")
+        self.assertEqual(by_subdivision["1300100002"]["name_type"], "CENSUS_DIVISION_NAMED")
+
     def test_full_2026_build_preserves_types_and_emits_auditable_manifest(self) -> None:
         self.write_2026_pipe_fixtures()
         summary = registry.build(
