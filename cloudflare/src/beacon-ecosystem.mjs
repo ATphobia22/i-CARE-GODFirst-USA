@@ -322,7 +322,7 @@ async function createVerificationCase(request, env) {
       typeof input.jurisdiction_code !== "string" || !/^[A-Z]{2}$/.test(input.jurisdiction_code) ||
       typeof input.submitter_id !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(input.submitter_id) ||
       !input.record || typeof input.record !== "object" || Array.isArray(input.record) ||
-      containsForbiddenData(input.record) || Object.keys(input.record).some((key) => !["id","name","source_url","record_type","need_categories","geography","website_url","service_availability","publication_state","verification_state","partner_state","referral_mode","source_id","program_year","application_window"].includes(key)) || input.record.id !== input.resource_id ||
+      containsForbiddenData(input.record) || Object.keys(input.record).some((key) => !["id","name","source_url","record_type","need_categories","geography","website_url","service_availability","referral_mode","source_id","program_year","application_window"].includes(key)) || input.record.id !== input.resource_id ||
       typeof input.record.name !== "string" || !input.record.name.trim() || input.record.name.length > 300 ||
       typeof input.record.source_url !== "string" || !/^https:\/\//i.test(input.record.source_url) || input.record.source_url.length > 2048 ||
       !Array.isArray(input.record.need_categories) || input.record.need_categories.length < 1 || input.record.need_categories.length > 20 ||
@@ -332,7 +332,9 @@ async function createVerificationCase(request, env) {
         Object.keys(input.record.geography).some((key) => !["state","state_fips","county_fips","place_geoid","subdivision_geoid","coverage"].includes(key)) ||
         (input.record.geography.state && input.record.geography.state !== input.jurisdiction_code))) ||
       (input.record.record_type !== undefined && !["PROVIDER_CANDIDATE","PUBLIC_NAVIGATION_SOURCE","GOVERNMENT_BENEFIT_PORTAL","GOVERNMENT_BENEFIT_PROGRAM","LOCAL_GOVERNMENT_NAVIGATION"].includes(input.record.record_type)) ||
-      (input.record.website_url !== undefined && (typeof input.record.website_url !== "string" || !/^https:\/\//i.test(input.record.website_url) || input.record.website_url.length > 2048))) {
+      (input.record.website_url !== undefined && (typeof input.record.website_url !== "string" || !/^https:\/\//i.test(input.record.website_url) || input.record.website_url.length > 2048)) ||
+      (input.record.source_id !== undefined && input.record.source_id !== null &&
+        !BEACON_SOURCE_AUTHORITIES.some((source) => source.id === input.record.source_id && new URL(source.url).origin === new URL(input.record.source_url).origin))) {
     return problem(request, env, 400, "A resource identifier, jurisdiction, non-personal submitter reference, and privacy-screened resource record are required.");
   }
   const now = new Date().toISOString();
