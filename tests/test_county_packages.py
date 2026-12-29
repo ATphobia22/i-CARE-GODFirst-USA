@@ -67,10 +67,10 @@ def test_every_state_package_links_counties_places_and_subdivisions():
         assert faith_package["state_fips"] == fips
         assert faith["registered_organization_records"] == len(faith_package["beacons"])
         assert faith["church_category_records"] == sum(
-            item["category"] == "church" for item in faith_package["beacons"]
+            str(item["category"]).lower() == "church" for item in faith_package["beacons"]
         )
         assert faith["map_eligible_church_sites"] == sum(
-            item["category"] == "church" and item["map_eligible"] is True
+            str(item["category"]).lower() == "church" and item["map_eligible"] is True
             and item["location_precision"] == "SOURCE_COORDINATES"
             for item in faith_package["beacons"]
         )
