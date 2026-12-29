@@ -1,5 +1,5 @@
 # i-CARE GODFirst USA
-### One place. One query. One record of truth. Every community.
+### One Nation. Every Community. Every Opportunity.
 
 <p align="center">
   <img src="site/icons/icon-512.png" alt="i-CARE GODFirst USA lighthouse emblem" width="150">
@@ -18,6 +18,22 @@
 </p>
 
 ---
+
+## THE LIVING LIGHTHOUSE
+
+**Welcome · Discover · Find hope**
+
+The Lighthouse is lit. i-CARE GODFirst USA brings residents, caregivers, churches, nonprofits, public agencies, and community partners into one welcoming national experience. Come as you are. All are welcome.
+
+### One Connected National Platform
+
+- **Community Care Grant Matrix** — discover funding pathways, source evidence, applicant guidance, and a practical next step.
+- **Geographic Explorer** — move through shared national, state, county, place, and county-subdivision context.
+- **Beacon Network** — connect to community organizations and public assistance pathways with clear verification and location limits.
+- **Agency Workspace** — coordinate authorized referrals, reviews, and community response under human oversight.
+- **Lighthouse Academy** — build practical knowledge for residents, caregivers, organizations, and agencies.
+
+**Shared geography · Verified sources · Connected services · Human oversight**
 
 ## A mission rooted in God's Love, Mercy, and Amazing Grace
 

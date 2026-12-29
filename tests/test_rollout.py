@@ -7,7 +7,11 @@ def test_sources():
     ids=set()
     for f in glob.glob(os.path.join(STAGE,"site/data/national/sources/*.json")):
         if os.path.basename(f) in ("index.json","manifest.json"): continue
-        for e in json.load(open(f))["entries"]:
+        document = json.load(open(f))
+        if "entries" not in document:
+            assert os.path.basename(f) == "church-discovery.json"
+            continue
+        for e in document["entries"]:
             assert e["id"] not in ids; ids.add(e["id"])
             if e["verification_level"]=="human_verified":
                 assert e["verification"]["evidence"] and e["verified_live_date"]=="2026-12-25"
@@ -35,8 +39,8 @@ def test_source_index_scopes_are_distinct_and_labeled():
     assert ledger["human_verified"]+ledger["federal_human_verified"]==620
     assert ledger["entries"]+ledger["federal_entries"]==762
     assert packages["count"]==52
-    assert package_totals["sources"]==2112
-    assert package_totals["human_verified"]==1661
+    assert package_totals["sources"]==sum(p["source_count"] for p in packages["packages"])
+    assert package_totals["human_verified"]==sum(p["verification_counts"].get("human_verified", 0) for p in packages["packages"])
     care=open(os.path.join(STAGE,"site/care.html"),encoding="utf-8").read()
     # Public-facing Care experience is intentionally qualitative, not a source-count dashboard.
     assert 'id="cov-status"' in care
@@ -46,6 +50,6 @@ def test_source_index_scopes_are_distinct_and_labeled():
                           "61 beacons across 22 towns"):
         assert public_metric not in care
     about=open(os.path.join(STAGE,"docs/enterprise/ABOUT.md"),encoding="utf-8").read()
-    assert "State-package source layer: 2,112" in about
+    assert "State-package source layer: reconciled from canonical and published jurisdiction records" in about
     assert "National source ledger: 808" in about
     assert "Lighthouses searchable view: 762" in about

@@ -50,7 +50,7 @@ def test_public_directories_disclose_non_partnership_status():
     lighthouses = (ROOT / "site/lighthouses.html").read_text()
     assert "Not an i-CARE partner" in HOME
     assert "Not an i-CARE partner" in community
-    assert "not i-CARE partnerships" in lighthouses.lower()
+    assert "not i-care partnerships" in lighthouses.lower()
 
 
 def test_public_lighthouse_promise_is_open_to_everyone():

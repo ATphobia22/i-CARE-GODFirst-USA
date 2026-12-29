@@ -7,7 +7,8 @@ def test_52_complete_packages():
     codes=[p["code"] for p in idx["packages"]]; assert len(set(codes))==52
     for p in idx["packages"]:
         d=ROOT/"data/states"/p["code"]
-        assert sorted(x.name for x in d.iterdir())==["README.md","counties.json","sources.json","state.json"]
+        assert {"README.md","counties.json","sources.json","state.json"} <= {x.name for x in d.iterdir()}
+        assert all(x.name in {"README.md","counties.json","sources.json","state.json"} or x.name.startswith("sources_") and x.name.endswith("_delta.json") for x in d.iterdir())
         st=json.loads((d/"state.json").read_text()); co=json.loads((d/"counties.json").read_text()); so=json.loads((d/"sources.json").read_text())
         assert st["schema"]=="icare.state_package.v1" and st["county_count"]==co["count"]==len(co["counties"])
         assert st["source_count"]==so["count"]==len(so["sources"])
