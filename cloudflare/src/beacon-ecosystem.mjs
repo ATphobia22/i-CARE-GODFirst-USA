@@ -480,6 +480,13 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
     return json(request, env, { schema_version: sourcesDocument.schema_version, reviewed_at: sourcesDocument.reviewed_at, sources: BEACON_SOURCE_AUTHORITIES });
   }
   if (path === "/api/beacons/states" && ["GET","HEAD"].includes(request.method)) {
+    const code = url.searchParams.get("code")?.toUpperCase();
+    if (code) {
+      const state = NATIONAL_STATE_DIRECTORY.states.find((item) => item.code === code);
+      const territory = (NATIONAL_STATE_DIRECTORY.territories || []).find((item) => item.code === code);
+      if (!state && !territory) return problem(request, env, 404, "No state or territory record was found.");
+      return json(request, env, { state: state || null, territory: territory || null, dataset_id: NATIONAL_STATE_DIRECTORY.dataset_id });
+    }
     return json(request, env, {
       schema_version: NATIONAL_STATE_DIRECTORY.schema_version,
       dataset_id: NATIONAL_STATE_DIRECTORY.dataset_id,
@@ -491,6 +498,18 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
   }
   if (path === "/api/beacons/integrations" && ["GET","HEAD"].includes(request.method)) {
     return json(request, env, { integrations: NATIONAL_STATE_DIRECTORY.integrations || [] });
+  }
+  if (path === "/api/beacons/sync-status" && ["GET","HEAD"].includes(request.method)) {
+    if (!env.GRANTS_DB) return problem(request, env, 503, "Source sync status is unavailable until the D1 migration is applied.");
+    try {
+      const result = await env.GRANTS_DB.prepare(
+        "SELECT source_id,sync_mode,state,last_attempt_at,last_success_at,next_review_at,updated_at FROM beacon_source_sync_state ORDER BY source_id"
+      ).all();
+      return json(request, env, { sources: result.results || [] });
+    } catch (error) {
+      console.error(JSON.stringify({ event: "beacon_source_sync_status_unavailable", error: error?.name || "Error" }));
+      return problem(request, env, 503, "Source sync status is unavailable until the D1 migration is applied.");
+    }
   }
   if (path === "/api/beacons/program-status" && ["GET","HEAD"].includes(request.method)) {
     return json(request, env, { programs: NATIONAL_STATE_DIRECTORY.program_status || [] });
