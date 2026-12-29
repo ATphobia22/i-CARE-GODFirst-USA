@@ -23,7 +23,7 @@
     header.innerHTML = '<div class="gf-header-inner"><a class="gf-brand" href="./index.html">iCARE GODFirst</a><nav class="gf-nav" aria-label="Primary"><ul>' + routes.map(navLink).join("") + '</ul></nav><button type="button" class="gf-menu-btn" aria-expanded="false" aria-controls="gf-drawer">Menu</button></div>';
     const drawer = document.createElement("div");
     drawer.id = "gf-drawer"; drawer.className = "gf-drawer"; drawer.hidden = true;
-    drawer.innerHTML = '<nav aria-label="More"><ul>' + secondary.map(navLink).join("") + '</ul></nav><p class="gf-charter">' + CHARTER + '</p><p class="gf-charter">' + NO_BELIEF_GATE + '</p>';
+    drawer.innerHTML = '<nav aria-label="More"><ul>' + secondary.map(navLink).join("") + '</ul></nav><p class="gf-charter">' + CHARTER + '</p><p class="gf-charter">' + NO_BELIEF_GATE + '</p><p class="gf-charter">' + FRESHNESS_POLICY + '</p>';
     document.body.prepend(drawer); document.body.prepend(header); document.body.prepend(banner); document.body.prepend(skip);
     const btn = header.querySelector(".gf-menu-btn");
     btn.addEventListener("click", () => { const open = drawer.hidden; drawer.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false"); });
