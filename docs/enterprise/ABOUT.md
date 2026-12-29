@@ -23,7 +23,7 @@ are welcome; there is no belief test to use it.
 ## Current verified counts (committed indexes, 2026-12-26)
 
 - Geography: 50 states + DC + Puerto Rico (52 U.S. jurisdictions), 3,222 counties, 32,333 places, and 36,421 townships/subdivisions.
-- State-package source layer: 2,112 source rows across all 52 jurisdictions, including 1,661 human-verified rows.
+- State-package source layer: 2,115 source rows across all 52 jurisdictions, including 1,661 human-verified rows.
 - National source ledger: 808 records (728 state, 34 federal, 46 supplemental), including 620 human-verified records (591 state and 29 federal).
 - Lighthouses searchable view: 762 state/federal rows (728 state + 34 federal); the 46 supplemental ledger records are not lighthouse rows.
 - Nonprofit/.edu resource index: 201 resources.
