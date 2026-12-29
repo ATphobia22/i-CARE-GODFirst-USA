@@ -46,7 +46,7 @@ class StateBeaconPackageTests(unittest.TestCase):
             index = MODULE.build_faith_beacon_index(root)
             result = MODULE.write_state_beacon_packages(root, index)
 
-            self.assertEqual(result["jurisdiction_count"], 3)
+            self.assertEqual(result["jurisdiction_count"], 7)
             self.assertEqual(result["beacon_count"], 1)
             indiana = json.loads((root / "site/data/care/beacons-by-state/IN.json").read_text(encoding="utf-8"))
             ohio = json.loads((root / "site/data/care/beacons-by-state/OH.json").read_text(encoding="utf-8"))
@@ -56,8 +56,12 @@ class StateBeaconPackageTests(unittest.TestCase):
             self.assertEqual(ohio["status"], "NO_REGISTERED_BEACONS")
             self.assertEqual(ohio["beacons"], [])
             manifest = json.loads((root / "site/data/care/beacons-by-state/index.json").read_text(encoding="utf-8"))
-            self.assertEqual([item["code"] for item in manifest["jurisdictions"]], ["DC", "IN", "OH"])
+            self.assertEqual([item["code"] for item in manifest["jurisdictions"]], ["AS", "DC", "GU", "IN", "MP", "OH", "VI"])
             self.assertEqual(manifest["jurisdictions"][0]["status"], "NO_REGISTERED_BEACONS")
+            for code in ("AS", "GU", "MP", "VI"):
+                package = json.loads((root / "site/data/care/beacons-by-state" / f"{code}.json").read_text(encoding="utf-8"))
+                self.assertEqual(package["status"], "NO_REGISTERED_BEACONS")
+                self.assertEqual(package["beacons"], [])
 
     def test_rejects_duplicate_or_invalid_jurisdiction_index_entries(self):
         with tempfile.TemporaryDirectory() as directory:
