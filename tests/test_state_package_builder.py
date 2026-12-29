@@ -1,6 +1,7 @@
 """Regression tests for the repository-relative state-package builder."""
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +29,8 @@ def test_state_package_builder_check_mode_validates_all_public_mirrors() -> None
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "validated 52 jurisdiction packages" in result.stdout
-    assert "3222 counties" in result.stdout
-    assert "2112 sources" in result.stdout
-    assert "156 SHA-256 entries" in result.stdout
+    index = json.loads((ROOT / "site" / "data" / "state-packages" / "index.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "site" / "data" / "state-packages" / "manifest.json").read_text(encoding="utf-8"))
+    assert f"{sum(item['county_count'] for item in index['packages'])} counties" in result.stdout
+    assert f"{sum(item['source_count'] for item in index['packages'])} sources" in result.stdout
+    assert f"{len(manifest['sha256'])} SHA-256 entries" in result.stdout
