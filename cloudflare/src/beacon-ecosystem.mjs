@@ -470,6 +470,82 @@ async function recordVerificationEvent(request, env, caseId) {
 }
 
 
+function nationalNavigationPackage(code) {
+  const state = NATIONAL_STATE_DIRECTORY.states.find((item) => item.code === code);
+  const territory = (NATIONAL_STATE_DIRECTORY.territories || []).find((item) => item.code === code);
+  const jurisdiction = state || territory;
+  if (!jurisdiction) return null;
+  const definitions = state ? [
+    ["benefits", "USA.gov State Social Services", state.benefits_master_directory, "usagov-state-social-services", "public_benefits"],
+    ["liheap", "ACF LIHEAP State and Territory Contacts", state.liheap_master_directory, "acf-liheap-state-territory-directory", "energy_assistance"],
+    ["snap", "USDA SNAP State Directory", state.snap_master_directory, "usda-snap-state-directory", "snap"],
+    ["wic", "USDA WIC State Agency Directory", state.wic_master_directory, "usda-wic-state-agencies", "wic"],
+    ["medicaid_chip", "Medicaid and CHIP State Agency Contacts", state.medicaid_master_directory, "medicaid-state-agencies", "health_coverage"],
+    ["tanf", "ACF TANF State Programs", state.tanf_master_directory, "acf-tanf-state-programs", "family_support"],
+    ["crisis_988", "988 Crisis Centers by State and Territory", state.crisis_master_directory, "988-crisis-centers", "mental_health_crisis"],
+    ["voad", "National VOAD State and Territory Directory", state.voad_master_directory, "nvoad-state-territory", "disaster_response"],
+    ["health_centers", "HRSA Find a Health Center", state.health_locator, "hrsa-find-health-center", "health"]
+  ] : [
+    ["benefits", "USA.gov State Social Services", territory.benefit_master_directory, "usagov-state-social-services", "public_benefits"],
+    ["liheap", "ACF LIHEAP State and Territory Contacts", territory.liheap_master_directory, "acf-liheap-state-territory-directory", "energy_assistance"],
+    ["housing", "NCSHA State Housing Finance Agency Directory", territory.housing_directory, "ncsha-state-hfas", "housing"]
+  ];
+  const resources = definitions.filter(([, , url]) => typeof url === "string" && url.startsWith("https://")).map(([key, name, url, sourceId, category]) => ({
+    id: "state-master:" + code + ":" + key,
+    record_type: "MASTER_DIRECTORY_NAVIGATION",
+    name,
+    source_id: sourceId,
+    source_url: url,
+    need_categories: [category],
+    geography: { state: code, coverage: "STATE_SELECTION_REQUIRED_IN_OFFICIAL_DIRECTORY" },
+    publication_state: "SOURCE_LISTED",
+    verification_state: "SOURCE_AUTHORITY_RECORDED",
+    partner_state: "NOT_PARTNERED",
+    service_availability: "OFFICIAL_MASTER_DIRECTORY_LINK_ONLY",
+    referral_mode: "OFFICIAL_PORTAL_LINK_OUT"
+  }));
+  if (state?.housing_finance_agency) {
+    resources.unshift({
+      id: "state-hfa:" + code,
+      record_type: "STATE_HOUSING_FINANCE_AGENCY",
+      name: state.housing_finance_agency.name,
+      source_id: state.housing_finance_agency.source_id,
+      source_url: state.housing_finance_agency.url,
+      need_categories: ["housing"],
+      geography: { state: code, coverage: "STATEWIDE_AGENCY_DIRECTORY_LISTING" },
+      publication_state: "SOURCE_LISTED",
+      verification_state: state.housing_finance_agency.verification_state,
+      partner_state: "NOT_PARTNERED",
+      service_availability: "PROGRAM_SPECIFIC_CONFIRMATION_REQUIRED",
+      referral_mode: "OFFICIAL_AGENCY_NAVIGATION"
+    });
+  }
+  return {
+    schema_version: NATIONAL_STATE_DIRECTORY.schema_version,
+    dataset_id: NATIONAL_STATE_DIRECTORY.dataset_id,
+    state: code,
+    state_name: jurisdiction.name,
+    state_fips: jurisdiction.fips || null,
+    package_status: "NATIONAL_NAVIGATION_ONLY",
+    reviewed_at: NATIONAL_STATE_DIRECTORY.reviewed_at,
+    disclaimer: "Official directory links are navigation aids. They do not establish local provider capacity, current intake, eligibility, an i-CARE partnership, or a completed referral.",
+    resources,
+    local_provider_lookup: {
+      endpoint: "/api/community/providers",
+      method: "GET",
+      required_query: ["zip"],
+      optional_query: ["q", "radius", "network", "service", "limit", "offset"],
+      state_filter: code,
+      source: "PUBLISHED_NATIONAL_PROVIDER_SNAPSHOT",
+      provider_availability_verified: false,
+      eligibility_verified: false,
+      note: "Use the resident's ZIP code to search source-derived providers. Current service availability and eligibility remain unverified unless a separate, unexpired human service-status review is shown."
+    },
+    local_provider_records: "ZIP_REQUIRED_FOR_LOCATION_SEARCH",
+    partner_state: "NOT_PARTNERED"
+  };
+}
+
 export async function expireBeaconRecords(env, now = new Date()) {
   if (!env.GRANTS_DB) return { skipped: true, expired_referrals: 0, expired_verifications: 0 };
   const db = env.GRANTS_DB;
@@ -565,8 +641,13 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
     return json(request, env, { programs: NATIONAL_STATE_DIRECTORY.program_status || [] });
   }
   if (path === "/api/beacons/resources" && ["GET","HEAD"].includes(request.method)) {
-    const state = url.searchParams.get("state");
-    if (state !== "IN") return problem(request, env, 400, "Provide a supported state package using state=IN.");
+    const state = String(url.searchParams.get("state") || "").toUpperCase();
+    if (!/^[A-Z]{2}$/.test(state)) return problem(request, env, 400, "Provide a two-letter state or territory code using state=IN.");
+    if (state !== "IN") {
+      const navigation = nationalNavigationPackage(state);
+      if (!navigation) return problem(request, env, 404, "No national state or territory navigation record was found.");
+      return json(request, env, navigation);
+    }
     let published = [];
     let publishedAvailable = false;
     if (env.GRANTS_DB) {
@@ -588,11 +669,21 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
         console.error(JSON.stringify({ event: "beacon_published_records_unavailable", error: error?.name || "Error" }));
       }
     }
-    const base = state === "IN" ? INDIANA_BEACON_PACKAGE.resources : [];
+    const base = INDIANA_BEACON_PACKAGE.resources;
     const publishedIds = new Set(published.map((resource) => resource.id));
     return json(request, env, {
       ...INDIANA_BEACON_PACKAGE,
       state,
+      local_provider_lookup: {
+        endpoint: "/api/community/providers",
+        method: "GET",
+        required_query: ["zip"],
+        optional_query: ["q", "radius", "network", "service", "limit", "offset"],
+        state_filter: "IN",
+        source: "PUBLISHED_NATIONAL_PROVIDER_SNAPSHOT",
+        provider_availability_verified: false,
+        eligibility_verified: false
+      },
       resources: [...base.filter((resource) => !publishedIds.has(resource.id)), ...published],
       published_records_available: publishedAvailable
     });
