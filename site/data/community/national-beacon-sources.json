@@ -510,6 +510,309 @@
       "service_availability": "CHAPTER_DIRECTORY_REFERENCE_LOCAL_COAD_CONFIRMATION_REQUIRED",
       "referral_mode": "DIRECTORY_NAVIGATION",
       "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "careportal-network",
+      "name": "CarePortal child and family care-sharing network",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "CarePortal child and family care-sharing network",
+      "url": "https://careportal.org/",
+      "scope": [
+        "child_welfare",
+        "family_support",
+        "material_needs"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "AGENCY_AND_CHURCH_NETWORK_ACCESS_REQUIRES_LOCAL_ONBOARDING",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "catholic-charities-usa",
+      "name": "Catholic Charities USA agency locator",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "Catholic Charities USA agency locator",
+      "url": "https://www.catholiccharitiesusa.org/about-us/find-a-local-agency/",
+      "scope": [
+        "food",
+        "housing",
+        "utilities",
+        "health",
+        "immigration",
+        "disaster_relief"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_AGENCY_LOCATOR",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "salvation-army-locator",
+      "name": "The Salvation Army location finder",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "The Salvation Army location finder",
+      "url": "https://www.salvationarmyusa.org/location-finder/",
+      "scope": [
+        "food",
+        "housing",
+        "utilities",
+        "shelter",
+        "recovery",
+        "emergency_aid"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_SERVICE_LOCATOR",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "svdp-usa",
+      "name": "Society of St. Vincent de Paul USA",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "Society of St. Vincent de Paul USA",
+      "url": "https://ssvpusa.org/",
+      "scope": [
+        "rent",
+        "utilities",
+        "food",
+        "household_goods",
+        "disaster_relief"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_NETWORK_NAVIGATION_LOCAL_CONFERENCE_CONFIRMATION_REQUIRED",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "lutheran-services-america",
+      "name": "Lutheran Services in America member network",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "Lutheran Services in America member network",
+      "url": "https://lutheranservices.org/our-network/",
+      "scope": [
+        "housing",
+        "aging",
+        "disability",
+        "youth",
+        "refugee_services",
+        "disaster_recovery"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_MEMBER_DIRECTORY",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "convoy-of-hope",
+      "name": "Convoy of Hope disaster relief",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "Convoy of Hope disaster relief",
+      "url": "https://convoyofhope.org/initiatives/disaster-relief/",
+      "scope": [
+        "disaster_relief",
+        "food",
+        "volunteers"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_PROGRAM_INFORMATION",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "samaritans-purse-us-disaster-relief",
+      "name": "Samaritan's Purse U.S. disaster relief",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "Samaritan's Purse U.S. disaster relief",
+      "url": "https://www.samaritanspurse.org/disaster/about-u-s-disaster-relief/",
+      "scope": [
+        "disaster_relief",
+        "volunteers",
+        "home_rebuild"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_PROGRAM_INFORMATION",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "american-red-cross-disaster-relief",
+      "name": "American Red Cross disaster relief",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "American Red Cross disaster relief",
+      "url": "https://www.redcross.org/about-us/our-work/disaster-relief.html",
+      "scope": [
+        "disaster_relief",
+        "shelter",
+        "feeding",
+        "emergency_aid"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_HELP_AND_SHELTER_NAVIGATION",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "national-domestic-violence-hotline",
+      "name": "National Domestic Violence Hotline and local provider directory",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "National Domestic Violence Hotline and local provider directory",
+      "url": "https://www.thehotline.org/get-help/",
+      "scope": [
+        "domestic_violence",
+        "safety_planning",
+        "shelter",
+        "legal_aid"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_CONFIDENTIAL_HOTLINE_AND_PROVIDER_SEARCH",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "eldercare-locator",
+      "name": "ACL Eldercare Locator",
+      "authority_type": "GOVERNMENT",
+      "authority_name": "Administration for Community Living",
+      "url": "https://eldercare.acl.gov/",
+      "scope": [
+        "aging",
+        "caregivers",
+        "area_agencies_on_aging",
+        "respite"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_LOCATOR",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "immigration-legal-services-directory",
+      "name": "National Immigration Legal Services Directory",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "National Immigration Legal Services Directory",
+      "url": "https://www.immigrationadvocates.org/nonprofit/legaldirectory/",
+      "scope": [
+        "immigration_legal_aid"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_LEGAL_SERVICES_DIRECTORY",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "nfcc-counseling",
+      "name": "National Foundation for Credit Counseling",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "National Foundation for Credit Counseling",
+      "url": "https://www.nfcc.org/",
+      "scope": [
+        "credit_counseling",
+        "debt",
+        "housing_counseling"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_COUNSELING_LOCATOR",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "findhelp-directory",
+      "name": "Findhelp community resource directory",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "Findhelp community resource directory",
+      "url": "https://www.findhelp.org/",
+      "scope": [
+        "food",
+        "housing",
+        "utilities",
+        "health",
+        "human_services"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "PUBLIC_CONSUMER_DIRECTORY_ENTERPRISE_FEATURES_CONTRACTED",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "uniteus-network",
+      "name": "Unite Us social care network",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "Unite Us social care network",
+      "url": "https://uniteus.com/",
+      "scope": [
+        "social_care",
+        "closed_loop_referrals",
+        "healthcare_coordination"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "ENTERPRISE_NETWORK_CONTRACT_REQUIRED",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "mealconnect-network",
+      "name": "MealConnect food rescue network",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "MealConnect food rescue network",
+      "url": "https://mealconnect.org/",
+      "scope": [
+        "food_rescue",
+        "food_banks",
+        "pantry_supply"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "NETWORK_ONBOARDING_REQUIRED",
+      "reviewed_at": "2026-12-28"
+    },
+    {
+      "id": "techsoup-nonprofit-technology",
+      "name": "TechSoup nonprofit technology and capacity resources",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "TechSoup nonprofit technology and capacity resources",
+      "url": "https://www.techsoup.org/",
+      "scope": [
+        "nonprofit_technology",
+        "cybersecurity",
+        "software_discounts",
+        "capacity_building"
+      ],
+      "source_status": "OFFICIAL_SOURCE",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "DIRECTORY_NAVIGATION",
+      "access": "ELIGIBILITY_AND_MEMBERSHIP_VERIFICATION_REQUIRED",
+      "reviewed_at": "2026-12-28"
     }
   ]
 }
