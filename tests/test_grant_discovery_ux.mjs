@@ -20,7 +20,7 @@ test("public grant discovery starts with a plain-language, accessible path", () 
 });
 
 test("public Grant Matrix does not expose aggregate counters", () => {
-  assert.doesNotMatch(html, /id="usgm-stats"|<div class="stat-grid"|Matrix records|Federal opportunities|State pathways|Curated programs|State funding programs/);
+  assert.doesNotMatch(html, /id="usgm-stats"|<div class="stat-grid"|id="st-records"|id="st-fed"|id="st-path"|id="st-cur"|id="st-stateprog"/);
   assert.doesNotMatch(js, /records_total|federal_opportunities|state_pathways|state_programs\s*\|\|\s*0|d\.total|list\.length\} United States Grant Matrix records/);
 });
 
