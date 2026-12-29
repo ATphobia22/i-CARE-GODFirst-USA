@@ -163,7 +163,7 @@
       "id": "usagov-state-social-services",
       "name": "USA.gov State Social Services",
       "authority_type": "GOVERNMENT",
-      "authority_name": "Federal government source",
+      "authority_name": "U.S. General Services Administration",
       "url": "https://www.usa.gov/state-social-services",
       "scope": [
         "state_benefits",
@@ -184,7 +184,7 @@
       "id": "acf-liheap-state-territory-directory",
       "name": "ACF LIHEAP State and Territory Contact Directory",
       "authority_type": "GOVERNMENT",
-      "authority_name": "Federal government source",
+      "authority_name": "Administration for Children and Families, Office of Community Services",
       "url": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
       "scope": [
         "liheap",
@@ -202,7 +202,7 @@
       "id": "usda-snap-state-directory",
       "name": "USDA SNAP State Directory",
       "authority_type": "GOVERNMENT",
-      "authority_name": "Federal government source",
+      "authority_name": "U.S. Department of Agriculture, Food and Nutrition Service",
       "url": "https://www.fns.usda.gov/snap/state-directory",
       "scope": [
         "snap"
@@ -219,7 +219,7 @@
       "id": "usda-wic-state-agencies",
       "name": "USDA WIC State Agency Directory",
       "authority_type": "GOVERNMENT",
-      "authority_name": "Federal government source",
+      "authority_name": "U.S. Department of Agriculture, Food and Nutrition Service",
       "url": "https://www.fns.usda.gov/wic/state-agency",
       "scope": [
         "wic"
@@ -236,7 +236,7 @@
       "id": "medicaid-state-agencies",
       "name": "Medicaid and CHIP State Agency Contacts",
       "authority_type": "GOVERNMENT",
-      "authority_name": "Federal government source",
+      "authority_name": "Centers for Medicare & Medicaid Services",
       "url": "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip",
       "scope": [
         "medicaid",
@@ -254,7 +254,7 @@
       "id": "acf-tanf-state-programs",
       "name": "ACF TANF State Programs",
       "authority_type": "GOVERNMENT",
-      "authority_name": "Federal government source",
+      "authority_name": "Administration for Children and Families, Office of Family Assistance",
       "url": "https://www.acf.hhs.gov/ofa/programs/temporary-assistance-families",
       "scope": [
         "tanf",
@@ -291,7 +291,7 @@
       "id": "988-crisis-centers",
       "name": "988 Crisis Centers by State and U.S. Territory",
       "authority_type": "GOVERNMENT",
-      "authority_name": "Federal government source",
+      "authority_name": "Substance Abuse and Mental Health Services Administration / 988 Lifeline",
       "url": "https://988lifeline.org/learn/our-crisis-centers/crisis-centers-by-state-and-u-s-territory/",
       "scope": [
         "suicide_prevention",
@@ -309,7 +309,7 @@
       "id": "nvoad-state-territory",
       "name": "National VOAD State and Territory Chapters",
       "authority_type": "NONPROFIT_NETWORK",
-      "authority_name": "National nonprofit network",
+      "authority_name": "National Voluntary Organizations Active in Disaster",
       "url": "https://www.nvoad.org/state-territory-voad/",
       "scope": [
         "disaster_response",
@@ -327,7 +327,7 @@
       "id": "hrsa-find-health-center",
       "name": "HRSA Find a Health Center",
       "authority_type": "GOVERNMENT",
-      "authority_name": "Federal government source",
+      "authority_name": "Health Resources and Services Administration",
       "url": "https://findahealthcenter.hrsa.gov/",
       "scope": [
         "primary_care",
@@ -345,7 +345,7 @@
       "id": "211-ndp",
       "name": "211 National Data Platform",
       "authority_type": "NONPROFIT_NETWORK",
-      "authority_name": "National nonprofit network",
+      "authority_name": "United Way / 211 National Data Platform data stewards",
       "url": "https://apiportal.211.org/",
       "scope": [
         "food",
@@ -387,7 +387,7 @@
       "id": "samhsa-find-treatment",
       "name": "SAMHSA FindTreatment.gov",
       "authority_type": "GOVERNMENT",
-      "authority_name": "Federal government source",
+      "authority_name": "Substance Abuse and Mental Health Services Administration",
       "url": "https://findtreatment.gov/",
       "scope": [
         "behavioral_health",
@@ -405,7 +405,7 @@
       "id": "careeronestop-state-resources",
       "name": "CareerOneStop State Resources API",
       "authority_type": "GOVERNMENT",
-      "authority_name": "Federal government source",
+      "authority_name": "U.S. Department of Labor / CareerOneStop",
       "url": "https://api.careeronestop.org/api-explorer/home/index/Stateresources_GetStateResources",
       "scope": [
         "employment",
@@ -426,7 +426,7 @@
       "id": "feeding-america-food-banks",
       "name": "Feeding America Food Bank Locator",
       "authority_type": "NONPROFIT_NETWORK",
-      "authority_name": "National nonprofit network",
+      "authority_name": "Feeding America",
       "url": "https://www.feedingamerica.org/find-your-local-foodbank",
       "scope": [
         "food",
@@ -444,7 +444,7 @@
       "id": "community-action-partnership",
       "name": "Community Action Agency Locator",
       "authority_type": "NONPROFIT_NETWORK",
-      "authority_name": "National nonprofit network",
+      "authority_name": "National Community Action Partnership",
       "url": "https://communityactionpartnership.com/find-a-cap/",
       "scope": [
         "energy_assistance",
