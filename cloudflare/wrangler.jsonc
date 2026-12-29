@@ -5,6 +5,9 @@
   "main": "src/index.mjs",
   "compatibility_date": "2026-12-28",
   "workers_dev": true,
+  "ai": {
+    "binding": "AI"
+  },
   "observability": {
     "enabled": true,
     "redact_query_string": true,
@@ -48,6 +51,14 @@
       "namespace_id": "2043",
       "simple": {
         "limit": 5,
+        "period": 60
+      }
+    },
+    {
+      "name": "STEWARD_HELP_LIMITER",
+      "namespace_id": "2045",
+      "simple": {
+        "limit": 20,
         "period": 60
       }
     },

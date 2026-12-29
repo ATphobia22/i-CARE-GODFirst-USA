@@ -5,11 +5,14 @@ import archive from "../../site/data/public-record-sources.json" with { type: "j
 import { createHandler, importPublishedAudits } from "./handler.mjs";
 import { handleCommunityRequest } from "./community.mjs";
 import { handleCommunityWorkflowRequest } from "./community-workflows.mjs";
+import { handleStewardRequest } from "./steward-help.mjs";
 
 const handler = createHandler({ catalog, archive, jurisdictions });
 
 async function dispatch(request, env, ctx) {
   const pathname = new URL(request.url).pathname;
+  const steward = await handleStewardRequest(request, env);
+  if (steward) return steward;
   if (/^\/(?:api|v1)\/community(?:\/|$)/.test(pathname)) {
     const workflow = await handleCommunityWorkflowRequest(request, env);
     if (workflow) {

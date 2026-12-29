@@ -47,3 +47,13 @@ entries, 367 state funding programs, 1,306 Grant Matrix records, 19 Lighthouse
 records, connector refresh skips, the currently failing stale frontend smoke
 harness, staged-vs-live Worker status, and the P0-P2 continuation plan.
 Source-ledger audit event `audit.2026-12-26.066` points to this checkpoint.
+
+## Lighthouse Experience (2026-12-28)
+Welcome-first public dashboard: no public counters/KPI tiles, universal
+"How can we help you today?" search on the shared query state, community
+vs agency experiences (`site/agency.html`), GODFirst Lighthouse Design
+Language (`docs/enterprise/LIGHTHOUSE-DESIGN-LANGUAGE.md`), HSDS mapping
+(`docs/enterprise/HSDS-MAPPING.md`). Steward help endpoint
+`POST /api/steward/help` (free Workers AI llama, DeepSeek rejected paid)
++ document validation landed; see RESEARCH-DEEPSEEK-FILERISE-FEED doc.
+Reviewer secrets remain blocked on Cloudflare reconnect — not faked.

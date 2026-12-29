@@ -50,6 +50,13 @@ servers:
   - url: https://tri-state-grant-matrix.pages.dev
     description: Production (Cloudflare Pages + Worker)
 paths:
+  /api/steward/help:
+    get:
+      summary: Steward help capabilities (free Workers AI, classification only)
+      responses: {'200': {description: Capabilities and guardrails}}
+    post:
+      summary: Classify a help request into a fixed category; canned guidance, no eligibility determination
+      responses: {'200': {description: Category and guidance, eligibility_verified false}, '429': {description: Rate limited}}
   /version:
     get:
       operationId: getVersion

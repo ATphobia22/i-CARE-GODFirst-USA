@@ -206,3 +206,9 @@ deadline-or-UNAVAILABLE+cadence. Gaps: 73 listed await re-open
 (429s), health thin in west/northeast, stale-cycle pages flagged in
 evidence notes. Full record:
 `docs/enterprise/STATE-FUNDING-DEPTH-2026-12-26.md`.
+
+## Lighthouse Experience — 2026-12-28
+Public home redesigned welcome-first (LOVE/MERCY/AMAZING GRACE, no public
+counters), one search/one query state, agency workspace, design-language
++ HSDS docs, steward-help free-AI endpoint. Evidence: 375px + desktop
+renders inspected before push.

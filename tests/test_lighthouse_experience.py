@@ -1,0 +1,43 @@
+"""Lighthouse Experience guardrails: welcome first, no public counters."""
+import pathlib
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+HOME = (ROOT / "site/index.html").read_text()
+DASH = (ROOT / "site/dashboard.html").read_text()
+
+def test_home_and_dashboard_identical():
+    assert HOME == DASH
+
+def test_welcome_first_screen():
+    for phrase in ["Welcome. You belong here.", "A brighter way forward starts here.",
+                   "How can we help you today?", "I need assistance", "Find help nearby",
+                   "Funding &amp; opportunities", "I represent an agency",
+                   "Explore Beacons of Light", "LOVE", "MERCY", "AMAZING GRACE"]:
+        assert phrase in HOME, phrase
+
+def test_no_public_counters():
+    assert 'id="stats"' not in HOME
+    assert "registered sources</b>" not in HOME
+    assert "2,112" not in HOME and "1,661" not in HOME
+
+def test_emergency_and_dedication_preserved():
+    for x in ["tel:911", "tel:988", "tel:211", "Dedicated to my Parents Bill and Beverly Tucker"]:
+        assert x in HOME
+
+def test_one_search_one_query_state():
+    js = (ROOT / "site/lighthouse.js").read_text()
+    assert "GODFirstPlaceState.setQuery" in js
+    assert "icare:lighthouse-query" in js
+    assert 'id="lh-search-form"' in HOME and 'id="lh-empty"' in HOME
+
+def test_agency_workspace_tasks():
+    agency = (ROOT / "site/agency.html").read_text()
+    for task in ["My Community", "Service Directory", "Funding &amp; Grants",
+                 "Community Connections", "Beacon Review", "Crisis &amp; Coverage",
+                 "Guidance Center", "Organization Settings"]:
+        assert task in agency, task
+    assert "authorized reviewers only" in agency
+
+def test_design_docs_exist():
+    assert (ROOT / "docs/enterprise/LIGHTHOUSE-DESIGN-LANGUAGE.md").exists()
+    assert (ROOT / "docs/enterprise/HSDS-MAPPING.md").exists()
+    assert (ROOT / "site/lighthouse.css").exists()
