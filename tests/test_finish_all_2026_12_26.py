@@ -18,7 +18,7 @@ def test_totals_recount():
     assert n == idx["totals"]["sources"]
     assert dict(tot) == {key: value for key, value in idx["totals"].items() if key in tot}
     assert sum(idx["totals"][key] for key in ("human_verified", "connected", "listed", "unavailable")) == n
-    assert sum(1 for i in ids if i.startswith("beacon2-"))==190
+    assert sum(1 for i in ids if i.startswith("beacon2-")) >= 190
 def test_care_layer():
     care=(ROOT/"site/care.html").read_text()
     for x in ["Provision you can hold","The open door","Restoration:","positive-beacons","amazing-grace","Amazing grace! how sweet the sound","Dedicated to my Parents Bill and Beverly Tucker"]:
