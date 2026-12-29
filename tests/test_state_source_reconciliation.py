@@ -58,7 +58,15 @@ def test_source_merge_preserves_unique_canonical_mirror_and_delta_rows(tmp_path:
     }
     (state_dir / "sources.json").write_text(json.dumps(canonical), encoding="utf-8")
     (published_dir / "sources.json").write_text(json.dumps(mirror), encoding="utf-8")
+    counties = {
+        "schema": "icare.state_package.counties.v2",
+        "state_code": "DE",
+        "state_fips": "10",
+        "count": 1,
+        "counties": [{"geoid": "10001", "state_fips": "10"}],
+    }
     (state_dir / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    (state_dir / "counties.json").write_text(json.dumps(counties), encoding="utf-8")
     (state_dir / "sources_public_safety_delta.json").write_text(json.dumps(delta), encoding="utf-8")
 
     applied = subprocess.run(
@@ -73,6 +81,7 @@ def test_source_merge_preserves_unique_canonical_mirror_and_delta_rows(tmp_path:
     assert set(by_id) == {"canonical-record", "mirror-only-record", "delta-record"}
     assert by_id["canonical-record"]["name"] == "Canonical value"
     assert result["count"] == state_result["source_count"] == 3
+    assert state_result["county_count"] == 1
     assert result["verification_counts"] == state_result["verification_counts"] == {
         "human_verified": 1, "listed": 2
     }
