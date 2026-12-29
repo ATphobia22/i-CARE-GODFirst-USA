@@ -424,6 +424,7 @@ test("national resource API exposes all-state master directories and the existin
   assert.equal(body.master_directories.medicaid_chip, "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip");
   assert.equal(body.master_directories.housing_finance_agency.name, "Alabama Housing Finance Authority");
   assert.equal(body.local_provider_lookup.endpoint, "/api/community/providers");
+  assert.equal(body.local_provider_lookup.integration_id, "national-provider-snapshot");
   assert.deepEqual(body.local_provider_lookup.required_query, ["zip"]);
   assert.equal(body.local_provider_lookup.eligibility_verified, false);
   assert.equal(body.local_provider_lookup.provider_availability_verified, false);
