@@ -26,6 +26,15 @@
     link.rel = "noopener noreferrer";
     link.textContent = "Open official source";
     article.appendChild(link);
+    if (source.portal_url) {
+      var portal = document.createElement("a");
+      portal.href = source.portal_url;
+      portal.target = "_blank";
+      portal.rel = "noopener noreferrer";
+      portal.textContent = "Open registry portal";
+      article.appendChild(document.createTextNode(" · "));
+      article.appendChild(portal);
+    }
     if (source.geographic_scope) addText(article, "p", source.geographic_scope);
     if (source.limitations) addText(article, "p", source.limitations, "muted");
     if (source.notes) addText(article, "p", source.notes, "muted");
