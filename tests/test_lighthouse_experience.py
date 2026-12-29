@@ -41,3 +41,19 @@ def test_design_docs_exist():
     assert (ROOT / "docs/enterprise/LIGHTHOUSE-DESIGN-LANGUAGE.md").exists()
     assert (ROOT / "docs/enterprise/HSDS-MAPPING.md").exists()
     assert (ROOT / "site/lighthouse.css").exists()
+
+
+def test_public_lighthouse_promise_is_open_to_everyone():
+    for phrase in [
+        "The Lighthouse is lit.",
+        "i-CARE GODFirst USA is open to everyone.",
+        "Find help, find hope, find your next step",
+        "in every state, county, township, and city.",
+        "LOVE: You matter.",
+        "MERCY: You are not judged by your circumstances.",
+        "AMAZING GRACE: There is always room for another beginning.",
+        "Come as you are. All are welcome.",
+        "God First. Love · Mercy · Amazing Grace.",
+    ]:
+        assert phrase in HOME, phrase
+    assert "faith is our charter, never a gate on who is served" in HOME
