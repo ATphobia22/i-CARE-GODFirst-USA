@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const html = readFileSync(new URL("../site/us-grant-matrix.html", import.meta.url), "utf8");
+const js = readFileSync(new URL("../site/us-grant-matrix.js", import.meta.url), "utf8");
+
+test("public grant discovery starts with a plain-language, accessible path", () => {
+  assert.match(html, /Find funding for your community/);
+  assert.match(html, /id="usgm-q"/);
+  assert.match(html, /id="usgm-scope"/);
+  assert.match(html, /id="usgm-applicant"/);
+  assert.match(html, /id="usgm-place"/);
+  assert.match(html, /aria-label="Advanced filters"/);
+});
+
+test("public Grant Matrix does not expose aggregate counters", () => {
+  assert.doesNotMatch(html, /stat-grid|Matrix records|Federal opportunities|State pathways|Curated programs|State funding programs/);
+  assert.doesNotMatch(js, /records_total|federal_opportunities|state_pathways|state_programs\s*\|\|\s*0|d\.total|list\.length\} United States Grant Matrix records/);
+});
+
+test("grant cards explain evidence, eligibility limits, and official next steps", () => {
+  assert.match(js, /Evidence status/);
+  assert.match(js, /Eligibility is decided by the awarding agency/);
+  assert.match(js, /Official source/);
+  assert.match(js, /last_checked/);
+});
+
+test("discovery filters include applicant, geography, project area, and notice status", () => {
+  assert.match(js, /eligible_applicants/);
+  assert.match(js, /usgm-place/);
+  assert.match(js, /usgm-cat/);
+  assert.match(js, /usgm-status/);
+});
+
+test("discovery state is shareable through URL query parameters", () => {
+  assert.match(js, /URLSearchParams/);
+  assert.match(js, /history\.replaceState/);
+  assert.match(js, /state/);
+});
