@@ -6,7 +6,7 @@ Updated: 2026-12-28
 
 This package extends the existing Cloudflare Pages + Workers + D1 deployment. It does not introduce another host, a second database, a new queue service, or a paid runtime. Static directory content is versioned in the repository and served through Pages/Worker JSON imports. D1 stores mutable verification and source-sync metadata only.
 
-The national index contains all 50 state agency baselines for housing finance agencies and links each state to authoritative federal master directories for benefits, energy assistance, crisis response, disaster coordination, and health care. Faith-based and secular organizations are discoverable on the same basis. Residents are never required by i-CARE to worship, pray, attend religious instruction, or disclose a religious identity to use public-benefit navigation or request assistance; provider-specific participation requirements must be stated plainly before a referral. **It is not a claim that every state-specific provider record has already been harvested.** State-specific SNAP, Medicaid/CHIP, TANF, WIC, LIHEAP intake contacts, 988 partner center details, VOAD chapter details, and local 211 resources remain marked as master-directory navigation or not yet harvested until independently checked.
+The national index contains all 50 state agency baselines for housing finance agencies and links each state to authoritative federal master directories for benefits, energy assistance, crisis response, disaster coordination, and health care. Faith-based and secular organizations are discoverable on the same basis. Residents are never required by i-CARE to worship, pray, attend religious instruction, or disclose a religious identity to use public-benefit navigation or request assistance; provider-specific participation requirements must be stated plainly before a referral. The existing national static provider snapshot also publishes source-derived public library, HRSA health-center, HUD public-housing-authority, American Job Center, local workforce-board, ACF CSBG state/territory, NCAP state-association and local Community Action records, plus an Indiana Community Action locator. These are source-dataset matches, not independently confirmed service offers: current availability remains UNKNOWN and eligibility remains NOT_ASSESSED. This is not yet a complete 50-state directory for every benefit, crisis, disaster, food-bank, shelter, legal-aid, or faith-based category.
 
 The public dashboard must continue to avoid aggregate counts and KPI tiles. The API exposes coverage semantics as `ALL_50_STATES`, not a numeric KPI.
 
@@ -18,7 +18,7 @@ The public dashboard must continue to avoid aggregate counts and KPI tiles. The 
 |---|---|
 | `site/data/community/national-state-resource-index.json` | 50 state HFA links, federal master directories, territory navigation, integration gates, program lifecycle status |
 | `site/data/community/national-beacon-sources.json` | National and state source-authority registry; no source is treated as a partner |
-| `site/data/community/indiana-beacon-package.json` | Indiana pilot discovery package |
+| `site/data/community/indiana-beacon-package.json` | Indiana pilot discovery package |\n| `site/data/community/providers-manifest.json` and `providers-by-state/*.json.gz` | Published national provider snapshot manifest and jurisdiction shards; source lineage and geography caveats travel with each record |
 | `site/data/community/icare-hsds-profile.schema.json` | Existing HSDS-compatible organization/service/location profile |
 | `schemas/hsds/national-state-resource-index.schema.json` | Validation contract for the national state index |
 | `cloudflare/migrations/0011_national_beacon_ecosystem.sql` | Human verification and consented referral workflow |
@@ -35,7 +35,7 @@ The public dashboard must continue to avoid aggregate counts and KPI tiles. The 
 | `GET /api/beacons/integrations` | Adapter status and authorization gates |
 | `GET /api/beacons/program-status` | Active/ended program lifecycle metadata |
 | `GET /api/beacons/sync-status` | D1-backed safe sync metadata; returns 503 until migration 0012 is applied |
-| `GET /api/beacons/resources?state=XX` | Indiana discovery and human-published resource records |
+| `GET /api/beacons/resources?state=XX` | State/territory navigation for every supported jurisdiction; Indiana returns the richer pilot package |\n| `GET /api/beacons/resources?state=XX&zip=#####` | Delegates to the national ZIP-based provider search; same provider contract as `/api/community/providers` |
 | `POST /api/beacons/verifications` | Admin-only creation of a verification case for an already-submitted candidate; not a public submission endpoint |
 | `POST /api/beacons/verifications/{uuid}/events` | Append a verification decision with evidence |
 | `POST /api/beacons/referrals` | Create a consented metadata-only referral intent; no partner transmission |
@@ -153,14 +153,16 @@ Use the official locator/directories as link-out navigation unless HRSA or the r
 
 The national index includes a state HFA link for each state. For SNAP, Medicaid/CHIP, TANF, WIC, LIHEAP, 988, VOAD, HRSA, and 211, each state points to the authoritative national directory or locator. That is intentionally more honest than duplicating a partial list of state-specific phone numbers and representing it as a complete national directory.
 
-The following fields are intentionally not populated until state-by-state extraction and verification are completed:
+The following fields remain incomplete and must be populated only from authoritative state or network sources with explicit provenance:
 
-- State-specific SNAP, Medicaid/CHIP, TANF, and WIC application URLs and phone contacts
-- LIHEAP state program URL, local intake agency, program year, opening/closing dates, and current emergency rules
-- 988 partner center names, service areas, languages, accessibility, and escalation procedures
-- State VOAD chapter contact, active status, and local COAD connection
-- Food bank, CAA, shelter, legal aid, and faith-based provider service-area coverage
-- Local operating hours, eligibility requirements, intake capacity, and current waitlist status
+- State-specific SNAP, Medicaid/CHIP, TANF, and WIC application contacts beyond the national official directories
+- LIHEAP state program intake URLs, local intake agencies, program years, opening/closing dates, and current emergency rules
+- State-by-state 988 center records, service areas, languages, accessibility, and escalation procedures (the Indiana pilot includes its listed centers)
+- State VOAD chapter contacts, active status, and local COAD connections
+- State and local food-bank, shelter, legal-aid, and faith-based provider records and service-area coverage
+- Local operating hours, current intake, capacity, eligibility requirements, and waitlist status
+
+The published national provider snapshot covers only its documented source families. It does not fill the benefit-program, crisis-center, VOAD, or local nonprofit gaps above by inference.
 
 All 50 state routes now expose their HFA and official benefits, LIHEAP, SNAP, WIC, Medicaid/CHIP, TANF, 988, VOAD, and HRSA master-directory links as appropriate. The six territory routes expose their applicable benefits, LIHEAP, and housing directory navigation. These are official link-out records, not locally harvested service providers. For local provider search, use `GET /api/beacons/resources?state=AL&zip=47620` (or the equivalent state/ZIP) to delegate directly to the existing `GET /api/community/providers?zip={ZIP}&state={STATE}` provider engine. The response is the same provider-search contract used by the Community Assistance Network; it loads published national provider shards by ZIP geography and nearby state shards. Results retain `UNKNOWN` availability and `NOT_ASSESSED` eligibility unless an unexpired human service-status verification is present. The Indiana pilot package remains richer and includes its existing FSSA, Indiana 211, IHCDA LIHEAP, township navigation, and discovery-only provider candidates. The package now also includes official Indiana WIC contact navigation, the Indiana 988 entry point and its three state-listed answering providers, Indiana VOAD chapter navigation, and the Indiana HFA reference. The Indiana WIC contact page publishes 1-800-522-0874; Indiana 988 confirms that 988 is reachable statewide 24/7 and identifies Crisis Center, Inc., A Better Way, Inc., and Mental Health America of Indiana as the state's 988 answering providers. Indiana DHS identifies Indiana VOAD as the state affiliate of National VOAD. These relationships are not partnerships with i-CARE GODFirst USA, and local provider capacity is not inferred. See [Indiana WIC](https://www.in.gov/health/wic/contact-us/), [Indiana 988](https://988indiana.org/faqs/), and [Indiana VOAD](https://www.in.gov/dhs/emergency-management-and-preparedness/eoc-operations/state-agenciesvoluntary-organizations).
 
