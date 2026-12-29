@@ -1,0 +1,228 @@
+{
+  "schema_version": "1.0.0",
+  "state": "IN",
+  "state_fips": "18",
+  "package_status": "INITIAL_DISCOVERY_PACKAGE",
+  "reviewed_at": "2026-12-28",
+  "disclaimer": "This package is a discovery baseline. It does not establish provider capacity, eligibility, active intake, formal partnership, or successful referral transmission. Confirm details with the official source or provider before relying on a listing.",
+  "resources": [
+    {
+      "id": "in-211",
+      "record_type": "PUBLIC_NAVIGATION_SOURCE",
+      "name": "Indiana 211",
+      "source_id": "in-211",
+      "source_url": "https://in211.communityos.org/",
+      "need_categories": [
+        "food",
+        "housing",
+        "utilities",
+        "mental_health",
+        "veterans",
+        "local_services"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "STATEWIDE_DIRECTORY_LOOKUP"
+      },
+      "publication_state": "SOURCE_LISTED",
+      "verification_state": "SOURCE_AUTHORITY_RECORDED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "LOCAL_CONFIRMATION_REQUIRED",
+      "referral_mode": "DIRECT_CONTACT"
+    },
+    {
+      "id": "in-fssa-benefits",
+      "record_type": "GOVERNMENT_BENEFIT_PORTAL",
+      "name": "Indiana FSSA Benefits Portal",
+      "source_id": "in-fssa-benefits",
+      "source_url": "https://fssabenefits.in.gov/",
+      "need_categories": [
+        "snap",
+        "medicaid",
+        "tanf"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "STATEWIDE"
+      },
+      "publication_state": "SOURCE_LISTED",
+      "verification_state": "SOURCE_AUTHORITY_RECORDED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "OFFICIAL_PORTAL_CONFIRMATION_REQUIRED",
+      "referral_mode": "OFFICIAL_APPLICATION_NAVIGATION"
+    },
+    {
+      "id": "in-eap",
+      "record_type": "GOVERNMENT_BENEFIT_PROGRAM",
+      "name": "Indiana Energy Assistance Program",
+      "source_id": "in-eap",
+      "source_url": "https://www.in.gov/ihcda/homeowners-and-renters/low-income-home-energy-assistance-program-liheap/",
+      "need_categories": [
+        "utilities",
+        "energy_assistance",
+        "heating"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "STATEWIDE_THROUGH_LOCAL_SERVICE_PROVIDERS"
+      },
+      "program_year": "PY2027",
+      "application_window": {
+        "opens": "2026-10-01",
+        "closes": "2027-04-30",
+        "status": "REQUIRES_LIVE_OFFICIAL_CONFIRMATION"
+      },
+      "publication_state": "SOURCE_LISTED",
+      "verification_state": "SOURCE_AUTHORITY_RECORDED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "LOCAL_SERVICE_PROVIDER_CONFIRMATION_REQUIRED",
+      "referral_mode": "OFFICIAL_APPLICATION_NAVIGATION"
+    },
+    {
+      "id": "in-township-assistance",
+      "record_type": "LOCAL_GOVERNMENT_NAVIGATION",
+      "name": "Indiana Township Trustee Assistance",
+      "source_id": "in-211",
+      "source_url": "https://www.in.gov/localgov/",
+      "need_categories": [
+        "emergency_assistance",
+        "utilities",
+        "food",
+        "housing",
+        "burial",
+        "essential_needs"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "TOWNSHIP_SPECIFIC_LOOKUP_REQUIRED"
+      },
+      "publication_state": "DISCOVERY_ONLY",
+      "verification_state": "NOT_VERIFIED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "TOWNSHIP_CONFIRMATION_REQUIRED",
+      "referral_mode": "RESIDENT_DIRECT_CONTACT"
+    },
+    {
+      "id": "in-gleaners-candidate",
+      "record_type": "PROVIDER_CANDIDATE",
+      "name": "Gleaners Food Bank of Indiana",
+      "source_id": null,
+      "source_url": "https://www.gleaners.org/",
+      "need_categories": [
+        "food",
+        "food_bank",
+        "pantry_network"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "UNCONFIRMED"
+      },
+      "publication_state": "DISCOVERY_ONLY",
+      "verification_state": "NOT_VERIFIED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "UNCONFIRMED",
+      "referral_mode": "RESIDENT_DIRECT_CONTACT"
+    },
+    {
+      "id": "in-svdp-indy-candidate",
+      "record_type": "PROVIDER_CANDIDATE",
+      "name": "St. Vincent de Paul Indianapolis",
+      "source_id": null,
+      "source_url": "https://svdpindy.org/",
+      "need_categories": [
+        "food",
+        "household_goods",
+        "emergency_assistance"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "UNCONFIRMED"
+      },
+      "publication_state": "DISCOVERY_ONLY",
+      "verification_state": "NOT_VERIFIED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "UNCONFIRMED",
+      "referral_mode": "RESIDENT_DIRECT_CONTACT"
+    },
+    {
+      "id": "in-gennesaret-candidate",
+      "record_type": "PROVIDER_CANDIDATE",
+      "name": "Gennesaret Free Clinics",
+      "source_id": null,
+      "source_url": "https://gennesaret.org/",
+      "need_categories": [
+        "health",
+        "community_clinic"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "UNCONFIRMED"
+      },
+      "publication_state": "DISCOVERY_ONLY",
+      "verification_state": "NOT_VERIFIED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "UNCONFIRMED",
+      "referral_mode": "RESIDENT_DIRECT_CONTACT"
+    },
+    {
+      "id": "in-nclegalclinic-candidate",
+      "record_type": "PROVIDER_CANDIDATE",
+      "name": "Neighborhood Christian Legal Clinic",
+      "source_id": null,
+      "source_url": "https://nclegalclinic.org/",
+      "need_categories": [
+        "legal_aid",
+        "housing",
+        "civil_legal_services"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "UNCONFIRMED"
+      },
+      "publication_state": "DISCOVERY_ONLY",
+      "verification_state": "NOT_VERIFIED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "UNCONFIRMED",
+      "referral_mode": "RESIDENT_DIRECT_CONTACT"
+    },
+    {
+      "id": "in-hands-of-hope-candidate",
+      "record_type": "PROVIDER_CANDIDATE",
+      "name": "Hands of Hope / Indiana CarePortal",
+      "source_id": null,
+      "source_url": "https://handsofhopein.org/careportal/",
+      "need_categories": [
+        "family_support",
+        "child_welfare_partner_referrals",
+        "material_needs"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "UNCONFIRMED"
+      },
+      "publication_state": "DISCOVERY_ONLY",
+      "verification_state": "NOT_VERIFIED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "AUTHORIZED_AGENCY_REFERRAL_REQUIRED",
+      "referral_mode": "AUTHORIZED_AGENCY_WORKFLOW_ONLY"
+    }
+  ]
+}
