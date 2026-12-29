@@ -560,7 +560,9 @@ function renderStats(){
  const beaconProjection=consumerProjection(DATA.faithBeacons||[]);
  const sourceProjection=consumerProjection(DATA.currentSources||[]);
  const agencyProjection=consumerProjection(oppRows());
+ const beaconProjectionHasMatches=beaconProjection.totals.matched>0;
  const scopeName=query.place.name||query.place.geoid||"United States";
+ const beaconStatus=$("#beaconbar");if(beaconStatus)beaconStatus.classList.toggle("is-empty",!beaconProjectionHasMatches);
    const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
  $("#lastsync").textContent="Last sync: "+(checked?new Date(checked).toLocaleString():"UNAVAILABLE");
  const cov=DATA.coverage,summary=cov&&cov.summary&&cov.summary.bands&&Array.isArray(cov.states)?cov.summary:null;
@@ -710,8 +712,8 @@ function consumerProjection(records){
 }
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
- const projection=consumerProjection(DATA.faithBeacons||[]);const filtered=projection.list.filter(s=>(!PILLAR||pillarOf(s).includes(PILLAR)));
- const rows=filtered,untagged=sourceRows.filter(s=>!pillarOf(s).length).length;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent="Showing places that match your search and location. Contact each organization to confirm availability, eligibility, and hours.";
+ const projection=consumerProjection(DATA.faithBeacons||[]);const beaconBarState=projection.beaconBar.matched>0;const filtered=projection.list.filter(s=>(!PILLAR||pillarOf(s).includes(PILLAR)));
+ const rows=filtered,untagged=sourceRows.filter(s=>!pillarOf(s).length).length;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent=beaconBarState?"Showing community Beacons for this place. Contact each organization to confirm availability, eligibility, and hours.":"No published Beacons match this view yet. This does not mean help is unavailable; call 211 for local assistance.";
  $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">Showing "+rows.length+" of "+filtered.length+" matching records · "+untagged+" untagged (UNAVAILABLE pillar, shown under All only) · websites checked "+esc(DATA.beaconWebsiteAsOf||"date unavailable")+" · service availability not verified</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+"</p>").join("");
