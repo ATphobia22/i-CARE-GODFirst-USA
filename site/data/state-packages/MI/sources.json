@@ -4,11 +4,11 @@
   "state_fips": "26",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 36,
+  "count": 39,
   "verification_counts": {
     "connected": 7,
     "listed": 5,
-    "human_verified": 23,
+    "human_verified": 26,
     "unavailable": 1
   },
   "sources": [
@@ -197,6 +197,98 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Official About page read 2026-12-26: central hub of Jewish philanthropy/planning in Metro Detroit"
+      }
+    },
+    {
+      "id": "beacon-mi-local-hope-clinic-food-basic-needs-program",
+      "state": "MI",
+      "state_fips": "26",
+      "category": "food_bank",
+      "name": "Hope Clinic Food & Basic Needs Program",
+      "url": "https://thehopeclinic.org/get-food",
+      "domain": "thehopeclinic.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "518 Harriet Street",
+      "city": "Ypsilanti",
+      "zip": "48197",
+      "phone": "(734) 484-2989",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://thehopeclinic.org/get-food",
+      "notes": "\"Pantry appointments allow you to shop for your own food and personal care items\" — proves direct food assistance; \"Walk-up groceries are still available without an appointment\" — proves direct pickup; \"Hope Clinic offers grocery delivery\" — proves an additional direct food service; \"Pantry Appointments are at 518 Harriet Street, Ypsilanti\" — proves service location; \"hope clinic ypsilanti 518 Harriet St Ypsilanti, MI 48197\" — proves street address, city, and ZIP; \"If you have questions, please call Hope at 734-484-2989\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Pantry appointments allow you to shop for your own food and personal care items\" — proves direct food assistance; \"Walk-up groceries are still available without an appointment\" — proves direct pickup; \"Hope Clinic offers grocery delivery\" — proves an additional direct food service; \"Pantry Appointments are at 518 Harriet Street, Ypsilanti\" — proves service location; \"hope clinic ypsilanti 518 Harriet St Ypsilanti, MI 48197\" — proves street address, city, and ZIP; \"If you have questions, please call Hope at 734-484-2989\" — proves phone.",
+        "source_url": "https://thehopeclinic.org/get-food"
+      }
+    },
+    {
+      "id": "beacon-mi-local-oakland-hope-food-pantry",
+      "state": "MI",
+      "state_fips": "26",
+      "category": "food_bank",
+      "name": "Oakland HOPE Food Pantry",
+      "url": "https://www.oaklandhope.org/food-pantry",
+      "domain": "www.oaklandhope.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "20 E. Walton Blvd.",
+      "city": "Pontiac",
+      "zip": "48340",
+      "phone": "(248) 309-3658",
+      "service_counties": [
+        "Oakland"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.oaklandhope.org/food-pantry",
+      "notes": "\"The Oakland HOPE Food Pantry provides grocery items, free of charge\" — proves direct food assistance; \"The pantry is open for walk-in clients every Tuesday through Saturday\" — proves standing service; \"Clients must be Oakland County residents\" — proves Oakland County coverage; \"20 E. Walton Blvd., Pontiac, MI 48340\" — proves street address, city, and ZIP; \"Contact Us (248) 309-3658\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"The Oakland HOPE Food Pantry provides grocery items, free of charge\" — proves direct food assistance; \"The pantry is open for walk-in clients every Tuesday through Saturday\" — proves standing service; \"Clients must be Oakland County residents\" — proves Oakland County coverage; \"20 E. Walton Blvd., Pontiac, MI 48340\" — proves street address, city, and ZIP; \"Contact Us (248) 309-3658\" — proves phone.",
+        "source_url": "https://www.oaklandhope.org/food-pantry"
+      }
+    },
+    {
+      "id": "beacon-mi-local-the-green-apple-pantry",
+      "state": "MI",
+      "state_fips": "26",
+      "category": "food_bank",
+      "name": "The Green Apple Pantry",
+      "url": "https://www.thegreenapplepantry.org/services/food-assistance/",
+      "domain": "www.thegreenapplepantry.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "4307 Kalamazoo Ave SE",
+      "city": "Grand Rapids",
+      "zip": "49508",
+      "phone": "(616)455-9411",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://www.thegreenapplepantry.org/services/food-assistance/",
+      "notes": "\"Our Neighbors Choice Pantry provides balanced monthly groceries to families within our service area\" — proves direct food assistance; \"We serve more than 20,000 neighbors annually\" — supports ongoing service; \"4307 Kalamazoo Ave SE, Grand Rapids, MI 49508\" — proves street address, city, and ZIP; \"(616)455-9411\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Our Neighbors Choice Pantry provides balanced monthly groceries to families within our service area\" — proves direct food assistance; \"We serve more than 20,000 neighbors annually\" — supports ongoing service; \"4307 Kalamazoo Ave SE, Grand Rapids, MI 49508\" — proves street address, city, and ZIP; \"(616)455-9411\" — proves phone.",
+        "source_url": "https://www.thegreenapplepantry.org/services/food-assistance/"
       }
     },
     {

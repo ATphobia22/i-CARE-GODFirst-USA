@@ -4,10 +4,10 @@
   "state_fips": "28",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 38,
+  "count": 41,
   "verification_counts": {
     "listed": 6,
-    "human_verified": 27,
+    "human_verified": 30,
     "connected": 5
   },
   "sources": [
@@ -170,6 +170,107 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Official page loaded (HTTP 200); page title: 'Home | Jackson Hinds Library System' confirms identity/category."
+      }
+    },
+    {
+      "id": "beacon-ms-local-community-action-of-south-mississippi-food-pantry",
+      "state": "MS",
+      "state_fips": "28",
+      "category": "food_bank",
+      "name": "Community Action of South Mississippi Food Pantry",
+      "url": "https://casoms.org/services/food-pantry/",
+      "domain": "casoms.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "5343 Jefferson Street",
+      "city": "Moss Point",
+      "zip": "39563",
+      "phone": "(228) 769-3292",
+      "service_counties": [
+        "George",
+        "Jackson"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://casoms.org/services/food-pantry/",
+      "notes": "\"The CASOMS food pantry provides free food assistance to residents of Jackson County and George County\" — proves organization, direct assistance, and service counties; \"No appointment is needed. Walk in during business hours\" and \"we will help you the same day\" — proves current direct service; \"Location: 5343 Jefferson Street, Moss Point, MS 39563\" — proves address, city, and ZIP; \"Questions? Call us (228) 769-3292\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"The CASOMS food pantry provides free food assistance to residents of Jackson County and George County\" — proves organization, direct assistance, and service counties; \"No appointment is needed. Walk in during business hours\" and \"we will help you the same day\" — proves current direct service; \"Location: 5343 Jefferson Street, Moss Point, MS 39563\" — proves address, city, and ZIP; \"Questions? Call us (228) 769-3292\" — proves phone.",
+        "source_url": "https://casoms.org/services/food-pantry/"
+      }
+    },
+    {
+      "id": "beacon-ms-local-edwards-street-fellowship-center-food-pantry",
+      "state": "MS",
+      "state_fips": "28",
+      "category": "food_bank",
+      "name": "Edwards Street Fellowship Center Food Pantry",
+      "url": "https://www.edwardsstreetfellowship.org/food-pantry.html",
+      "domain": "www.edwardsstreetfellowship.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "1919 Edwards St., Building #1",
+      "city": "Hattiesburg",
+      "zip": null,
+      "phone": null,
+      "service_counties": [
+        "Covington",
+        "Forrest",
+        "Jasper",
+        "Jeff Davis",
+        "Jones",
+        "Lamar",
+        "Wayne"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.edwardsstreetfellowship.org/food-pantry.html",
+      "notes": "\"The Edwards Street Fellowship Center food pantry provides emergency and supplemental food at no cost\" — proves organization and direct food assistance; \"around 2,000 households every month\" — proves ongoing service; \"from the following Mississippi counties: Covington, Forrest, Jasper, Jeff Davis, Jones, Lamar and Wayne\" — proves service counties; \"9 a.m. to 2 p.m. Mondays, Tuesdays, Wednesdays\" and \"9 a.m. to 4 p.m. Thursdays & Fridays\" — proves standing service; \"Address: 1919 Edwards St., Building #1, Hattiesburg, MS\" — proves street address and city.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"The Edwards Street Fellowship Center food pantry provides emergency and supplemental food at no cost\" — proves organization and direct food assistance; \"around 2,000 households every month\" — proves ongoing service; \"from the following Mississippi counties: Covington, Forrest, Jasper, Jeff Davis, Jones, Lamar and Wayne\" — proves service counties; \"9 a.m. to 2 p.m. Mondays, Tuesdays, Wednesdays\" and \"9 a.m. to 4 p.m. Thursdays & Fridays\" — proves standing service; \"Address: 1919 Edwards St., Building #1, Hattiesburg, MS\" — proves street address and city.",
+        "source_url": "https://www.edwardsstreetfellowship.org/food-pantry.html"
+      }
+    },
+    {
+      "id": "beacon-ms-local-stewpot-community-services-food-pantry",
+      "state": "MS",
+      "state_fips": "28",
+      "category": "food_bank",
+      "name": "Stewpot Community Services Food Pantry",
+      "url": "https://www.stewpot.org/foodpantry",
+      "domain": "www.stewpot.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "1100 W Capitol St",
+      "city": "Jackson",
+      "zip": "39203",
+      "phone": "(601) 353-2759",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://www.stewpot.org/foodpantry",
+      "notes": "\"Stewpot’s Food Pantry provides groceries to neighbors who struggle with food insecurity\" — proves organization and direct food assistance; \"Appointments are now scheduled\" and \"we will assist with emergencies\" — proves current service; \"Address: 1100 W Capitol St Jackson, MS 39203\" — proves address, city, and ZIP; \"please call (601) 353-2759\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Stewpot’s Food Pantry provides groceries to neighbors who struggle with food insecurity\" — proves organization and direct food assistance; \"Appointments are now scheduled\" and \"we will assist with emergencies\" — proves current service; \"Address: 1100 W Capitol St Jackson, MS 39203\" — proves address, city, and ZIP; \"please call (601) 353-2759\" — proves phone.",
+        "source_url": "https://www.stewpot.org/foodpantry"
       }
     },
     {
