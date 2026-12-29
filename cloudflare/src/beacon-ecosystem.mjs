@@ -62,6 +62,26 @@ export function validateNationalStateDirectory(document) {
       errors.push("Unapproved 211 access and unharvested state provider records must remain gated.");
     }
   }
+  for (const jurisdiction of [...document.states, ...(Array.isArray(document.territories) ? document.territories : [])]) {
+    const candidate = jurisdiction.liheap_program;
+    if (!candidate || candidate.jurisdiction_code !== jurisdiction.code || candidate.jurisdiction_name !== jurisdiction.name ||
+        candidate.source_provenance !== "USER_SUPPLIED_RESEARCH" || candidate.source_status !== "USER_SUPPLIED_CANDIDATE" ||
+        candidate.verification_state !== "REVALIDATION_REQUIRED" || candidate.publication_state !== "DISCOVERY_ONLY" ||
+        candidate.partner_state !== "NOT_PARTNERED" || candidate.service_availability !== "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED") {
+      errors.push("Every jurisdiction LIHEAP record must remain a discovery-only, unpartnered research candidate.");
+      continue;
+    }
+    if (candidate.url?.startsWith("http://") && candidate.url_security !== "TLS_REDIRECT_NOT_VERIFIED") {
+      errors.push("HTTP LIHEAP candidate URLs must remain blocked until TLS redirects are checked.");
+    } else if (candidate.url?.startsWith("https://") && candidate.url_security !== "HTTPS_SCHEME_NOT_REVALIDATED") {
+      errors.push("HTTPS LIHEAP candidate URLs must remain unverified until the destination is checked.");
+    } else if (!candidate.url && candidate.url_security !== "NOT_PUBLISHED_IN_SUPPLIED_DIRECTORY") {
+      errors.push("Missing LIHEAP URLs must be represented as not published, never invented.");
+    }
+    if (candidate.phone && candidate.phone_verification !== "NOT_REVALIDATED") {
+      errors.push("LIHEAP phone numbers must remain unverified until independently checked.");
+    }
+  }
   const programIds = new Set();
   for (const program of document.program_status || []) {
     if (programIds.has(program.id)) errors.push("Program IDs must be unique.");
