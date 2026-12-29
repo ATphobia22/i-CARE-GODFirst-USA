@@ -1,0 +1,23 @@
+{
+  "schema": "icare.nces_lea_pointers.v1",
+  "as_of": "2026-12-29",
+  "path_pattern": "data/national/nces/lea_by_state/{CODE}.json",
+  "honesty": "Pointer files only — no invented GEOIDs. Populate from NCES EDGE/CCD.",
+  "edge_hub": "https://data-nces.opendata.arcgis.com/",
+  "school_locations": "https://nces.ed.gov/programs/edge/Geographic/SchoolLocations",
+  "states": {
+    "AL": { "status": "pointer_only" }, "AK": { "status": "pointer_only" }, "AZ": { "status": "pointer_only" }, "AR": { "status": "pointer_only" },
+    "CA": { "status": "pointer_only" }, "CO": { "status": "pointer_only" }, "CT": { "status": "pointer_only" }, "DE": { "status": "pointer_only" },
+    "DC": { "status": "pointer_only" }, "FL": { "status": "pointer_only" }, "GA": { "status": "pointer_only" }, "HI": { "status": "pointer_only" },
+    "ID": { "status": "pointer_only" }, "IL": { "status": "pointer_only" }, "IN": { "status": "pointer_only" }, "IA": { "status": "pointer_only" },
+    "KS": { "status": "pointer_only" }, "KY": { "status": "pointer_only" }, "LA": { "status": "pointer_only" }, "ME": { "status": "pointer_only" },
+    "MD": { "status": "pointer_only" }, "MA": { "status": "pointer_only" }, "MI": { "status": "pointer_only" }, "MN": { "status": "pointer_only" },
+    "MS": { "status": "pointer_only" }, "MO": { "status": "pointer_only" }, "MT": { "status": "pointer_only" }, "NE": { "status": "pointer_only" },
+    "NV": { "status": "pointer_only" }, "NH": { "status": "pointer_only" }, "NJ": { "status": "pointer_only" }, "NM": { "status": "pointer_only" },
+    "NY": { "status": "pointer_only" }, "NC": { "status": "pointer_only" }, "ND": { "status": "pointer_only" }, "OH": { "status": "pointer_only" },
+    "OK": { "status": "pointer_only" }, "OR": { "status": "pointer_only" }, "PA": { "status": "pointer_only" }, "PR": { "status": "pointer_only" },
+    "RI": { "status": "pointer_only" }, "SC": { "status": "pointer_only" }, "SD": { "status": "pointer_only" }, "TN": { "status": "pointer_only" },
+    "TX": { "status": "pointer_only" }, "UT": { "status": "pointer_only" }, "VT": { "status": "pointer_only" }, "VA": { "status": "pointer_only" },
+    "WA": { "status": "pointer_only" }, "WV": { "status": "pointer_only" }, "WI": { "status": "pointer_only" }, "WY": { "status": "pointer_only" }
+  }
+}
