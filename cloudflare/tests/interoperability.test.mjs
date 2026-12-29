@@ -130,3 +130,8 @@ test("USGS latest continuous adapter supports national results and maps state FI
  const rows=await fetchUSGSWaterData(async(url)=>{const u=new URL(url);assert.equal(u.searchParams.has("state_code"),false);return providerResponse({features:[{id:"ts-national",properties:{monitoring_location_id:"USGS-03378500",state_code:"18",parameter_code:"00060",value:75,unit_of_measure:"ft3/s",time:"2026-12-29T00:00:00Z",approval_status:"Approved"}}]})},{limit:100});
  assert.equal(rows.length,1);assert.equal(rows[0].state,"IN");assert.equal(rows[0].evidence_class,"HYDROLOGIC_OBSERVATION");
 });
+
+test("NWS national alert feed maps SAME geocodes when UGC codes are absent",async()=>{
+ const rows=await fetchNWSNationalAlerts(async()=>providerResponse({features:[{id:"https://api.weather.gov/alerts/456",properties:{event:"Flood Watch",geocode:{SAME:["018129"]}}}]}));
+ assert.equal(rows.length,1);assert.equal(rows[0].state,"IN");
+});
