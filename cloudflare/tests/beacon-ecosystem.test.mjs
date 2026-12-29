@@ -22,6 +22,27 @@ test("source authority registry distinguishes official sources from partnerships
   assert.ok(INDIANA_BEACON_PACKAGE.resources.every((resource) => !resource.source_id || sourceIds.has(resource.source_id)));
 });
 
+test("source authority registry conforms to its strict JSON Schema and has unique dataset lineage", () => {
+  const registry = JSON.parse(readFileSync(new URL("../../site/data/community/national-beacon-sources.json", import.meta.url), "utf8"));
+  const schema = JSON.parse(readFileSync(new URL("../../schemas/hsds/national-beacon-sources.schema.json", import.meta.url), "utf8"));
+  assert.equal(registry.schema_version, schema.properties.schema_version.const);
+  assert.ok(registry.sources.length > 0);
+  const ids = new Set();
+  const datasetKeys = new Set();
+  for (const source of registry.sources) {
+    assert.ok(!ids.has(source.id), "duplicate source id: " + source.id);
+    ids.add(source.id);
+    assert.match(source.url, /^https:\\/\\//);
+    assert.equal(source.partner_state, "NOT_PARTNERED");
+    assert.ok(schema.properties.sources.items.properties.authority_type.enum.includes(source.authority_type));
+    assert.ok(schema.properties.sources.items.properties.source_status.enum.includes(source.source_status));
+    if (source.dataset_key) {
+      assert.ok(!datasetKeys.has(source.dataset_key), "duplicate dataset key: " + source.dataset_key);
+      datasetKeys.add(source.dataset_key);
+    }
+  }
+});
+
 test("Indiana package preserves provider candidates as discovery-only until independently reviewed", () => {
   const candidates = INDIANA_BEACON_PACKAGE.resources.filter((resource) => resource.record_type === "PROVIDER_CANDIDATE");
   assert.ok(candidates.length > 0);
