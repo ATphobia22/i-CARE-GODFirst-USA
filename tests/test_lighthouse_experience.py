@@ -57,3 +57,23 @@ def test_public_lighthouse_promise_is_open_to_everyone():
     ]:
         assert phrase in HOME, phrase
     assert "faith is our charter, never a gate on who is served" in HOME
+
+
+def test_public_resource_directories_do_not_show_aggregate_counters():
+    community = (ROOT / "site/community.html").read_text()
+    lighthouses = (ROOT / "site/lighthouses.html").read_text()
+    for forbidden in [
+        "National snapshot:",
+        "records ·",
+        "source-dataset matches ·",
+        "lighthouses shown",
+        "current.length",
+        "The original family snapshot mapped",
+        "national source ledger contains",
+    ]:
+        assert forbidden not in community + lighthouses, forbidden
+    assert '<th>Counties</th>' not in HOME
+    assert '<th>Sources</th>' not in HOME
+    assert '<th>Human-verified</th>' not in HOME
+    assert 'p.county_count+" counties' not in HOME
+    assert 'p.source_count+" sources' not in HOME
