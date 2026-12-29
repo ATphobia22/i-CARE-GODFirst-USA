@@ -112,3 +112,10 @@ def test_public_views_do_not_render_directory_or_map_aggregate_totals():
         "pipe.length",
     ]:
         assert forbidden not in HOME, forbidden
+
+
+def test_clean_url_routes_do_not_rewrite_back_to_html_aliases():
+    redirects = (ROOT / "site/_redirects").read_text().splitlines()
+    for route in ("/academy", "/churches", "/caregivers"):
+        assert not any(line.split()[:1] == [route] for line in redirects), route
+        assert (ROOT / f"site/{route.lstrip('/')}.html").is_file()
