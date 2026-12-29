@@ -4,9 +4,9 @@
   "state_fips": "42",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 40,
+  "count": 43,
   "verification_counts": {
-    "human_verified": 37,
+    "human_verified": 40,
     "listed": 3
   },
   "sources": [
@@ -228,6 +228,100 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Fetched official homepage 2026-12-25; page title 'Jewish Federation of Greater Philadelphia' confirms identity and category."
+      }
+    },
+    {
+      "id": "beacon-pa-local-light-of-life-rescue-mission-food-pantry",
+      "state": "PA",
+      "state_fips": "42",
+      "category": "food_bank",
+      "name": "Light of Life Rescue Mission Food Pantry",
+      "url": "https://www.lightoflife.org/food-pantry/",
+      "domain": "www.lightoflife.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "720 E. Lacock Street",
+      "city": "Pittsburgh",
+      "zip": "15212",
+      "phone": "412-258-6136",
+      "service_counties": [
+        "Allegheny"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.lightoflife.org/food-pantry/",
+      "notes": "\"Light of Life’s Food Pantry supports community members facing food insecurity by providing a dignified “shopping” experience\" — proves direct food assistance; \"The food pantry welcomes individuals and families across Allegheny County who are experiencing food insecurity to our weekly distributions\" — proves ongoing direct distributions and county service; \"The Food Pantry is located at: 720 E. Lacock Street, Pittsburgh, PA 15212\" — proves address, city, and ZIP; \"Food Pantry Contact Number: 412-258-6136\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Light of Life’s Food Pantry supports community members facing food insecurity by providing a dignified “shopping” experience\" — proves direct food assistance; \"The food pantry welcomes individuals and families across Allegheny County who are experiencing food insecurity to our weekly distributions\" — proves ongoing direct distributions and county service; \"The Food Pantry is located at: 720 E. Lacock Street, Pittsburgh, PA 15212\" — proves address, city, and ZIP; \"Food Pantry Contact Number: 412-258-6136\" — proves phone.",
+        "source_url": "https://www.lightoflife.org/food-pantry/"
+      }
+    },
+    {
+      "id": "beacon-pa-local-mattie-n-dixon-community-cupboard",
+      "state": "PA",
+      "state_fips": "42",
+      "category": "food_bank",
+      "name": "Mattie N. Dixon Community Cupboard",
+      "url": "https://www.community-cupboard.org/how-to-get-food",
+      "domain": "www.community-cupboard.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "150 N. Main St.",
+      "city": "Ambler",
+      "zip": "19002",
+      "phone": "215-628-3002",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://www.community-cupboard.org/how-to-get-food",
+      "notes": "\"The Ambler Cupboard is open to anyone in Ambler and the surrounding towns in these zip codes\" — proves direct pantry access and stated service area; \"After you shop in our full choice pantry for all your dry, refrigerated, and frozen foods, you are welcome to then shop in Mattie’s Produce Shed for fresh produce\" — proves direct food assistance; \"150 N. Main St. ... Ambler, PA 19002\" — proves address, city, and ZIP; \"Phone: 215-628-3002\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"The Ambler Cupboard is open to anyone in Ambler and the surrounding towns in these zip codes\" — proves direct pantry access and stated service area; \"After you shop in our full choice pantry for all your dry, refrigerated, and frozen foods, you are welcome to then shop in Mattie’s Produce Shed for fresh produce\" — proves direct food assistance; \"150 N. Main St. ... Ambler, PA 19002\" — proves address, city, and ZIP; \"Phone: 215-628-3002\" — proves phone.",
+        "source_url": "https://www.community-cupboard.org/how-to-get-food"
+      }
+    },
+    {
+      "id": "beacon-pa-local-media-food-bank-first-church",
+      "state": "PA",
+      "state_fips": "42",
+      "category": "food_bank",
+      "name": "Media Food Bank @ First Church",
+      "url": "https://www.mediafoodbank.org/get-food-1",
+      "domain": "www.mediafoodbank.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "350 W. State Street",
+      "city": "Media",
+      "zip": "19063",
+      "phone": "610-566-3172",
+      "service_counties": [
+        "Delaware"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://www.mediafoodbank.org/get-food-1",
+      "notes": "\"The Media Food Bank @ First Church is here to support individuals and families in Delaware County\" — proves organization and Delaware County service; \"Visit us during distribution hours to get started\" — proves direct ongoing assistance; \"All Delaware County residents are welcome\" — proves eligibility; \"350 W. State Street / Media, PA 19063\" — proves address, city, and ZIP; \"610-566-3172\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"The Media Food Bank @ First Church is here to support individuals and families in Delaware County\" — proves organization and Delaware County service; \"Visit us during distribution hours to get started\" — proves direct ongoing assistance; \"All Delaware County residents are welcome\" — proves eligibility; \"350 W. State Street / Media, PA 19063\" — proves address, city, and ZIP; \"610-566-3172\" — proves phone.",
+        "source_url": "https://www.mediafoodbank.org/get-food-1"
       }
     },
     {

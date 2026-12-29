@@ -4,11 +4,11 @@
   "state_fips": "44",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 38,
+  "count": 41,
   "verification_counts": {
-    "human_verified": 31,
+    "human_verified": 33,
     "connected": 4,
-    "listed": 3
+    "listed": 4
   },
   "sources": [
     {
@@ -147,6 +147,96 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Fetched official homepage 2026-12-25; page title 'Homepage - Main | Jewish Alliance of Greater Rhode Island' confirms identity and category."
+      }
+    },
+    {
+      "id": "beacon-ri-local-aquidneck-food-pantry",
+      "state": "RI",
+      "state_fips": "44",
+      "category": "food_bank",
+      "name": "Aquidneck Food Pantry",
+      "url": "https://portsmouthri.gov/1596/Aquidneck-Food-Pantry",
+      "domain": "portsmouthri.gov",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "listed",
+      "address": "137 Chase Road",
+      "city": "Portsmouth",
+      "zip": "02871",
+      "phone": "401.683.3674",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://portsmouthri.gov/1596/Aquidneck-Food-Pantry",
+      "notes": "\"Aquidneck Food Pantry\" — organization name; \"Operating Hours: Wednesdays and Fridays between 10:00 AM – 4:00 PM for food pick-up\" — direct food pickup and standing schedule; \"Location: 137 Chase Road, Portsmouth, RI 02871\" — address and ZIP; \"Phone: 401.683.3674\" — phone; \"the Food Pantry is available to ALL in need and is NOT restricted to Portsmouth residents\" — explicitly stated eligibility.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official directory listing confirms provider identity; no service availability or eligibility asserted.",
+        "evidence": "\"Aquidneck Food Pantry\" — organization name; \"Operating Hours: Wednesdays and Fridays between 10:00 AM – 4:00 PM for food pick-up\" — direct food pickup and standing schedule; \"Location: 137 Chase Road, Portsmouth, RI 02871\" — address and ZIP; \"Phone: 401.683.3674\" — phone; \"the Food Pantry is available to ALL in need and is NOT restricted to Portsmouth residents\" — explicitly stated eligibility.",
+        "source_url": "https://portsmouthri.gov/1596/Aquidneck-Food-Pantry"
+      }
+    },
+    {
+      "id": "beacon-ri-local-better-lives-ri-food-cupboard",
+      "state": "RI",
+      "state_fips": "44",
+      "category": "food_bank",
+      "name": "Better Lives RI Food Cupboard",
+      "url": "https://www.betterlivesri.org/providence-food-pantry",
+      "domain": "www.betterlivesri.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "12 Abbott Park Place",
+      "city": "Providence",
+      "zip": "02903",
+      "phone": "401-454-7422",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://www.betterlivesri.org/providence-food-pantry",
+      "notes": "\"Get Free Groceries at Our Food Pantry in Providence, RI\" — direct food assistance; \"our food pantry at 12 Abbott Park Place is here to help\" — organization and location; \"Tuesdays and Wednesdays: 9:00 AM – 12:00 PM\" — standing service schedule; \"We provide fresh, nutritious food\" — direct food service; \"12 Abbott Park Place, Providence, Rhode Island 02903, United States\" — address and ZIP; \"Phone: 401-454-7422\" — phone; \"If you’re a Providence resident in need of groceries\" — explicitly stated service area.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Get Free Groceries at Our Food Pantry in Providence, RI\" — direct food assistance; \"our food pantry at 12 Abbott Park Place is here to help\" — organization and location; \"Tuesdays and Wednesdays: 9:00 AM – 12:00 PM\" — standing service schedule; \"We provide fresh, nutritious food\" — direct food service; \"12 Abbott Park Place, Providence, Rhode Island 02903, United States\" — address and ZIP; \"Phone: 401-454-7422\" — phone; \"If you’re a Providence resident in need of groceries\" — explicitly stated service area.",
+        "source_url": "https://www.betterlivesri.org/providence-food-pantry"
+      }
+    },
+    {
+      "id": "beacon-ri-local-your-neighborhood-food-pantry",
+      "state": "RI",
+      "state_fips": "44",
+      "category": "food_bank",
+      "name": "Your Neighborhood Food Pantry",
+      "url": "https://www.ynfp.org/coming-to-the-pantry",
+      "domain": "www.ynfp.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "533 Branch Ave.",
+      "city": "Providence",
+      "zip": "02904",
+      "phone": "401-919-5233",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://www.ynfp.org/coming-to-the-pantry",
+      "notes": "\"Here's all you need to know about coming to get food at Your Neighborhood Food Pantry.\" — organization and direct service; \"We provide a variety of canned goods, dry goods, dairy, meat and fresh produce, as available.\" — food assistance; \"Regular Hours Tuesdays (11am- 1 pm) Thursdays (4pm-7pm) Saturdays (11am-1pm)\" — standing distribution schedule; \"Located at 533 Branch Ave. in the North End of Providence\" — service location; \"533 Branch Ave., Providence, RI 02904\" — address and ZIP; \"401-919-5233\" — phone; \"we primarily serve people living in the 02904, 02903 and 02908 zip codes in and around the city\" — explicitly stated service area.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Here's all you need to know about coming to get food at Your Neighborhood Food Pantry.\" — organization and direct service; \"We provide a variety of canned goods, dry goods, dairy, meat and fresh produce, as available.\" — food assistance; \"Regular Hours Tuesdays (11am- 1 pm) Thursdays (4pm-7pm) Saturdays (11am-1pm)\" — standing distribution schedule; \"Located at 533 Branch Ave. in the North End of Providence\" — service location; \"533 Branch Ave., Providence, RI 02904\" — address and ZIP; \"401-919-5233\" — phone; \"we primarily serve people living in the 02904, 02903 and 02908 zip codes in and around the city\" — explicitly stated service area.",
+        "source_url": "https://www.ynfp.org/coming-to-the-pantry"
       }
     },
     {
