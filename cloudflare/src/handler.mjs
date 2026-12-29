@@ -52,6 +52,7 @@ import {
   maybeRefreshConnectors,
 } from "./connectors.mjs";
 import { routeNational } from "./national.mjs";
+import { handleInteroperabilityRequest } from "./interoperability.mjs";
 
 export const SOURCE_VERSION = "2.4.0";
 
@@ -434,6 +435,8 @@ export function createHandler({ catalog, archive, jurisdictions = null, fetcher 
       });
       return response(request, env, sync.body, sync.status);
     }
+    const interoperability = await handleInteroperabilityRequest({ request, env, fetcher });
+    if (interoperability) return response(request, env, interoperability.body, interoperability.status);
     if (!["GET", "HEAD"].includes(request.method)) return problem(request, env, 405, "Read-only public API");
     // v2.3 USA aggregation: registry shards (Pages) + bundled
     // catalog, no D1 required, fail-open per shard. /api/usa/... is
