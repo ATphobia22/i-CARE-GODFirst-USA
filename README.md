@@ -35,6 +35,22 @@ The Lighthouse is lit. i-CARE GODFirst USA brings residents, caregivers, churche
 
 **Shared geography · Verified sources · Connected services · Human oversight**
 
+## National county boundary onboarding
+
+County polygons are compiled from the official [2026 Census TIGER/Line county shapefile](https://www2.census.gov/geo/tiger/TIGER2026/COUNTY/tl_2026_us_county.zip), whose legal boundaries are as of January 1, 2026. This is distinct from the Census Gazetteer coordinate/attribute layer: county representative points are not polygon boundaries.
+
+Each jurisdiction is reviewed on its own `state/<USPS>` branch. The workflow `.github/workflows/state-boundary-onboard.yml` accepts a comma-separated state/jurisdiction list, `MISSING_STATES` to discover all missing U.S. state packages (50 states; excludes DC and Puerto Rico), or `MISSING` to discover every missing jurisdiction package. After the compiler is released to `main`, a scoped main-branch push automatically starts the missing-state onboarding run; operators can also dispatch it manually. It downloads the national TIGER archive once, compiles each selected jurisdiction into `site/data/county-boundaries/<USPS>.geojson.gz`, writes a SHA-256 sidecar, and opens one independent `state/<USPS>` pull request per jurisdiction against `main`.
+
+Run locally after installing the pinned parser:
+
+```bash
+python -m pip install pyshp==2.3.1
+python scripts/national/compile_county_boundaries.py --archive /path/to/tl_2026_us_county.zip --state TX
+python scripts/national/build_county_boundary_index.py
+```
+
+The compiler requires exact GEOID agreement with the canonical jurisdiction county package; it fails closed when the boundary set differs. Published polygons are geographic context only, not parcel boundaries, provider service areas, local facility locations, or program eligibility. A missing boundary artifact is labeled `NOT_ONBOARDED`, never represented as an absence of communities.
+
 ## A mission rooted in God's Love, Mercy, and Amazing Grace
 
 i-CARE GODFirst USA is built on a simple conviction: **people matter more than projects, communities deserve a fair chance, and no person should be treated as disposable.**
