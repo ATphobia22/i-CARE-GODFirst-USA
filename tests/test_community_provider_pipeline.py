@@ -148,6 +148,7 @@ class ProviderBuilderTests(unittest.TestCase):
         self.assertEqual(first["zip"], "47620")
         self.assertEqual(first["geocode_precision"], "SOURCE_COORDINATES")
         self.assertEqual(first["availability_status"], "UNKNOWN")
+        self.assertEqual(first["partner_state"], "NOT_PARTNERED")
 
     def test_normalizes_full_state_names_to_postal_codes(self):
         row = {"LIBNAME": "Example Library", "STATE": "Indiana", "ZIP": "47620"}
