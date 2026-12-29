@@ -33,7 +33,7 @@ These entry points share the existing Cloudflare Pages + Workers + D1 architectu
 
 ## Implemented in this change
 
-1. Native organization registration and a public reviewed-organization directory.
+1. Native organization registration and a public reviewed-organization directory merged into the shared dashboard Beacon query and list.
 2. Private status lookup using a one-time high-entropy token whose hash alone is stored.
 3. Evidence-based review with two distinct reviewers and a separate publisher.
 4. Jurisdiction-scoped review queue and an Agency Workspace reviewer console.
