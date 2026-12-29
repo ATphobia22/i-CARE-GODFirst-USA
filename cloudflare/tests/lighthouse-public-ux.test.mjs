@@ -152,6 +152,7 @@ test("Church Gateway exposes the source-attributed state and tradition discovery
   assert.ok(discoveryScript.includes('stateSelect.dispatchEvent(new Event("change"))'));
   assert.ok(discoveryScript.includes("source.portal_url"));
   assert.ok(discoveryScript.includes("Cross-check, mapping and context sources"));
+  assert.ok(discoveryScript.includes("Denominational networks and state associations"));
   for (const tradition of ["latter_day_saint", "adventist", "presbyterian", "nazarene", "disciples_of_christ", "african_methodist_episcopal", "ame_zion", "quaker", "church_of_god"]) {
     assert.ok(churches.includes('value="' + tradition + '"'), "missing UI filter for " + tradition);
   }
