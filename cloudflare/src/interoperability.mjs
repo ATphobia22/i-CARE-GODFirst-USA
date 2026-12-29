@@ -96,11 +96,11 @@ export async function runInteroperabilityScheduledRefresh(env={},fetcher=fetch,n
  if(env.SAM_API_KEY)sources.push("sam_opportunities");
  const tasks=[];
  for(const state of states)for(const source of sources)tasks.push({source,state});
- if(env.DATA_GOV_API_KEY)tasks.push({source:"data_gov_catalog",state:null});
+ if(env.DATA_GOV_API_KEY)for(const org_type of ["Federal Government","State Government","County Government","City Government","Tribal","Non-Profit"])tasks.push({source:"data_gov_catalog",state:null,org_type});
  const results=[];
  for(let i=0;i<tasks.length;i+=3){
   const batch=await Promise.allSettled(tasks.slice(i,i+3).map(async task=>{
-   const body=task.source==="data_gov_catalog"?{query:"flood emergency assistance resilience climate tribal local government",limit:50}:{state:task.state,limit:50};
+   const body=task.source==="data_gov_catalog"?{query:"flood emergency assistance resilience climate public health community services",org_type:task.org_type,limit:50}:{state:task.state,limit:50};
    const request=new Request("https://worker.internal/v1/interoperability/sync/"+task.source,{method:"POST",headers:{"Authorization":"Bearer "+env.SYNC_ADMIN_TOKEN,"Content-Type":"application/json"},body:JSON.stringify(body)});
    const response=await handleInteroperabilityRequest({request,env,fetcher});
    return {source:task.source,state:task.state,status:response?.status||500,body:response?.body||{}};
