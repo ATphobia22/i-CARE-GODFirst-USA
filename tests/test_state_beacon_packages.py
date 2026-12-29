@@ -63,6 +63,25 @@ class StateBeaconPackageTests(unittest.TestCase):
                 self.assertEqual(package["status"], "NO_REGISTERED_BEACONS")
                 self.assertEqual(package["beacons"], [])
 
+    def test_repository_beacon_shards_cover_all_states_dc_and_supported_territories(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        canonical_index = json.loads((repository_root / "site/data/state-packages/index.json").read_text(encoding="utf-8"))
+        national_index = json.loads((repository_root / "site/data/care/faith-beacons.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target_index = root / "site/data/state-packages/index.json"
+            target_index.parent.mkdir(parents=True)
+            target_index.write_text(json.dumps(canonical_index), encoding="utf-8")
+            result = MODULE.write_state_beacon_packages(root, national_index)
+            manifest = json.loads((root / "site/data/care/beacons-by-state/index.json").read_text(encoding="utf-8"))
+            expected_states = set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split())
+            expected_jurisdictions = expected_states | {"AS", "DC", "GU", "MP", "PR", "VI"}
+            actual = {item["code"] for item in manifest["jurisdictions"]}
+            self.assertEqual(result["jurisdiction_count"], 56)
+            self.assertEqual(actual, expected_jurisdictions)
+            for code in expected_jurisdictions:
+                self.assertTrue((root / "site/data/care/beacons-by-state" / f"{code}.json").is_file(), code)
+
     def test_rejects_duplicate_or_invalid_jurisdiction_index_entries(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
