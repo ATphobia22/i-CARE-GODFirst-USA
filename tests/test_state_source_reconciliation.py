@@ -72,8 +72,10 @@ def test_all_52_jurisdictions_have_reconciled_source_metadata_and_audit():
         state_dir = root / "data/states" / code
         state = json.loads((state_dir / "state.json").read_text(encoding="utf-8"))
         sources = json.loads((state_dir / "sources.json").read_text(encoding="utf-8"))
+        counties = json.loads((state_dir / "counties.json").read_text(encoding="utf-8"))
         audit = json.loads((state_dir / "sources_reconciliation.json").read_text(encoding="utf-8"))
         rows = sources["sources"]
+        assert state["county_count"] == counties["count"] == len(counties["counties"]), code
         levels = dict(sorted(Counter(row["verification_level"] for row in rows).items()))
         ids = [row["id"] for row in rows]
         assert len(ids) == len(set(ids)), code
