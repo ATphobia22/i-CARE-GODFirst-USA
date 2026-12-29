@@ -51,3 +51,9 @@ test("guided discovery assets participate in the versioned offline cache", () =>
   assert.match(serviceWorker, /\.\/data\/us-grant-matrix\/index\.json/);
   assert.match(serviceWorker, /\.\/data\/us-grant-matrix\/federal\.json/);
 });
+
+test("external grant source links are restricted to HTTPS", () => {
+  assert.match(js, /function safeExternalHref/);
+  assert.match(js, /parsed\.protocol === "https:"/);
+  assert.match(js, /noopener noreferrer/);
+});
