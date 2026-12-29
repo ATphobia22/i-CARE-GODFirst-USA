@@ -411,3 +411,31 @@ test("national faith-based and specialist networks are source-listed, unpartnere
   assert.ok(NATIONAL_STATE_DIRECTORY.integrations.find((item) => item.id === "uniteus-network").status.includes("PENDING"));
   assert.ok(NATIONAL_STATE_DIRECTORY.integrations.find((item) => item.id === "findhelp-directory").status.includes("CONTRACT"));
 });
+
+
+test("national resource API exposes all-state master directories and the existing ZIP provider lookup contract", async () => {
+  const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/resources?state=AL"), {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.state, "AL");
+  assert.equal(body.state_name, "Alabama");
+  assert.equal(body.package_status, "NATIONAL_NAVIGATION_ONLY");
+  assert.equal(body.master_directories.snap, "https://www.fns.usda.gov/snap/state-directory");
+  assert.equal(body.master_directories.medicaid_chip, "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip");
+  assert.equal(body.master_directories.housing_finance_agency.name, "Alabama Housing Finance Authority");
+  assert.equal(body.local_provider_lookup.endpoint, "/api/community/providers");
+  assert.deepEqual(body.local_provider_lookup.required_query, ["zip"]);
+  assert.equal(body.local_provider_lookup.eligibility_verified, false);
+  assert.equal(body.local_provider_lookup.provider_availability_verified, false);
+});
+
+test("territory resource navigation returns official master-directory links without inventing local providers", async () => {
+  const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/resources?state=PR"), {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.state, "PR");
+  assert.equal(body.state_name, "Puerto Rico");
+  assert.equal(body.package_status, "NATIONAL_NAVIGATION_ONLY");
+  assert.equal(body.master_directories.benefits, "https://www.usa.gov/state-social-services");
+  assert.equal(body.local_provider_records, "NOT_YET_HARVESTED");
+});
