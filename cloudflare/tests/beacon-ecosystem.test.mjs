@@ -119,6 +119,73 @@ test("verification case creation stores an approved public record shape behind a
   assert.ok(statements[0].sql.includes("record_json"));
 });
 
+
+test("verification API requires two distinct reviewers and permits a separate publisher to approve then publish", async () => {
+  const state = {
+    case: { id: "123e4567-e89b-12d3-a456-426614174001", resource_id: "verified-resource", jurisdiction_code: "IN", submitter_id: "submission-1", state: "SUBMITTED" },
+    reviews: [],
+    events: []
+  };
+  const db = {
+    prepare(sql) {
+      return { bind(...args) {
+        return {
+          async first() { return state.case; },
+          async all() { return { results: state.reviews.filter((review) => review.reviewer_role === "reviewer").map((review) => ({ reviewer_id: review.reviewer_id })) }; },
+          sql, args
+        };
+      } };
+    },
+    async batch(statements) {
+      const insert = statements[0];
+      const update = statements[1];
+      const event = statements[2];
+      const a = insert.args;
+      const duplicateReviewer = a[3] === "reviewer" && state.reviews.some((review) => review.reviewer_role === "reviewer" && review.reviewer_id === a[2]);
+      const inserted = state.case.state === a[9] && !duplicateReviewer;
+      if (inserted) state.reviews.push({ id: a[0], case_id: a[1], reviewer_id: a[2], reviewer_role: a[3], decision: a[4] });
+      const u = update.args;
+      const updated = inserted && state.case.id === u[6] && state.case.state === u[7] && state.reviews.some((review) => review.id === u[8]);
+      if (updated) state.case.state = u[0];
+      const e = event.args;
+      const eventInserted = updated && state.case.state === e[10];
+      if (eventInserted) state.events.push({ from_state: e[2], to_state: e[3], actor_id: e[4] });
+      return [
+        { meta: { changes: inserted ? 1 : 0 } },
+        { meta: { changes: updated ? 1 : 0 } },
+        { meta: { changes: eventInserted ? 1 : 0 } }
+      ];
+    }
+  };
+  const env = {
+    GRANTS_DB: db,
+    BEACON_VERIFICATION_REVIEWER_ONE_TOKEN: "r1".repeat(24),
+    BEACON_VERIFICATION_REVIEWER_ONE_ID: "reviewer-1",
+    BEACON_VERIFICATION_REVIEWER_ONE_JURISDICTIONS: "IN",
+    BEACON_VERIFICATION_REVIEWER_TWO_TOKEN: "r2".repeat(24),
+    BEACON_VERIFICATION_REVIEWER_TWO_ID: "reviewer-2",
+    BEACON_VERIFICATION_REVIEWER_TWO_JURISDICTIONS: "IN",
+    BEACON_VERIFICATION_PUBLISHER_TOKEN: "pub".repeat(16),
+    BEACON_VERIFICATION_PUBLISHER_ID: "publisher-1",
+    BEACON_VERIFICATION_PUBLISHER_JURISDICTIONS: "IN"
+  };
+  const route = "https://worker.test/api/beacons/verifications/" + state.case.id + "/events";
+  async function submit(token, decision) {
+    return handleBeaconEcosystemRequest(new Request(route, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ decision, evidence_url: "https://agency.gov/evidence" })
+    }), env);
+  }
+  assert.equal((await submit(env.BEACON_VERIFICATION_REVIEWER_ONE_TOKEN, "VERIFY_SOURCE")).status, 201);
+  assert.equal((await submit(env.BEACON_VERIFICATION_REVIEWER_TWO_TOKEN, "CONFIRM_PROVIDER")).status, 201);
+  assert.equal((await submit(env.BEACON_VERIFICATION_PUBLISHER_TOKEN, "APPROVE_INDEPENDENT_REVIEW")).status, 201);
+  assert.equal((await submit(env.BEACON_VERIFICATION_PUBLISHER_TOKEN, "PUBLISH")).status, 201);
+  assert.equal(state.case.state, "PUBLISHED");
+  assert.equal(state.reviews.filter((review) => review.reviewer_role === "reviewer").length, 2);
+  assert.equal(state.reviews.filter((review) => review.reviewer_role === "publisher").length, 2);
+});
+
 test("verification administration and partner handoff remain disabled without explicit credentials", async () => {
   const create = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/verifications", {
     method: "POST", headers: { "content-type": "application/json" },
