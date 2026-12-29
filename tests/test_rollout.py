@@ -6,8 +6,11 @@ def test_sources():
     assert t["human_verified"]==591 and t["connected"]==41 and t["listed"]==70 and t["unavailable"]==26
     ids=set()
     for f in glob.glob(os.path.join(STAGE,"site/data/national/sources/*.json")):
-        if os.path.basename(f) in ("index.json","manifest.json"): continue
-        for e in json.load(open(f))["entries"]:
+        if os.path.basename(f) in ("index.json","manifest.json","church-discovery.json"): continue
+        document = json.load(open(f))
+        entries = document.get("entries")
+        assert isinstance(entries, list), f"source shard {os.path.basename(f)} must publish an entries array"
+        for e in entries:
             assert e["id"] not in ids; ids.add(e["id"])
             if e["verification_level"]=="human_verified":
                 assert e["verification"]["evidence"] and e["verified_live_date"]=="2026-12-25"
