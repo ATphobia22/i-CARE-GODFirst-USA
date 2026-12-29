@@ -28,6 +28,7 @@ All resources in the initial Indiana package have `partner_state: NOT_PARTNERED`
 | `site/data/community/icare-hsds-profile.schema.json` | Strict HSDS-compatible organization, service, and location interchange profile. |
 | `cloudflare/src/beacon-ecosystem.mjs` | Worker routes, validation, state transitions, consent controls, and partner authorization. |
 | `cloudflare/migrations/0011_national_beacon_ecosystem.sql` | D1 verification, audit, referral, and append-only event tables. |
+| `cloudflare/migrations/0012_national_resource_source_sync.sql` | Source sync authorization states, schedule metadata, and append-only sync audit events. |
 | `cloudflare/tests/beacon-ecosystem.test.mjs` | Regression coverage for source trust, HSDS, consent, state transitions, and fail-closed behavior. |
 
 The HSDS profile is published as a static Pages artifact at `/data/community/icare-hsds-profile.schema.json` and is for public service metadata only. It is not a case-management or resident-referral payload schema. Private resident case data must never be exported as HSDS directory content.
@@ -97,7 +98,7 @@ SERVICE_PENDING -> UNRESOLVED -> SUBMITTED or CLOSED
 Any eligible nonterminal state -> WITHDRAWN or EXPIRED -> CLOSED
 ```
 
-Partner events require the exact configured partner token, partner identity, an active partner allowlist entry, and a matching `partner_id` on the referral. The event must be a valid state transition. D1 events are append-only. The initial data package has no active partner entries, so partner event writes remain disabled by default. The Worker cron also expires referral intents after their validity window and moves expired published verifications to `NEEDS_CONFIRMATION`, recording append-only events.
+Partner events require the exact configured partner token, partner identity, an active partner allowlist entry, and a matching `partner_id` on the referral. The event must be a valid state transition. D1 events are append-only. The initial data package has no active partner entries, so partner event writes remain disabled by default. Source sync state records distinguish link-only, manual-review, and authorization-gated API/HSDS modes; `AWAITING_AUTHORIZATION` is not an active connection or permission to fetch protected data. The Worker cron also expires referral intents after their validity window and moves expired published verifications to `NEEDS_CONFIRMATION`, recording append-only events.
 
 ## Worker configuration
 
@@ -129,7 +130,7 @@ These variables alone do not activate a partner. The published resource record m
 
 ## D1 migration and verification
 
-The migration is `0011_national_beacon_ecosystem.sql`. Apply locally first:
+The migrations are `0011_national_beacon_ecosystem.sql` and `0012_national_resource_source_sync.sql`. Migration 0012 records source synchronization authorization and audit state; it does not activate provider integrations or authorize external API access. Apply locally first:
 
 ```sh
 cd cloudflare
@@ -140,7 +141,7 @@ npm test
 npm run deploy:dry-run
 ```
 
-Remote migration is an operator-controlled production action. Review the SQL, confirm the target D1 database, back up required records, and apply the migration through the selected Cloudflare deployment procedure. The repository's CI migration-chain assertion now requires migration 0011.
+Remote migration is an operator-controlled production action. Review the SQL, confirm the target D1 database, back up required records, and apply the migration through the selected Cloudflare deployment procedure. The repository's CI migration-chain assertion now requires migration 0012.
 
 Do not enable a second deployment lane. Keep Cloudflare Workers Builds or the documented GitHub Actions lane as the single Worker deployer.
 
