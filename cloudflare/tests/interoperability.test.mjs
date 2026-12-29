@@ -74,3 +74,17 @@ test("USGS modern Water Data adapter consumes GeoJSON and preserves provisional 
  const rows=await fetchUSGSWaterData(async(url)=>{assert.match(String(url),/api.waterdata.usgs.gov/);return providerResponse({features:[{id:"ts-1",properties:{monitoring_location_id:"USGS-03378500",parameter_code:"00060",value:120,unit_of_measure:"ft3/s",time:"2026-12-28T12:00:00Z",approval_status:"Provisional"}}]})},{state:"IN"});
  assert.equal(rows[0].monitoring_location_id,"USGS-03378500");assert.equal(rows[0].approval_status,"Provisional");assert.equal(rows[0].evidence_class,"WEATHER_OBSERVATION");
 });
+
+test("flood benchmark ingestion requires immutable approved USGS observations and independent event sources",async()=>{
+ const observations=Array.from({length:40},(_,i)=>({observed_at:new Date(Date.UTC(2022,0,1,0,i*60)).toISOString(),value:100+i,unit:"ft3/s",approval_status:"Approved"}));
+ const manifest={id:"posey-flood-2022",event_name:"Documented Posey County flood event",state:"IN",gauge_id:"USGS-03378500",event_start:"2022-01-01T00:00:00Z",event_end:"2022-01-03T00:00:00Z",unit:"ft3/s",observation_source_url:"https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items",event_source_urls:["https://www.fema.gov/disaster/1","https://www.weather.gov/safety/flood"],observations};
+ const benchmark=await (await import("../src/interoperability.mjs")).validateFloodBenchmark(manifest);
+ assert.equal(benchmark.benchmark_state,"CANDIDATE");assert.equal(benchmark.independent_validation,false);assert.equal(benchmark.observation_count,40);assert.match(benchmark.dataset_sha256,/^[a-f0-9]{64}$/);
+});
+test("flood benchmark rejects provisional values, non-USGS observations and single-source event evidence",async()=>{
+ const observations=Array.from({length:30},(_,i)=>({observed_at:new Date(Date.UTC(2022,0,1,0,i*60)).toISOString(),value:i+1,unit:"ft3/s",approval_status:"Approved"}));
+ const base={id:"posey-flood-2023",event_name:"Flood",state:"IN",gauge_id:"USGS-03378500",event_start:"2022-01-01T00:00:00Z",event_end:"2022-01-02T00:00:00Z",unit:"ft3/s",observation_source_url:"https://api.waterdata.usgs.gov/data",event_source_urls:["https://www.fema.gov/disaster/1","https://www.weather.gov/safety/flood"],observations};
+ await assert.rejects((await import("../src/interoperability.mjs")).validateFloodBenchmark({...base,observations:observations.map((x,i)=>i===0?{...x,approval_status:"Provisional"}:x)}),/Approved quality status/);
+ await assert.rejects((await import("../src/interoperability.mjs")).validateFloodBenchmark({...base,observation_source_url:"https://example.com/data"}),/official USGS/);
+ await assert.rejects((await import("../src/interoperability.mjs")).validateFloodBenchmark({...base,event_source_urls:["https://www.fema.gov/disaster/1"]}),/two independent official event references/);
+});
