@@ -554,6 +554,9 @@ test("national directory requires every territory and every authoritative master
   const missingTerritory = structuredClone(NATIONAL_STATE_DIRECTORY);
   missingTerritory.coverage.territories = missingTerritory.coverage.territories.filter((code) => code !== "PR");
   assert.equal(validateNationalStateDirectory(missingTerritory).ok, false);
+  const missingTerritoryRecord = structuredClone(NATIONAL_STATE_DIRECTORY);
+  missingTerritoryRecord.territories = missingTerritoryRecord.territories.filter((territory) => territory.code !== "PR");
+  assert.equal(validateNationalStateDirectory(missingTerritoryRecord).ok, false);
   const missingSource = structuredClone(NATIONAL_STATE_DIRECTORY);
   missingSource.master_sources = missingSource.master_sources.filter((source) => source.id !== "acf-liheap-state-territory-directory");
   assert.equal(validateNationalStateDirectory(missingSource).ok, false);
