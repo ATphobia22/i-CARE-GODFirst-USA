@@ -20,7 +20,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "LEGAL_ENTITY_ORGANIZATION_CORROBORATION"
     },
     {
       "id": "us-church-source-02",
@@ -38,7 +39,8 @@
       "bulk_access_available": true,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "LEGAL_ENTITY_ORGANIZATION_CORROBORATION"
     },
     {
       "id": "us-church-source-03",
@@ -56,7 +58,8 @@
       "bulk_access_available": true,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "LEGAL_ENTITY_ORGANIZATION_CORROBORATION"
     },
     {
       "id": "us-church-source-04",
@@ -74,7 +77,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "LEGAL_ENTITY_ORGANIZATION_CORROBORATION"
     },
     {
       "id": "us-church-source-05",
@@ -92,7 +96,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-06",
@@ -110,7 +115,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-07",
@@ -128,7 +134,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-08",
@@ -146,7 +153,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-09",
@@ -164,7 +172,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-10",
@@ -182,7 +191,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-11",
@@ -200,7 +210,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-12",
@@ -218,7 +229,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-13",
@@ -236,7 +248,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-14",
@@ -254,7 +267,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-15",
@@ -272,7 +286,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-16",
@@ -290,7 +305,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-17",
@@ -308,7 +324,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-18",
@@ -326,7 +343,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-19",
@@ -344,7 +362,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-20",
@@ -362,7 +381,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-21",
@@ -380,7 +400,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-22",
@@ -398,7 +419,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-23",
@@ -417,7 +439,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-24",
@@ -435,7 +458,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-25",
@@ -453,7 +477,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-26",
@@ -471,7 +496,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-27",
@@ -489,7 +515,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-28",
@@ -507,7 +534,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-29",
@@ -525,7 +553,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-30",
@@ -543,7 +572,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "CONGREGATION_DISCOVERY"
     },
     {
       "id": "us-church-source-31",
@@ -561,7 +591,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "TRIBAL_GOVERNMENT_ROUTING"
     },
     {
       "id": "us-church-source-32",
@@ -579,7 +610,8 @@
       "bulk_access_available": true,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "GEOSPATIAL_DISCOVERY_LEAD"
     },
     {
       "id": "us-church-source-33",
@@ -597,7 +629,8 @@
       "bulk_access_available": false,
       "bulk_access_authorized": false,
       "republication_review_required": true,
-      "status": "DISCOVERY_SOURCE_ONLY"
+      "status": "DISCOVERY_SOURCE_ONLY",
+      "source_role": "AGGREGATE_COVERAGE_CONTEXT"
     }
   ],
   "state_coverage": [
