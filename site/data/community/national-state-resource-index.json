@@ -3,7 +3,7 @@
   "dataset_id": "icare-national-state-resource-index",
   "reviewed_at": "2026-12-28",
   "coverage": {
-    "states": 50,
+    "states": "ALL_50_STATES",
     "territories": [
       "DC",
       "AS",
