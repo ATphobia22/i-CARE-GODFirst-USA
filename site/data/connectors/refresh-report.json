@@ -1,20 +1,8 @@
 {
   "schema": "tristate.connector-refresh-report.v1",
-  "ran_at": "2026-12-28T17:25:39Z",
+  "ran_at": "2026-12-29T00:25:49Z",
   "dry_run": false,
   "ran": [
-    {
-      "source_id": "us-fed-census-acs-tiger",
-      "connector_type": "census",
-      "count": 1,
-      "snapshot": "site/data/connectors/us-fed-census-acs-tiger.json"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "connector_type": "openfema",
-      "count": 25,
-      "snapshot": "site/data/connectors/us-fed-fema-grants-mitigation.json"
-    },
     {
       "source_id": "us-fed-grants-gov-search",
       "connector_type": "grants_gov",
@@ -30,6 +18,10 @@
     {
       "source_id": "us-fed-arc",
       "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-census-acs-tiger",
+      "reason": "not-due: last_checked 2026-12-28T17:25:40Z, interval 168.0h"
     },
     {
       "source_id": "us-fed-data-gov",
@@ -78,6 +70,10 @@
     {
       "source_id": "us-fed-fcc-usac-universal-service",
       "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "reason": "not-due: last_checked 2026-12-28T17:25:40Z, interval 24.0h"
     },
     {
       "source_id": "us-fed-great-lakes-authority",
@@ -3064,7 +3060,7 @@
     {
       "source_id": "us-fed-usaspending",
       "connector_type": "usaspending",
-      "error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"detail\":\"Missing value: 'filters|award_type_codes' is a required field\"}"
+      "error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"message\":\"'award_type_codes' must only contain types from one group.\",\"award_type_groups\":{\"contracts\":{\"A\":\"BPA Call\",\"B\":\"Purchase Order\",\"C\":\"Delivery Order\",\"D\":\"Definitive Contract\"},\"loans\":{\"07\":\"Direct Loan\",\"08\":\"Guaranteed/Insured Loan\",\"F003\":\"Direct Loan\",\"F004\":\"Loan Guarantee\"},\"idvs"
     }
   ],
   "source_status": [
@@ -3710,10 +3706,8 @@
     },
     {
       "source_id": "us-fed-census-acs-tiger",
-      "connector_type": "census",
-      "status": "OK",
-      "record_count": 1,
-      "snapshot": "site/data/connectors/us-fed-census-acs-tiger.json"
+      "status": "NOT_DUE",
+      "reason": "not-due: last_checked 2026-12-28T17:25:40Z, interval 168.0h"
     },
     {
       "source_id": "us-fed-data-gov",
@@ -3777,10 +3771,8 @@
     },
     {
       "source_id": "us-fed-fema-grants-mitigation",
-      "connector_type": "openfema",
-      "status": "OK",
-      "record_count": 25,
-      "snapshot": "site/data/connectors/us-fed-fema-grants-mitigation.json"
+      "status": "NOT_DUE",
+      "reason": "not-due: last_checked 2026-12-28T17:25:40Z, interval 24.0h"
     },
     {
       "source_id": "us-fed-grants-gov-search",
@@ -3868,7 +3860,7 @@
       "source_id": "us-fed-usaspending",
       "connector_type": "usaspending",
       "status": "ERROR",
-      "error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"detail\":\"Missing value: 'filters|award_type_codes' is a required field\"}"
+      "error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"message\":\"'award_type_codes' must only contain types from one group.\",\"award_type_groups\":{\"contracts\":{\"A\":\"BPA Call\",\"B\":\"Purchase Order\",\"C\":\"Delivery Order\",\"D\":\"Definitive Contract\"},\"loans\":{\"07\":\"Direct Loan\",\"08\":\"Guaranteed/Insured Loan\",\"F003\":\"Direct Loan\",\"F004\":\"Loan Guarantee\"},\"idvs"
     },
     {
       "source_id": "us-fed-usda-rural-development",
@@ -6892,8 +6884,10 @@
     }
   ],
   "summary": {
-    "ran": 3,
-    "skipped": 759,
+    "ran": 1,
+    "skipped": 761,
     "errors": 1
-  }
+  },
+  "load_warnings": [],
+  "health": "degraded"
 }

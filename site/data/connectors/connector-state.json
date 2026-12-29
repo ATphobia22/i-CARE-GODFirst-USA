@@ -6,7 +6,7 @@
     "connector_type": "openfema"
   },
   "us-fed-grants-gov-search": {
-    "last_checked": "2026-12-28T17:25:40Z",
+    "last_checked": "2026-12-29T00:25:49Z",
     "status": "ok",
     "record_count": 25,
     "connector_type": "grants_gov"
@@ -18,7 +18,7 @@
     "connector_type": "census"
   },
   "us-fed-usaspending": {
-    "last_attempt": "2026-12-28T17:25:42Z",
-    "last_error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"detail\":\"Missing value: 'filters|award_type_codes' is a required field\"}"
+    "last_attempt": "2026-12-29T00:25:49Z",
+    "last_error": "HTTP 422 from https://api.usaspending.gov/api/v2/search/spending_by_award/: Unprocessable Entity {\"message\":\"'award_type_codes' must only contain types from one group.\",\"award_type_groups\":{\"contracts\":{\"A\":\"BPA Call\",\"B\":\"Purchase Order\",\"C\":\"Delivery Order\",\"D\":\"Definitive Contract\"},\"loans\":{\"07\":\"Direct Loan\",\"08\":\"Guaranteed/Insured Loan\",\"F003\":\"Direct Loan\",\"F004\":\"Loan Guarantee\"},\"idvs"
   }
 }
