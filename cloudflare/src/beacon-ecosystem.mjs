@@ -317,8 +317,8 @@ async function recordVerificationEvent(request, env, caseId) {
     const results = await db.batch([
       db.prepare("INSERT INTO beacon_verification_reviews(id,case_id,reviewer_id,reviewer_role,decision,evidence_url,evidence_summary,created_at) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_verification_cases WHERE id=? AND state=?) AND NOT EXISTS (SELECT 1 FROM beacon_verification_reviews WHERE case_id=? AND reviewer_id=?)")
         .bind(reviewId, caseId, actor.id, actor.role, input.decision, input.evidence_url, "Evidence URL recorded; no resident case narrative accepted.", now, caseId, current.state, caseId, actor.id),
-      db.prepare("UPDATE beacon_verification_cases SET state=?,updated_at=?,published_at=CASE WHEN ?='PUBLISHED' THEN ? ELSE published_at END WHERE id=? AND state=? AND EXISTS (SELECT 1 FROM beacon_verification_reviews WHERE id=?)")
-        .bind(transitioned.value.state, now, transitioned.value.state, now, caseId, current.state, reviewId),
+      db.prepare("UPDATE beacon_verification_cases SET state=?,updated_at=?,published_at=CASE WHEN ?='PUBLISHED' THEN ? ELSE published_at END,expires_at=CASE WHEN ?='PUBLISHED' THEN ? ELSE expires_at END WHERE id=? AND state=? AND EXISTS (SELECT 1 FROM beacon_verification_reviews WHERE id=?)")
+        .bind(transitioned.value.state, now, transitioned.value.state, now, transitioned.value.state, new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(), caseId, current.state, reviewId),
       db.prepare("INSERT INTO beacon_verification_events(id,case_id,from_state,to_state,actor_id,event_type,evidence_url,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_verification_cases WHERE id=? AND state=?)")
         .bind(eventId, caseId, current.state, transitioned.value.state, actor.id, input.decision, input.evidence_url,
           JSON.stringify({ actor_role: actor.role, reviewer_count: transitioned.value.reviewer_ids.length }), now, caseId, transitioned.value.state)
