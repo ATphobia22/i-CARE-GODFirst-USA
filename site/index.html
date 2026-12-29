@@ -74,7 +74,7 @@ footer{padding:20px;text-align:center;color:var(--mut)}
 body.reduced *{transition:none!important;animation:none!important}
 @media print{body{background:#fff;color:#000}.topbar,.side,.player,.maptools,footer,#appmain{display:none!important}#packet{display:block!important;font-size:11pt}#packet h1{font-size:20pt}#packet table{font-size:9.5pt}.pagebreak{page-break-before:always}}
 </style>
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180"><meta property="og:image" content="https://tri-state-grant-matrix.pages.dev/icons/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tri-state-grant-matrix.pages.dev/icons/og-image.png"><link rel="stylesheet" href="./brand-system.css">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180"><meta property="og:image" content="https://tri-state-grant-matrix.pages.dev/icons/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tri-state-grant-matrix.pages.dev/icons/og-image.png"><link rel="stylesheet" href="./brand-system.css"><link rel="stylesheet" href="./lighthouse.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -82,7 +82,7 @@ body.reduced *{transition:none!important;animation:none!important}
 <header class="topbar">
  <div class="brand"><h1>i-CARE <span>GODFirst Edition</span></h1>
  <p>Love · Grace · Mercy · People · Place · Purpose — National Community Care &amp; Grant Development Platform · Crisis Care · Beacons · Grant Matrix · Project Pipeline · <strong>All States</strong></p></div>
- <div class="live" id="livebadge" role="status">Live Integrations<br><span class="mut" style="color:#bfe3d2">loading registry counts…</span></div>
+ <div class="live" id="livebadge" role="status">You are welcome here<br><span style="color:#bfe3d2">Help is never conditioned on belief</span></div>
  <div class="dashboard-clock" id="dashboard-clock" aria-label="Current local date and time"><time id="dashboard-date"></time><time id="dashboard-time"></time><span id="dashboard-timezone"></span></div>
 </header>
 <div class="shell">
@@ -103,16 +103,57 @@ body.reduced *{transition:none!important;animation:none!important}
   <a href="./care.html">❤️ Care, Beacons &amp; Song</a><a href="./help.html">❓ Help &amp; Install App</a>
   <a href="./catalog.html">📚 Grant Catalog &amp; Tools</a>
   <a href="./community.html">🤝 Community Assistance Network</a>
+  <a href="./agency.html">🏛️ Agency Workspace</a>
   <a href="./" aria-current="page">🏡 Home Dashboard</a>
  </nav>
  <p><button id="settingsbtn" type="button">⚙️ Settings</button></p>
  <p><button id="packetbtn" type="button">🖨️ Print / Save Grant Packet (PDF)</button></p>
 </aside>
 <main id="main"><div id="appmain">
+ <section class="lh-hero" id="welcome" aria-labelledby="lh-welcome">
+  <p class="lh-eyebrow">Love · Mercy · Amazing Grace</p>
+  <h2 id="lh-welcome">Welcome. You belong here.</h2>
+  <p class="lh-sub"><strong>A brighter way forward starts here.</strong> Find assistance, discover opportunities, connect with people who care, and take your next step. You are welcomed, not evaluated — never judged by your circumstances, and there is always room for another beginning.</p>
+  <div class="lh-values">
+   <div><strong>LOVE</strong><br>You matter. Let’s find the help you need.</div>
+   <div><strong>MERCY</strong><br>You are not judged by your circumstances.</div>
+   <div><strong>AMAZING GRACE</strong><br>There is always room for another beginning.</div>
+  </div>
+  <form class="lh-search" id="lh-search-form" role="search" aria-label="How can we help you today?">
+   <label class="visually-hidden" for="lh-q">How can we help you today? Describe what you need</label>
+   <input id="lh-q" name="q" type="search" autocomplete="off" placeholder="How can we help you today? Describe what you need…">
+   <button type="submit">Find your next step</button>
+   <button type="button" id="lh-clear">Clear</button>
+  </form>
+  <p class="small" id="lh-search-status" role="status" aria-live="polite"></p>
+  <div class="lh-examples" aria-label="Example searches">
+   <button type="button" data-lh-example="My family needs food assistance">Food assistance</button>
+   <button type="button" data-lh-example="We need affordable housing resources">Affordable housing</button>
+   <button type="button" data-lh-example="Our township needs funding for wastewater improvements">Township wastewater funding</button>
+   <button type="button" data-lh-example="Organizations helping veterans">Help for veterans</button>
+   <button type="button" data-lh-example="I want to volunteer">Volunteer</button>
+  </div>
+  <ol class="lh-steps" aria-label="Your path">
+   <li aria-current="step">Need</li><li>Location</li><li>Resources</li><li>Requirements</li><li>Contact</li><li>Next step</li>
+  </ol>
+  <nav class="lh-paths" aria-label="Ways forward">
+   <a class="lh-path" href="#beacons"><strong>I need assistance</strong>Find food, housing, family support, and essential services.</a>
+   <a class="lh-path" href="#mapsec"><strong>Find help nearby</strong>Discover local organizations and community resources.</a>
+   <a class="lh-path" href="./us-grant-matrix.html"><strong>Funding &amp; opportunities</strong>Explore grants, programs, and public funding pathways.</a>
+   <a class="lh-path" href="./agency.html"><strong>I represent an agency</strong>Connect, coordinate, share guidance, and serve communities.</a>
+  </nav>
+  <p><strong>A little light goes a long way.</strong> Offer a helping hand, share a trusted resource, or become a Lighthouse in your community. <a href="./community.html">Explore Beacons of Light →</a></p>
+  <div class="lh-empty" id="lh-empty" hidden><strong>We did not find a match yet — this is not a dead end.</strong><p>Try different words, choose your state below, call <a href="tel:211">211</a> for local help, or explore <a href="./lighthouses.html">Lighthouses</a> and <a href="./care.html">Care resources</a>. A person can help you find the next step.</p></div>
+  <div class="lh-glossary">
+   <details><summary>What do NOFO, match, and eligible applicant mean?</summary>
+   <p><strong>NOFO</strong> — the official Notice of Funding Opportunity; it decides the rules. <strong>Match / cost share</strong> — money or resources your organization must contribute alongside a grant. <strong>Eligible applicant</strong> — who is allowed to apply (for example a city, township, county, tribe, or nonprofit). Always confirm in the official notice; this platform never decides eligibility.</p></details>
+  </div>
+ </section>
+
  <section class="card" id="overview" aria-labelledby="ovh">
-  <h2 id="ovh">United States — i-CARE Dashboard <span class="pill hv">All 52 packages complete</span></h2>
+  <h2 id="ovh">One Front Door — help, hope, and a next step</h2>
   <p id="ovtext">Care resources, verified beacons, and active grant opportunities for every state, county, township, city, community and family. Every family is home, because all are God's creations and all His children. All are welcome; faith is our charter, never a gate on who is served.</p>
-  <div class="grid" id="stats" aria-live="polite"></div>
+  
   <h3>One Front Door</h3>
   <div class="frontdoor">
    <a class="fd911" href="tel:911">911<small>Emergency</small></a>
@@ -393,10 +434,10 @@ body.reduced *{transition:none!important;animation:none!important}
    <li>✅ Refresh: automatic every 6 hours (configurable steward rotation)</li>
    <li id="lastsync">Last sync: loading…</li></ul></section>
   <section class="card" id="rollout"><h2>🚀 National Rollout</h2><ul id="rolloutlist">
-   <li>✅ Populate beacons for all 50 states + DC + PR — 2,112 registered sources (2026-12-26)</li>
-   <li>✅ Human-verify beacons state by state (listed → connected → human-verified) — 1,661 human-verified identity/category, 267 listed (176 new round-2 listed + 91 prior listed; 13 upgraded on 2026-12-26 re-open evidence, 8 kept listed with dated reasons, 83 not yet re-opened)</li>
+   <li>✅ Beacons of Light in every state, DC, and Puerto Rico</li>
+   <li>✅ Human verification state by state (listed → connected → human-verified), honestly labeled</li>
    <li>✅ Deadline monitoring &amp; alerts — RSS (alerts.xml) + calendar (deadlines.ics) subscription and optional on-device browser notifications, from discovery snapshots + catalog safe dates; no server push, no email, no account</li>
-   <li>✅ Coverage scoring (Covered / Thin / Gap) for every state — 47 Covered · 5 Thin · 0 Gap, mean 95.2 (2026-12-25)</li>
+   <li>✅ Coverage review (Covered / Thin / Gap) for every state, so thin places get attention first</li>
    <li>✅ Expanded program &amp; documentation templates — Grant Matrix pipeline, criteria library, printable packets</li>
    <li>✅ Full-map dashboard with state + lighthouse layers and mini music player</li></ul></section>
  </div>
@@ -502,12 +543,12 @@ async function loadFaithBeacons(){
  catch(error){$("#beaconlist").innerHTML="<p>Verified national Beacon publication unavailable. Records without current website evidence are intentionally not displayed.</p>";renderStats()}
 }
 async function refreshLiveIntegrations(){
- const el=$("#livebadge"),t=totals();el.innerHTML="Live Integrations<br><b>"+t.sources.toLocaleString()+" registered sources</b><br><span>Checking live API health…</span>";
+ const el=$("#livebadge");
  const results=await Promise.allSettled([GODFirstApi.readiness(),GODFirstApi.get("/api/community/health")]);
  const worker=results[0].status==="fulfilled"?results[0].value:null,community=results[1].status==="fulfilled"?results[1].value:null;
  const workerStatus=worker&&worker.status==="ready"?"READY":"UNAVAILABLE",communityStatus=community&&community.status==="ready"?"READY":"UNAVAILABLE";
  const networkCount=community&&Number.isFinite(community.networks)?community.networks:0;
- el.innerHTML="Live Integrations<br><b>"+t.sources.toLocaleString()+" registered sources</b><br><b>"+t.hv.toLocaleString()+" human-verified records</b><br><span>Grant API: "+workerStatus+"</span><br><span>Community API: "+communityStatus+(communityStatus==="READY"?" · "+networkCount+" networks":"")+"</span>";
+ el.innerHTML="You are welcome here<br><span>Grant and community services: "+workerStatus+" / "+communityStatus+"</span>";
 }
 let PILLAR="",PILLARMAP=null;
 function pillarOf(s){if(s.pillar)return[s.pillar];const m=PILLARMAP&&PILLARMAP[s.category];return m?[m.primary,m.secondary].filter(Boolean):[]}
@@ -520,20 +561,10 @@ function renderStats(){
  const sourceProjection=consumerProjection(DATA.currentSources||[]);
  const agencyProjection=consumerProjection(oppRows());
  const scopeName=query.place.name||query.place.geoid||"United States";
- $("#livebadge").innerHTML="National registry<br><b>"+t.sources.toLocaleString()+" registered sources</b><br><b>"+t.hv.toLocaleString()+" human-verified beacons</b><br><span class='small'>Current scope: "+esc(scopeName)+"</span><br><span class='small'>Beacon Bar: "+beaconProjection.beaconBar.matched+" matched / "+beaconProjection.totals.available+" available</span><br><span class='small'>Source records: "+sourceProjection.map.length+" matched</span><br><span class='small'>Agency opportunities: "+agencyProjection.agency.length+" matched</span>";
- $("#stats").innerHTML=[
-  [beaconProjection.totals.available.toLocaleString(),"Beacon records available"],
-  [beaconProjection.totals.geographic.toLocaleString(),"Beacon records in this geography"],
-  [beaconProjection.totals.matched.toLocaleString(),"Beacon records matching filters"],
-  [sourceProjection.map.length.toLocaleString(),"Source records matching filters"],
-  [agencyProjection.agency.length.toLocaleString(),"Agency opportunities matching filters"],
-  [agencyProjection.totals.available.toLocaleString(),"Agency opportunities available"],
-  [query.place.type,"Geographic scope"]
- ].map(x=>'<div class="card"><div class="stat">'+x[0]+'</div>'+x[1]+'</div>').join("");
- const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
+   const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
  $("#lastsync").textContent="Last sync: "+(checked?new Date(checked).toLocaleString():"UNAVAILABLE");
  const cov=DATA.coverage,summary=cov&&cov.summary&&cov.summary.bands&&Array.isArray(cov.states)?cov.summary:null;
- $("#coverageinfo").innerHTML=summary?("<p><strong>"+(summary.bands.Covered||0)+" Covered · "+(summary.bands.Thin||0)+" Thin · "+(summary.bands.Gap||0)+" Gap</strong> · mean score "+summary.mean+"/100 across "+cov.states.length+" jurisdictions.</p><p class='small'>Score = 14 core categories, credit human-verified 1.0 / connected 0.75 / listed 0.5 / unavailable 0. Source-evidence triage only — never proof of facilities, coverage or eligibility. <a href='data/coverage-scores.json'>coverage-scores.json</a></p><p class='small mut'>Thinnest: "+cov.states.slice().sort((a,b)=>a.score-b.score).slice(0,5).map(r=>esc(r.name)+" "+r.score+" ("+r.band+")").join(" · ")+"</p>"):"<p>Coverage scores UNAVAILABLE right now — nothing invented.</p>";
+ $("#coverageinfo").innerHTML=summary?"<p>Every state is reviewed for coverage so thin places get attention first. Source-evidence triage only — never proof of facilities, coverage or eligibility. <a href='data/coverage-scores.json'>Coverage data for agency partners</a></p>":"<p>Coverage information is unavailable right now — nothing invented. Call 211 for local help.</p>";
 }
 function buildSelectors(){
  const opts=DATA.packages.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<option value="'+p.code+'">'+esc(p.name)+" ("+p.code+")</option>").join("");
@@ -680,7 +711,7 @@ function consumerProjection(records){
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
  const projection=consumerProjection(DATA.faithBeacons||[]);const filtered=projection.list.filter(s=>(!PILLAR||pillarOf(s).includes(PILLAR)));
- const rows=filtered,untagged=sourceRows.filter(s=>!pillarOf(s).length).length;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent=projection.beaconBar.matched+" matched · "+projection.totals.geographic+" in geographic scope · "+projection.totals.unlocated+" without complete geography evidence.";
+ const rows=filtered,untagged=sourceRows.filter(s=>!pillarOf(s).length).length;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent="Showing places that match your search and location. Contact each organization to confirm availability, eligibility, and hours.";
  $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">Showing "+rows.length+" of "+filtered.length+" matching records · "+untagged+" untagged (UNAVAILABLE pillar, shown under All only) · websites checked "+esc(DATA.beaconWebsiteAsOf||"date unavailable")+" · service availability not verified</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+"</p>").join("");
@@ -810,5 +841,6 @@ load();
 <script src="./geography.js" defer></script>
 <script src="./consumer-adapter.js" defer></script>
 <script src="./place-state.js" defer></script>
+<script src="./lighthouse.js" defer></script>
 </body>
 </html>
