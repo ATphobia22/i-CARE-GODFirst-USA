@@ -4,10 +4,10 @@
   "state_fips": "35",
   "as_of": "2026-12-26",
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
-  "count": 38,
+  "count": 41,
   "verification_counts": {
     "connected": 3,
-    "human_verified": 31,
+    "human_verified": 34,
     "listed": 4
   },
   "sources": [
@@ -147,6 +147,101 @@
         "verifier": "agent-review",
         "scope": "source identity and category only — not facilities, coverage, services, hours, or eligibility",
         "evidence": "Opened official site https://www.joyjunction.org/ (HTTP 200); page title: 'Homeless Shelter Albuquerque - Family Assistance|Joy Junction'"
+      }
+    },
+    {
+      "id": "beacon-nm-local-casa-de-peregrinos",
+      "state": "NM",
+      "state_fips": "35",
+      "category": "food_bank",
+      "name": "Casa de Peregrinos",
+      "url": "https://casadeperegrinos.org/food-assistance/",
+      "domain": "casadeperegrinos.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "999 W. Amador, Building 1",
+      "city": "Las Cruces",
+      "zip": "88005",
+      "phone": "575-523-5542",
+      "service_counties": [
+        "Doña Ana"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://casadeperegrinos.org/food-assistance/",
+      "notes": "\"Casa de Peregrinos is the largest food pantry in Southern New Mexico, serving thousands of families every year across Doña Ana County.\" — proves organization, direct pantry service, and county coverage; \"Drive-Through & On-Site Pantry Quick and convenient food pickup at our main location\" — proves direct food pickup; \"Rural & Mobile Pantries We bring food directly to communities across Doña Ana County\" — proves direct mobile distribution and county coverage; \"999 W. Amador, Building 1, Las Cruces, NM 88005\" — proves address, city, and ZIP; \"Phone: 575-523-5542\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Casa de Peregrinos is the largest food pantry in Southern New Mexico, serving thousands of families every year across Doña Ana County.\" — proves organization, direct pantry service, and county coverage; \"Drive-Through & On-Site Pantry Quick and convenient food pickup at our main location\" — proves direct food pickup; \"Rural & Mobile Pantries We bring food directly to communities across Doña Ana County\" — proves direct mobile distribution and county coverage; \"999 W. Amador, Building 1, Las Cruces, NM 88005\" — proves address, city, and ZIP; \"Phone: 575-523-5542\" — proves phone.",
+        "source_url": "https://casadeperegrinos.org/food-assistance/"
+      }
+    },
+    {
+      "id": "beacon-nm-local-storehouse-new-mexico",
+      "state": "NM",
+      "state_fips": "35",
+      "category": "food_bank",
+      "name": "Storehouse New Mexico",
+      "url": "https://storehousenm.org/need-food/",
+      "domain": "storehousenm.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "106 Broadway Blvd SE",
+      "city": "Albuquerque",
+      "zip": "87102",
+      "phone": "505-842-6491",
+      "service_counties": [],
+      "service_area_scope": "UNSPECIFIED",
+      "source_url": "https://storehousenm.org/need-food/",
+      "notes": "\"If you and your family are skipping meals, please know that the Storehouse is here to help.\" — proves direct food assistance; \"The pantry is usually open to the public from 9 am to noon Wednesday, Friday and Saturday.\" — proves standing direct pantry service; \"Our pantry is located at 106 Broadway Blvd SE in downtown Albuquerque\" — proves street address and city; \"106 Broadway Blvd SE Albuquerque, NM 87102\" — proves ZIP; \"(505) 842-6491\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"If you and your family are skipping meals, please know that the Storehouse is here to help.\" — proves direct food assistance; \"The pantry is usually open to the public from 9 am to noon Wednesday, Friday and Saturday.\" — proves standing direct pantry service; \"Our pantry is located at 106 Broadway Blvd SE in downtown Albuquerque\" — proves street address and city; \"106 Broadway Blvd SE Albuquerque, NM 87102\" — proves ZIP; \"(505) 842-6491\" — proves phone.",
+        "source_url": "https://storehousenm.org/need-food/"
+      }
+    },
+    {
+      "id": "beacon-nm-local-the-community-pantry",
+      "state": "NM",
+      "state_fips": "35",
+      "category": "food_bank",
+      "name": "The Community Pantry",
+      "url": "https://thecommunitypantry.org/contact-us/",
+      "domain": "thecommunitypantry.org",
+      "official": true,
+      "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+      "verified_live_date": "2026-12-28",
+      "verification_level": "human_verified",
+      "address": "1130 Hasler Valley Rd.",
+      "city": "Gallup",
+      "zip": "87301",
+      "phone": "505-726-8068",
+      "service_counties": [
+        "Cibola",
+        "McKinley"
+      ],
+      "service_area_scope": "COUNTY_LIST",
+      "source_url": "https://thecommunitypantry.org/contact-us/",
+      "notes": "\"Physical: 1130 Hasler Valley Rd. Gallup NM 87301\" — proves street address, city, and ZIP; \"Pantry: Tuesday, Wednesday, and Thursday, 9am – 11:45am and 1:15 pm-3:00pm\" — proves direct pantry service; \"Mondays and Fridays are designated for Mobile Deliveries within the rural areas of McKinley County and Cibola County.\" — proves direct mobile service and explicitly served counties; \"505-726-8068\" — proves phone.",
+      "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+      "as_of": "2026-12-28",
+      "verification": {
+        "verified_at": "2026-12-28",
+        "verifier": "primary-source-review",
+        "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+        "evidence": "\"Physical: 1130 Hasler Valley Rd. Gallup NM 87301\" — proves street address, city, and ZIP; \"Pantry: Tuesday, Wednesday, and Thursday, 9am – 11:45am and 1:15 pm-3:00pm\" — proves direct pantry service; \"Mondays and Fridays are designated for Mobile Deliveries within the rural areas of McKinley County and Cibola County.\" — proves direct mobile service and explicitly served counties; \"505-726-8068\" — proves phone.",
+        "source_url": "https://thecommunitypantry.org/contact-us/"
       }
     },
     {
