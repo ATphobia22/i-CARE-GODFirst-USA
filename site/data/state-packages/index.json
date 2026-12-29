@@ -1,6 +1,6 @@
 {
  "schema": "icare.state_packages.index.v1",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "count": 52,
  "baseline_correction": "Research-ledger rows are not published packages. Corrected 2026-12-25 baseline: 11 complete, 9 partial/stub (AK AZ CT MA ME NH NV VT WY), 30 states + DC + PR missing in source repo; all 52 completed in this package set.",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
@@ -437,11 +437,11 @@
    "fips": "10",
    "status": "complete",
    "county_count": 3,
-   "source_count": 37,
+   "source_count": 40,
    "verification_counts": {
     "connected": 4,
     "human_verified": 31,
-    "listed": 2
+    "listed": 5
    },
    "package_path": "data/state-packages/DE/",
    "dashboard": "/dashboard#DE",
@@ -2798,10 +2798,10 @@
   }
  },
  "totals": {
-  "sources": 2112,
+  "sources": 2115,
   "connected": 162,
   "human_verified": 1661,
-  "listed": 267,
+  "listed": 270,
   "unavailable": 22
  },
  "beacon_round2_2026_12_26": {
