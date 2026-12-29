@@ -139,6 +139,9 @@ export function validateBeaconReferral(input) {
   }
   if (typeof input.resource_id !== "string" || !RESOURCE_BY_ID.has(input.resource_id)) return { ok: false, error: "The selected resource is not in the published discovery package." };
   const resource = RESOURCE_BY_ID.get(input.resource_id);
+  if (resource.publication_state === "DISCOVERY_ONLY" || resource.verification_state === "NOT_VERIFIED") {
+    return { ok: false, error: "This resource is still a discovery candidate and cannot receive a referral intent." };
+  }
   if (input.service_id !== undefined && (typeof input.service_id !== "string" || input.service_id.length > 128)) return { ok: false, error: "The service identifier is invalid." };
   if (typeof input.jurisdiction_code !== "string" || !/^[A-Z]{2}$/.test(input.jurisdiction_code)) return { ok: false, error: "A two-letter jurisdiction code is required." };
   if (resource.geography?.state && resource.geography.state !== input.jurisdiction_code) return { ok: false, error: "The selected resource does not serve the requested jurisdiction." };
