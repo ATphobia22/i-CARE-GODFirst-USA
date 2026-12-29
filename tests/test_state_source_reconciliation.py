@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "national" / "reconcile_state_sources.py"
 
 
-def test_source_merge_preserves_unique_canonical_mirror_and_delta_rows() -> None:
-    fixture = ROOT / "scripts" / "national" / "fixtures" / "source-reconciliation"
+def test_source_merge_preserves_unique_canonical_mirror_and_delta_rows(tmp_path: Path) -> None:
+    fixture = tmp_path / "source-reconciliation"
     source_dir = fixture / "data" / "states"
     mirror_dir = fixture / "site" / "data" / "state-packages"
     state_dir = source_dir / "DE"
@@ -76,8 +76,8 @@ def test_source_merge_preserves_unique_canonical_mirror_and_delta_rows() -> None
     assert result["verification_counts"] == state_result["verification_counts"] == {
         "human_verified": 1, "listed": 2
     }
-    assert "mirror-only-record" in applied.stdout
-    assert "delta-record" in applied.stdout
+    assert "1 published-only rows restored" in applied.stdout
+    assert "1 delta rows restored" in applied.stdout
 
     checked = subprocess.run(
         [sys.executable, str(SCRIPT), "--source-dir", str(source_dir),
