@@ -71,10 +71,10 @@ def test_compile_state_county_boundaries_to_deterministic_gzip_geojson(tmp_path:
     assert second["sha256"] == metadata["sha256"]
 
 
-def test_boundary_compiler_rejects_wrong_state_and_unmatched_counties(tmp_path: Path) -> None:
+def test_boundary_compiler_rejects_wrong_state_fips_and_unmatched_counties(tmp_path: Path) -> None:
     shp_path = make_county_shapefile(tmp_path / "tl_2026_us_county", [("48", "001", "Anderson")])
-    with pytest.raises(ValueError, match="not in state FIPS"):
-        compile_state_boundaries(shp_path, "TX", "48", {"48001": "Anderson"}, tmp_path / "bad-state", as_of="2026-12-29")
+    with pytest.raises(ValueError, match="not valid for FIPS 06"):
+        compile_state_boundaries(shp_path, "CA", "06", {"48001": "Anderson"}, tmp_path / "bad-state", as_of="2026-12-29")
     with pytest.raises(ValueError, match="do not match canonical county package"):
         compile_state_boundaries(shp_path, "TX", "48", {"48001": "Anderson", "48003": "Andrews"}, tmp_path / "bad-set", as_of="2026-12-29")
 
