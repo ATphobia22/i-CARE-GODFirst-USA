@@ -36,7 +36,7 @@ The public dashboard must continue to avoid aggregate counts and KPI tiles. The 
 | `GET /api/beacons/program-status` | Active/ended program lifecycle metadata |
 | `GET /api/beacons/sync-status` | D1-backed safe sync metadata; returns 503 until migration 0012 is applied |
 | `GET /api/beacons/resources?state=IN` | Indiana discovery and human-published resource records |
-| `POST /api/beacons/verifications` | Submit a candidate resource to the gated human-review workflow |
+| `POST /api/beacons/verifications` | Admin-only creation of a verification case for an already-submitted candidate; not a public submission endpoint |
 | `POST /api/beacons/verifications/{uuid}/events` | Append a verification decision with evidence |
 | `POST /api/beacons/referrals` | Create a consented metadata-only referral intent; no partner transmission |
 | `POST /api/beacons/referrals/{uuid}/withdraw` | Resident-controlled withdrawal using the one-time token |
@@ -183,7 +183,7 @@ No AI model may decide eligibility, certify provider capacity, or approve a Beac
 ## Referral safety contract
 
 - Referral intent requires explicit, timestamped consent.
-- The current endpoint stores only resource/service identifiers, jurisdiction, need category, consent scope, token hash, and timestamps.
+- The current endpoint stores only resource/service identifiers, jurisdiction, need category, consent scope, token hash, and timestamps. Public resident submissions continue through the existing moderated community-submission workflow; the Beacon verification case-creation endpoint is restricted to a configured administrator.
 - It does not accept resident identity, contact details, health data, free-text narratives, or case notes.
 - Default handoff is resident-directed contact; the Worker does not transmit data to a provider.
 - Partner event ingestion remains disabled until a named partner is contractually authorized and its authenticated endpoint and data-sharing terms are approved.
