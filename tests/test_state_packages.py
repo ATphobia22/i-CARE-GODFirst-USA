@@ -31,3 +31,17 @@ def test_indiana_spoc_record_uses_official_primary_source():
     assert record["url"] == "https://www.in.gov/sba/grants/Federal-Grants-Resources/eo-12372spoc/"
     assert record["verification_level"] == "human_verified"
     assert record["verification"]["scope"] == "official SPOC identity, role, contact and EO 12372 process only"
+
+def test_delaware_public_safety_delta_is_applied_once_without_losing_existing_sources():
+    package = ROOT / "data" / "states" / "DE"
+    sources = json.loads((package / "sources.json").read_text(encoding="utf-8"))
+    state = json.loads((package / "state.json").read_text(encoding="utf-8"))
+    delta = json.loads((package / "sources_public_safety_delta.json").read_text(encoding="utf-8"))
+    source_ids = [row["id"] for row in sources["sources"]]
+    assert len(source_ids) == len(set(source_ids)) == 40
+    assert all(entry["id"] in source_ids for entry in delta["entries"])
+    assert sources["count"] == state["source_count"] == delta["expected_count_after"] == 40
+    assert sources["verification_counts"] == state["verification_counts"] == delta["verification_counts_after"]
+    assert {row["id"] for row in sources["sources"]} >= {
+        "us-de-ems", "us-de-fire-marshal", "us-de-state-police"
+    }
