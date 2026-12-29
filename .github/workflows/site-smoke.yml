@@ -149,6 +149,7 @@ jobs:
       - name: Rebuild canonical derived artifacts
         run: |
           python scripts/national/build_state_packages.py
+          python scripts/national/build_county_boundary_index.py
           python scripts/national/build_state_funding.py --root .
           python scripts/national/build_faith_beacon_index.py
           python scripts/national/build_state_funding_review_queue.py
@@ -160,6 +161,7 @@ jobs:
           git add data/registry/state-funding.json site/data/state-funding
           git add evidence/state-funding-reopen-2026-12-27/review-queue.json site/data/care/faith-beacons.json site/data/care/beacons-by-state
           git add -A data/states site/data/state-packages
+          git add -A site/data/county-boundaries
           git add -A site/data/search
           if git diff --cached --quiet; then
             echo "Generated artifacts already match canonical inputs."
