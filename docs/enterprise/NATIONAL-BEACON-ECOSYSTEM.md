@@ -39,7 +39,8 @@ The HSDS profile is for public service metadata only. It is not a case-managemen
 | `GET /api/beacons/health` | Reports static registry and D1/partner configuration state. |
 | `GET /api/beacons/sources` | Returns the source-authority registry and review timestamp. |
 | `GET /api/beacons/resources?state=IN` | Returns the Indiana discovery package and, when D1 migration is present, human-published resources. |
-| `POST /api/beacons/referrals` | Creates a consented, privacy-minimized referral record. Requires D1 and the referral rate-limit binding. |
+| `POST /api/beacons/referrals` | Creates a consented, privacy-minimized referral record and returns a one-time withdrawal token. Requires D1 and the referral rate-limit binding. |
+| `POST /api/beacons/referrals/{uuid}/withdraw` | Lets the resident withdraw the referral using the one-time token; only its SHA-256 hash is stored. |
 | `POST /api/beacons/referrals/{uuid}/events` | Accepts partner lifecycle events only when an explicitly configured partner owns the referral. |
 | `POST /api/beacons/verifications` | Opens a verification case; requires the verification-admin credential. |
 | `POST /api/beacons/verifications/{uuid}/events` | Advances a verification case using configured, jurisdiction-scoped reviewers and a separate publisher. |
@@ -63,7 +64,7 @@ Example request:
 }
 ```
 
-The endpoint records only the resource, jurisdiction, need category, consent scope, and timestamps. It does not accept or store resident names, email addresses, phone numbers, home addresses, medical information, case notes, or free-text narratives.
+The endpoint records only the resource, jurisdiction, need category, consent scope, token hash, and timestamps. It returns a random one-time withdrawal token; only its SHA-256 hash is stored. The resident can withdraw consent by sending that token as a Bearer credential to the withdrawal route. It does not accept or store resident names, email addresses, phone numbers, home addresses, medical information, case notes, or free-text narratives.
 
 Until a resource has an explicitly authorized partner configuration, the response is `handoff_mode: RESIDENT_DIRECT_CONTACT` and `partner_transmission: NOT_TRANSMITTED`. The resident contacts the listed organization through its official public channel. Recording a referral intent is not proof of service receipt.
 
