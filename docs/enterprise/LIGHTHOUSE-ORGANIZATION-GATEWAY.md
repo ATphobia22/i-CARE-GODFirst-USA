@@ -90,7 +90,7 @@ These are verified examples of vendor documentation, not active i-CARE integrati
 
 The Gateway uses the existing Cloudflare Worker and D1 database, the existing national source and Beacon model, the existing reviewer/publisher credential policy, and the existing static Pages publication model. It does not introduce another host, database, authentication vendor, or resident case-management system.
 
-The next integration steps are to connect published organization records to the national Beacon search and map consumer, extend the existing agency workspace with opt-in organization administration, add organization-specific service attestations and reconfirmation prompts, and implement authorized adapter connectors only when a vendor and participating organization approve them.
+Published organization records now merge into the shared dashboard Beacon list, filters, and geographic query. Records without source-published coordinates are deliberately excluded from exact map pins; they may appear only in a clearly labelled state-level summary. Remaining integration work is deeper county/place service-area attestation, opt-in organization profile updates, and authorized vendor adapters only when a vendor and participating organization approve them.
 
 ## Operational acceptance
 
