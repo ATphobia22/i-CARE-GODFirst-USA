@@ -106,6 +106,7 @@ The referral write route requires the `BEACON_REFERRAL_LIMITER` rate-limit bindi
 Verification administration is deliberately disabled until the operator configures all of the following Worker secrets:
 
 - `BEACON_VERIFICATION_ADMIN_TOKEN`
+- `BEACON_VERIFICATION_ADMIN_ID`
 - `BEACON_VERIFICATION_REVIEWER_ONE_TOKEN`
 - `BEACON_VERIFICATION_REVIEWER_ONE_ID`
 - `BEACON_VERIFICATION_REVIEWER_ONE_JURISDICTIONS`
