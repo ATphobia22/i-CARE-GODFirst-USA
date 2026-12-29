@@ -159,6 +159,8 @@ jobs:
       - name: Configure D1-backed community workflow credentials safely
         working-directory: cloudflare
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           REVIEWER_ONE_TOKEN: ${{ secrets.COMMUNITY_REVIEWER_ONE_TOKEN }}
           REVIEWER_TWO_TOKEN: ${{ secrets.COMMUNITY_REVIEWER_TWO_TOKEN }}
           REVIEWER_ONE_ID: ${{ secrets.COMMUNITY_REVIEWER_ONE_ID }}
@@ -169,54 +171,7 @@ jobs:
           REVIEW_ADMIN_ID: ${{ secrets.COMMUNITY_REVIEW_ADMIN_ID }}
           REVIEW_ADMIN_JURISDICTIONS: ${{ secrets.COMMUNITY_REVIEW_ADMIN_JURISDICTIONS }}
           SUBMISSIONS_REQUESTED: ${{ vars.COMMUNITY_SUBMISSIONS_ENABLED }}
-        run: |
-          set -euo pipefail
-          node --input-type=module <<'JS'
-          import { writeFileSync } from "node:fs";
-          import { env } from "node:process";
-          const one = [env.REVIEWER_ONE_TOKEN, env.REVIEWER_ONE_ID, env.REVIEWER_ONE_JURISDICTIONS];
-          const two = [env.REVIEWER_TWO_TOKEN, env.REVIEWER_TWO_ID, env.REVIEWER_TWO_JURISDICTIONS];
-          const any = [...one, ...two].some(Boolean);
-          const complete = [...one, ...two].every(Boolean);
-          if (any && !complete) throw new Error("Both independent reviewer identities, tokens and jurisdiction scopes must be configured together.");
-          const values = { COMMUNITY_SUBMISSIONS_ENABLED: "false" };
-          if (complete) {
-            if (one[0].length < 32 || two[0].length < 32 || one[0] === two[0]) throw new Error("Reviewer tokens must be independently generated, distinct and at least 32 characters.");
-            if (!/^[A-Za-z0-9._:-]{2,80}$/.test(one[1]) || !/^[A-Za-z0-9._:-]{2,80}$/.test(two[1]) || one[1] === two[1]) throw new Error("Reviewer IDs must be valid and distinct.");
-            const allowed = new Set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR AS GU MP VI".split(" "));
-            for (const scope of [one[2], two[2]]) {
-              const codes = scope.split(",").map(value => value.trim().toUpperCase());
-              if (!codes.length || codes.some(code => !allowed.has(code)) || new Set(codes).size !== codes.length) throw new Error("Reviewer jurisdiction scopes must contain unique supported state or territory codes.");
-            }
-            Object.assign(values, {
-              COMMUNITY_REVIEWER_ONE_TOKEN: one[0],
-              COMMUNITY_REVIEWER_TWO_TOKEN: two[0],
-              COMMUNITY_REVIEWER_ONE_ID: one[1],
-              COMMUNITY_REVIEWER_TWO_ID: two[1],
-              COMMUNITY_REVIEWER_ONE_JURISDICTIONS: one[2],
-              COMMUNITY_REVIEWER_TWO_JURISDICTIONS: two[2]
-            });
-            const admin = [env.REVIEW_ADMIN_TOKEN, env.REVIEW_ADMIN_ID, env.REVIEW_ADMIN_JURISDICTIONS];
-            if (admin.some(Boolean)) {
-              if (!admin.every(Boolean) || admin[0].length < 32 || [one[0], two[0]].includes(admin[0]) ||
-                  !/^[A-Za-z0-9._:-]{2,80}$/.test(admin[1]) || [one[1], two[1]].includes(admin[1])) {
-                throw new Error("Optional review administrator must have a distinct identity, token and jurisdiction scope.");
-              }
-              const codes = admin[2].split(",").map(value => value.trim().toUpperCase());
-              if (codes.some(code => !allowed.has(code)) || new Set(codes).size !== codes.length) throw new Error("Review administrator jurisdiction scope is invalid.");
-              Object.assign(values, {
-                COMMUNITY_REVIEW_ADMIN_TOKEN: admin[0],
-                COMMUNITY_REVIEW_ADMIN_ID: admin[1],
-                COMMUNITY_REVIEW_ADMIN_JURISDICTIONS: admin[2]
-              });
-            }
-            values.COMMUNITY_SUBMISSIONS_ENABLED = env.SUBMISSIONS_REQUESTED === "true" ? "true" : "false";
-          }
-          writeFileSync(process.env.RUNNER_TEMP + "/icare-worker-secrets.json", JSON.stringify(values), { mode: 0o600 });
-          console.log(JSON.stringify({ reviewer_configuration: complete ? "configured" : "not-configured", submissions_enabled: values.COMMUNITY_SUBMISSIONS_ENABLED === "true" }));
-          JS
-          npx wrangler secret bulk "$RUNNER_TEMP/icare-worker-secrets.json"
-          rm -f "$RUNNER_TEMP/icare-worker-secrets.json"
+        run: node scripts/sync-worker-secrets.mjs
       - name: Verify live Cloudflare API and national snapshots
         env:
           API_ORIGIN: https://tri-state-grants-api.atphobia22.workers.dev
@@ -256,8 +211,43 @@ jobs:
           }, sort_keys=True))
           PY
 
-  live_smoke:
+  sync_worker_secrets:
     needs: verify
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: cloudflare/package.json
+      - name: Install Wrangler for secure Worker secret synchronization
+        working-directory: cloudflare
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Synchronize reviewer credentials and submissions gate
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          REVIEWER_ONE_TOKEN: ${{ secrets.COMMUNITY_REVIEWER_ONE_TOKEN }}
+          REVIEWER_TWO_TOKEN: ${{ secrets.COMMUNITY_REVIEWER_TWO_TOKEN }}
+          REVIEWER_ONE_ID: ${{ secrets.COMMUNITY_REVIEWER_ONE_ID }}
+          REVIEWER_TWO_ID: ${{ secrets.COMMUNITY_REVIEWER_TWO_ID }}
+          REVIEWER_ONE_JURISDICTIONS: ${{ secrets.COMMUNITY_REVIEWER_ONE_JURISDICTIONS }}
+          REVIEWER_TWO_JURISDICTIONS: ${{ secrets.COMMUNITY_REVIEWER_TWO_JURISDICTIONS }}
+          REVIEW_ADMIN_TOKEN: ${{ secrets.COMMUNITY_REVIEW_ADMIN_TOKEN }}
+          REVIEW_ADMIN_ID: ${{ secrets.COMMUNITY_REVIEW_ADMIN_ID }}
+          REVIEW_ADMIN_JURISDICTIONS: ${{ secrets.COMMUNITY_REVIEW_ADMIN_JURISDICTIONS }}
+          SUBMISSIONS_REQUESTED: ${{ vars.COMMUNITY_SUBMISSIONS_ENABLED }}
+        run: node scripts/sync-worker-secrets.mjs
+
+  live_smoke:
+    needs: [verify, sync_worker_secrets]
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
