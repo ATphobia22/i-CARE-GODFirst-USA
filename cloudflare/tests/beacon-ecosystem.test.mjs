@@ -73,7 +73,7 @@ test("referral events enforce valid state transitions and partner identity", () 
 });
 
 test("HSDS profile schema and D1 migration define organization, service, location, verification, and referral contracts", () => {
-  const schema = JSON.parse(readFileSync(new URL("../../schemas/hsds/icare-hsds-profile.schema.json", import.meta.url), "utf8"));
+  const schema = JSON.parse(readFileSync(new URL("../../site/data/community/icare-hsds-profile.schema.json", import.meta.url), "utf8"));
   const migration = readFileSync(new URL("../migrations/0011_national_beacon_ecosystem.sql", import.meta.url), "utf8");
   assert.ok(schema.$defs.organization);
   assert.ok(schema.$defs.service);
