@@ -100,9 +100,10 @@ Run the pipeline from the repository root:
 ```bash
 python scripts/national/build_national_registry.py --out-dir site/data/national
 python scripts/national/expand_county_packages.py
+python scripts/national/build_faith_beacon_index.py
+python scripts/national/refresh_state_readmes.py
 python scripts/national/build_state_packages.py
 python scripts/national/build_state_packages.py --check
-python scripts/national/build_faith_beacon_index.py
 python -m pytest -q tests scripts/national
 ```
 
