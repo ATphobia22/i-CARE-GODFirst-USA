@@ -2,7 +2,6 @@
 -- Public organization facts only. No individual applicant identity or resident case data.
 CREATE TABLE IF NOT EXISTS lighthouse_organization_submissions (
   id TEXT PRIMARY KEY,
-  revision INTEGER NOT NULL DEFAULT 1 CHECK (revision>=1),
   access_token_hash TEXT NOT NULL,
   organization_name TEXT NOT NULL CHECK (length(organization_name) BETWEEN 1 AND 200),
   organization_type TEXT NOT NULL CHECK (organization_type IN ('CHURCH','MINISTRY','NONPROFIT','PUBLIC_AGENCY','TRIBAL_ORGANIZATION','COMMUNITY_GROUP','OTHER')),
@@ -28,17 +27,16 @@ CREATE INDEX IF NOT EXISTS idx_lighthouse_org_publication
 CREATE TABLE IF NOT EXISTS lighthouse_organization_reviews (
   id TEXT PRIMARY KEY,
   submission_id TEXT NOT NULL REFERENCES lighthouse_organization_submissions(id),
-  revision INTEGER NOT NULL DEFAULT 1 CHECK (revision>=1),
   reviewer_id TEXT NOT NULL,
   reviewer_role TEXT NOT NULL CHECK (reviewer_role IN ('reviewer','publisher')),
-  decision TEXT NOT NULL CHECK (decision IN ('VERIFY_SOURCE','CONFIRM_PROVIDER','APPROVE_INDEPENDENT_REVIEW','PUBLISH','REQUEST_CONFIRMATION','REJECT','RETIRE')),
+  decision TEXT NOT NULL CHECK (decision IN ('VERIFY_SOURCE','CONFIRM_PROVIDER','APPROVE_INDEPENDENT_REVIEW','PUBLISH')),
   evidence_url TEXT NOT NULL CHECK (evidence_url LIKE 'https://%'),
   evidence_summary TEXT NOT NULL CHECK (length(evidence_summary) BETWEEN 1 AND 1200),
   created_at TEXT NOT NULL,
-  UNIQUE(submission_id,revision,reviewer_id,decision)
+  UNIQUE(submission_id,reviewer_id,decision)
 );
 CREATE INDEX IF NOT EXISTS idx_lighthouse_org_reviews_submission
-  ON lighthouse_organization_reviews(submission_id,revision,created_at);
+  ON lighthouse_organization_reviews(submission_id,created_at);
 
 CREATE TABLE IF NOT EXISTS lighthouse_organization_events (
   id TEXT PRIMARY KEY,
