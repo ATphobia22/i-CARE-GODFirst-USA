@@ -53,7 +53,9 @@
               "VI"
             ]
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "minItems": 6,
+          "maxItems": 6
         }
       },
       "additionalProperties": false
@@ -264,7 +266,9 @@
           }
         },
         "additionalProperties": false
-      }
+      },
+      "minItems": 6,
+      "maxItems": 6
     },
     "master_sources": {
       "type": "array",
