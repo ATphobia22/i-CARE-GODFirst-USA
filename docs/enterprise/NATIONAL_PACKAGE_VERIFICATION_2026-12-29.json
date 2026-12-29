@@ -5,9 +5,23 @@
   "summary": {
     "jurisdictions_complete": 52,
     "all_package_status": "complete",
-    "registered_sources_baseline": 2112,
-    "human_verified_baseline": 1661,
-    "note": "Full pass 2026-12-29: every state/DC/PR package verified complete with 211 or equivalent referral, food bank, library, faith/church, and nonprofit/community lighthouse categories present. GA and PR received explicit 211 human_verified entries this pass."
+    "registered_sources_baseline": 2377,
+    "human_verified_baseline": 1857,
+    "note": "National source reconciliation completed 2026-12-29: all 52 jurisdiction packages audited; 301 unique records restored from published mirrors and 30 append-only delta records applied exactly once across 51 jurisdictions. One stable-ID conflict retained the canonical record and was recorded in the jurisdiction audit metadata. Final package totals are derived from the reconciled records; verification labels remain source-identity evidence only.",
+    "source_verification_totals": {
+      "human_verified": 1857,
+      "connected": 162,
+      "listed": 336,
+      "unavailable": 22
+    },
+    "source_reconciliation": {
+      "jurisdictions_audited": 52,
+      "jurisdictions_with_restored_records": 51,
+      "published_mirror_only_records_restored": 301,
+      "append_only_delta_records_restored": 30,
+      "canonical_preferred_conflicts": 1,
+      "idempotence_verified": true
+    }
   },
   "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented. Essential help is never conditioned on belief.",
   "love_grace_mercy": "Packages surface organizations that feed the hungry, shelter neighbors, open libraries, and walk with communities — evidence of Love, Mercy, and Amazing Grace in action.",
