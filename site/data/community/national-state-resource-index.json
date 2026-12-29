@@ -1465,6 +1465,261 @@
       "partner_state": "NOT_PARTNERED",
       "service_availability": "NOT_ASSERTED",
       "refresh_policy": "SOURCE_SPECIFIC_SCHEDULE"
+    },
+    {
+      "id": "careportal-network",
+      "name": "CarePortal child and family care-sharing network",
+      "url": "https://careportal.org/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "AGENCY_AND_CHURCH_NETWORK_ACCESS_REQUIRES_LOCAL_ONBOARDING",
+      "scope": [
+        "child_welfare",
+        "family_support",
+        "material_needs"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "catholic-charities-usa",
+      "name": "Catholic Charities USA agency locator",
+      "url": "https://www.catholiccharitiesusa.org/about-us/find-a-local-agency/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_AGENCY_LOCATOR",
+      "scope": [
+        "food",
+        "housing",
+        "utilities",
+        "health",
+        "immigration",
+        "disaster_relief"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "salvation-army-locator",
+      "name": "The Salvation Army location finder",
+      "url": "https://www.salvationarmyusa.org/location-finder/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_SERVICE_LOCATOR",
+      "scope": [
+        "food",
+        "housing",
+        "utilities",
+        "shelter",
+        "recovery",
+        "emergency_aid"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "svdp-usa",
+      "name": "Society of St. Vincent de Paul USA",
+      "url": "https://ssvpusa.org/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_NETWORK_NAVIGATION_LOCAL_CONFERENCE_CONFIRMATION_REQUIRED",
+      "scope": [
+        "rent",
+        "utilities",
+        "food",
+        "household_goods",
+        "disaster_relief"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "lutheran-services-america",
+      "name": "Lutheran Services in America member network",
+      "url": "https://lutheranservices.org/our-network/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_MEMBER_DIRECTORY",
+      "scope": [
+        "housing",
+        "aging",
+        "disability",
+        "youth",
+        "refugee_services",
+        "disaster_recovery"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "convoy-of-hope",
+      "name": "Convoy of Hope disaster relief",
+      "url": "https://convoyofhope.org/initiatives/disaster-relief/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_PROGRAM_INFORMATION",
+      "scope": [
+        "disaster_relief",
+        "food",
+        "volunteers"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "samaritans-purse-us-disaster-relief",
+      "name": "Samaritan's Purse U.S. disaster relief",
+      "url": "https://www.samaritanspurse.org/disaster/about-u-s-disaster-relief/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_PROGRAM_INFORMATION",
+      "scope": [
+        "disaster_relief",
+        "volunteers",
+        "home_rebuild"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "american-red-cross-disaster-relief",
+      "name": "American Red Cross disaster relief",
+      "url": "https://www.redcross.org/about-us/our-work/disaster-relief.html",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_HELP_AND_SHELTER_NAVIGATION",
+      "scope": [
+        "disaster_relief",
+        "shelter",
+        "feeding",
+        "emergency_aid"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "national-domestic-violence-hotline",
+      "name": "National Domestic Violence Hotline and local provider directory",
+      "url": "https://www.thehotline.org/get-help/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_CONFIDENTIAL_HOTLINE_AND_PROVIDER_SEARCH",
+      "scope": [
+        "domestic_violence",
+        "safety_planning",
+        "shelter",
+        "legal_aid"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "eldercare-locator",
+      "name": "ACL Eldercare Locator",
+      "url": "https://eldercare.acl.gov/",
+      "authority_type": "GOVERNMENT",
+      "access": "PUBLIC_LOCATOR",
+      "scope": [
+        "aging",
+        "caregivers",
+        "area_agencies_on_aging",
+        "respite"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "immigration-legal-services-directory",
+      "name": "National Immigration Legal Services Directory",
+      "url": "https://www.immigrationadvocates.org/nonprofit/legaldirectory/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_LEGAL_SERVICES_DIRECTORY",
+      "scope": [
+        "immigration_legal_aid"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "nfcc-counseling",
+      "name": "National Foundation for Credit Counseling",
+      "url": "https://www.nfcc.org/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_COUNSELING_LOCATOR",
+      "scope": [
+        "credit_counseling",
+        "debt",
+        "housing_counseling"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "findhelp-directory",
+      "name": "Findhelp community resource directory",
+      "url": "https://www.findhelp.org/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "PUBLIC_CONSUMER_DIRECTORY_ENTERPRISE_FEATURES_CONTRACTED",
+      "scope": [
+        "food",
+        "housing",
+        "utilities",
+        "health",
+        "human_services"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "uniteus-network",
+      "name": "Unite Us social care network",
+      "url": "https://uniteus.com/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "ENTERPRISE_NETWORK_CONTRACT_REQUIRED",
+      "scope": [
+        "social_care",
+        "closed_loop_referrals",
+        "healthcare_coordination"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "mealconnect-network",
+      "name": "MealConnect food rescue network",
+      "url": "https://mealconnect.org/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "NETWORK_ONBOARDING_REQUIRED",
+      "scope": [
+        "food_rescue",
+        "food_banks",
+        "pantry_supply"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
+    },
+    {
+      "id": "techsoup-nonprofit-technology",
+      "name": "TechSoup nonprofit technology and capacity resources",
+      "url": "https://www.techsoup.org/",
+      "authority_type": "NONPROFIT_NETWORK",
+      "access": "ELIGIBILITY_AND_MEMBERSHIP_VERIFICATION_REQUIRED",
+      "scope": [
+        "nonprofit_technology",
+        "cybersecurity",
+        "software_discounts",
+        "capacity_building"
+      ],
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "refresh_policy": "QUARTERLY_OR_ON_REPORTED_CHANGE"
     }
   ],
   "integrations": [
@@ -1538,6 +1793,46 @@
       "status": "LINK_OUT_AND_SCHEDULED_HUMAN_REVIEW",
       "operations": [
         "state_agency_navigation"
+      ]
+    },
+    {
+      "id": "findhelp-directory",
+      "protocol": "PUBLIC_WEB_DIRECTORY",
+      "auth": "PUBLIC_SEARCH; ENTERPRISE_REFERRAL_FEATURES_CONTRACTED",
+      "status": "LINK_OUT_ONLY_UNTIL_AUTHORIZED_NETWORK_CONTRACT",
+      "operations": [
+        "consumer_resource_search",
+        "partnered_closed_loop_referral_only_after_contract"
+      ]
+    },
+    {
+      "id": "uniteus-network",
+      "protocol": "ENTERPRISE_SOCIAL_CARE_NETWORK",
+      "auth": "CONTRACT_AND_PARTNER_ONBOARDING",
+      "status": "BLOCKED_PENDING_NETWORK_AGREEMENT",
+      "operations": [
+        "screening",
+        "secure_referral",
+        "outcome_tracking"
+      ]
+    },
+    {
+      "id": "mealconnect-network",
+      "protocol": "NETWORK_PARTICIPATION",
+      "auth": "ORGANIZATION_ONBOARDING",
+      "status": "LINK_OUT_ONLY_UNTIL_PARTNER_ONBOARDING",
+      "operations": [
+        "food_rescue",
+        "food_bank_matching"
+      ]
+    },
+    {
+      "id": "techsoup-nonprofit-technology",
+      "protocol": "PUBLIC_ELIGIBILITY_AND_CATALOG",
+      "auth": "NONPROFIT_VERIFICATION",
+      "status": "LINK_OUT_ONLY_NO_PLATFORM_API_INTEGRATION",
+      "operations": [
+        "nonprofit_technology_capacity_navigation"
       ]
     }
   ],
