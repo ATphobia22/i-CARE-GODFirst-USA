@@ -307,8 +307,10 @@ function bearer(request) {
 }
 
 async function createVerificationCase(request, env) {
-  if (!env.GRANTS_DB || String(env.BEACON_VERIFICATION_ADMIN_TOKEN || "").length < 32) {
-    return problem(request, env, 503, "Beacon verification administration is not configured.");
+  const adminId = String(env.BEACON_VERIFICATION_ADMIN_ID || "");
+  if (!env.GRANTS_DB || String(env.BEACON_VERIFICATION_ADMIN_TOKEN || "").length < 32 ||
+      !/^[A-Za-z0-9._:-]{1,128}$/.test(adminId)) {
+    return problem(request, env, 503, "Beacon verification administration identity and credential are not configured.");
   }
   if (!constantTimeEqual(bearer(request), env.BEACON_VERIFICATION_ADMIN_TOKEN)) return problem(request, env, 401, "Verification administration authorization is invalid.");
   let input;
@@ -338,7 +340,7 @@ async function createVerificationCase(request, env) {
       env.GRANTS_DB.prepare("INSERT INTO beacon_verification_cases(id,resource_id,jurisdiction_code,submitter_id,record_json,state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)")
         .bind(id, input.resource_id, input.jurisdiction_code, input.submitter_id, JSON.stringify(input.record), "SUBMITTED", now, now),
       env.GRANTS_DB.prepare("INSERT INTO beacon_verification_events(id,case_id,from_state,to_state,actor_id,event_type,evidence_url,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)")
-        .bind(crypto.randomUUID(), id, null, "SUBMITTED", "VERIFICATION_ADMIN", "CASE_CREATED", null,
+        .bind(crypto.randomUUID(), id, null, "SUBMITTED", adminId, "CASE_CREATED", null,
           JSON.stringify({ resource_id: input.resource_id, jurisdiction_code: input.jurisdiction_code }), now)
     ]);
   } catch (error) {
