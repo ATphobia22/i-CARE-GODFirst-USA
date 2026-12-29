@@ -45,6 +45,14 @@ def test_design_docs_exist():
     assert (ROOT / "site/lighthouse.css").exists()
 
 
+def test_public_directories_disclose_non_partnership_status():
+    community = (ROOT / "site/community.html").read_text()
+    lighthouses = (ROOT / "site/lighthouses.html").read_text()
+    assert "Not an i-CARE partner" in HOME
+    assert "Not an i-CARE partner" in community
+    assert "not i-CARE partnerships" in lighthouses.lower()
+
+
 def test_public_lighthouse_promise_is_open_to_everyone():
     for phrase in [
         "The Lighthouse is lit.",
