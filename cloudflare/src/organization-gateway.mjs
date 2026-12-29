@@ -70,7 +70,12 @@ async function sha256Hex(value) {
 }
 
 function cleanText(value, maximum) {
-  return typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+  return typeof value === "string" ? value.trim().replace(/\\s+/g, " ") : "";
+}
+
+function containsSensitivePublicText(value) {
+  if (typeof value !== "string" || !value) return false;
+  return /\\b\\d{3}-\\d{2}-\\d{4}\\b|\\b(?:social security number|ssn|date of birth|medical record|diagnosis|case number|case notes)\\b|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(value);
 }
 
 export function validateOrganizationSubmission(input) {
@@ -112,6 +117,7 @@ export function validateOrganizationSubmission(input) {
     return { ok: false, error: "Select between one and twelve supported service categories." };
   }
   if (serviceArea.length > 300 || description.length > 1200) return { ok: false, error: "Service area or public description exceeds the permitted length." };
+  if (containsSensitivePublicText(serviceArea) || containsSensitivePublicText(description)) return { ok: false, error: "Public text cannot contain personal contact details, government identifiers, or private case/medical information. Use the organization contact fields for public channels." };
   if (input.public_listing_consent !== true || input.accuracy_attestation !== true || input.no_beneficiary_data !== true) {
     return { ok: false, error: "Public listing consent, accuracy attestation, and the no-beneficiary-data acknowledgement are required." };
   }
@@ -139,7 +145,7 @@ export function transitionOrganizationSubmission(current, action, priorReviews =
   const next = TRANSITIONS[current.status]?.[action.decision];
   if (!next) return { ok: false, error: "The organization review transition is not permitted." };
   if (!isHttpsUrl(action.evidence_url) || action.evidence_url.length > 2048) return { ok: false, error: "Every review decision requires an HTTPS evidence URL." };
-  if (typeof action.evidence_summary !== "string" || !action.evidence_summary.trim() || action.evidence_summary.length > 1200) {
+  if (typeof action.evidence_summary !== "string" || !action.evidence_summary.trim() || action.evidence_summary.length > 1200 || containsSensitivePublicText(action.evidence_summary)) {
     return { ok: false, error: "A concise evidence summary is required." };
   }
   const reviewers = priorReviews.filter((review) => review.reviewer_role === "reviewer");
@@ -225,7 +231,12 @@ async function organizationStatus(request, env, id) {
   if (!env.GRANTS_DB) return problem(request, env, 503, "Organization registration is unavailable.");
   const token = bearer(request);
   if (!/^[a-f0-9]{64}$/.test(token)) return problem(request, env, 401, "A valid private organization access token is required.");
-  const row = await env.GRANTS_DB.prepare("SELECT id,access_token_hash,status,created_at,updated_at,published_at,expires_at FROM lighthouse_organization_submissions WHERE id=?").bind(id).first();
+  let row;
+  try { row = await env.GRANTS_DB.prepare("SELECT id,access_token_hash,status,created_at,updated_at,published_at,expires_at FROM lighthouse_organization_submissions WHERE id=?").bind(id).first(); }
+  catch (error) {
+    console.error(JSON.stringify({ event: "lighthouse_organization_status_failed", error: error?.name || "Error" }));
+    return problem(request, env, 503, "Registration status is temporarily unavailable.");
+  }
   if (!row || !constantTimeEqual(await sha256Hex(token), row.access_token_hash)) return problem(request, env, 404, "Registration not found or access token invalid.");
   return response(request, env, {
     reference: row.id, status: row.status, submitted_at: row.created_at,
@@ -277,11 +288,17 @@ async function organizationReviewEvent(request, env, id) {
     return problem(request, env, 400, "The review event contains unsupported fields.");
   }
   const db = env.GRANTS_DB;
-  const current = await db.prepare("SELECT id,jurisdiction_code,status FROM lighthouse_organization_submissions WHERE id=?").bind(id).first();
-  if (!current) return problem(request, env, 404, "Organization registration not found.");
-  const jurisdictions = actor.jurisdictions.split(",").map((value) => value.trim().toUpperCase());
-  if (!jurisdictions.includes("*") && !jurisdictions.includes(current.jurisdiction_code)) return problem(request, env, 403, "This reviewer is not authorized for the registration's jurisdiction.");
-  const prior = await db.prepare("SELECT reviewer_id,reviewer_role,decision FROM lighthouse_organization_reviews WHERE submission_id=? ORDER BY created_at").bind(id).all();
+  let current, prior;
+  try {
+    current = await db.prepare("SELECT id,jurisdiction_code,status FROM lighthouse_organization_submissions WHERE id=?").bind(id).first();
+    if (!current) return problem(request, env, 404, "Organization registration not found.");
+    const jurisdictions = actor.jurisdictions.split(",").map((value) => value.trim().toUpperCase());
+    if (!jurisdictions.includes("*") && !jurisdictions.includes(current.jurisdiction_code)) return problem(request, env, 403, "This reviewer is not authorized for the registration's jurisdiction.");
+    prior = await db.prepare("SELECT reviewer_id,reviewer_role,decision FROM lighthouse_organization_reviews WHERE submission_id=? ORDER BY created_at").bind(id).all();
+  } catch (error) {
+    console.error(JSON.stringify({ event: "lighthouse_organization_review_read_failed", error: error?.name || "Error" }));
+    return problem(request, env, 503, "The organization review record is temporarily unavailable.");
+  }
   const reviews = prior.results || [];
   const transition = transitionOrganizationSubmission(current, {
     ...input, reviewer_id: actor.id, reviewer_role: actor.role
