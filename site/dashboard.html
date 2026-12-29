@@ -541,10 +541,24 @@ function renderStats(){
  const sourceProjection=consumerProjection(DATA.currentSources||[]);
  const agencyProjection=consumerProjection(oppRows());
  const scopeName=query.place.name||query.place.geoid||"United States";
-   const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
+ const hasBeaconMatches=beaconProjection.totals.matched>0;
+ const hasSourceMatches=sourceProjection.totals.matched>0;
+ const hasAgencyMatches=agencyProjection.totals.matched>0;
+ const checked=Object.values(DATA.discovery).map(d=>d.checked).filter(Boolean).sort().pop();
  $("#lastsync").textContent="Last sync: "+(checked?new Date(checked).toLocaleString():"UNAVAILABLE");
  const cov=DATA.coverage,summary=cov&&cov.summary&&cov.summary.bands&&Array.isArray(cov.states)?cov.summary:null;
- $("#coverageinfo").innerHTML=summary?"<p>Every state is reviewed for coverage so thin places get attention first. Source-evidence triage only — never proof of facilities, coverage or eligibility. <a href='data/coverage-scores.json'>Coverage data for agency partners</a></p>":"<p>Coverage information is unavailable right now — nothing invented. Call 211 for local help.</p>";
+ const reach=hasBeaconMatches
+  ?"Community Beacon listings match the selected geography and filters."
+  :"No verified Beacon listing currently matches this selected geography and filter.";
+ const source=hasSourceMatches
+  ?"Authoritative source information is available for this view."
+  :"Source evidence for this view is UNAVAILABLE; no coverage is inferred.";
+ const opportunity=hasAgencyMatches
+  ?"Relevant funding and agency pathways remain available for review."
+  :"No matching funding pathway is currently identified in this view.";
+ $("#coverageinfo").innerHTML=summary
+  ?"<p>"+esc(scopeName)+": "+reach+" "+source+" "+opportunity+" Source-evidence triage only — never proof of facilities, coverage, capacity, or eligibility. <a href='data/coverage-scores.json'>Coverage evidence for agency partners</a></p>"
+  :"<p>"+esc(scopeName)+": "+reach+" "+source+" "+opportunity+" Coverage information is unavailable right now — nothing invented. Call <a href='tel:211'>211</a> for local help.</p>";
 }
 function buildSelectors(){
  const opts=DATA.packages.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<option value="'+p.code+'">'+esc(p.name)+" ("+p.code+")</option>").join("");
@@ -707,7 +721,7 @@ function consumerProjection(records){
 function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
  const projection=consumerProjection(DATA.faithBeacons||[]);const filtered=projection.list.filter(s=>(!PILLAR||pillarOf(s).includes(PILLAR)));
- const rows=filtered;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent="Showing places that match your search and location. Contact each organization to confirm availability, eligibility, and hours.";
+ const rows=filtered;const hasBeaconMatches=projection.beaconBar.matched>0&&rows.length>0;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent=hasBeaconMatches?"Beacon options match this place and your selected filters. Contact each organization to confirm availability, eligibility, and hours.":"No verified Beacon listing currently matches this place and filter. This is not a dead end; call 211 or explore nearby communities.";
  $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">These source-listed organizations are shown for discovery. Website checks do not confirm services, hours, intake, capacity or eligibility.</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' · '+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+" · "+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+"</p>").join("");
