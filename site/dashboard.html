@@ -546,7 +546,7 @@ async function loadFaithBeacons(){
     city:org.city,state:org.jurisdiction_code,usps:org.jurisdiction_code,
     zip:org.postal_code||"",service_area:org.service_area||"",
     geography_scope:"state",map_eligible:false,lat:null,lon:null,
-    verification_level:"human_verified",verification_state:"INDEPENDENTLY_REVIEWED",
+    verification_level:"human_verified",verification_label:"Organization profile reviewed",verification_state:"INDEPENDENTLY_REVIEWED",
     verification_scope:"organization identity and public profile reviewed; service availability not asserted",
     website_status:"NOT_CHECKED",website_checked_at:null,
     partner_state:"NOT_PARTNERED",service_availability:"NOT_ASSERTED",eligibility:"NOT_ASSESSED",
@@ -691,7 +691,7 @@ function drawLights(){
    const cityLine=[item.city,item.state,item.zip].filter(Boolean).map(esc).join(", ");
    const contact=[item.phone?"Phone: "+esc(item.phone):"",item.email?"Email: "+esc(item.email):""].filter(Boolean).join("<br>");
    L.marker([Number(item.lat),Number(item.lon)],{icon:lhIcon(cls),title:item.name,keyboard:true})
-    .bindPopup("🗼 <strong>"+esc(item.name)+"</strong><br>"+esc(item.category.replaceAll("_"," "))+" · "+esc(item.verification_level)+" · "+(item.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+"<br>"+esc(item.address)+(cityLine?"<br>"+cityLine:"")+(contact?"<br>"+contact:"")+'<br><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.domain)+'</a><br><span class="small">Street address and coordinates are published by the source but are not independently confirmed. Services, hours, intake and capacity are unknown. Contact the organization before travelling. Faith participation is voluntary; help is not conditioned on belief or worship.</span>')
+    .bindPopup("🗼 <strong>"+esc(item.name)+"</strong><br>"+esc(item.category.replaceAll("_"," "))+" · "+esc(item.verification_label||item.verification_level)+" · "+(item.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+"<br>"+esc(item.address)+(cityLine?"<br>"+cityLine:"")+(contact?"<br>"+contact:"")+'<br><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.domain)+'</a><br><span class="small">Street address and coordinates are published by the source but are not independently confirmed. Services, hours, intake and capacity are unknown. Contact the organization before travelling. Faith participation is voluntary; help is not conditioned on belief or worship.</span>')
     .addTo(lightLayer);
   }
   const grouped=new Map();
@@ -760,7 +760,7 @@ function renderBeacons(list,title){
  const cat=$("#catfilter").value,ver=$("#verfilter").value,sourceRows=Array.isArray(list)?list:[];
  const projection=consumerProjection(DATA.faithBeacons||[]);const filtered=projection.list.filter(s=>(!PILLAR||pillarOf(s).includes(PILLAR)));
  const rows=filtered;const hasBeaconMatches=projection.beaconBar.matched>0&&rows.length>0;const beaconBar=$("#beaconbar");if(beaconBar)beaconBar.textContent=hasBeaconMatches?"Beacon options match this place and your selected filters. Contact each organization to confirm availability, eligibility, and hours.":"No verified Beacon listing currently matches this place and filter. This is not a dead end; call 211 or explore nearby communities.";
- $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">These source-listed organizations are shown for discovery. Website checks do not confirm services, hours, intake, capacity or eligibility.</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' · '+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
+ $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">These source-listed organizations are shown for discovery. Website checks do not confirm services, hours, intake, capacity or eligibility.</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+(s.verification_label||vlabel(s.verification_level))+' · '+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
  const crisis=sourceRows.filter(s=>/emergency|health|food|aging|disability/.test(s.category||"")).slice(0,5);
  $("#crisisbeacons").innerHTML=crisis.map(s=>'<p>'+esc(s.name)+" "+vlabel(s.verification_level)+" · "+(s.partner_state==="PARTNERED"?"Verified i-CARE partner":"Not an i-CARE partner")+"</p>").join("");
 }
