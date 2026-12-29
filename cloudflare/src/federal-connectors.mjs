@@ -104,7 +104,7 @@ export async function fetchNWSNationalAlerts(fetcher,params={}){
   if(!Array.isArray(data.features))throw Error("NWS national alerts response missing GeoJSON features");
   for(const feature of data.features){
    const p=feature.properties||{},alertId=text(feature.id||p.id,500);if(!alertId)continue;
-   const ugc=Array.isArray(p.geocode?.UGC)?p.geocode.UGC:[],same=Array.isArray(p.geocode?.SAME)?p.geocode.SAME:[],states=[...new Set([...ugc.map(code=>String(code).slice(0,2).toUpperCase()).filter(code=>/^[A-Z]{2}$/.test(code)),...same.map(code=>stateFromFips(String(code).slice(0,2))).filter(Boolean)])];
+   const ugc=Array.isArray(p.geocode?.UGC)?p.geocode.UGC:[],same=Array.isArray(p.geocode?.SAME)?p.geocode.SAME:[],states=[...new Set([...ugc.map(code=>String(code).slice(0,2).toUpperCase()).filter(code=>/^[A-Z]{2}$/.test(code)),...same.map(code=>{const digits=String(code).replace(/\\D/g,"");return stateFromFips(digits.length===6?digits.slice(1,3):digits.slice(0,2))}).filter(Boolean)])];
    for(const state of states){const id="nws-national:"+alertId+":"+state;if(seen.has(id))continue;seen.add(id);items.push({id,source_id:"nws_active_alerts_national",state,title:text(p.headline||p.event,500),event:text(p.event,160),severity:text(p.severity,40),urgency:text(p.urgency,40),certainty:text(p.certainty,40),sent:p.sent||null,effective:p.effective||null,onset:p.onset||null,expires:p.expires||null,area_description:text(p.areaDesc,1000),description:text(p.description,4000),instruction:text(p.instruction,2000),source_url:alertId,evidence_class:"WEATHER_ALERT",operationally_accepted:false,eligibility_verified:false})}
   }
   const link=(data.links||[]).find(x=>x.rel==="next")?.href||null;
