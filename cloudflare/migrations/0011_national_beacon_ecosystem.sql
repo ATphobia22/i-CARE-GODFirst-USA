@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS beacon_verification_cases (
   resource_id TEXT NOT NULL,
   jurisdiction_code TEXT NOT NULL,
   submitter_id TEXT NOT NULL,
+  record_json TEXT NOT NULL CHECK (json_valid(record_json)),
   state TEXT NOT NULL CHECK (state IN (
     'SUBMITTED','SOURCE_VERIFIED','PROVIDER_CONFIRMED',
     'INDEPENDENT_REVIEW_COMPLETE','PUBLISHED','NEEDS_CONFIRMATION',
