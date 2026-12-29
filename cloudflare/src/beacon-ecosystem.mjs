@@ -6,6 +6,52 @@ export const BEACON_SOURCE_AUTHORITIES = Object.freeze(sourcesDocument.sources);
 export const INDIANA_BEACON_PACKAGE = Object.freeze(indianaDocument);
 export const NATIONAL_STATE_DIRECTORY = Object.freeze(nationalStateDocument);
 
+export function validateNationalStateDirectory(document) {
+  const errors = [];
+  if (!document || typeof document !== "object" || !Array.isArray(document.states) || document.states.length !== 50) {
+    return { ok: false, errors: ["Exactly 50 state records are required."] };
+  }
+  const codes = new Set();
+  const fips = new Set();
+  const sourceIds = new Set((document.master_sources || []).map((source) => source.id));
+  for (const state of document.states) {
+    if (!/^[A-Z]{2}$/.test(state.code || "") || codes.has(state.code)) errors.push("State codes must be unique two-letter uppercase codes.");
+    if (!/^\\d{2}$/.test(state.fips || "") || fips.has(state.fips)) errors.push("State FIPS codes must be unique two-digit strings.");
+    codes.add(state.code);
+    fips.add(state.fips);
+    if (!state.housing_finance_agency?.url?.startsWith("https://") || state.housing_finance_agency.partner_state !== "NOT_PARTNERED") {
+      errors.push("Every state HFA entry must use HTTPS and remain explicitly unpartnered.");
+    }
+    if (state.housing_finance_agency.source_id !== "ncsha-state-hfas" || !sourceIds.has(state.housing_finance_agency.source_id)) {
+      errors.push("Every HFA entry must retain the NCSHA source reference.");
+    }
+    for (const field of ["benefits_master_directory","liheap_master_directory","snap_master_directory","wic_master_directory","medicaid_master_directory","tanf_master_directory","crisis_master_directory","voad_master_directory","health_locator"]) {
+      if (typeof state[field] !== "string" || !state[field].startsWith("https://")) errors.push("State master directory links must be HTTPS.");
+    }
+    if (state.local_211_api_access !== "AUTHORIZATION_REQUIRED" || state.state_specific_provider_records !== "NOT_YET_HARVESTED") {
+      errors.push("Unapproved 211 access and unharvested state provider records must remain gated.");
+    }
+  }
+  const programIds = new Set();
+  for (const program of document.program_status || []) {
+    if (programIds.has(program.id)) errors.push("Program IDs must be unique.");
+    programIds.add(program.id);
+    if (["acp","lihw ap".replace(" ",""),"era2"].includes(program.id) && (program.publish_as_active !== false || !String(program.status).startsWith("ENDED"))) {
+      errors.push("Sunsetted federal programs must remain excluded from active listings.");
+    }
+  }
+  for (const source of document.master_sources || []) {
+    if (source.partner_state !== "NOT_PARTNERED" || source.service_availability !== "NOT_ASSERTED") {
+      errors.push("Master directory records must not imply partnership or provider availability.");
+    }
+  }
+  return { ok: errors.length === 0, errors };
+}
+
+const nationalStateValidation = validateNationalStateDirectory(NATIONAL_STATE_DIRECTORY);
+if (!nationalStateValidation.ok) throw new Error("Invalid national state resource index: " + nationalStateValidation.errors.join(" "));
+
+
 const RESOURCE_BY_ID = new Map(INDIANA_BEACON_PACKAGE.resources.map((resource) => [resource.id, resource]));
 const NEED_CATEGORIES = new Set([
   "food","housing","utilities","mental_health","suicide_prevention","substance_use",
