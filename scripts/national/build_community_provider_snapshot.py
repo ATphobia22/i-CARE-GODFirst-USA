@@ -1430,7 +1430,7 @@ def build_snapshot(imls_bytes: bytes, hrsa_bytes: bytes, hud_pha_bytes: bytes, a
     print(f"Parsed {len(ncap_state_associations)} NCAP statewide Community Action association referrals", flush=True)
     providers = libraries + health_centers + housing_authorities + american_job_centers + workforce_boards + indiana_caa_sites + nascsp_state_contacts + acf_csbg_contacts + ncap_state_associations + ncap_local_sites
     for provider in providers:
-        provider.setdefault("partner_state", "NOT_PARTNERED")
+        provider["partner_state"] = "NOT_PARTNERED"
     seen: set[str] = set()
     unique = []
     for provider in providers:
