@@ -1,0 +1,12 @@
+{
+  "schema": "icare.national_utilities_energy_registry.v1",
+  "as_of": "2026-12-29",
+  "honesty": "Portal identity only. LIHEAP and utility help are never eligibility claims here.",
+  "federal": {
+    "liheap_acf_contacts": "https://acf.gov/ocs/data/map/liheap-map-state-and-territory-contact-listing",
+    "liheap_clearinghouse": "https://liheapch.acf.gov/get_help.htm",
+    "near_hotline": "tel:18666746327",
+    "weatherization_doe": "https://www.energy.gov/scep/weatherization-assistance-program"
+  },
+  "note": "State utility shutoff and energy assistance often route through LIHEAP and 211."
+}

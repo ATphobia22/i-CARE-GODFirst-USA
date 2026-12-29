@@ -1,0 +1,18 @@
+{
+  "schema": "icare.gaps_completion.v1",
+  "as_of": "2026-12-29",
+  "public_safety_in_sources": "committing_all_52",
+  "snap_liheap_in_sources": "all_52",
+  "faith_row_in_sources": "all_52",
+  "hfa_row_in_sources": "all_52",
+  "places_index_per_state": 52,
+  "nces_lea_pointers": 52,
+  "national_files": [
+    "public_safety_directory.json",
+    "SNAP_LIHEAP_PORTALS.json",
+    "nces_school_district_index.json",
+    "housing_hfa_registry.json",
+    "utilities_energy_registry.json",
+    "nces/lea_by_state/*.json"
+  ]
+}
