@@ -128,6 +128,105 @@ def validate_package(code: str, source_dir: Path) -> tuple[dict[str, Any], dict[
     return state, counties, sources, payloads
 
 
+def reconcile_published_sources(
+    state_code: str,
+    canonical_sources: dict[str, Any],
+    published_path: Path,
+) -> dict[str, Any]:
+    """Preserve previously published source rows until canonical retirement.
+
+    Canonical rows always win on a stable source ID. A row found only in the
+    current public mirror remains visible, but is explicitly downgraded to
+    listed and marked as not reconfirmed. A canonical retired_source_ids
+    entry is the only automatic way to remove a legacy-only row.
+    """
+    state_code = str(state_code).upper()
+    merged = json.loads(json.dumps(canonical_sources))
+    require(
+        merged.get("schema") == "icare.state_package.sources.v1",
+        f"{state_code}: canonical source schema is invalid",
+    )
+    require(merged.get("state_code") == state_code, f"{state_code}: canonical state_code mismatch")
+    canonical_rows = merged.get("sources")
+    require(isinstance(canonical_rows, list), f"{state_code}: canonical sources must be an array")
+
+    retired_value = merged.get("retired_source_ids", [])
+    require(isinstance(retired_value, list), f"{state_code}: retired_source_ids must be an array")
+    retired_ids: set[str] = set()
+    for raw_id in retired_value:
+        source_id = str(raw_id or "").strip()
+        require(source_id, f"{state_code}: retired_source_ids contains an empty id")
+        require(source_id not in retired_ids, f"{state_code}: duplicate retired source id {source_id}")
+        retired_ids.add(source_id)
+
+    canonical_by_id: dict[str, dict[str, Any]] = {}
+    for row in canonical_rows:
+        require(isinstance(row, dict), f"{state_code}: canonical source row must be an object")
+        source_id = str(row.get("id") or "").strip()
+        require(source_id, f"{state_code}: canonical source row has no id")
+        require(source_id not in canonical_by_id, f"{state_code}: duplicate canonical source id {source_id}")
+        canonical_by_id[source_id] = row
+    conflicts = sorted(retired_ids.intersection(canonical_by_id))
+    require(not conflicts, f"{state_code}: source ids cannot be both canonical and retired: {conflicts}")
+
+    retained_rows: list[dict[str, Any]] = []
+    if published_path.is_file():
+        published = read_json(published_path)
+        require(
+            published.get("schema") == "icare.state_package.sources.v1",
+            f"{state_code}: published source mirror schema is invalid: {published_path}",
+        )
+        require(
+            published.get("state_code") == state_code,
+            f"{state_code}: published source mirror state_code mismatch",
+        )
+        require(
+            str(published.get("state_fips") or "") == str(merged.get("state_fips") or ""),
+            f"{state_code}: published source mirror state_fips mismatch",
+        )
+        published_rows = published.get("sources")
+        require(isinstance(published_rows, list), f"{state_code}: published sources must be an array")
+        published_ids: set[str] = set()
+        for row in published_rows:
+            require(isinstance(row, dict), f"{state_code}: published source row must be an object")
+            source_id = str(row.get("id") or "").strip()
+            require(source_id, f"{state_code}: published source row has no id")
+            require(source_id not in published_ids, f"{state_code}: duplicate source id in published mirror: {source_id}")
+            published_ids.add(source_id)
+            if source_id in canonical_by_id or source_id in retired_ids:
+                continue
+
+            retained = json.loads(json.dumps(row))
+            prior_level = str(
+                retained.get("prior_verification_level")
+                or retained.get("verification_level")
+                or "listed"
+            )
+            require(
+                prior_level in VALID_VERIFICATION_LEVELS,
+                f"{state_code}: invalid prior verification level for retained source {source_id}",
+            )
+            retained["prior_verification_level"] = prior_level
+            retained["verification_level"] = "listed"
+            retained["record_lineage"] = "LEGACY_PUBLISHED_SNAPSHOT_RETAINED"
+            retained["source_freshness"] = "NOT_RECONFIRMED"
+            retained_rows.append(retained)
+
+    retained_rows.sort(key=lambda row: str(row["id"]))
+    effective_rows = list(canonical_rows) + retained_rows
+    verification_counts = dict(sorted(Counter(
+        str(row.get("verification_level") or "") for row in effective_rows
+    ).items()))
+    merged["sources"] = effective_rows
+    merged["count"] = len(effective_rows)
+    merged["verification_counts"] = verification_counts
+    if retained_rows:
+        merged["retained_legacy_count"] = len(retained_rows)
+    else:
+        merged.pop("retained_legacy_count", None)
+    return merged
+
+
 def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, bytes], dict[str, int]]:
     require(source_dir.is_dir(), f"Source directory does not exist: {source_dir}")
     index = read_json(index_template)
@@ -150,7 +249,19 @@ def prepare_build(source_dir: Path, output_dir: Path, index_template: Path) -> t
     payload_by_code: dict[str, dict[str, bytes]] = {}
 
     for code in sorted(EXPECTED_CODES):
-        state, counties, sources, payloads = validate_package(code, source_dir)
+        state, counties, canonical_sources, canonical_payloads = validate_package(code, source_dir)
+        published_sources_path = output_dir / code / "sources.json"
+        sources = reconcile_published_sources(code, canonical_sources, published_sources_path)
+        payloads = dict(canonical_payloads)
+        if sources != canonical_sources:
+            payloads["sources.json"] = json_bytes(sources)
+
+        state_output = dict(state)
+        state_output["source_count"] = len(sources["sources"])
+        state_output["verification_counts"] = dict(sorted(sources["verification_counts"].items()))
+        if state_output != state:
+            payloads["state.json"] = json_bytes(state_output)
+
         payload_by_code[code] = payloads
         package_entry = entry_by_code[code]
         package_entry["name"] = str(state["name"])
