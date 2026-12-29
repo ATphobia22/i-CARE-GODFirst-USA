@@ -117,7 +117,7 @@
       ],
       "name": "Caregiver Sanctuary",
       "short_name": "Caregivers",
-      "url": "/caregivers"
+      "url": "/caregivers.html"
     },
     {
       "description": "Open learning paths for residents, caregivers, churches, community groups, and agencies.",
@@ -130,7 +130,7 @@
       ],
       "name": "Lighthouse Academy",
       "short_name": "Academy",
-      "url": "/academy"
+      "url": "/academy.html"
     }
   ],
   "start_url": "/",
