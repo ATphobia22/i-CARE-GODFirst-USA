@@ -52,7 +52,6 @@
       addText(output, "h3", state.name + " legal-entity lookup");
       output.appendChild(sourceCard(state, "LEGAL ENTITY CORROBORATION ONLY — this is not a church directory and does not prove an active congregation, worship location, service, or partnership."));
     }
-    addText(output, "h3", "National and regional congregation finders");
     var stateSourceIds = state ? new Set(state.discovery_source_ids || []) : null;
     var sources = registry.national_sources.filter(function (source) {
       var availableInState = !stateSourceIds || stateSourceIds.has(source.id);
@@ -60,10 +59,19 @@
         source.traditions.includes("multi_tradition") || source.traditions.includes(tradition);
       return availableInState && matchesTradition;
     });
-    if (!sources.length) addText(output, "p", "No source finder is currently indexed for this tradition. Use the organization registration pathway or contact the platform team to nominate an authoritative source.", "muted");
-    sources.forEach(function (source) {
-      output.appendChild(sourceCard(source, "DISCOVERY SOURCE ONLY — confirm the congregation and public location directly. No bulk reuse or republication is authorized by this listing."));
+    var congregationFinders = sources.filter(function (source) { return source.source_role === "CONGREGATION_DISCOVERY"; });
+    var contextSources = sources.filter(function (source) { return source.source_role !== "CONGREGATION_DISCOVERY"; });
+    addText(output, "h3", "National and regional congregation finders");
+    if (!congregationFinders.length) addText(output, "p", "No congregation finder is currently indexed for this tradition. Use the organization registration pathway or nominate an authoritative source.", "muted");
+    congregationFinders.forEach(function (source) {
+      output.appendChild(sourceCard(source, "CONGREGATION DISCOVERY ONLY — confirm the congregation and public location directly. No bulk reuse or republication is authorized by this listing."));
     });
+    if (contextSources.length) {
+      addText(output, "h3", "Cross-check, mapping and context sources");
+      contextSources.forEach(function (source) {
+        output.appendChild(sourceCard(source, source.source_role + " — context only; not a congregation list or proof of active worship."));
+      });
+    }
     addText(output, "p", "A source listing is a research lead, not a reviewed Beacon. i-CARE does not claim that this source is complete, current, or permissioned for bulk ingestion. Never infer a service offer from a congregation listing.", "source-caveat");
   }
   fetch(registryUrl, { credentials: "same-origin", cache: "no-cache" })
