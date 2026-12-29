@@ -1312,8 +1312,14 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
             if locality_name and len(locality_name) <= 120 and locality_name.casefold() not in {value.casefold() for value in service_localities}:
                 service_localities.append(locality_name)
         service_localities.sort(key=str.casefold)
-        service_area_scope = str(item.get("service_area_scope") or ("COUNTY_LIST" if service_counties else "LOCALITY_LIST" if service_localities else "UNSPECIFIED")).strip().upper()
-        if service_area_scope not in {"COUNTY_LIST", "LOCALITY_LIST", "STATEWIDE", "REGIONAL", "UNSPECIFIED"}:
+        service_subdivisions = []
+        for raw_subdivision in item.get("service_subdivisions", []) if isinstance(item.get("service_subdivisions", []), list) else []:
+            subdivision_name = " ".join(str(raw_subdivision).split()).strip()
+            if subdivision_name and len(subdivision_name) <= 120 and subdivision_name.casefold() not in {value.casefold() for value in service_subdivisions}:
+                service_subdivisions.append(subdivision_name)
+        service_subdivisions.sort(key=str.casefold)
+        service_area_scope = str(item.get("service_area_scope") or ("COUNTY_LIST" if service_counties else "LOCALITY_LIST" if service_localities else "SUBDIVISION_LIST" if service_subdivisions else "UNSPECIFIED")).strip().upper()
+        if service_area_scope not in {"COUNTY_LIST", "LOCALITY_LIST", "SUBDIVISION_LIST", "STATEWIDE", "REGIONAL", "UNSPECIFIED"}:
             service_area_scope = "UNSPECIFIED"
 
         service_claims = []
@@ -1347,6 +1353,7 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
             "service_claims": service_claims,
             "service_counties": service_counties,
             "service_localities": service_localities,
+            "service_subdivisions": service_subdivisions,
             "service_area_scope": service_area_scope,
             "faith_participation_policy": "VOLUNTARY_ONLY",
             "service_access_policy": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT",
@@ -1364,7 +1371,7 @@ def build_faith_beacon_index(root: Path) -> dict[str, Any]:
                 winner["pillar"] = candidate["pillar"]
             if candidate["service_claims"] and not winner.get("service_claims"):
                 winner["service_claims"] = candidate["service_claims"]
-            for field in ("service_counties", "service_localities"):
+            for field in ("service_counties", "service_localities", "service_subdivisions"):
                 merged = {str(value) for value in (existing.get(field, []) + candidate.get(field, [])) if str(value).strip()}
                 winner[field] = sorted(merged, key=str.casefold)
             if candidate["service_area_scope"] != "UNSPECIFIED" and winner.get("service_area_scope") == "UNSPECIFIED":
