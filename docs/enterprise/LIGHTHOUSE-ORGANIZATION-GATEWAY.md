@@ -8,9 +8,11 @@ The public experience is grounded in God First, Love, Mercy, and Amazing Grace. 
 
 ## Active implementation
 
+- Authorized review console: `site/agency.html` (Agency Workspace).
 - Public registration page: \`site/churches.html\`.
 - Public registration API: \`POST /api/organizations/submissions\`.
 - Private status lookup: \`GET /api/organizations/submissions/{uuid}\`, using the one-time access token as a Bearer credential.
+- Authorized review queue: `GET /api/organizations/review-queue`, scoped to the authenticated reviewer or publisher jurisdiction.
 - Evidence-backed review: \`POST /api/organizations/submissions/{uuid}/events\`.
 - Public directory: \`GET /api/organizations\` or \`GET /api/organizations?state=IN\`.
 - Worker module: \`cloudflare/src/organization-gateway.mjs\`.
