@@ -562,6 +562,7 @@ function nationalNavigationPackage(code) {
     resources,
     local_provider_lookup: {
       endpoint: "/api/community/providers",
+      integration_id: "national-provider-snapshot",
       method: "GET",
       required_query: ["zip"],
       optional_query: ["q", "radius", "network", "service", "limit", "offset"],
@@ -712,6 +713,7 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
       state,
       local_provider_lookup: {
         endpoint: "/api/community/providers",
+        integration_id: "national-provider-snapshot",
         method: "GET",
         required_query: ["zip"],
         optional_query: ["q", "radius", "network", "service", "limit", "offset"],
