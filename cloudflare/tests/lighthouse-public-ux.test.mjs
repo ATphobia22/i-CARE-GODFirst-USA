@@ -59,6 +59,7 @@ test("Lighthouse Academy and PWA shortcuts are connected without account or beli
   assert.ok(academy.includes("No account or religious participation is required"));
   assert.ok(academy.includes("AI may help organize evidence but cannot approve or publish"));
   assert.ok(serviceWorker.includes('"./academy.html"'));
+  assert.ok(manifest.shortcuts.some(item => item.name === "Church & Ministry Gateway" && item.url === "/churches.html"));
   assert.ok(manifest.shortcuts.some(item => item.name === "Caregiver Sanctuary" && item.url === "/caregivers.html"));
   assert.ok(manifest.shortcuts.some(item => item.name === "Lighthouse Academy" && item.url === "/academy.html"));
 });
