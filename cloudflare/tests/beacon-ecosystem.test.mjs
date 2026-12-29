@@ -600,6 +600,15 @@ test("provider snapshot manifest covers every state, U.S. territory, and named f
   for (const code of [...states, ...additional]) assert.ok(codes.has(code), "missing provider shard " + code);
 });
 
+test("state baselines distinguish partial national provider coverage from unharvested records", () => {
+  assert.ok(NATIONAL_STATE_DIRECTORY.states.every((state) =>
+    state.state_specific_provider_records === "PARTIAL_NATIONAL_PROVIDER_SNAPSHOT_CATEGORY_GAPS"
+  ));
+  assert.ok(NATIONAL_STATE_DIRECTORY.states.every((state) =>
+    state.local_211_api_access === "AUTHORIZATION_REQUIRED"
+  ));
+});
+
 test("national index declares the published static provider snapshot and its data-source lineage", () => {
   const integration = NATIONAL_STATE_DIRECTORY.integrations.find((item) => item.id === "national-provider-snapshot");
   assert.ok(integration);
