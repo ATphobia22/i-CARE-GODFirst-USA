@@ -184,6 +184,7 @@ def source_url(kind: str) -> str:
 
 def _rows_from_text(text: str) -> list[dict[str, str]]:
     """Parse pipe-delimited 2026 or tab-delimited legacy Gazetteer rows."""
+    text = text.lstrip("\\ufeff")
     header = next((line for line in text.splitlines() if line.strip()), "")
     delimiter = "|" if header.count("|") > header.count("\t") else "\t"
     reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
