@@ -129,11 +129,14 @@ test("shared Lighthouse menu is keyboard accessible and adapts across screen wid
   assert.ok(menuScript.includes("createElement(\"summary\")"));
   assert.ok(menuScript.includes("Escape"));
   assert.ok(menuScript.includes("aria-label"));
+  new vm.Script(menuScript, { filename: "site/lighthouse-menu.js" });
+  new vm.Script(discoveryScript, { filename: "site/church-discovery.js" });
   assert.ok(menuCss.includes(".lh-global-menu"));
   assert.ok(menuCss.includes("@media(max-width:600px)"));
-  for (const page of ["index.html", "dashboard.html", "care.html", "churches.html", "caregivers.html", "academy.html", "agency.html", "lighthouses.html"]) {
+  for (const page of ["index.html", "dashboard.html", "care.html", "churches.html", "caregivers.html", "academy.html", "agency.html", "lighthouses.html", "hope.html", "source-search.html", "404.html", "terms.html", "privacy.html", "help.html", "community.html", "catalog.html", "us-grant-matrix.html", "apply.html"]) {
     const html = readFileSync(new URL("../../site/" + page, import.meta.url), "utf8");
     assert.ok(html.includes("lighthouse-menu.js"), page + " must load the shared Lighthouse menu");
+    assert.ok(html.includes("lighthouse.css"), page + " must load responsive menu styles");
   }
 });
 
@@ -145,4 +148,9 @@ test("Church Gateway exposes the source-attributed state and tradition discovery
   assert.ok(discoveryScript.includes("DISCOVERY_SOURCE_ONLY"));
   assert.ok(discoveryScript.includes("LEGAL_ENTITY_CORROBORATION_ONLY"));
   assert.ok(discoveryScript.includes("stateSourceIds"));
+  assert.ok(discoveryScript.includes("source.portal_url"));
+  assert.ok(dashboard.includes("<details class=\"dashboard-menu\" open>"));
+  assert.ok(serviceWorker.includes("./lighthouse-menu.js"));
+  assert.ok(serviceWorker.includes("./church-discovery.js"));
+  assert.ok(serviceWorker.includes("./data/national/sources/church-discovery.json"));
 });
