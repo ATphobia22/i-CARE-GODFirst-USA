@@ -135,13 +135,9 @@ test("resident can withdraw a referral using its one-time token without partner 
   const current = { id: "123e4567-e89b-12d3-a456-426614174000", partner_id: null, status: "PREPARED", resident_token_hash: hash };
   const db = {
     prepare(sql) {
-      return { bind() {
-        return {
-          async first() { return current; },
-          async run() { return { meta: { changes: 1 } }; }
-        };
-      } };
-    }
+      return { bind() { return { async first() { return current; } }; } };
+    },
+    async batch(statements) { return statements.map(() => ({ meta: { changes: 1 } })); }
   };
   const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/referrals/" + current.id + "/withdraw", {
     method: "POST", headers: { authorization: "Bearer " + token }
