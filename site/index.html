@@ -521,7 +521,7 @@ async function loadOptionalDashboardData(){
 }
 async function loadFaithBeacons(){
  try{const data=await jget("data/care/verified-beacons.json");if(!data||data.schema!=="icare.faith_beacons.website_verified.v1"||!Array.isArray(data.items))throw new Error("Verified Beacon publication is missing or invalid");DATA.faithBeacons=data.items;DATA.beaconWebsiteAsOf=data.as_of||null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights();renderStats()}
- $("#beaconlist").innerHTML="<h3>"+esc(title)+(PILLAR?" · "+({love:"❤️ Love (provision)",grace:"🕊️ Grace (welcome)",mercy:"🌿 Mercy (restoration)"}[PILLAR]):"")+"</h3><p class=\"small mut\">These source-listed organizations are shown for discovery. Website checks do not confirm services, hours, intake, capacity or eligibility.</p>"+(rows.length?rows.map(s=>'<p><strong>'+esc(s.name)+'</strong> '+vlabel(s.verification_level)+' <span class="small mut">'+esc(s.website_status||"REACHABLE")+' '+esc(s.website_checked_at||"")+'</span><br><span class="small mut">'+esc(s.category||"")+'</span><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.domain||s.url)+"</a></p>").join(""):'<p>UNAVAILABLE for this filter — no source invented.</p>');
+ catch(error){DATA.faithBeacons=[];DATA.beaconWebsiteAsOf=null;renderBeacons(activeBeaconRows(),activeBeaconTitle());drawLights()}
 }
 async function refreshLiveIntegrations(){
  const el=$("#livebadge");
