@@ -371,6 +371,7 @@ test("source sync migration uses append-only audit and idempotent source initial
   assert.match(migration, /CREATE TABLE IF NOT EXISTS beacon_source_sync_events/);
   assert.match(migration, /beacon_source_sync_events_no_update/);
   assert.match(migration, /ON CONFLICT\(source_id\) DO NOTHING/);
+  for (const source of BEACON_SOURCE_AUTHORITIES) assert.ok(migration.includes("('" + source.id + "'"), "missing D1 sync state for " + source.id);
 });
 
 
