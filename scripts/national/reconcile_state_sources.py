@@ -103,7 +103,9 @@ def merge_source_records(
         "published_mirror_rows_before": len(mirror),
         "delta_rows_seen": len(delta),
         "mirror_rows_restored": len(restored_mirror),
+        "mirror_ids_restored": sorted(restored_mirror),
         "delta_rows_restored": len(restored_delta),
+        "delta_ids_restored": sorted(restored_delta),
         "conflicting_ids_canonical_preferred": sorted(set(conflicts)),
         "rows_after": len(ordered),
     }
