@@ -46,7 +46,7 @@ test("discovery state is shareable through URL query parameters", () => {
 
 test("guided discovery assets participate in the versioned offline cache", () => {
   const serviceWorker = readFileSync(new URL("../site/service-worker.js", import.meta.url), "utf8");
-  assert.match(serviceWorker, /icare-godfirst-usa-v42/);
+  assert.match(serviceWorker, /icare-godfirst-usa-v43/);
   assert.match(serviceWorker, /\.\/grant-discovery\.css/);
   assert.match(serviceWorker, /\.\/data\/us-grant-matrix\/index\.json/);
   assert.match(serviceWorker, /\.\/data\/us-grant-matrix\/federal\.json/);
