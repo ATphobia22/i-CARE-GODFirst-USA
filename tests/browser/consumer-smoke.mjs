@@ -185,7 +185,7 @@ try {
   await page.goto(origin + "/index.html", { waitUntil: "domcontentloaded", timeout: 30000 });
   const globalMenu = page.locator("[data-lh-global-menu]");
   await globalMenu.locator("summary").click();
-  await page.waitForFunction(() => document.querySelector("[data-lh-global-menu]")?.open === true);
+  await page.waitForFunction(() => document.querySelector("[data-lh-global-menu]")?.open === true && document.querySelector("[data-lh-global-menu] summary")?.getAttribute("aria-expanded") === "true");
   const mobileMenu = await page.evaluate(() => ({
     viewport: window.innerWidth,
     menuWidth: document.querySelector("[data-lh-global-menu]").getBoundingClientRect().width,
