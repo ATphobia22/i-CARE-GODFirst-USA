@@ -140,6 +140,25 @@ try {
   });
   assert.deepEqual(cityProjection, ["cape"]);
 
+  await page.evaluate(() => {
+    window.GODFirstPlaceState.setPlace({
+      geoid: "1812951234",
+      type: "subdivision",
+      name: "Point Township",
+      parentGeoids: ["18129", "18"]
+    });
+  });
+  const townshipProjection = await page.evaluate(() => {
+    const query = window.GODFirstPlaceState.get();
+    const records = [
+      { id: "point-township", state: "IN", service_subdivisions: ["Point Township"] },
+      { id: "other-township", state: "IN", service_subdivisions: ["Smith Township"] },
+      { id: "other-state-township", state: "IL", service_subdivisions: ["Point Township"] }
+    ];
+    return window.GODFirstConsumers.project({ query, records }).list.map(row => row.id);
+  });
+  assert.deepEqual(townshipProjection, ["point-township"]);
+
   await page.goto(origin + "/source-search.html?q=health&jurisdiction=IN", {
     waitUntil: "domcontentloaded",
     timeout: 30000
