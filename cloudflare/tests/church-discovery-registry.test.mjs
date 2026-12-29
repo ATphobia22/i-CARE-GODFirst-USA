@@ -27,7 +27,7 @@ test("church discovery source registry covers all 50 states without claiming a c
 test("national discovery sources are attributed, tradition-aware, and permission-gated", () => {
   assert.ok(registry.national_sources.length >= 30);
   const traditions = new Set(registry.national_sources.flatMap((source) => source.traditions));
-  for (const tradition of ["catholic", "orthodox", "baptist", "methodist", "lutheran", "episcopal", "jewish", "muslim", "buddhist", "hindu", "sikh", "bahai", "universalist", "independent"]) {
+  for (const tradition of ["catholic", "orthodox", "baptist", "methodist", "lutheran", "episcopal", "jewish", "muslim", "buddhist", "hindu", "sikh", "bahai", "universalist", "independent", "latter_day_saint", "adventist", "presbyterian", "nazarene", "disciples_of_christ", "african_methodist_episcopal", "ame_zion", "quaker", "church_of_god"]) {
     assert.ok(traditions.has(tradition), `missing discovery coverage for ${tradition}`);
   }
   assert.ok(registry.national_sources.filter((source) => source.source_role === "CONGREGATION_DISCOVERY").length >= 20);
