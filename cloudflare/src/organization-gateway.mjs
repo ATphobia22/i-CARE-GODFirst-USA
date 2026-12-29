@@ -174,8 +174,9 @@ function verificationCredentials(env) {
 
 async function createOrganizationSubmission(request, env) {
   if (!env.GRANTS_DB) return problem(request, env, 503, "Organization registration is unavailable until the D1 migration is applied.");
-  const validated = validateOrganizationSubmission(await readJson(request).catch((error) => ({ __error: error.message })));
-  if (validated.__error) return problem(request, env, 400, validated.__error);
+  let input;
+  try { input = await readJson(request); } catch (error) { return problem(request, env, 400, error.message); }
+  const validated = validateOrganizationSubmission(input);
   if (!validated.ok) return problem(request, env, 400, validated.error);
   const limiter = env.LIGHTHOUSE_ORG_SUBMISSION_LIMITER;
   if (!limiter || typeof limiter.limit !== "function") return problem(request, env, 503, "Organization registration rate limiting is not configured.");
