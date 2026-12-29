@@ -467,6 +467,7 @@ The platform's engineering decisions are evidence-led and cost-aware. The follow
 - [Cloudflare Workers AI and open-source model evaluation](docs/ai-tooling-evaluation.md) — includes the DeepSeek V4.1 Flash 1214 assessment, free-plan model candidates, privacy controls, and human-verification requirements.
 - [File operations security reference](docs/enterprise/FILE-OPERATIONS-SECURITY-REFERENCE.md) — adopts FileRise-inspired authorization, filename validation, archive safety, and save-recovery requirements without introducing a separate PHP file server.
 - [Cloudflare Free-tier operations runbook](docs/enterprise/CLOUDFLARE-FREE-TIER-RUNBOOK.md) — production topology, quotas, deployment lanes, and operational verification.
+- [National Beacon Ecosystem](docs/enterprise/NATIONAL-BEACON-ECOSYSTEM.md) — HSDS-compatible directory profile, source-authority registry, Indiana discovery package, human verification, privacy-minimized referrals, partner gates, and D1 migration 0011.
 - [Zero-dollar architecture](docs/enterprise/ZERO-DOLLAR.md) — the no-card, self-hostable design constraints.
 
 ## Privacy, safety, and responsible use
