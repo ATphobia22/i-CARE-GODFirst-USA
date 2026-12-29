@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "description": "Authoritative discovery endpoints for i-CARE GODFirst USA. Listing establishes source authority only; it does not establish provider partnership, service availability, eligibility, or an operational referral integration.",
-  "reviewed_at": "2026-12-28",
+  "reviewed_at": "2026-12-29",
   "sources": [
     {
       "id": "988-lifeline",
@@ -1096,6 +1096,24 @@
       "reviewed_at": "2026-12-28",
       "access": "PUBLIC_DATASET_OR_LOCATOR",
       "refresh_policy": "STATIC_PAGES_SNAPSHOT_WEEKLY"
+    },
+    {
+      "id": "nascsp-state-contacts",
+      "name": "National Association for State Community Services Programs State Contacts Directory",
+      "dataset_key": "nascsp_state_contacts",
+      "authority_type": "NONPROFIT_NETWORK",
+      "authority_name": "National Association for State Community Services Programs",
+      "url": "https://nascsp.org/about/state-contacts/",
+      "scope": [
+        "community_action",
+        "community_services_block_grant",
+        "weatherization_assistance"
+      ],
+      "source_status": "OBSERVED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "NOT_ASSERTED",
+      "referral_mode": "OFFICIAL_DIRECTORY",
+      "reviewed_at": "2026-12-29"
     }
   ]
 }
