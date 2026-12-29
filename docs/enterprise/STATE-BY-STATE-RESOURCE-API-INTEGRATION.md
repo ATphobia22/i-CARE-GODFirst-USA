@@ -18,6 +18,7 @@ The public dashboard must continue to avoid aggregate counts and KPI tiles. The 
 |---|---|
 | `site/data/community/national-state-resource-index.json` | 50 state HFA links, federal master directories, territory navigation, integration gates, program lifecycle status |
 | `site/data/community/national-beacon-sources.json` | National and state source-authority registry; no source is treated as a partner |
+| `schemas/hsds/national-beacon-sources.schema.json` | Strict validation contract for source authority, provenance, freshness, and non-partnership semantics |
 | `site/data/community/indiana-beacon-package.json` | Indiana pilot discovery package |\n| `site/data/community/providers-manifest.json` and `providers-by-state/*.json.gz` | Published national provider snapshot manifest and jurisdiction shards; source lineage and geography caveats travel with each record |
 | `scripts/national/build_faith_beacon_index.py` and `site/data/care/beacons-by-state/` | Deterministic jurisdiction-scoped Beacon packages, including explicit empty packages for every territory; empty means no current source listing, never no services |
 | `site/data/community/icare-hsds-profile.schema.json` | Existing HSDS-compatible organization/service/location profile |
