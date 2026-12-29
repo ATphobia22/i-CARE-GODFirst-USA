@@ -114,7 +114,7 @@ def render_section(code: str, state: dict[str, Any], national_manifest: dict[str
     require(faith.get("service_access_policy") == "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT", f"{code}: service access policy mismatch")
     beacons = faith.get("beacons")
     require(isinstance(beacons, list) and faith.get("count") == len(beacons), f"{code}: faith Beacon count mismatch")
-    churches = [item for item in beacons if isinstance(item, dict) and item.get("category") == "church"]
+    churches = [item for item in beacons if isinstance(item, dict) and str(item.get("category") or "").lower() == "church"]
     map_eligible_churches = [
         item for item in churches
         if item.get("map_eligible") is True and item.get("location_precision") == "SOURCE_COORDINATES"
