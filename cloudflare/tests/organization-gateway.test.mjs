@@ -75,7 +75,7 @@ test("organization API returns a controlled 503 until D1 is configured", async (
 });
 
 test("review queue requires a configured reviewer credential and returns only authorized pending submissions", async () => {
-  const db = { prepare() { return { bind() { return { async all() { return { results: [] }; } }; } }; } };
+  const db = { lastSql: "", prepare(sql) { this.lastSql = sql; return { bind() { return { async all() { return { results: [] }; } }; } }; } };
   const env = {
     GRANTS_DB: db,
     BEACON_VERIFICATION_REVIEWER_ONE_TOKEN: "reviewer-one-token-with-more-than-32-characters",
@@ -98,6 +98,7 @@ test("review queue requires a configured reviewer credential and returns only au
   assert.equal(body.reviewer_role, "reviewer");
   assert.deepEqual(body.jurisdiction_scope, ["IN", "IL"]);
   assert.deepEqual(body.submissions, []);
+  assert.match(db.lastSql || "", /ORDER BY CASE status/);
 });
 
 test("reviewers can request updated confirmation and publishers can reject or retire only after independent review", () => {
