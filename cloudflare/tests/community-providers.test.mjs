@@ -42,6 +42,33 @@ test("ZIP county-service matching checks every Census county overlap, not only t
   assert.deepEqual(result.body.geography.county_candidates.map((item) => item.county), ["Warrick County", "Posey County"]);
 });
 
+test("provider directory never promotes a partnership without signed and reviewed evidence", () => {
+  const forged = {
+    ...snapshot,
+    providers: [
+      { ...snapshot.providers[0], partner_state: "PARTNERED" },
+      { ...snapshot.providers[1], partner_state: "PARTNERED", partnership_verified: true }
+    ]
+  };
+  const result = searchCommunityProviders(new URLSearchParams("zip=47620"), forged);
+  assert.equal(result.status, 200);
+  assert.ok(result.body.items.every((item) => item.partner_state === "NOT_PARTNERED"));
+
+  const verified = {
+    ...snapshot,
+    providers: [{
+      ...snapshot.providers[0],
+      partner_state: "PARTNERED",
+      partnership_verified: true,
+      partnership_agreement_id: "agreement-verified-001",
+      partnership_verified_at: "2026-12-28T12:00:00.000Z",
+      partnership_verified_by: "authorized-reviewer"
+    }]
+  };
+  const verifiedResult = searchCommunityProviders(new URLSearchParams("zip=47620"), verified);
+  assert.equal(verifiedResult.body.items[0].partner_state, "PARTNERED");
+});
+
 test("service network filters map to provider service categories", () => {
   const result = searchCommunityProviders(new URLSearchParams("zip=47620&network=health-family"), snapshot);
   assert.equal(result.status, 200);
