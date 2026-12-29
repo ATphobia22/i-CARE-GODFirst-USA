@@ -460,6 +460,15 @@ Read the full [GODFirst AI Guardrails](docs/enterprise/GODFIRST-AI-GUARDRAILS.md
 
 ---
 
+## Engineering research and security references
+
+The platform's engineering decisions are evidence-led and cost-aware. The following research notes explain which external techniques are adopted, which are deferred, and why:
+
+- [Cloudflare Workers AI and open-source model evaluation](docs/ai-tooling-evaluation.md) — includes the DeepSeek V4.1 Flash 1214 assessment, free-plan model candidates, privacy controls, and human-verification requirements.
+- [File operations security reference](docs/enterprise/FILE-OPERATIONS-SECURITY-REFERENCE.md) — adopts FileRise-inspired authorization, filename validation, archive safety, and save-recovery requirements without introducing a separate PHP file server.
+- [Cloudflare Free-tier operations runbook](docs/enterprise/CLOUDFLARE-FREE-TIER-RUNBOOK.md) — production topology, quotas, deployment lanes, and operational verification.
+- [Zero-dollar architecture](docs/enterprise/ZERO-DOLLAR.md) — the no-card, self-hostable design constraints.
+
 ## Privacy, safety, and responsible use
 
 - Public browsing does not require an account.
