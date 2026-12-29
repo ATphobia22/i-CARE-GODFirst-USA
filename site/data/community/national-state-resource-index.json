@@ -35,7 +35,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "AL",
+        "jurisdiction_name": "Alabama",
+        "state_fips": "01",
+        "url": "https://adeca.alabama.gov/liheap/",
+        "phone": "1-800-392-8098",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "AK",
@@ -58,7 +78,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "AK",
+        "jurisdiction_name": "Alaska",
+        "state_fips": "02",
+        "url": "http://heatinghelp.alaska.gov",
+        "phone": "1-800-470-3058",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "TLS_REDIRECT_NOT_VERIFIED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "AZ",
@@ -81,7 +121,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "AZ",
+        "jurisdiction_name": "Arizona",
+        "state_fips": "04",
+        "url": "https://des.az.gov/services/basic-needs/community-action-agencies",
+        "phone": null,
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_PUBLISHED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "AR",
@@ -104,7 +164,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "AR",
+        "jurisdiction_name": "Arkansas",
+        "state_fips": "05",
+        "url": "https://www.adeq.state.ar.us/energy/assistance/liheap.aspx",
+        "phone": null,
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_PUBLISHED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "CA",
@@ -127,7 +207,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "CA",
+        "jurisdiction_name": "California",
+        "state_fips": "06",
+        "url": "https://www.csd.ca.gov/energybills",
+        "phone": "1-866-675-6623",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "CO",
@@ -150,7 +250,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "CO",
+        "jurisdiction_name": "Colorado",
+        "state_fips": "08",
+        "url": "https://cdhs.colorado.gov/leap",
+        "phone": "1-866-432-8435",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "CT",
@@ -173,7 +293,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "CT",
+        "jurisdiction_name": "Connecticut",
+        "state_fips": "09",
+        "url": "https://portal.ct.gov/dss/Economic-Security/Winter-Heating-Assistance/Energy-Assistance---Winter-Heating",
+        "phone": "1-800-842-1132",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "DE",
@@ -196,7 +336,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "DE",
+        "jurisdiction_name": "Delaware",
+        "state_fips": "10",
+        "url": "https://dhss.delaware.gov/dhss/dssc/liheap.html",
+        "phone": null,
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_PUBLISHED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "FL",
@@ -219,7 +379,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "FL",
+        "jurisdiction_name": "Florida",
+        "state_fips": "12",
+        "url": "https://www.floridajobs.org/community-planning-and-development/community-services/low-income-home-energy-assistance-program/find-your-local-low-income-home-energy-assistance-program-provider-for-help",
+        "phone": "850-717-8450",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "GA",
@@ -242,7 +422,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "GA",
+        "jurisdiction_name": "Georgia",
+        "state_fips": "13",
+        "url": "https://dfcs.georgia.gov/services/low-income-home-energy-assistance-program-liheap",
+        "phone": "1-404-657-3426",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "HI",
@@ -265,7 +465,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "HI",
+        "jurisdiction_name": "Hawaii",
+        "state_fips": "15",
+        "url": "https://humanservices.hawaii.gov/bessd/liheap/",
+        "phone": "1-855-643-1643",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "ID",
@@ -288,7 +508,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "ID",
+        "jurisdiction_name": "Idaho",
+        "state_fips": "16",
+        "url": "https://www.capai.org/liheap",
+        "phone": null,
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_PUBLISHED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "IL",
@@ -311,7 +551,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "IL",
+        "jurisdiction_name": "Illinois",
+        "state_fips": "17",
+        "url": "http://www.liheapillinois.com/",
+        "phone": "1-877-411-9276",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "TLS_REDIRECT_NOT_VERIFIED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "IN",
@@ -334,7 +594,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "IN",
+        "jurisdiction_name": "Indiana",
+        "state_fips": "18",
+        "url": "https://www.in.gov/ihcda/homeowners-and-renters/low-income-home-energy-assistance-program-liheap/",
+        "phone": "1-800-872-0371",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "IA",
@@ -357,7 +637,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "IA",
+        "jurisdiction_name": "Iowa",
+        "state_fips": "19",
+        "url": "https://humanrights.iowa.gov/dcaa/liheap",
+        "phone": "1-515-281-3861",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "KS",
@@ -380,7 +680,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "KS",
+        "jurisdiction_name": "Kansas",
+        "state_fips": "20",
+        "url": "http://www.dcf.ks.gov/services/ees/Pages/Application-for-benefits.aspx",
+        "phone": "1-800-432-0043",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "TLS_REDIRECT_NOT_VERIFIED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "KY",
@@ -403,7 +723,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "KY",
+        "jurisdiction_name": "Kentucky",
+        "state_fips": "21",
+        "url": "https://chfs.ky.gov/agencies/dcbs/dfs/pdb/Pages/liheap.aspx",
+        "phone": "1-800-456-3452",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "LA",
@@ -426,7 +766,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "LA",
+        "jurisdiction_name": "Louisiana",
+        "state_fips": "22",
+        "url": "https://www.lhc.la.gov/energy-assistance",
+        "phone": "1-888-454-2001",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "ME",
@@ -449,7 +809,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "ME",
+        "jurisdiction_name": "Maine",
+        "state_fips": "23",
+        "url": "https://www.mainehousing.org/programs-services/energy/liheap",
+        "phone": "1-800-452-4668",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "MD",
@@ -472,7 +852,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "MD",
+        "jurisdiction_name": "Maryland",
+        "state_fips": "24",
+        "url": "https://dhs.maryland.gov/office-of-home-energy-programs/how-do-you-apply/",
+        "phone": null,
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_PUBLISHED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "MA",
@@ -495,7 +895,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "MA",
+        "jurisdiction_name": "Massachusetts",
+        "state_fips": "25",
+        "url": "https://www.mass.gov/service-details/learn-about-low-income-home-energy-assistance-program-liheap",
+        "phone": "1-617-573-1400",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "MI",
@@ -518,7 +938,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "MI",
+        "jurisdiction_name": "Michigan",
+        "state_fips": "26",
+        "url": "https://www.michigan.gov/mdhhs/assistance-programs/emergency-relief/energyweatherization",
+        "phone": "1-855-275-6424",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "MN",
@@ -541,7 +981,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "MN",
+        "jurisdiction_name": "Minnesota",
+        "state_fips": "27",
+        "url": "https://mn.gov/commerce/consumers/consumer-assistance/energy-assistance/",
+        "phone": "1-800-657-3710",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "MS",
@@ -564,7 +1024,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "MS",
+        "jurisdiction_name": "Mississippi",
+        "state_fips": "28",
+        "url": "https://www.mdhs.ms.gov/community-services/liheap/",
+        "phone": "1-800-421-0762",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "MO",
@@ -587,7 +1067,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "MO",
+        "jurisdiction_name": "Missouri",
+        "state_fips": "29",
+        "url": "https://mydss.mo.gov/utility-assistance/liheap",
+        "phone": "1-855-373-4636",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "MT",
@@ -610,7 +1110,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "MT",
+        "jurisdiction_name": "Montana",
+        "state_fips": "30",
+        "url": "https://www.dphhs.mt.gov/hcsd/energyassistance/",
+        "phone": "1-800-317-1080",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "NE",
@@ -633,7 +1153,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "NE",
+        "jurisdiction_name": "Nebraska",
+        "state_fips": "31",
+        "url": "https://dhhs.ne.gov/Pages/Energy-Assistance.aspx",
+        "phone": "1-800-383-4278",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "NV",
@@ -656,7 +1196,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "NV",
+        "jurisdiction_name": "Nevada",
+        "state_fips": "32",
+        "url": "https://dwss.nv.gov/Energy/2_Apply_for_Assistance/",
+        "phone": "1-800-992-0900",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "NH",
@@ -679,7 +1239,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "NH",
+        "jurisdiction_name": "New Hampshire",
+        "state_fips": "33",
+        "url": "https://www.energy.nh.gov/consumers/help-energy-and-utility-bills/fuel-assistance-program",
+        "phone": null,
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_PUBLISHED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "NJ",
@@ -702,7 +1282,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "NJ",
+        "jurisdiction_name": "New Jersey",
+        "state_fips": "34",
+        "url": "https://www.nj.gov/dca/divisions/dhcr/offices/hea.html",
+        "phone": "1-800-510-3102",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "NM",
@@ -725,7 +1325,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "NM",
+        "jurisdiction_name": "New Mexico",
+        "state_fips": "35",
+        "url": "https://www.hsd.state.nm.us/lookingforassistance/low_income_home_energy_assistance_program/",
+        "phone": "1-800-283-4465",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "NY",
@@ -748,7 +1368,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "NY",
+        "jurisdiction_name": "New York",
+        "state_fips": "36",
+        "url": "https://otda.ny.gov/programs/heap/",
+        "phone": "1-800-342-3009",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "NC",
@@ -771,7 +1411,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "NC",
+        "jurisdiction_name": "North Carolina",
+        "state_fips": "37",
+        "url": "https://www.ncdhhs.gov/divisions/social-services/energy-assistance/low-income-energy-assistance-lieap",
+        "phone": "1-800-662-7030",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "ND",
@@ -794,7 +1454,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "ND",
+        "jurisdiction_name": "North Dakota",
+        "state_fips": "38",
+        "url": "https://www.nd.gov/dhs/services/financialhelp/energyassist.html",
+        "phone": "1-800-755-2176",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "OH",
@@ -817,7 +1497,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "OH",
+        "jurisdiction_name": "Ohio",
+        "state_fips": "39",
+        "url": "https://development.ohio.gov/individual/energy-assistance/1-home-energy-assistance-program",
+        "phone": "1-800-282-0880",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "OK",
@@ -840,7 +1540,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "OK",
+        "jurisdiction_name": "Oklahoma",
+        "state_fips": "40",
+        "url": "https://oklahoma.gov/okdhs/services/liheap/utilityservicesliheapmain.html",
+        "phone": "1-405-487-5483",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "OR",
@@ -863,7 +1583,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "OR",
+        "jurisdiction_name": "Oregon",
+        "state_fips": "41",
+        "url": "https://www.oregon.gov/ohcs/energy-weatherization/Pages/index.aspx",
+        "phone": "1-800-453-5511",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "PA",
@@ -886,7 +1626,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "PA",
+        "jurisdiction_name": "Pennsylvania",
+        "state_fips": "42",
+        "url": "https://www.dhs.pa.gov/Services/Assistance/pages/liheap.aspx",
+        "phone": "1-866-857-7095",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "RI",
@@ -909,7 +1669,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "RI",
+        "jurisdiction_name": "Rhode Island",
+        "state_fips": "44",
+        "url": "https://dhs.ri.gov/programs-and-services/energy-assistance-programs/low-income-home-energy-assistance-program-liheap",
+        "phone": "1-401-462-6419",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "SC",
@@ -932,7 +1712,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "SC",
+        "jurisdiction_name": "South Carolina",
+        "state_fips": "45",
+        "url": "https://oeo.sc.gov/help.html",
+        "phone": "1-803-734-0662",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "SD",
@@ -955,7 +1755,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "SD",
+        "jurisdiction_name": "South Dakota",
+        "state_fips": "46",
+        "url": "https://dss.sd.gov/economicassistance/energyassistance/lowincome.aspx",
+        "phone": "1-800-233-8503",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "TN",
@@ -978,7 +1798,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "TN",
+        "jurisdiction_name": "Tennessee",
+        "state_fips": "47",
+        "url": "https://thda.org/help-for-homeowners/energy-assistance-programs/low-income-home-energy-assistance-program-liheap",
+        "phone": null,
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_PUBLISHED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "TX",
@@ -1001,7 +1841,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "TX",
+        "jurisdiction_name": "Texas",
+        "state_fips": "48",
+        "url": "https://www.tdhca.state.tx.us/community-affairs/ceap/",
+        "phone": "1-877-399-8939",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "UT",
@@ -1024,7 +1884,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "UT",
+        "jurisdiction_name": "Utah",
+        "state_fips": "49",
+        "url": "https://jobs.utah.gov/housing/scso/seal/heat.html",
+        "phone": "1-877-488-3233",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "VT",
@@ -1047,7 +1927,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "VT",
+        "jurisdiction_name": "Vermont",
+        "state_fips": "50",
+        "url": "https://dcf.vermont.gov/benefits/eap",
+        "phone": "1-800-479-6151",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "VA",
@@ -1070,7 +1970,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "VA",
+        "jurisdiction_name": "Virginia",
+        "state_fips": "51",
+        "url": "https://www.dss.virginia.gov/benefit/ea/index.cgi",
+        "phone": "1-800-230-6977",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "WA",
@@ -1093,7 +2013,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "WA",
+        "jurisdiction_name": "Washington",
+        "state_fips": "53",
+        "url": "https://www.commerce.wa.gov/growing-the-economy/energy/low-income-home-energy-assistance/",
+        "phone": "1-360-725-2857",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "WV",
@@ -1116,7 +2056,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "WV",
+        "jurisdiction_name": "West Virginia",
+        "state_fips": "54",
+        "url": "https://dhhr.wv.gov/bcf/Services/familyassistance/Pages/Utility-Assistance.aspx",
+        "phone": "1-800-642-8589",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "WI",
@@ -1139,7 +2099,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "WI",
+        "jurisdiction_name": "Wisconsin",
+        "state_fips": "55",
+        "url": "http://www.homeenergyplus.wi.gov/",
+        "phone": "1-866-432-8947",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "TLS_REDIRECT_NOT_VERIFIED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "WY",
@@ -1162,7 +2142,27 @@
       "voad_master_directory": "https://www.nvoad.org/state-territory-voad/",
       "health_locator": "https://findahealthcenter.hrsa.gov/",
       "local_211_api_access": "AUTHORIZATION_REQUIRED",
-      "state_specific_provider_records": "NOT_YET_HARVESTED"
+      "state_specific_provider_records": "NOT_YET_HARVESTED",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "WY",
+        "jurisdiction_name": "Wyoming",
+        "state_fips": "56",
+        "url": "https://www.lieapwyo.org/",
+        "phone": "1-800-246-4221",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     }
   ],
   "territories": [
@@ -1172,21 +2172,81 @@
       "fips": "11",
       "benefit_master_directory": "https://www.usa.gov/state-social-services",
       "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
-      "housing_directory": "https://www.ncsha.org/housing-help/"
+      "housing_directory": "https://www.ncsha.org/housing-help/",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "DC",
+        "jurisdiction_name": "District of Columbia",
+        "state_fips": "11",
+        "url": "https://doee.dc.gov/node/9412",
+        "phone": "311",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "AS",
       "name": "American Samoa",
       "benefit_master_directory": "https://www.usa.gov/state-social-services",
       "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
-      "housing_directory": "https://www.ncsha.org/housing-help/"
+      "housing_directory": "https://www.ncsha.org/housing-help/",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "AS",
+        "jurisdiction_name": "American Samoa",
+        "state_fips": null,
+        "url": null,
+        "phone": null,
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "NOT_PUBLISHED_IN_SUPPLIED_DIRECTORY",
+        "phone_verification": "NOT_PUBLISHED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "GU",
       "name": "Guam",
       "benefit_master_directory": "https://www.usa.gov/state-social-services",
       "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
-      "housing_directory": "https://www.ncsha.org/housing-help/"
+      "housing_directory": "https://www.ncsha.org/housing-help/",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "GU",
+        "jurisdiction_name": "Guam",
+        "state_fips": null,
+        "url": null,
+        "phone": "(671) 475-2653",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "NOT_PUBLISHED_IN_SUPPLIED_DIRECTORY",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "MP",
@@ -1194,7 +2254,27 @@
       "fips": "69",
       "benefit_master_directory": "https://www.usa.gov/state-social-services",
       "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
-      "housing_directory": "https://www.ncsha.org/housing-help/"
+      "housing_directory": "https://www.ncsha.org/housing-help/",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "MP",
+        "jurisdiction_name": "Northern Mariana Islands",
+        "state_fips": "69",
+        "url": "https://dcca.gov.mp/",
+        "phone": null,
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_PUBLISHED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "PR",
@@ -1202,7 +2282,27 @@
       "fips": "72",
       "benefit_master_directory": "https://www.usa.gov/state-social-services",
       "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
-      "housing_directory": "https://www.ncsha.org/housing-help/"
+      "housing_directory": "https://www.ncsha.org/housing-help/",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "PR",
+        "jurisdiction_name": "Puerto Rico",
+        "state_fips": "72",
+        "url": "https://pr.gov/Pages/ayuda-energia.aspx",
+        "phone": null,
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "HTTPS_SCHEME_NOT_REVALIDATED",
+        "phone_verification": "NOT_PUBLISHED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     },
     {
       "code": "VI",
@@ -1210,7 +2310,27 @@
       "fips": "78",
       "benefit_master_directory": "https://www.usa.gov/state-social-services",
       "liheap_master_directory": "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
-      "housing_directory": "https://www.ncsha.org/housing-help/"
+      "housing_directory": "https://www.ncsha.org/housing-help/",
+      "liheap_program": {
+        "program_name": "Low Income Home Energy Assistance Program (LIHEAP)",
+        "jurisdiction_code": "VI",
+        "jurisdiction_name": "U.S. Virgin Islands",
+        "state_fips": "78",
+        "url": "http://www.dhs.gov.vi/financial_programs/energy_assist.html",
+        "phone": "1-340-773-2980",
+        "source_provenance": "USER_SUPPLIED_RESEARCH",
+        "source_label": "State and territory LIHEAP links and contacts supplied in the project research extract; not independently revalidated in this implementation.",
+        "candidate_as_of": "2026-12-28",
+        "source_status": "USER_SUPPLIED_CANDIDATE",
+        "verification_state": "REVALIDATION_REQUIRED",
+        "publication_state": "DISCOVERY_ONLY",
+        "partner_state": "NOT_PARTNERED",
+        "service_availability": "PROGRAM_YEAR_AND_LOCAL_INTAKE_NOT_VERIFIED",
+        "url_security": "TLS_REDIRECT_NOT_VERIFIED",
+        "phone_verification": "NOT_REVALIDATED",
+        "program_year": null,
+        "notes": "Use the ACF LIHEAP state and territory directory as the authoritative fallback. Revalidate this destination, phone, program year, intake dates, and local provider before presenting it as an active application route."
+      }
     }
   ],
   "master_sources": [
