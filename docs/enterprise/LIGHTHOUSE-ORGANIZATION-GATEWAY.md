@@ -72,6 +72,16 @@ External church-management platforms are optional adapters, not prerequisites fo
 
 Initial interoperability scope should be organization profile, public service catalog, public locations, public events, and opt-in volunteer opportunities. Do not import membership rolls, giving records, pastoral notes, prayer requests, private messaging, minors' data, attendance histories, or resident case information into the national Beacon directory. No vendor is assumed to be a partner. \`church-register.com\` was supplied as an experience reference; no working API, ownership, or integration authorization has been established.
 
+## Vendor interoperability evidence
+
+The adapter boundary is intentionally vendor-neutral. Official documentation confirms that integration mechanisms and data sensitivity differ by provider:
+
+- [Planning Center API authentication](https://api.planningcenteronline.com/docs/overview/authentication) documents OAuth 2.0 and product-specific scopes including Calendar, Groups, Services, People, and Giving. A multi-church integration should use OAuth rather than a single church user's personal access token. The Gateway should request only calendar/public-event scopes when needed; People and Giving scopes are excluded from the public Beacon adapter.
+- [Breeze API reference](https://app.breezechms.com/api) documents API-key-based access and endpoints for People and Events. The adapter must not ingest People records, household/member details, or profile data. Public events may be imported only when the organization explicitly authorizes the specific calendar/event scope and the source terms permit it.
+- [Pushpay Church Community Builder API overview](https://docs.pushpay.io/chms-v2/docs/getting-started) documents three-legged OAuth 2.0 and church administrator authorization. Its documented API separates permissions such as individuals and groups; the Gateway must not request or ingest individual/member records for public discovery.
+
+These are verified examples of vendor documentation, not active i-CARE integrations or endorsements. Each participating church must authorize its own connection. A connector is not enabled until its exact API scope, data fields, token storage, revocation, deletion, retention, and sandbox acceptance tests have been reviewed.
+
 ## Integration with the existing platform
 
 The Gateway uses the existing Cloudflare Worker and D1 database, the existing national source and Beacon model, the existing reviewer/publisher credential policy, and the existing static Pages publication model. It does not introduce another host, database, authentication vendor, or resident case-management system.
