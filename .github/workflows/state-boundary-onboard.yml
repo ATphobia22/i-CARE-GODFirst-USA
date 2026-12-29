@@ -126,7 +126,7 @@ jobs:
               git push --set-upstream origin "$BRANCH"
             else
               echo "$STATE boundary artifact is already current on $BRANCH."
-              git push --set-upstream origin "$BRANCH" || true
+              git push --set-upstream origin "$BRANCH"
             fi
 
             PR_NUMBER="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --head "$BRANCH" --json number --jq '.[0].number // empty')"
