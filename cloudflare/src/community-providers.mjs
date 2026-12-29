@@ -120,6 +120,10 @@ function normalizeProvider(provider) {
   } catch { return null; }
   const lat = provider.lat === null || provider.lat === undefined || provider.lat === "" ? Number.NaN : Number(provider.lat);
   const lon = provider.lon === null || provider.lon === undefined || provider.lon === "" ? Number.NaN : Number(provider.lon);
+  const partnershipVerified = provider.partner_state === "PARTNERED" && provider.partnership_verified === true &&
+    typeof provider.partnership_agreement_id === "string" && provider.partnership_agreement_id.trim().length > 0 &&
+    typeof provider.partnership_verified_by === "string" && provider.partnership_verified_by.trim().length > 0 &&
+    typeof provider.partnership_verified_at === "string" && Number.isFinite(Date.parse(provider.partnership_verified_at));
   return {
     id: provider.id,
     name: provider.name.trim(),
@@ -138,6 +142,7 @@ function normalizeProvider(provider) {
     lon: validCoordinate(lon, -180, 180) ? lon : null,
     geocode_precision: provider.geocode_precision || "UNAVAILABLE",
     source_id: provider.source_id,
+    partner_state: partnershipVerified ? "PARTNERED" : "NOT_PARTNERED",
     source_url: url.href,
     source_as_of: provider.source_as_of || null,
     services: Array.isArray(provider.services) ? provider.services : [],
