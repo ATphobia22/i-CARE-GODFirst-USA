@@ -486,3 +486,14 @@ test("national JSON Schema enumerates the exact 50 states and six territory code
   assert.deepEqual([...schema.properties.states.items.properties.code.enum].sort(), expectedStates);
   assert.deepEqual([...schema.properties.coverage.properties.territories.items.enum].sort(), expectedTerritories);
 });
+
+
+test("state resource lookup validates ZIP input before delegating to the national provider directory", async () => {
+  const response = await handleBeaconEcosystemRequest(
+    new Request("https://worker.test/api/beacons/resources?state=AL&zip=1234"),
+    {}
+  );
+  assert.equal(response.status, 400);
+  const body = await response.json();
+  assert.match(body.detail, /ZIP must contain exactly five digits/i);
+});
