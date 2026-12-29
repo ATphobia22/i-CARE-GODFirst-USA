@@ -159,3 +159,11 @@ test("Church Gateway exposes the source-attributed state and tradition discovery
   assert.ok(serviceWorker.includes("./church-beacons.js"));
   assert.ok(serviceWorker.includes("./data/national/sources/church-discovery.json"));
 });
+
+test("Dashboard settings dialog is valid, accessible, and remains a native collapsible control", () => {
+  assert.ok(dashboard.includes('<dialog id="settings" aria-labelledby="seth">'));
+  assert.ok(!dashboard.includes("<dialog<dialog"));
+  assert.ok(dashboard.includes('id="settingsbtn"'));
+  assert.ok(dashboard.includes('id="setclose"'));
+  assert.ok(dashboard.includes("showModal"));
+});
