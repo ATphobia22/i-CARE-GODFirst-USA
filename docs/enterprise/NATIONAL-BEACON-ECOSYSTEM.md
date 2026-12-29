@@ -25,6 +25,9 @@ All resources in the initial Indiana package have `partner_state: NOT_PARTNERED`
 |---|---|
 | `site/data/community/national-beacon-sources.json` | Source-authority registry for national and Indiana navigation sources. |
 | `site/data/community/indiana-beacon-package.json` | Indiana discovery package, including explicit non-partnership and verification states. |
+| `site/data/community/national-state-resource-index.json` | State HFA navigation, federal master directories, territory navigation, program lifecycle, and integration authorization gates. |
+| `site/data/community/icare-hsds-profile.schema.json` | Published HSDS 3.3.1-compatible organization/service/location profile with provenance requirements. |
+| `schemas/hsds/national-state-resource-index.schema.json` | National state-index validation schema. |
 | `site/data/community/icare-hsds-profile.schema.json` | Strict HSDS-compatible organization, service, and location interchange profile. |
 | `cloudflare/src/beacon-ecosystem.mjs` | Worker routes, validation, state transitions, consent controls, and partner authorization. |
 | `cloudflare/migrations/0011_national_beacon_ecosystem.sql` | D1 verification, audit, referral, and append-only event tables. |
@@ -39,6 +42,10 @@ The HSDS profile is published as a static Pages artifact at `/data/community/ica
 |---|---|
 | `GET /api/beacons/health` | Reports static registry and D1/partner configuration state. |
 | `GET /api/beacons/sources` | Returns the source-authority registry and review timestamp. |
+| `GET /api/beacons/states` and `GET /api/beacons/states?code=IN` | Returns the national state/territory navigation index or a single jurisdiction record. |
+| `GET /api/beacons/integrations` | Returns adapter authorization and integration posture. |
+| `GET /api/beacons/program-status` | Returns active/ended program lifecycle metadata. |
+| `GET /api/beacons/sync-status` | Returns safe D1 source-sync metadata; returns 503 until migration 0012 is applied. |
 | `GET /api/beacons/resources?state=IN` | Returns the Indiana discovery package and, when D1 migration is present, human-published resources. |
 | `POST /api/beacons/referrals` | Creates a consented, privacy-minimized referral record and returns a one-time withdrawal token. Requires D1 and the referral rate-limit binding. |
 | `POST /api/beacons/referrals/{uuid}/withdraw` | Lets the resident withdraw the referral using the one-time token; only its SHA-256 hash is stored. |
