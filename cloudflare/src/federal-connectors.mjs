@@ -28,9 +28,10 @@ export async function fetchCensusACS(fetcher,params={},env={}){
  const url=new URL(`https://api.census.gov/data/${year}/acs/acs5`);
  url.searchParams.set("get",variables.join(","));url.searchParams.set("key",apiKey);url.searchParams.set("for","county:*");url.searchParams.set("in","state:"+fipsState(state));
  const data=await json(fetcher,url.toString());
+ const publicSourceUrl=new URL(url);publicSourceUrl.searchParams.delete("key");
  if(!Array.isArray(data)||data.length<2||!Array.isArray(data[0]))throw Error("Census ACS response has an invalid tabular schema");
  const header=data[0],rows=data.slice(1,MAX_ROWS+1);
- return rows.map(row=>{const value=Object.fromEntries(header.map((key,i)=>[key,row[i]]));const county=String(value.county||"");return {id:"census-acs5:"+state+county,source_id:"census_acs5",state,geoid:fipsState(state)+county,geography:text(value.NAME,240),vintage:year,population_estimate:Number(value.B01003_001E),population_moe:Number(value.B01003_001M),poverty_population_estimate:Number(value.B17001_002E),poverty_population_moe:Number(value.B17001_002M),source_url:url.toString(),evidence_class:"REFERENCE_DATA",provenance:"OBSERVED",eligibility_verified:false,operationally_accepted:false}}).filter(x=>/^\d{5}$/.test(x.geoid)&&Number.isFinite(x.population_estimate));
+ return rows.map(row=>{const value=Object.fromEntries(header.map((key,i)=>[key,row[i]]));const county=String(value.county||"");return {id:"census-acs5:"+state+county,source_id:"census_acs5",state,geoid:fipsState(state)+county,geography:text(value.NAME,240),vintage:year,population_estimate:Number(value.B01003_001E),population_moe:Number(value.B01003_001M),poverty_population_estimate:Number(value.B17001_002E),poverty_population_moe:Number(value.B17001_002M),source_url:publicSourceUrl.toString(),evidence_class:"REFERENCE_DATA",provenance:"OBSERVED",eligibility_verified:false,operationally_accepted:false}}).filter(x=>/^\d{5}$/.test(x.geoid)&&Number.isFinite(x.population_estimate));
 }
 export async function fetchEPAFacilities(fetcher,params={}){
  const state=stateCode(params.state);if(!state)throw Error("EPA FRS sync requires a valid two-letter state");

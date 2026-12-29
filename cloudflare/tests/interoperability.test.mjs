@@ -45,7 +45,7 @@ function providerResponse(data){return new Response(JSON.stringify(data),{status
 test("Census ACS adapter normalizes county estimates and margins of error",async()=>{
  const data=[["NAME","B01003_001E","B01003_001M","B17001_002E","B17001_002M","state","county"],["Posey County, Indiana","25300","120","3000","210","18","129"]];
  const rows=await fetchCensusACS(async(url)=>{assert.match(String(url),/key=census-key/);return providerResponse(data)},{state:"IN"},{CENSUS_API_KEY:"census-key"});
- assert.equal(rows[0].geoid,"18129");assert.equal(rows[0].population_estimate,25300);assert.equal(rows[0].population_moe,120);assert.equal(rows[0].eligibility_verified,false);
+ assert.equal(rows[0].geoid,"18129");assert.equal(rows[0].population_estimate,25300);assert.equal(rows[0].population_moe,120);assert.equal(rows[0].eligibility_verified,false);assert.doesNotMatch(rows[0].source_url,/census-key/);
 });
 test("Census ACS rejects malformed state and unsupported vintages",async()=>{
  await assert.rejects(fetchCensusACS(async()=>providerResponse([]),{state:"XX"},{CENSUS_API_KEY:"census-key"}),/supported state/);
