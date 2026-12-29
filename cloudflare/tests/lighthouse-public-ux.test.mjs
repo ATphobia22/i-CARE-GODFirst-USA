@@ -72,6 +72,7 @@ test("published organization profiles join the shared dashboard geography consum
     assert.ok(html.includes('partner_state:"NOT_PARTNERED"'));
     assert.ok(html.includes('service_availability:"NOT_ASSERTED"'));
     assert.ok(html.includes("map_eligible:false"));
+    assert.ok(html.includes("city:null,organization_city:org.city"));
     assert.ok(html.includes("consumerProjection(DATA.faithBeacons||[])"));
   }
 });
@@ -79,5 +80,6 @@ test("published organization profiles join the shared dashboard geography consum
 test("shared geography adapter searches and filters organization service-category arrays", () => {
   const adapter = readFileSync(new URL("../../site/consumer-adapter.js", import.meta.url), "utf8");
   assert.ok(adapter.includes('category:["category","categories","service_categories"]'));
+  assert.ok(adapter.includes("organization_city"));
   assert.ok(adapter.includes('record[field].join(" ")'));
 });
