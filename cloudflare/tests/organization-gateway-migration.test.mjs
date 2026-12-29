@@ -10,4 +10,6 @@ test("Lighthouse organization gateway migration is append-only and separates pub
   assert.match(migration, /UNIQUE\(submission_id,reviewer_id,decision\)/);
   assert.match(migration, /lighthouse_organization_events_no_update/);
   assert.match(migration, /lighthouse_organization_events_no_delete/);
+  assert.match(migration, /lighthouse_organization_reviews_no_update/);
+  assert.match(migration, /lighthouse_organization_reviews_no_delete/);
 });
