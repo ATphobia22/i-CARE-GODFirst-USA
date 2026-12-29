@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from collections import Counter
 import sys
 from pathlib import Path
 from typing import Any
@@ -47,6 +48,9 @@ def render_section(code: str, state: dict[str, Any], national_manifest: dict[str
     vintage = int(vintage_match.group(1))
 
     shards: dict[str, dict[str, Any]] = {}
+    place_types: Counter[str] = Counter()
+    subdivision_statuses: Counter[str] = Counter()
+    subdivision_name_types: Counter[str] = Counter()
     layer_specs = (
         ("counties", "counties"),
         ("places", "places"),
@@ -74,10 +78,29 @@ def render_section(code: str, state: dict[str, Any], national_manifest: dict[str
             seen.add(geoid)
             if filename == "subdivisions":
                 require(str(record.get("county_geoid") or "") == geoid[:5], f"{code}: subdivision parent county mismatch")
+                require(record.get("legal_township_status") == "NOT_INDEPENDENTLY_VERIFIED", f"{code}: unsupported legal township assertion")
+                require(record.get("governmental_status") in {
+                    "ACTIVE_GOVERNMENT", "ACTIVE_PARTIALLY_CONSOLIDATED_GOVERNMENT",
+                    "STATISTICAL_ENTITY", "GEOGRAPHY_HIERARCHY_FILLER",
+                    "INACTIVE_GOVERNMENT", "NONFUNCTIONING_LEGAL_ENTITY", "UNAVAILABLE",
+                }, f"{code}: subdivision FUNCSTAT classification missing")
+                require(record.get("name_type") in {
+                    "CHARTER_TOWNSHIP_NAMED", "TOWNSHIP_NAMED", "TOWN_NAMED",
+                    "BOROUGH_NAMED", "CITY_NAMED", "VILLAGE_NAMED",
+                    "CENSUS_DIVISION_NAMED", "OTHER_CENSUS_SUBDIVISION",
+                }, f"{code}: subdivision name classification missing")
+                subdivision_statuses[str(record["governmental_status"])] += 1
+                subdivision_name_types[str(record["name_type"])] += 1
             elif filename == "places":
                 require(record.get("parent_geoid") == fips, f"{code}: place parent must remain state")
                 require(record.get("county_geoid") is None, f"{code}: unsupported place county assignment")
                 require(record.get("county_assignment") == "UNAVAILABLE", f"{code}: place county assignment must remain UNAVAILABLE")
+                is_cdp = str(record.get("lsad") or "") in {"55", "57", "62"}
+                expected_class = "CENSUS_DESIGNATED_PLACE" if is_cdp else "NON_CDP_CENSUS_PLACE"
+                expected_incorporation = "NOT_INCORPORATED_CDP" if is_cdp else "UNVERIFIED"
+                require(record.get("place_classification") == expected_class, f"{code}: place classification does not match Census LSAD")
+                require(record.get("incorporation_status") == expected_incorporation, f"{code}: place incorporation status mismatch")
+                place_types[expected_class] += 1
             else:
                 require(str(record.get("parent_geoid") or "") == fips, f"{code}: county parent mismatch")
         shards[label] = {"count": len(records), "as_of": str(shard["as_of"])}
@@ -100,6 +123,17 @@ def render_section(code: str, state: dict[str, Any], national_manifest: dict[str
     county_count = shards["counties"]["count"]
     place_count = shards["places"]["count"]
     subdivision_count = shards["county_subdivisions"]["count"]
+    cdp_count = place_types["CENSUS_DESIGNATED_PLACE"]
+    non_cdp_count = place_types["NON_CDP_CENSUS_PLACE"]
+    active_subdivision_count = (
+        subdivision_statuses["ACTIVE_GOVERNMENT"]
+        + subdivision_statuses["ACTIVE_PARTIALLY_CONSOLIDATED_GOVERNMENT"]
+    )
+    statistical_subdivision_count = subdivision_statuses["STATISTICAL_ENTITY"]
+    township_named_count = (
+        subdivision_name_types["TOWNSHIP_NAMED"]
+        + subdivision_name_types["CHARTER_TOWNSHIP_NAMED"]
+    )
     as_of = shards["counties"]["as_of"]
     require(state.get("county_count") == county_count, f"{code}: state profile county_count does not match Census shard")
     current = vintage >= 2026
@@ -120,13 +154,24 @@ def render_section(code: str, state: dict[str, Any], national_manifest: dict[str
 | Census places | {place_count} |
 | Census county subdivisions | {subdivision_count} |
 
+**Census place classification:** {cdp_count} records have LSAD codes that identify
+Census-designated places; {non_cdp_count} are non-CDP Census place records whose
+incorporation status remains unverified without an additional official
+Boundary and Annexation Survey/TIGER legal-place join.
+
+**County-subdivision function:** {active_subdivision_count} records have an
+active-government FUNCSTAT; {statistical_subdivision_count} are explicitly
+statistical entities. {township_named_count} are named as townships or charter
+townships in the Census source, but their legal township status remains
+**NOT INDEPENDENTLY VERIFIED** until matched with state/local legal records.
+
 The county layer includes counties and county equivalents. Census places can
-include incorporated municipalities and census-designated places (CDPs); a
-CDP is statistical geography, not an incorporated city. County subdivisions
-may represent minor civil divisions, census county divisions, or other
-statistical entities; not every subdivision is a governmental township.
-Only call a place an incorporated city or a subdivision a township when a
-separate authoritative state or local source verifies that legal status.
+include incorporated municipalities and census-designated places (CDPs); LSAD
+codes 55, 57, and 62 explicitly identify CDPs. A CDP is statistical geography,
+not an incorporated city. County subdivisions may represent minor civil
+divisions, census county divisions, or other statistical entities. FUNCSTAT
+distinguishes active governmental and statistical entities, but legal township
+status still requires independent state/local evidence.
 
 A Census place GEOID does not encode a county, and a place may cross county
 boundaries. Place-to-county assignment therefore remains **UNAVAILABLE**
@@ -172,6 +217,11 @@ def update_readme(path: Path, section: str, vintage: int) -> bool:
     content = content.replace(
         "2024 Gazetteer",
         f"Gazetteer vintage {vintage}",
+    )
+    content = re.sub(
+        r"(?i)geography also records [0-9,]+ places and [0-9,]+ subdivisions for [^.;\n]+",
+        "linked Census place and county-subdivision details are documented in the generated geography section below",
+        content,
     )
     content = re.sub(
         r"(?im)^.*NOT PUSHED.*staged.*(?:\n|$)",
