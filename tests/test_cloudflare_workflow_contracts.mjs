@@ -74,7 +74,7 @@ test("production deploy synchronizes reviewer secrets atomically and defaults su
 test("Workers Builds deployment lane is followed by live Worker and D1 API verification", () => {
   const smoke = workerWorkflow.slice(workerWorkflow.indexOf("  live_smoke:"));
   assert.ok(smoke.includes("needs: verify"));
-  assert.ok(smoke.includes("CLOUDFLARE_DEPLOY_VIA_ACTIONS != 'true'"));
+  assert.ok(smoke.includes("vars.CLOUDFLARE_DEPLOY_VIA_ACTIONS != 'true'"));
   assert.ok(smoke.includes("/healthz"));
   assert.ok(smoke.includes("/readyz"));
   assert.ok(smoke.includes("/version"));
