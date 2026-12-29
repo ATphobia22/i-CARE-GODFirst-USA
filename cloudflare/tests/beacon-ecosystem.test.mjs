@@ -371,6 +371,17 @@ test("national directory exposes state, integration, and program lifecycle route
   assert.equal(programs.programs.find((item) => item.id === "acp").status, "ENDED");
 });
 
+test("Indiana pilot resources retain national benefit navigation and provider lookup metadata", async () => {
+  const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/resources?state=IN"), {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.partner_state, "NOT_PARTNERED");
+  assert.equal(body.master_directories.snap, "https://www.fns.usda.gov/snap/state-directory");
+  assert.equal(body.master_directories.medicaid_chip, "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip");
+  assert.equal(body.master_directories.housing_finance_agency.name, "Indiana Housing and Community Development Authority");
+  assert.equal(body.local_provider_lookup.integration_id, "national-provider-snapshot");
+});
+
 test("source sync status requires the D1 migration and returns only safe operational metadata", async () => {
   const response = await handleBeaconEcosystemRequest(new Request("https://worker.test/api/beacons/sync-status"), {});
   assert.equal(response.status, 503);
