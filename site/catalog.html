@@ -457,6 +457,9 @@ init();
         "<a href=\"data/state-packages/" + esc(p.code) + "/state.json\">State package (state.json)</a> · " +
         "<a href=\"data/state-packages/" + esc(p.code) + "/sources.json\">sources.json</a> · " +
         "<a href=\"data/state-packages/" + esc(p.code) + "/counties.json\">counties.json</a> · " +
+        "<a href=\"data/national/" + esc(p.fips) + "/places.json\">Census places</a> · " +
+        "<a href=\"data/national/" + esc(p.fips) + "/subdivisions.json\">County subdivisions</a> · " +
+        "<a href=\"data/care/beacons-by-state/" + esc(p.code) + ".json\">Church &amp; faith records</a> · " +
         "<a href=\"./us-grant-matrix.html#" + esc(p.code) + "\">Grant Matrix: " + esc(p.code) + "</a> · " +
         "<a href=\"data/state-funding/" + esc(p.code) + ".json\">State funding programs (JSON)</a>"
       : "Choose a state above. Geography, sources, pathways, pipeline and document tools all follow that one selection.";
@@ -638,10 +641,8 @@ init();
           "This packet does not submit an application or certify eligibility. Human authority remains final."
       ];
     }
-    var text = lines.join("\\        "<a href=\"data/national/" + esc(p.fips) + "/places.json\">Census places</a> · " +
-        "<a href=\"data/national/" + esc(p.fips) + "/subdivisions.json\">County subdivisions</a> · " +
-        "<a href=\"data/care/beacons-by-state/" + esc(p.code) + ".json\">Church &amp; faith records</a> · " +
-n");\n    $("#ast-doc-preview").textContent = text;
+    var text = lines.join("\\n");
+    $("#ast-doc-preview").textContent = text;
     return text;
   }
   function download(name, text, type) {
