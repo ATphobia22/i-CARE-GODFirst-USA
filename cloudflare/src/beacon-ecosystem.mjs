@@ -1,8 +1,10 @@
 import sourcesDocument from "../../site/data/community/national-beacon-sources.json" with { type: "json" };
 import indianaDocument from "../../site/data/community/indiana-beacon-package.json" with { type: "json" };
+import nationalStateDocument from "../../site/data/community/national-state-resource-index.json" with { type: "json" };
 
 export const BEACON_SOURCE_AUTHORITIES = Object.freeze(sourcesDocument.sources);
 export const INDIANA_BEACON_PACKAGE = Object.freeze(indianaDocument);
+export const NATIONAL_STATE_DIRECTORY = Object.freeze(nationalStateDocument);
 
 const RESOURCE_BY_ID = new Map(INDIANA_BEACON_PACKAGE.resources.map((resource) => [resource.id, resource]));
 const NEED_CATEGORIES = new Set([
@@ -459,6 +461,22 @@ export async function handleBeaconEcosystemRequest(request, env = {}) {
   }
   if (path === "/api/beacons/sources" && ["GET","HEAD"].includes(request.method)) {
     return json(request, env, { schema_version: sourcesDocument.schema_version, reviewed_at: sourcesDocument.reviewed_at, sources: BEACON_SOURCE_AUTHORITIES });
+  }
+  if (path === "/api/beacons/states" && ["GET","HEAD"].includes(request.method)) {
+    return json(request, env, {
+      schema_version: NATIONAL_STATE_DIRECTORY.schema_version,
+      dataset_id: NATIONAL_STATE_DIRECTORY.dataset_id,
+      reviewed_at: NATIONAL_STATE_DIRECTORY.reviewed_at,
+      coverage: NATIONAL_STATE_DIRECTORY.coverage,
+      states: NATIONAL_STATE_DIRECTORY.states,
+      territories: NATIONAL_STATE_DIRECTORY.territories || []
+    });
+  }
+  if (path === "/api/beacons/integrations" && ["GET","HEAD"].includes(request.method)) {
+    return json(request, env, { integrations: NATIONAL_STATE_DIRECTORY.integrations || [] });
+  }
+  if (path === "/api/beacons/program-status" && ["GET","HEAD"].includes(request.method)) {
+    return json(request, env, { programs: NATIONAL_STATE_DIRECTORY.program_status || [] });
   }
   if (path === "/api/beacons/resources" && ["GET","HEAD"].includes(request.method)) {
     const state = url.searchParams.get("state");
