@@ -65,7 +65,7 @@ class Gazetteer2026Tests(unittest.TestCase):
 
     def test_utf8_bom_is_removed_from_2026_header(self) -> None:
         rows = registry._rows_from_text(
-            "\\ufeffUSPS|GEOID|NAME\\nGA|13001|Appling County\\n"
+            "\ufeffUSPS|GEOID|NAME\nGA|13001|Appling County\n"
         )
         self.assertEqual(rows[0]["USPS"], "GA")
         self.assertEqual(rows[0]["GEOID"], "13001")
