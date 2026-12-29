@@ -67,7 +67,7 @@ export async function fetchNOAAClimate(fetcher,params={},env={}){
  for(const [k,v] of Object.entries({datasetid:"GHCND",locationid:"FIPS:"+fipsState(state),startdate:isoDate(start),enddate:isoDate(end),limit:String(Math.min(100,Math.max(1,Number(params.limit)||50)),),sortfield:"date",sortorder:"desc"}))url.searchParams.set(k,v);
  const data=await json(fetcher,url.toString(),{token});
  if(!Array.isArray(data.results))throw Error("NOAA CDO response missing results");
- return data.results.slice(0,MAX_ROWS).map(r=>({id:"noaa-cdo:"+String(r.id||""),source_id:"noaa_cdo",state,station_id:text(r.station,120),datatype:text(r.datatype,40),date:text(r.date,60),value:Number(r.value),unit:text(r.unit,30),source_url:"https://www.ncei.noaa.gov/cdo-web/api/v2/data",evidence_class:"HYDROLOGIC_OBSERVATION",provenance:"OBSERVED",eligibility_verified:false,operationally_accepted:false})).filter(x=>x.id!=="noaa-cdo:"&&Number.isFinite(x.value));
+ return data.results.slice(0,MAX_ROWS).map(r=>({id:"noaa-cdo:"+String(r.id||""),source_id:"noaa_cdo",state,station_id:text(r.station,120),datatype:text(r.datatype,40),date:text(r.date,60),value:Number(r.value),unit:text(r.unit,30),source_url:"https://www.ncei.noaa.gov/cdo-web/api/v2/data",evidence_class:"WEATHER_OBSERVATION",provenance:"OBSERVED",eligibility_verified:false,operationally_accepted:false})).filter(x=>x.id!=="noaa-cdo:"&&Number.isFinite(x.value));
 }
 export async function fetchUSGSWaterData(fetcher,params={}){
  const state=stateCode(params.state);if(!state)throw Error("USGS Water Data sync requires a valid two-letter state");
