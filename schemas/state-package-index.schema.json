@@ -9,7 +9,8 @@
     "count",
     "packages",
     "geography",
-    "faith_site_coverage"
+    "faith_site_coverage",
+    "coverage_scope"
   ],
   "properties": {
     "schema": {
@@ -36,7 +37,9 @@
           "county_count",
           "source_count",
           "geography",
-          "faith_site_coverage"
+          "faith_site_coverage",
+          "completeness_scope",
+          "coverage_gaps"
         ],
         "properties": {
           "code": {
@@ -67,6 +70,33 @@
           },
           "faith_site_coverage": {
             "$ref": "#/$defs/faithSiteCoverage"
+          },
+          "completeness_scope": {
+            "const": "STATE_PROFILE_COUNTY_PACKAGE_AND_REGISTERED_SOURCES"
+          },
+          "coverage_gaps": {
+            "type": "object",
+            "required": [
+              "municipal_incorporation_status",
+              "legal_township_status",
+              "place_to_county_crosswalk",
+              "local_congregation_directory"
+            ],
+            "properties": {
+              "municipal_incorporation_status": {
+                "type": "string"
+              },
+              "legal_township_status": {
+                "const": "NOT_INDEPENDENTLY_VERIFIED"
+              },
+              "place_to_county_crosswalk": {
+                "const": "UNAVAILABLE_UNTIL_AUTHORITATIVE_SPATIAL_JOIN"
+              },
+              "local_congregation_directory": {
+                "const": "NOT_VERIFIED_COMPLETE"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": true
@@ -77,6 +107,39 @@
     },
     "faith_site_coverage": {
       "$ref": "#/$defs/faithSiteCoverageSummary"
+    },
+    "coverage_scope": {
+      "type": "object",
+      "required": [
+        "core_state_package",
+        "geography_vintage",
+        "municipal_incorporation_status",
+        "legal_township_status",
+        "place_to_county_crosswalk",
+        "local_congregation_directory"
+      ],
+      "properties": {
+        "core_state_package": {
+          "const": "COMPLETE"
+        },
+        "geography_vintage": {
+          "type": "integer",
+          "minimum": 2000
+        },
+        "municipal_incorporation_status": {
+          "type": "string"
+        },
+        "legal_township_status": {
+          "const": "NOT_INDEPENDENTLY_VERIFIED"
+        },
+        "place_to_county_crosswalk": {
+          "const": "UNAVAILABLE_UNTIL_AUTHORITATIVE_SPATIAL_JOIN"
+        },
+        "local_congregation_directory": {
+          "const": "NOT_VERIFIED_COMPLETE"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "$defs": {
@@ -165,7 +228,7 @@
             "places",
             "place_incorporation_status",
             "place_county_assignment"
-          },
+          ],
           "properties": {
             "county_subdivisions": {
               "type": "string"
