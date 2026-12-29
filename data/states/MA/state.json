@@ -1,15 +1,55 @@
 {
-  "schema": "icare.state_package.v1",
-  "state_code": "MA",
-  "state_fips": "25",
-  "name": "Massachusetts",
+ "schema": "icare.state_package.v1",
+ "state_code": "MA",
+ "state_fips": "25",
+ "name": "Massachusetts",
+ "as_of": "2026-12-29",
+ "data_status": "complete",
+ "package_status": "complete",
+ "source_count": 47,
+ "verification_counts": {
+  "connected": 1,
+  "human_verified": 37,
+  "listed": 9
+ },
+ "files": [
+  "README.md",
+  "state.json",
+  "counties.json",
+  "sources.json",
+  "sources_public_safety_delta.json"
+ ],
+ "public_safety_trio": "listed_delta_2026-12-29",
+ "honesty": "Listed/connected/human_verified describe source identity only. Emergencies: 911. Community: 211.",
+ "one_front_door": {
+  "emergency": "911",
+  "suicide_crisis": "988",
+  "community_services": "211"
+ },
+ "county_count": 14,
+ "source_reconciliation": {
   "as_of": "2026-12-29",
-  "data_status": "complete",
-  "package_status": "complete",
-  "source_count": 43,
-  "verification_counts": {"human_verified": 33, "listed": 7},
-  "files": ["README.md", "state.json", "counties.json", "sources.json", "sources_public_safety_delta.json"],
-  "public_safety_trio": "listed_delta_2026-12-29",
-  "honesty": "Listed/connected/human_verified describe source identity only. Emergencies: 911. Community: 211.",
-  "one_front_door": {"emergency": "911", "suicide_crisis": "988", "community_services": "211"}
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [
+   "sources_public_safety_delta.json"
+  ],
+  "canonical_rows_before": 40,
+  "published_mirror_rows_before": 44,
+  "delta_rows_seen": 3,
+  "mirror_rows_restored": 4,
+  "mirror_ids_restored": [
+   "beacon-ma-local-a-place-to-turn",
+   "beacon-ma-local-franklin-food-pantry",
+   "beacon-ma-local-northampton-survival-center",
+   "beacon-ma-project-bread-foodsource"
+  ],
+  "delta_rows_restored": 3,
+  "delta_ids_restored": [
+   "us-ma-ems",
+   "us-ma-fire-marshal",
+   "us-ma-state-police"
+  ],
+  "conflicting_ids_canonical_preferred": [],
+  "rows_after": 47
+ }
 }

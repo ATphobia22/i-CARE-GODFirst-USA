@@ -2,14 +2,14 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "ND",
  "state_fips": "38",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 37,
+ "count": 41,
  "verification_counts": {
-  "unavailable": 1,
-  "human_verified": 26,
   "connected": 5,
-  "listed": 5
+  "human_verified": 30,
+  "listed": 5,
+  "unavailable": 1
  },
  "sources": [
   {
@@ -806,6 +806,130 @@
    "purpose": "Community beacon (disability) — North Dakota Centers for Independent Living",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-nd-great-plains-food-bank",
+   "state": "ND",
+   "state_fips": "38",
+   "category": "food_bank",
+   "name": "Great Plains Food Bank",
+   "url": "https://greatplainsfoodbank.org/get-help/",
+   "domain": "greatplainsfoodbank.org",
+   "official": true,
+   "discovered_via": "Official organization directory or state/association locator independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1720 3rd Avenue North, Fargo, ND 58102",
+   "city": "Fargo",
+   "zip": "58102",
+   "phone": "701-232-6219",
+   "service_counties": [],
+   "service_states": [
+    "ND"
+   ],
+   "source_url": "https://greatplainsfoodbank.org/about-us/",
+   "notes": "Official organization pages identify North Dakota's statewide food bank, partner pantries, shelters and meal sites across every ND county, and the Fargo distribution center. A warehouse address is not a public pantry location; residents should use the Get Help tools to find local partner sites.",
+   "purpose": "Food-access network and local pantry discovery; verify the individual distribution site, schedule, current availability, and any program requirements directly.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator/contact information, and only the published service geography described in notes",
+    "evidence": "https://greatplainsfoodbank.org/about-us/"
+   }
+  },
+  {
+   "id": "beacon-nd-local-emergency-food-pantry",
+   "state": "ND",
+   "state_fips": "38",
+   "category": "food_bank",
+   "name": "Emergency Food Pantry",
+   "url": "https://emergencyfoodpantry.com/get-help/",
+   "domain": "emergencyfoodpantry.com",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1101 4th Ave N",
+   "city": "Fargo",
+   "zip": "58102",
+   "phone": "701-237-9337",
+   "service_counties": [
+    "Cass County",
+    "Clay County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://emergencyfoodpantry.com/get-help/",
+   "notes": "\"The Emergency Food Pantry provides a week’s worth of nutritional food every other month.\" — proves direct food assistance; \"Families or individuals living in Cass or Clay County or surrounding areas can receive a food basket every other month.\" — proves explicitly stated coverage; \"Emergency Food Pantry 1101 4th Ave N Fargo, ND 58102\" — proves organization, street address, city, and ZIP; \"call 701.237.9337 to schedule an appointment\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"The Emergency Food Pantry provides a week’s worth of nutritional food every other month.\" — proves direct food assistance; \"Families or individuals living in Cass or Clay County or surrounding areas can receive a food basket every other month.\" — proves explicitly stated coverage; \"Emergency Food Pantry 1101 4th Ave N Fargo, ND 58102\" — proves organization, street address, city, and ZIP; \"call 701.237.9337 to schedule an appointment\" — proves phone.",
+    "source_url": "https://emergencyfoodpantry.com/get-help/"
+   }
+  },
+  {
+   "id": "beacon-nd-local-our-lady-of-grace-food-pantry",
+   "state": "ND",
+   "state_fips": "38",
+   "category": "food_bank",
+   "name": "Our Lady of Grace Food Pantry",
+   "url": "https://www.olgminot.org/food-pantry",
+   "domain": "www.olgminot.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "707 16th Avenue SW",
+   "city": "Minot",
+   "zip": "58701-6234",
+   "phone": "701-839-5520",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://www.olgminot.org/food-pantry",
+   "notes": "\"If you are in need of food assistance, the Our Lady of Grace Food Pantry is open most Mondays, Tuesdays, Thursdays and Fridays from 1:00 to 4:00 p.m.\" — proves direct food assistance and standing service; \"707 16th Avenue SW Minot, ND 58701-6234\" — proves street address, city, and ZIP; \"please contact our pantry during their open hours at 701-839-5520\" — proves pantry phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"If you are in need of food assistance, the Our Lady of Grace Food Pantry is open most Mondays, Tuesdays, Thursdays and Fridays from 1:00 to 4:00 p.m.\" — proves direct food assistance and standing service; \"707 16th Avenue SW Minot, ND 58701-6234\" — proves street address, city, and ZIP; \"please contact our pantry during their open hours at 701-839-5520\" — proves pantry phone.",
+    "source_url": "https://www.olgminot.org/food-pantry"
+   }
+  },
+  {
+   "id": "beacon-nd-local-the-lord-s-cupboard",
+   "state": "ND",
+   "state_fips": "38",
+   "category": "food_bank",
+   "name": "The Lord's Cupboard",
+   "url": "https://thelordscupboardfoodpantry.com/food-pantry-hours",
+   "domain": "thelordscupboardfoodpantry.com",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1901 South Broadway, Suite 2",
+   "city": "Minot",
+   "zip": "58701",
+   "phone": "701-839-1990",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://thelordscupboardfoodpantry.com/food-pantry-hours",
+   "notes": "\"Our food pantry is available to anyone who is in need\" — proves direct food assistance; \"Hours: Monday - 11am- 2pm Tuesdays - 5:30pm - 7:00pm Wednesdays- 11am-2pm Friday - 11am - 2pm\" — proves standing service hours; \"Physical address: 1901 South Broadway, Suite 2 Minot, ND 58701\" — proves street address, city, and ZIP; \"call: 701-839-1990\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Our food pantry is available to anyone who is in need\" — proves direct food assistance; \"Hours: Monday - 11am- 2pm Tuesdays - 5:30pm - 7:00pm Wednesdays- 11am-2pm Friday - 11am - 2pm\" — proves standing service hours; \"Physical address: 1901 South Broadway, Suite 2 Minot, ND 58701\" — proves street address, city, and ZIP; \"call: 701-839-1990\" — proves phone.",
+    "source_url": "https://thelordscupboardfoodpantry.com/food-pantry-hours"
+   }
   }
  ]
 }

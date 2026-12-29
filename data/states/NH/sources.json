@@ -2,14 +2,14 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "NH",
  "state_fips": "33",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 39,
+ "count": 43,
  "verification_counts": {
-  "human_verified": 35,
-  "unavailable": 1,
   "connected": 1,
-  "listed": 2
+  "human_verified": 39,
+  "listed": 2,
+  "unavailable": 1
  },
  "sources": [
   {
@@ -834,6 +834,127 @@
    "purpose": "Community beacon (childcare) — New Hampshire Head Start Association",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-nh-local-listen-food-pantry",
+   "state": "NH",
+   "state_fips": "33",
+   "category": "food_bank",
+   "name": "LISTEN Food Pantry",
+   "url": "https://www.listencs.org/food-pantry",
+   "domain": "www.listencs.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "60 Hanover St",
+   "city": "Lebanon",
+   "zip": "03766",
+   "phone": "603-448-4553",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://www.listencs.org/food-pantry",
+   "notes": "\"LISTEN Food Pantry located at 60 Hanover St, Lebanon, NH 03766\" — organization name, street address, city, and ZIP; \"LISTEN's Food Pantry serves anyone in need of food\" — direct food assistance; \"Walk-ins are welcome!\" — current direct access; \"Phone Number: (603) 448-4553\" — phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"LISTEN Food Pantry located at 60 Hanover St, Lebanon, NH 03766\" — organization name, street address, city, and ZIP; \"LISTEN's Food Pantry serves anyone in need of food\" — direct food assistance; \"Walk-ins are welcome!\" — current direct access; \"Phone Number: (603) 448-4553\" — phone.",
+    "source_url": "https://www.listencs.org/food-pantry"
+   }
+  },
+  {
+   "id": "beacon-nh-local-nashua-soup-kitchen-shelter",
+   "state": "NH",
+   "state_fips": "33",
+   "category": "food_bank",
+   "name": "Nashua Soup Kitchen & Shelter",
+   "url": "https://nsks.org/pantry-services/",
+   "domain": "nsks.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "2 Quincy St",
+   "city": "Nashua",
+   "zip": "03060",
+   "phone": "603-889-7770",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://nsks.org/pantry-services/",
+   "notes": "\"Pantry Services | Nashua Soup Kitchen & Shelter\" — organization name; \"Our food and pantry services are available to all in need within the greater Nashua area\" — direct food assistance; \"Call Us: 603-889-7770\" — phone; \"Visit Us: 2 Quincy St, Nashua, NH 03060\" — street address, city, and ZIP.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Pantry Services | Nashua Soup Kitchen & Shelter\" — organization name; \"Our food and pantry services are available to all in need within the greater Nashua area\" — direct food assistance; \"Call Us: 603-889-7770\" — phone; \"Visit Us: 2 Quincy St, Nashua, NH 03060\" — street address, city, and ZIP.",
+    "source_url": "https://nsks.org/pantry-services/"
+   }
+  },
+  {
+   "id": "beacon-nh-local-peterborough-food-pantry-a-program-of-peterborough-area-community-aid",
+   "state": "NH",
+   "state_fips": "33",
+   "category": "food_bank",
+   "name": "Peterborough Food Pantry, a program of Peterborough Area Community Aid",
+   "url": "https://www.pfoodpantry.org/",
+   "domain": "www.pfoodpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "52 Concord St",
+   "city": "Peterborough",
+   "zip": null,
+   "phone": "603-924-3008",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://www.pfoodpantry.org/",
+   "notes": "\"Peterborough Area Community Aid | Peterborough Food Pantry\" — organization name; \"We are a community based organization working to end hunger and food insecurity in 13 towns throughout the Monadnock Region\" — direct food-pantry coverage; \"Over 90% of all donations are dedicated to fulfilling our goal of directly assisting those in need\" — direct assistance; \"Contact (603) 924-3008\" — phone; \"Pantry Location 52 Concord St. Peterborough, NH\" — street address and city. The supplied page lists towns, not counties, so service_counties is empty; the ZIP is not evidenced for the pantry location.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Peterborough Area Community Aid | Peterborough Food Pantry\" — organization name; \"We are a community based organization working to end hunger and food insecurity in 13 towns throughout the Monadnock Region\" — direct food-pantry coverage; \"Over 90% of all donations are dedicated to fulfilling our goal of directly assisting those in need\" — direct assistance; \"Contact (603) 924-3008\" — phone; \"Pantry Location 52 Concord St. Peterborough, NH\" — street address and city. The supplied page lists towns, not counties, so service_counties is empty; the ZIP is not evidenced for the pantry location.",
+    "source_url": "https://www.pfoodpantry.org/"
+   }
+  },
+  {
+   "id": "beacon-nh-new-hampshire-food-bank",
+   "state": "NH",
+   "state_fips": "33",
+   "category": "food_bank",
+   "name": "New Hampshire Food Bank",
+   "url": "https://nhfoodbank.org/find-food/food-map/",
+   "domain": "nhfoodbank.org",
+   "official": true,
+   "discovered_via": "Official organization source independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "700 East Industrial Park Drive, Manchester, NH 03109",
+   "city": "Manchester",
+   "zip": "03109",
+   "phone": "603-669-9725",
+   "service_counties": [],
+   "service_states": [
+    "NH"
+   ],
+   "source_url": "https://nhfoodbank.org/find-food/food-map/",
+   "notes": "Official Food Bank map allows residents to search partner pantries and soup kitchens by city or town. The organization expressly says its map includes only NH Food Bank partner agencies and is not exhaustive; it recommends 211 for additional local resources.",
+   "purpose": "Food-access network and local pantry discovery; verify individual distribution site, schedule, current availability, and any program requirements directly.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator/contact information, and only the published service geography described in notes",
+    "evidence": "https://nhfoodbank.org/find-food/food-map/"
+   }
   }
  ]
 }

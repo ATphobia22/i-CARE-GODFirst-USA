@@ -1,0 +1,458 @@
+{
+  "as_of": "2026-12-26",
+  "beacon_count": 967,
+  "jurisdiction_count": 56,
+  "jurisdictions": [
+    {
+      "code": "AK",
+      "count": 23,
+      "fips": "02",
+      "name": "Alaska",
+      "path": "data/care/beacons-by-state/AK.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "AL",
+      "count": 21,
+      "fips": "01",
+      "name": "Alabama",
+      "path": "data/care/beacons-by-state/AL.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "AR",
+      "count": 25,
+      "fips": "05",
+      "name": "Arkansas",
+      "path": "data/care/beacons-by-state/AR.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "AS",
+      "count": 0,
+      "fips": "60",
+      "name": "American Samoa",
+      "path": "data/care/beacons-by-state/AS.json",
+      "status": "NO_REGISTERED_BEACONS"
+    },
+    {
+      "code": "AZ",
+      "count": 24,
+      "fips": "04",
+      "name": "Arizona",
+      "path": "data/care/beacons-by-state/AZ.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "CA",
+      "count": 36,
+      "fips": "06",
+      "name": "California",
+      "path": "data/care/beacons-by-state/CA.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "CO",
+      "count": 20,
+      "fips": "08",
+      "name": "Colorado",
+      "path": "data/care/beacons-by-state/CO.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "CT",
+      "count": 21,
+      "fips": "09",
+      "name": "Connecticut",
+      "path": "data/care/beacons-by-state/CT.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "DC",
+      "count": 16,
+      "fips": "11",
+      "name": "District of Columbia",
+      "path": "data/care/beacons-by-state/DC.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "DE",
+      "count": 20,
+      "fips": "10",
+      "name": "Delaware",
+      "path": "data/care/beacons-by-state/DE.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "FL",
+      "count": 20,
+      "fips": "12",
+      "name": "Florida",
+      "path": "data/care/beacons-by-state/FL.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "GA",
+      "count": 19,
+      "fips": "13",
+      "name": "Georgia",
+      "path": "data/care/beacons-by-state/GA.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "GU",
+      "count": 0,
+      "fips": "66",
+      "name": "Guam",
+      "path": "data/care/beacons-by-state/GU.json",
+      "status": "NO_REGISTERED_BEACONS"
+    },
+    {
+      "code": "HI",
+      "count": 25,
+      "fips": "15",
+      "name": "Hawaii",
+      "path": "data/care/beacons-by-state/HI.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "IA",
+      "count": 14,
+      "fips": "19",
+      "name": "Iowa",
+      "path": "data/care/beacons-by-state/IA.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "ID",
+      "count": 15,
+      "fips": "16",
+      "name": "Idaho",
+      "path": "data/care/beacons-by-state/ID.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "IL",
+      "count": 11,
+      "fips": "17",
+      "name": "Illinois",
+      "path": "data/care/beacons-by-state/IL.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "IN",
+      "count": 13,
+      "fips": "18",
+      "name": "Indiana",
+      "path": "data/care/beacons-by-state/IN.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "KS",
+      "count": 15,
+      "fips": "20",
+      "name": "Kansas",
+      "path": "data/care/beacons-by-state/KS.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "KY",
+      "count": 30,
+      "fips": "21",
+      "name": "Kentucky",
+      "path": "data/care/beacons-by-state/KY.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "LA",
+      "count": 23,
+      "fips": "22",
+      "name": "Louisiana",
+      "path": "data/care/beacons-by-state/LA.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "MA",
+      "count": 20,
+      "fips": "25",
+      "name": "Massachusetts",
+      "path": "data/care/beacons-by-state/MA.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "MD",
+      "count": 16,
+      "fips": "24",
+      "name": "Maryland",
+      "path": "data/care/beacons-by-state/MD.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "ME",
+      "count": 18,
+      "fips": "23",
+      "name": "Maine",
+      "path": "data/care/beacons-by-state/ME.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "MI",
+      "count": 13,
+      "fips": "26",
+      "name": "Michigan",
+      "path": "data/care/beacons-by-state/MI.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "MN",
+      "count": 12,
+      "fips": "27",
+      "name": "Minnesota",
+      "path": "data/care/beacons-by-state/MN.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "MO",
+      "count": 12,
+      "fips": "29",
+      "name": "Missouri",
+      "path": "data/care/beacons-by-state/MO.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "MP",
+      "count": 0,
+      "fips": "69",
+      "name": "Northern Mariana Islands",
+      "path": "data/care/beacons-by-state/MP.json",
+      "status": "NO_REGISTERED_BEACONS"
+    },
+    {
+      "code": "MS",
+      "count": 15,
+      "fips": "28",
+      "name": "Mississippi",
+      "path": "data/care/beacons-by-state/MS.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "MT",
+      "count": 16,
+      "fips": "30",
+      "name": "Montana",
+      "path": "data/care/beacons-by-state/MT.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "NC",
+      "count": 19,
+      "fips": "37",
+      "name": "North Carolina",
+      "path": "data/care/beacons-by-state/NC.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "ND",
+      "count": 13,
+      "fips": "38",
+      "name": "North Dakota",
+      "path": "data/care/beacons-by-state/ND.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "NE",
+      "count": 15,
+      "fips": "31",
+      "name": "Nebraska",
+      "path": "data/care/beacons-by-state/NE.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "NH",
+      "count": 20,
+      "fips": "33",
+      "name": "New Hampshire",
+      "path": "data/care/beacons-by-state/NH.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "NJ",
+      "count": 19,
+      "fips": "34",
+      "name": "New Jersey",
+      "path": "data/care/beacons-by-state/NJ.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "NM",
+      "count": 17,
+      "fips": "35",
+      "name": "New Mexico",
+      "path": "data/care/beacons-by-state/NM.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "NV",
+      "count": 17,
+      "fips": "32",
+      "name": "Nevada",
+      "path": "data/care/beacons-by-state/NV.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "NY",
+      "count": 21,
+      "fips": "36",
+      "name": "New York",
+      "path": "data/care/beacons-by-state/NY.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "OH",
+      "count": 13,
+      "fips": "39",
+      "name": "Ohio",
+      "path": "data/care/beacons-by-state/OH.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "OK",
+      "count": 23,
+      "fips": "40",
+      "name": "Oklahoma",
+      "path": "data/care/beacons-by-state/OK.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "OR",
+      "count": 23,
+      "fips": "41",
+      "name": "Oregon",
+      "path": "data/care/beacons-by-state/OR.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "PA",
+      "count": 18,
+      "fips": "42",
+      "name": "Pennsylvania",
+      "path": "data/care/beacons-by-state/PA.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "PR",
+      "count": 12,
+      "fips": "72",
+      "name": "Puerto Rico",
+      "path": "data/care/beacons-by-state/PR.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "RI",
+      "count": 18,
+      "fips": "44",
+      "name": "Rhode Island",
+      "path": "data/care/beacons-by-state/RI.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "SC",
+      "count": 18,
+      "fips": "45",
+      "name": "South Carolina",
+      "path": "data/care/beacons-by-state/SC.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "SD",
+      "count": 13,
+      "fips": "46",
+      "name": "South Dakota",
+      "path": "data/care/beacons-by-state/SD.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "TN",
+      "count": 20,
+      "fips": "47",
+      "name": "Tennessee",
+      "path": "data/care/beacons-by-state/TN.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "TX",
+      "count": 25,
+      "fips": "48",
+      "name": "Texas",
+      "path": "data/care/beacons-by-state/TX.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "UT",
+      "count": 19,
+      "fips": "49",
+      "name": "Utah",
+      "path": "data/care/beacons-by-state/UT.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "VA",
+      "count": 19,
+      "fips": "51",
+      "name": "Virginia",
+      "path": "data/care/beacons-by-state/VA.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "VI",
+      "count": 0,
+      "fips": "78",
+      "name": "U.S. Virgin Islands",
+      "path": "data/care/beacons-by-state/VI.json",
+      "status": "NO_REGISTERED_BEACONS"
+    },
+    {
+      "code": "VT",
+      "count": 17,
+      "fips": "50",
+      "name": "Vermont",
+      "path": "data/care/beacons-by-state/VT.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "WA",
+      "count": 26,
+      "fips": "53",
+      "name": "Washington",
+      "path": "data/care/beacons-by-state/WA.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "WI",
+      "count": 14,
+      "fips": "55",
+      "name": "Wisconsin",
+      "path": "data/care/beacons-by-state/WI.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "WV",
+      "count": 16,
+      "fips": "54",
+      "name": "West Virginia",
+      "path": "data/care/beacons-by-state/WV.json",
+      "status": "OBSERVED"
+    },
+    {
+      "code": "WY",
+      "count": 19,
+      "fips": "56",
+      "name": "Wyoming",
+      "path": "data/care/beacons-by-state/WY.json",
+      "status": "OBSERVED"
+    }
+  ],
+  "national_index": "data/care/faith-beacons.json",
+  "schema": "icare.state_beacon_packages.index.v1",
+  "status_policy": "NO_REGISTERED_BEACONS is a source-coverage statement, never an assertion that no services exist."
+}

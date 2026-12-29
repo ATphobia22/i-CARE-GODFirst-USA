@@ -2,14 +2,14 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "KS",
  "state_fips": "20",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 38,
+ "count": 45,
  "verification_counts": {
-  "unavailable": 1,
-  "human_verified": 25,
   "connected": 6,
-  "listed": 6
+  "human_verified": 29,
+  "listed": 9,
+  "unavailable": 1
  },
  "sources": [
   {
@@ -823,6 +823,175 @@
    "purpose": "Community beacon (faith community) — CAIR Kansas",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-ks-kansas-food-bank",
+   "state": "KS",
+   "state_fips": "20",
+   "category": "food_bank",
+   "name": "Kansas Food Bank",
+   "url": "https://kansasfoodbank.org/gethelp/",
+   "domain": "kansasfoodbank.org",
+   "official": true,
+   "discovered_via": "Official Kansas Food Bank Get Help, Feeding Families and contact pages independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1919 East Douglas Avenue, Wichita, KS 67211",
+   "city": "Wichita",
+   "zip": "67211",
+   "phone": "316-265-3663",
+   "service_states": [
+    "KS"
+   ],
+   "source_url": "https://kansasfoodbank.org/feeding-families/",
+   "notes": "Official Get Help page directs residents to Kansas Food Source for food pantries statewide and a separate mobile distribution schedule. The Food Bank states it supplies hundreds of hunger-relief agencies across an 85-county service area; local agencies distribute food, so the Wichita warehouse is not a substitute for a nearby pantry listing.",
+   "purpose": "Statewide food-access routing through Kansas Food Source and regional agency network; verify local pantry availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, statewide locator and published service geography, address and phone",
+    "evidence": "https://kansasfoodbank.org/gethelp/; https://kansasfoodbank.org/feeding-families/; https://kansasfoodbank.org/contact-us/"
+   }
+  },
+  {
+   "id": "beacon-ks-local-geary-county-food-pantry",
+   "state": "KS",
+   "state_fips": "20",
+   "category": "food_bank",
+   "name": "Geary County Food Pantry",
+   "url": "https://www.gearycountyfoodpantry.org/food-pantry-programs",
+   "domain": "www.gearycountyfoodpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "700A W 7th St",
+   "city": "Junction City",
+   "zip": "66441",
+   "phone": "785-762-8830",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://www.gearycountyfoodpantry.org/food-pantry-programs",
+   "notes": "\"The Geary County Food Pantry provides food to families and individuals that are food insecure\" — proves direct food assistance; \"Request for help can be submitted once in any 30-day period.\" — supports an ongoing pantry service; \"Fresh Food Friday has started back up again! ... distributes them to the public for free on Fridays.\" — proves direct produce distribution; \"Geary County Food Pantry Hours of Operation 700A W 7th St, Junction City, KS 66441\" — proves address, city, and ZIP; \"(785) 762-8830\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"The Geary County Food Pantry provides food to families and individuals that are food insecure\" — proves direct food assistance; \"Request for help can be submitted once in any 30-day period.\" — supports an ongoing pantry service; \"Fresh Food Friday has started back up again! ... distributes them to the public for free on Fridays.\" — proves direct produce distribution; \"Geary County Food Pantry Hours of Operation 700A W 7th St, Junction City, KS 66441\" — proves address, city, and ZIP; \"(785) 762-8830\" — proves phone.",
+    "source_url": "https://www.gearycountyfoodpantry.org/food-pantry-programs"
+   }
+  },
+  {
+   "id": "beacon-ks-local-just-food",
+   "state": "KS",
+   "state_fips": "20",
+   "category": "food_bank",
+   "name": "Just Food",
+   "url": "https://www.justfoodks.org/getfood",
+   "domain": "www.justfoodks.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1000 E. 11th St.",
+   "city": "Lawrence",
+   "zip": "66046",
+   "phone": "785-856-7030",
+   "service_counties": [
+    "Douglas County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://www.justfoodks.org/getfood",
+   "notes": "\"Just Food provides access to healthy food, diapers, and other basic needs to anyone in Douglas County.\" — proves direct food assistance and county served; \"Just Food's pantry is designed to be a supplemental food assistance service.\" — proves ongoing direct pantry service; \"MAIN PANTRY 1000 E. 11th St., Lawrence, KS 66046\" — proves address, city, and ZIP; \"(785) 856-7030\" — proves phone; \"The Cruising Cupboard is Just Food’s mobile food pantry\" — proves mobile direct distribution.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Just Food provides access to healthy food, diapers, and other basic needs to anyone in Douglas County.\" — proves direct food assistance and county served; \"Just Food's pantry is designed to be a supplemental food assistance service.\" — proves ongoing direct pantry service; \"MAIN PANTRY 1000 E. 11th St., Lawrence, KS 66046\" — proves address, city, and ZIP; \"(785) 856-7030\" — proves phone; \"The Cruising Cupboard is Just Food’s mobile food pantry\" — proves mobile direct distribution.",
+    "source_url": "https://www.justfoodks.org/getfood"
+   }
+  },
+  {
+   "id": "beacon-ks-local-united-methodist-open-door-community-food-ministry",
+   "state": "KS",
+   "state_fips": "20",
+   "category": "food_bank",
+   "name": "United Methodist Open Door - Community Food Ministry",
+   "url": "https://umopendoor.org/how-we-help/food-ministry/",
+   "domain": "umopendoor.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "2130 E. 21st N.",
+   "city": "Wichita",
+   "zip": "67214",
+   "phone": "316-267-4201",
+   "service_counties": [
+    "Sedgwick County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://umopendoor.org/how-we-help/food-ministry/",
+   "notes": "\"The Community Food Ministry (CFM) ... provides nutritionally balanced, emergency food assistance once per month for individuals and families in need.\" — proves ongoing direct food assistance; \"The CFM then distributes the foods from KFB, and other sources, directly to individuals and families in need.\" — proves direct distribution; \"Community Food Ministry location: 2130 E. 21st N. Wichita, KS 67214\" — proves address, city, and ZIP; \"Phone: 316-267-4201\" — proves phone; \"Free USDA commodity foods under The Emergency Food Assistance Program (TEFAP) are also distributed 6 months per year to qualifying families living in Sedgwick County.\" — proves county coverage for the Community Food Ministry's TEFAP service.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"The Community Food Ministry (CFM) ... provides nutritionally balanced, emergency food assistance once per month for individuals and families in need.\" — proves ongoing direct food assistance; \"The CFM then distributes the foods from KFB, and other sources, directly to individuals and families in need.\" — proves direct distribution; \"Community Food Ministry location: 2130 E. 21st N. Wichita, KS 67214\" — proves address, city, and ZIP; \"Phone: 316-267-4201\" — proves phone; \"Free USDA commodity foods under The Emergency Food Assistance Program (TEFAP) are also distributed 6 months per year to qualifying families living in Sedgwick County.\" — proves county coverage for the Community Food Ministry's TEFAP service.",
+    "source_url": "https://umopendoor.org/how-we-help/food-ministry/"
+   }
+  },
+  {
+   "id": "us-ks-ems",
+   "state": "KS",
+   "state_fips": "20",
+   "category": "ems_state_office",
+   "name": "Kansas Board of EMS",
+   "url": "https://www.ksbems.org/",
+   "official": true,
+   "discovered_via": "national public_safety_directory 2026-12-29",
+   "verified_live_date": "2026-12-29",
+   "verification_level": "listed",
+   "notes": "State-level directory identity only. Emergencies: 911. Community: 211.",
+   "purpose": "State ems_state_office portal for KS.",
+   "as_of": "2026-12-29"
+  },
+  {
+   "id": "us-ks-fire-marshal",
+   "state": "KS",
+   "state_fips": "20",
+   "category": "fire_marshal",
+   "name": "Kansas State Fire Marshal",
+   "url": "https://firemarshal.ks.gov/",
+   "official": true,
+   "discovered_via": "national public_safety_directory 2026-12-29",
+   "verified_live_date": "2026-12-29",
+   "verification_level": "listed",
+   "notes": "State-level directory identity only. Emergencies: 911. Community: 211.",
+   "purpose": "State fire_marshal portal for KS.",
+   "as_of": "2026-12-29"
+  },
+  {
+   "id": "us-ks-state-police",
+   "state": "KS",
+   "state_fips": "20",
+   "category": "state_police",
+   "name": "Kansas Highway Patrol",
+   "url": "https://www.kansashighwaypatrol.org/",
+   "official": true,
+   "discovered_via": "national public_safety_directory 2026-12-29",
+   "verified_live_date": "2026-12-29",
+   "verification_level": "listed",
+   "notes": "State-level directory identity only. Emergencies: 911. Community: 211.",
+   "purpose": "State state_police portal for KS.",
+   "as_of": "2026-12-29"
   }
  ]
 }

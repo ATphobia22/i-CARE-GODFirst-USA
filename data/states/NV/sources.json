@@ -2,12 +2,12 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "NV",
  "state_fips": "32",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 44,
+ "count": 48,
  "verification_counts": {
   "connected": 3,
-  "human_verified": 37,
+  "human_verified": 41,
   "listed": 4
  },
  "sources": [
@@ -707,6 +707,132 @@
    "purpose": "Community beacon (childcare) — Nevada Head Start Association",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-nv-local-food-closet-carson-valley",
+   "state": "NV",
+   "state_fips": "32",
+   "category": "food_bank",
+   "name": "Food Closet Carson Valley",
+   "url": "https://www.thefoodcloset.org/get-help",
+   "domain": "www.thefoodcloset.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1251 Waterloo Lane",
+   "city": "Gardnerville",
+   "zip": "89410",
+   "phone": "775-782-3711",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://www.thefoodcloset.org/get-help",
+   "notes": "\"Our Services Food Closet Voucher ... The Emergency Food Assistance Program (TEFAP) ... Mobile Harvest ... Mobile Groceries ... Home Deliveries\" — proves direct food assistance; \"Visit the Food Closet during open hours or call us at 775-782-3711 x1 to request an appointment\" — proves active access process and phone; \"Address: 1251 Waterloo Lane, Gardnerville, NV 89410\" — proves street address, city, and ZIP.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Our Services Food Closet Voucher ... The Emergency Food Assistance Program (TEFAP) ... Mobile Harvest ... Mobile Groceries ... Home Deliveries\" — proves direct food assistance; \"Visit the Food Closet during open hours or call us at 775-782-3711 x1 to request an appointment\" — proves active access process and phone; \"Address: 1251 Waterloo Lane, Gardnerville, NV 89410\" — proves street address, city, and ZIP.",
+    "source_url": "https://www.thefoodcloset.org/get-help"
+   }
+  },
+  {
+   "id": "beacon-nv-local-st-vincent-s-food-pantry",
+   "state": "NV",
+   "state_fips": "32",
+   "category": "food_bank",
+   "name": "St. Vincent's Food Pantry",
+   "url": "https://ccsnn.org/pages/food-pantry/1000",
+   "domain": "ccsnn.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "435 Eureka Ave",
+   "city": "Reno",
+   "zip": "89512",
+   "phone": "775-786-5266",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://ccsnn.org/pages/food-pantry/1000",
+   "notes": "\"The St. Vincent’s Food Pantry is the largest food pantry in northern Nevada. We provide fresh fruits, vegetables, meats and dairy products ... to individuals and families in need at no cost.\" — proves organization and direct food assistance; \"St. Vincent's Food Pantry, Downtown 435 Eureka Ave, Reno NV 89512\" — proves name, street address, city, and ZIP; \"Contact: (775) 786-5266\" — proves phone; \"Hours: Monday-Friday 9am -12pm, 1pm - 3pm\" — proves standing service.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"The St. Vincent’s Food Pantry is the largest food pantry in northern Nevada. We provide fresh fruits, vegetables, meats and dairy products ... to individuals and families in need at no cost.\" — proves organization and direct food assistance; \"St. Vincent's Food Pantry, Downtown 435 Eureka Ave, Reno NV 89512\" — proves name, street address, city, and ZIP; \"Contact: (775) 786-5266\" — proves phone; \"Hours: Monday-Friday 9am -12pm, 1pm - 3pm\" — proves standing service.",
+    "source_url": "https://ccsnn.org/pages/food-pantry/1000"
+   }
+  },
+  {
+   "id": "beacon-nv-local-the-community-food-pantry-of-reno-sparks",
+   "state": "NV",
+   "state_fips": "32",
+   "category": "food_bank",
+   "name": "The Community Food Pantry of Reno/Sparks",
+   "url": "https://www.thecommunityfoodpantryrenosparks.com/contact-us/",
+   "domain": "www.thecommunityfoodpantryrenosparks.com",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1135 12th Street",
+   "city": "Sparks",
+   "zip": "89431",
+   "phone": "775-391-0482",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://www.thecommunityfoodpantryrenosparks.com/contact-us/",
+   "notes": "\"Food Pickup Times Walk-In Collection Only Wednesdays: 10:00 AM -12:00 PM Saturdays: 9:00 AM – 11:00 AM Senior Collection Day Fridays: 9:00 AM – 10:00 AM Drive-Thru Available\" — proves ongoing direct food pickup; \"Our Location 1135 12th Street Sparks, NV 89431\" — proves street address, city, and ZIP; \"Phone: (775) 391-0482\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Food Pickup Times Walk-In Collection Only Wednesdays: 10:00 AM -12:00 PM Saturdays: 9:00 AM – 11:00 AM Senior Collection Day Fridays: 9:00 AM – 10:00 AM Drive-Thru Available\" — proves ongoing direct food pickup; \"Our Location 1135 12th Street Sparks, NV 89431\" — proves street address, city, and ZIP; \"Phone: (775) 391-0482\" — proves phone.",
+    "source_url": "https://www.thecommunityfoodpantryrenosparks.com/contact-us/"
+   }
+  },
+  {
+   "id": "beacon-nv-three-square-food-bank",
+   "state": "NV",
+   "state_fips": "32",
+   "category": "food_bank",
+   "name": "Three Square Food Bank",
+   "url": "https://www.threesquare.org/contact-us",
+   "domain": "www.threesquare.org",
+   "official": true,
+   "discovered_via": "Official organization source independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "4190 North Pecos Road, Las Vegas, NV 89115",
+   "city": "Las Vegas",
+   "zip": "89115",
+   "phone": "702-644-3663",
+   "service_counties": [
+    "Clark",
+    "Lincoln",
+    "Nye",
+    "Esmeralda"
+   ],
+   "service_states": [
+    "NV"
+   ],
+   "source_url": "https://www.threesquare.org/contact-us",
+   "notes": "Official contact page identifies the Las Vegas campus and food-assistance call center. Nevada DHS identifies Three Square as serving Lincoln, Nye, Esmeralda and Clark counties through partner sites. Confirm a local distribution location before travel.",
+   "purpose": "Food-access network and local pantry discovery; verify individual distribution site, schedule, current availability, and any program requirements directly.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator/contact information, and only the published service geography described in notes",
+    "evidence": "https://www.threesquare.org/contact-us"
+   }
   }
  ]
 }

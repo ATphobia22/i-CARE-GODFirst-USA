@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-26",
+  "beacons": [],
+  "count": 0,
+  "faith_participation_policy": "VOLUNTARY_ONLY",
+  "jurisdiction_name": "American Samoa",
+  "schema": "icare.state_beacon_package.v1",
+  "service_access_policy": "NO_RELIGIOUS_TEST_OR_WORSHIP_REQUIREMENT",
+  "source_policy": "Only registered public source records are included. Identity/category evidence is not proof of a physical facility, services, hours, coverage, intake or eligibility.",
+  "state_code": "AS",
+  "state_fips": "60",
+  "status": "NO_REGISTERED_BEACONS",
+  "status_meaning": "No Beacon records were found in the currently registered source inputs; this is not evidence that the jurisdiction has no services or organizations."
+}

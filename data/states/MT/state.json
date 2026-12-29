@@ -1,15 +1,56 @@
 {
-  "schema": "icare.state_package.v1",
-  "state_code": "MT",
-  "state_fips": "30",
-  "name": "Montana",
+ "schema": "icare.state_package.v1",
+ "state_code": "MT",
+ "state_fips": "30",
+ "name": "Montana",
+ "as_of": "2026-12-29",
+ "data_status": "complete",
+ "package_status": "complete",
+ "source_count": 44,
+ "verification_counts": {
+  "human_verified": 38,
+  "listed": 5,
+  "unavailable": 1
+ },
+ "files": [
+  "README.md",
+  "state.json",
+  "counties.json",
+  "sources.json",
+  "sources_public_safety_delta.json"
+ ],
+ "public_safety_trio": "listed_delta_2026-12-29",
+ "honesty": "Listed/connected/human_verified describe source identity only. Emergencies: 911. Community: 211.",
+ "one_front_door": {
+  "emergency": "911",
+  "suicide_crisis": "988",
+  "community_services": "211"
+ },
+ "county_count": 56,
+ "source_reconciliation": {
   "as_of": "2026-12-29",
-  "data_status": "complete",
-  "package_status": "complete",
-  "source_count": 41,
-  "verification_counts": {"human_verified": 35, "listed": 6},
-  "files": ["README.md", "state.json", "counties.json", "sources.json", "sources_public_safety_delta.json"],
-  "public_safety_trio": "listed_delta_2026-12-29",
-  "honesty": "Listed/connected/human_verified describe source identity only. Emergencies: 911. Community: 211.",
-  "one_front_door": {"emergency": "911", "suicide_crisis": "988", "community_services": "211"}
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [
+   "sources_public_safety_delta.json"
+  ],
+  "canonical_rows_before": 38,
+  "published_mirror_rows_before": 41,
+  "delta_rows_seen": 3,
+  "mirror_rows_restored": 3,
+  "mirror_ids_restored": [
+   "beacon-mt-local-flathead-food-bank",
+   "beacon-mt-local-helena-food-share",
+   "beacon-mt-montana-food-bank-network"
+  ],
+  "delta_rows_restored": 3,
+  "delta_ids_restored": [
+   "us-mt-ems",
+   "us-mt-fire-marshal",
+   "us-mt-state-police"
+  ],
+  "conflicting_ids_canonical_preferred": [
+   "beacon-mt-missoula-food-bank-community-center"
+  ],
+  "rows_after": 44
+ }
 }

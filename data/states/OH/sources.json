@@ -2,14 +2,14 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "OH",
  "state_fips": "39",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 35,
+ "count": 39,
  "verification_counts": {
-  "unavailable": 1,
-  "human_verified": 25,
   "connected": 3,
-  "listed": 6
+  "human_verified": 29,
+  "listed": 6,
+  "unavailable": 1
  },
  "sources": [
   {
@@ -734,6 +734,136 @@
    "purpose": "Community beacon (childcare) — Ohio Head Start Association",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-oh-akron-canton-regional-foodbank",
+   "state": "OH",
+   "state_fips": "39",
+   "category": "food_bank",
+   "name": "Akron-Canton Regional Foodbank",
+   "url": "https://www.akroncantonfoodbank.org/individuals",
+   "domain": "www.akroncantonfoodbank.org",
+   "official": true,
+   "discovered_via": "Official organization directory or state/association locator independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "350 Opportunity Parkway, Akron, OH 44307",
+   "city": "Akron",
+   "zip": "44307",
+   "phone": "330-535-6900",
+   "service_counties": [
+    "Carroll",
+    "Holmes",
+    "Medina",
+    "Portage",
+    "Stark",
+    "Summit",
+    "Tuscarawas",
+    "Wayne"
+   ],
+   "service_states": [
+    "OH"
+   ],
+   "source_url": "https://www.akroncantonfoodbank.org/about",
+   "notes": "Official About page and Ohio Association of Foodbanks directory identify the Akron food bank, its location, and eight-county service area. It distributes through local partners; use its partner finder to locate a pantry or meal site and confirm current hours.",
+   "purpose": "Food-access network and local pantry discovery; verify the individual distribution site, schedule, current availability, and any program requirements directly.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator/contact information, and only the published service geography described in notes",
+    "evidence": "https://www.akroncantonfoodbank.org/about"
+   }
+  },
+  {
+   "id": "beacon-oh-local-euclid-hunger-center",
+   "state": "OH",
+   "state_fips": "39",
+   "category": "food_bank",
+   "name": "Euclid Hunger Center",
+   "url": "https://www.euclidhungercenter.com/receive",
+   "domain": "www.euclidhungercenter.com",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "291 E. 222nd St.",
+   "city": "Euclid",
+   "zip": "44123",
+   "phone": "(216) 731-3329",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://www.euclidhungercenter.com/receive",
+   "notes": "\"Open every Wednesday and Saturday from 10:00am to 1:00pm\" and \"Euclid residents are able to utilize our services once a month\" — standing direct assistance; \"Location Euclid Hunger Center 291 E. 222nd St. Euclid, OH 44123\" — address, city, and ZIP; \"Contact ... (216) 731-3329\" — phone; \"Euclid residency\" — explicitly served locality, not county.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Open every Wednesday and Saturday from 10:00am to 1:00pm\" and \"Euclid residents are able to utilize our services once a month\" — standing direct assistance; \"Location Euclid Hunger Center 291 E. 222nd St. Euclid, OH 44123\" — address, city, and ZIP; \"Contact ... (216) 731-3329\" — phone; \"Euclid residency\" — explicitly served locality, not county.",
+    "source_url": "https://www.euclidhungercenter.com/receive"
+   }
+  },
+  {
+   "id": "beacon-oh-local-grove-city-food-pantry-emergency-services",
+   "state": "OH",
+   "state_fips": "39",
+   "category": "food_bank",
+   "name": "Grove City Food Pantry + Emergency Services",
+   "url": "https://www.grovecityfoodpantry.org/index.html",
+   "domain": "www.grovecityfoodpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "2710 Columbus St",
+   "city": "Grove City",
+   "zip": "43123",
+   "phone": "614.871.2588",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://www.grovecityfoodpantry.org/index.html",
+   "notes": "\"The Grove City Food Pantry + Emergency Services is a food pantry and emergency help agency in Grove City, Ohio\" — organization and direct assistance; \"We serve only the following zip codes: 43123 43126 43146 43119\" — explicitly served ZIP codes, not counties; \"2710 Columbus St Grove City, OH 43123\" — address, city, and ZIP; \"Grove City Food Pantry 614.871.2588\" — phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"The Grove City Food Pantry + Emergency Services is a food pantry and emergency help agency in Grove City, Ohio\" — organization and direct assistance; \"We serve only the following zip codes: 43123 43126 43146 43119\" — explicitly served ZIP codes, not counties; \"2710 Columbus St Grove City, OH 43123\" — address, city, and ZIP; \"Grove City Food Pantry 614.871.2588\" — phone.",
+    "source_url": "https://www.grovecityfoodpantry.org/index.html"
+   }
+  },
+  {
+   "id": "beacon-oh-local-hilliard-food-pantry-plus",
+   "state": "OH",
+   "state_fips": "39",
+   "category": "food_bank",
+   "name": "Hilliard Food Pantry Plus",
+   "url": "https://www.hilliardfoodpantry.org/",
+   "domain": "www.hilliardfoodpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "3711 Main Street",
+   "city": "Hilliard",
+   "zip": "43026",
+   "phone": "614-363-4159",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://www.hilliardfoodpantry.org/",
+   "notes": "\"Hilliard Food Pantry Plus\" — organization name; \"We offer service four days a week so you can shop\" — ongoing direct food assistance; \"Food Pantry Warehouse ... 3711 Main Street Hilliard, OH 43026\" — service address, city, and ZIP; \"Contact Us 614-363-4159\" — phone; \"Zip Codes Served 43026; 43228; 43221; 43016; 43002; 43119; 43204\" — explicitly served ZIP codes, not counties.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Hilliard Food Pantry Plus\" — organization name; \"We offer service four days a week so you can shop\" — ongoing direct food assistance; \"Food Pantry Warehouse ... 3711 Main Street Hilliard, OH 43026\" — service address, city, and ZIP; \"Contact Us 614-363-4159\" — phone; \"Zip Codes Served 43026; 43228; 43221; 43016; 43002; 43119; 43204\" — explicitly served ZIP codes, not counties.",
+    "source_url": "https://www.hilliardfoodpantry.org/"
+   }
   }
  ]
 }

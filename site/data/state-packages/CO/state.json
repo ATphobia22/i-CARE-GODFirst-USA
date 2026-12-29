@@ -4,18 +4,18 @@
  "state_fips": "08",
  "name": "Colorado",
  "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "county_count": 64,
  "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_co.html",
  "data_status": "complete",
  "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
  "package_status": "complete",
- "source_count": 43,
+ "source_count": 46,
  "verification_counts": {
-  "unavailable": 1,
-  "human_verified": 37,
   "connected": 1,
-  "listed": 4
+  "human_verified": 40,
+  "listed": 4,
+  "unavailable": 1
  },
  "files": [
   "README.md",
@@ -29,5 +29,23 @@
   "emergency": "911",
   "suicide_crisis": "988",
   "community_services": "211"
+ },
+ "source_reconciliation": {
+  "as_of": "2026-12-29",
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [],
+  "canonical_rows_before": 43,
+  "published_mirror_rows_before": 46,
+  "delta_rows_seen": 0,
+  "mirror_rows_restored": 3,
+  "mirror_ids_restored": [
+   "beacon-co-local-community-ministry-of-southwest-denver",
+   "beacon-co-local-efaa-food-bank",
+   "beacon-co-local-nederland-food-pantry"
+  ],
+  "delta_rows_restored": 0,
+  "delta_ids_restored": [],
+  "conflicting_ids_canonical_preferred": [],
+  "rows_after": 46
  }
 }

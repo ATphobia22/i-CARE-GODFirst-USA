@@ -3,30 +3,53 @@
  "state_code": "MS",
  "state_fips": "28",
  "name": "Mississippi",
- "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
- "county_count": 82,
- "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_ms.html",
+ "as_of": "2026-12-29",
  "data_status": "complete",
- "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
  "package_status": "complete",
- "source_count": 37,
+ "source_count": 44,
  "verification_counts": {
   "connected": 5,
-  "human_verified": 26,
-  "listed": 6
+  "human_verified": 30,
+  "listed": 9
  },
  "files": [
   "README.md",
   "state.json",
   "counties.json",
-  "sources.json"
+  "sources.json",
+  "sources_public_safety_delta.json"
  ],
- "origin": "regional builder southeast 2026-12-25",
- "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
+ "public_safety_trio": "listed_delta_2026-12-29",
+ "honesty": "Listed/connected/human_verified describe source identity only. Emergencies: 911. Community: 211.",
  "one_front_door": {
   "emergency": "911",
   "suicide_crisis": "988",
   "community_services": "211"
+ },
+ "county_count": 82,
+ "source_reconciliation": {
+  "as_of": "2026-12-29",
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [
+   "sources_public_safety_delta.json"
+  ],
+  "canonical_rows_before": 37,
+  "published_mirror_rows_before": 41,
+  "delta_rows_seen": 3,
+  "mirror_rows_restored": 4,
+  "mirror_ids_restored": [
+   "beacon-ms-local-community-action-of-south-mississippi-food-pantry",
+   "beacon-ms-local-edwards-street-fellowship-center-food-pantry",
+   "beacon-ms-local-stewpot-community-services-food-pantry",
+   "beacon-ms-mississippi-food-network"
+  ],
+  "delta_rows_restored": 3,
+  "delta_ids_restored": [
+   "us-ms-ems",
+   "us-ms-fire-marshal",
+   "us-ms-state-police"
+  ],
+  "conflicting_ids_canonical_preferred": [],
+  "rows_after": 44
  }
 }

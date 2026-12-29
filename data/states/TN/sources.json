@@ -2,12 +2,12 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "TN",
  "state_fips": "47",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 38,
+ "count": 44,
  "verification_counts": {
   "connected": 3,
-  "human_verified": 29,
+  "human_verified": 35,
   "listed": 6
  },
  "sources": [
@@ -822,6 +822,188 @@
    "purpose": "Community beacon (faith community) — Jewish Federation of Nashville and Middle Tennessee",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-tn-local-feed-sumner-food-bank-and-ministry",
+   "state": "TN",
+   "state_fips": "47",
+   "category": "food_bank",
+   "name": "Feed Sumner Food Bank and Ministry",
+   "url": "https://feedsumner.org/",
+   "domain": "feedsumner.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1121 Gregory Drive",
+   "city": "Gallatin",
+   "zip": "37066",
+   "phone": "615-348-4470",
+   "service_counties": [
+    "Sumner County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://feedsumner.org/",
+   "notes": "\"Feed Sumner Food Bank and Ministry ... exists to meet the immediate needs of families in Sumner County by offering food assistance and support\" — proves organization, direct assistance, and county served; \"Through monthly food distribution, at-home deliveries, shopping pantry, and on-site assistance\" — proves direct services; \"Monthly Food Distribution ... at the Feed Sumner Warehouse\" — proves ongoing direct distribution; \"Feed Sumner 1121 Gregory Drive, Gallatin, TN 37066\" — proves street address, city, and ZIP; \"615-348-4470\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Feed Sumner Food Bank and Ministry ... exists to meet the immediate needs of families in Sumner County by offering food assistance and support\" — proves organization, direct assistance, and county served; \"Through monthly food distribution, at-home deliveries, shopping pantry, and on-site assistance\" — proves direct services; \"Monthly Food Distribution ... at the Feed Sumner Warehouse\" — proves ongoing direct distribution; \"Feed Sumner 1121 Gregory Drive, Gallatin, TN 37066\" — proves street address, city, and ZIP; \"615-348-4470\" — proves phone.",
+    "source_url": "https://feedsumner.org/"
+   }
+  },
+  {
+   "id": "beacon-tn-local-hope-helps-tn",
+   "state": "TN",
+   "state_fips": "47",
+   "category": "food_bank",
+   "name": "Hope Helps TN",
+   "url": "https://hopehelpstn.com/get-help/",
+   "domain": "hopehelpstn.com",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "4540 W Stone Dr",
+   "city": "Kingsport",
+   "zip": "37660",
+   "phone": "(423) 530-7156",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://hopehelpstn.com/get-help/",
+   "notes": "\"If you need food today, we will send you home with an emergency box\" — proves direct food assistance; \"We serve the public on three Tuesdays and all Thursdays a month by appointment\" — proves standing service; \"Hope Helps TN 4540 W Stone Dr, Kingsport, TN 37660\" — proves organization, street address, city, and ZIP; \"Phone (423) 530-7156\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"If you need food today, we will send you home with an emergency box\" — proves direct food assistance; \"We serve the public on three Tuesdays and all Thursdays a month by appointment\" — proves standing service; \"Hope Helps TN 4540 W Stone Dr, Kingsport, TN 37660\" — proves organization, street address, city, and ZIP; \"Phone (423) 530-7156\" — proves phone.",
+    "source_url": "https://hopehelpstn.com/get-help/"
+   }
+  },
+  {
+   "id": "beacon-tn-local-the-branch-of-nashville",
+   "state": "TN",
+   "state_fips": "47",
+   "category": "food_bank",
+   "name": "The Branch of Nashville",
+   "url": "https://www.thebranchofnashville.org/food-pantry/",
+   "domain": "www.thebranchofnashville.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "41 Tusculum Road",
+   "city": "Antioch",
+   "zip": "37013",
+   "phone": "615-752-5941",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://www.thebranchofnashville.org/food-pantry/",
+   "notes": "\"The Branch feeds thousands of our Nashville neighbors each month, distributing nearly 1.3 million pounds of food each year\" — proves ongoing direct food assistance; \"The food pantry serves the Southeast Nashville area\" — proves explicitly stated service area; \"each family can get one emergency box a month without an appointment\" — proves direct food pickup; \"The Branch food pantry offers drive-up service\" — proves direct distribution; \"Location 41 Tusculum Road Antioch, TN 37013\" — proves street address, city, and ZIP; \"Phone: 615-752-5941\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"The Branch feeds thousands of our Nashville neighbors each month, distributing nearly 1.3 million pounds of food each year\" — proves ongoing direct food assistance; \"The food pantry serves the Southeast Nashville area\" — proves explicitly stated service area; \"each family can get one emergency box a month without an appointment\" — proves direct food pickup; \"The Branch food pantry offers drive-up service\" — proves direct distribution; \"Location 41 Tusculum Road Antioch, TN 37013\" — proves street address, city, and ZIP; \"Phone: 615-752-5941\" — proves phone.",
+    "source_url": "https://www.thebranchofnashville.org/food-pantry/"
+   }
+  },
+  {
+   "id": "beacon-tn-mid-south-food-bank",
+   "state": "TN",
+   "state_fips": "47",
+   "category": "food_bank",
+   "name": "Mid-South Food Bank",
+   "url": "https://www.midsouthfoodbank.org/find-food/",
+   "domain": "www.midsouthfoodbank.org",
+   "official": true,
+   "discovered_via": "Official food bank locator/contact and service-area pages independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "3865 South Perkins Road, Memphis, TN 38118",
+   "city": "Memphis",
+   "zip": "38118",
+   "phone": "901-527-0841",
+   "service_states": [
+    "TN"
+   ],
+   "source_url": "https://www.midsouthfoodbank.org/contact-us",
+   "notes": "Official Find Food locator supports ZIP searches for partner agencies; the Mobile Pantry schedule is updated daily and can change. Organization states it serves a 31-county, three-state region spanning West Tennessee, northern Mississippi and eastern Arkansas. Its Memphis facility is a warehouse; scheduled Fresh Market distributions are separately described.",
+   "purpose": "Regional food assistance navigation; use the live local pantry finder and confirm site schedule before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator, published contact and stated regional service footprint",
+    "evidence": "https://www.midsouthfoodbank.org/contact-us"
+   }
+  },
+  {
+   "id": "beacon-tn-second-harvest-east-tennessee",
+   "state": "TN",
+   "state_fips": "47",
+   "category": "food_bank",
+   "name": "Second Harvest Food Bank of East Tennessee",
+   "url": "https://www.secondharvestetn.org/find-a-food-pantry/",
+   "domain": "www.secondharvestetn.org",
+   "official": true,
+   "discovered_via": "Official food bank locator/contact and service-area pages independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "136 Harvest Lane, Maryville, TN 37801",
+   "city": "Maryville",
+   "zip": "37801",
+   "phone": "865-521-0000",
+   "service_states": [
+    "TN"
+   ],
+   "source_url": "https://www.secondharvestetn.org/contact/",
+   "notes": "Official pantry map provides county-by-county pantry lists, hours and contact details; mobile pantry calendar is also published. The organization states anyone is welcome at its mobile pantries and recommends 211 for 24/7 additional community resources. Confirm site-specific details before travel.",
+   "purpose": "Regional food assistance navigation; use the live local pantry finder and confirm site schedule before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator, published contact and stated regional service footprint",
+    "evidence": "https://www.secondharvestetn.org/contact/"
+   }
+  },
+  {
+   "id": "beacon-tn-second-harvest-middle-tennessee",
+   "state": "TN",
+   "state_fips": "47",
+   "category": "food_bank",
+   "name": "Second Harvest Food Bank of Middle Tennessee",
+   "url": "https://www.secondharvestmidtn.org/find-resources/find-food/",
+   "domain": "www.secondharvestmidtn.org",
+   "official": true,
+   "discovered_via": "Official food bank locator/contact and service-area pages independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "331 Great Circle Road, Nashville, TN 37228",
+   "city": "Nashville",
+   "zip": "37228",
+   "phone": "615-329-3491",
+   "service_states": [
+    "TN"
+   ],
+   "source_url": "https://www.secondharvestmidtn.org/contact-us/",
+   "notes": "Official Food Finder supports searches by ZIP, address, county, name and location type. The organization identifies a service area across 46 Middle and West Tennessee counties and provides mobile pantry schedules and benefits navigation. Distribution centers are not assumed to be walk-in pantry sites.",
+   "purpose": "Regional food assistance navigation; use the live local pantry finder and confirm site schedule before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator, published contact and stated regional service footprint",
+    "evidence": "https://www.secondharvestmidtn.org/contact-us/"
+   }
   }
  ]
 }

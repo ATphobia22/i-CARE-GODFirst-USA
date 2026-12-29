@@ -4,16 +4,16 @@
  "state_fips": "22",
  "name": "Louisiana",
  "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "county_count": 64,
  "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_la.html",
  "data_status": "complete",
  "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
  "package_status": "complete",
- "source_count": 45,
+ "source_count": 49,
  "verification_counts": {
   "connected": 4,
-  "human_verified": 38,
+  "human_verified": 42,
   "listed": 3
  },
  "files": [
@@ -28,5 +28,24 @@
   "emergency": "911",
   "suicide_crisis": "988",
   "community_services": "211"
+ },
+ "source_reconciliation": {
+  "as_of": "2026-12-29",
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [],
+  "canonical_rows_before": 45,
+  "published_mirror_rows_before": 49,
+  "delta_rows_seen": 0,
+  "mirror_rows_restored": 4,
+  "mirror_ids_restored": [
+   "beacon-la-feeding-louisiana-network",
+   "beacon-la-local-kenner-food-bank",
+   "beacon-la-local-mission-pantry",
+   "beacon-la-local-our-daily-bread-food-bank"
+  ],
+  "delta_rows_restored": 0,
+  "delta_ids_restored": [],
+  "conflicting_ids_canonical_preferred": [],
+  "rows_after": 49
  }
 }

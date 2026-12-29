@@ -2,13 +2,13 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "NC",
  "state_fips": "37",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 40,
+ "count": 45,
  "verification_counts": {
-  "human_verified": 31,
   "connected": 1,
-  "listed": 8
+  "human_verified": 35,
+  "listed": 9
  },
  "sources": [
   {
@@ -848,6 +848,163 @@
    "purpose": "Community beacon (faith community) — Jewish Federation of Greater Charlotte",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-nc-christians-united-outreach-food-pantry",
+   "state": "NC",
+   "state_fips": "37",
+   "category": "nonprofit",
+   "name": "Christians United Outreach",
+   "url": "https://foodfinder.secondharvestnwnc.org/",
+   "domain": "foodfinder.secondharvestnwnc.org",
+   "official": true,
+   "discovered_via": "Official organization directory or state/association locator independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "listed",
+   "address": "930 South Fayetteville Street, Asheboro, NC 27203",
+   "city": "Asheboro",
+   "zip": "27203",
+   "phone": "336-625-1500",
+   "service_counties": [],
+   "service_states": [
+    "NC"
+   ],
+   "source_url": "https://foodfinder.secondharvestnwnc.org/",
+   "notes": "Listed as a pantry location in Second Harvest Food Bank of Northwest North Carolina's live Food Finder. The listing provides address, phone and scheduled distribution days. This is a directory-listed pantry record; confirm current hours with the organization before visiting.",
+   "purpose": "Food-access network and local pantry discovery; verify the individual distribution site, schedule, current availability, and any program requirements directly.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator/contact information, and only the published service geography described in notes",
+    "evidence": "https://foodfinder.secondharvestnwnc.org/"
+   }
+  },
+  {
+   "id": "beacon-nc-food-bank-central-eastern-nc",
+   "state": "NC",
+   "state_fips": "37",
+   "category": "food_bank",
+   "name": "Food Bank of Central & Eastern North Carolina",
+   "url": "https://foodbankcenc.org/find-food-resources",
+   "domain": "foodbankcenc.org",
+   "official": true,
+   "discovered_via": "Official organization directory or state/association locator independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1924 Capital Boulevard, Raleigh, NC 27604",
+   "city": "Raleigh",
+   "zip": "27604",
+   "phone": "919-875-0707",
+   "service_counties": [],
+   "service_states": [
+    "NC"
+   ],
+   "source_url": "https://foodbankcenc.org/locations",
+   "notes": "Official Food Bank location page identifies the Raleigh headquarters and branch locations, with named county service areas. Its official Food Finder connects residents to pantries, mobile markets and meal programs; the network says everyone is welcome. Confirm each partner site's schedule before travel.",
+   "purpose": "Food-access network and local pantry discovery; verify the individual distribution site, schedule, current availability, and any program requirements directly.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator/contact information, and only the published service geography described in notes",
+    "evidence": "https://foodbankcenc.org/locations"
+   }
+  },
+  {
+   "id": "beacon-nc-local-fuquay-varina-emergency-food-pantry",
+   "state": "NC",
+   "state_fips": "37",
+   "category": "food_bank",
+   "name": "Fuquay Varina Emergency Food Pantry",
+   "url": "https://www.fvfoodpantry.com/about/",
+   "domain": "www.fvfoodpantry.com",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "216 W Academy St",
+   "city": "Fuquay Varina",
+   "zip": "27526",
+   "phone": "919-552-7720",
+   "service_counties": [
+    "Johnston",
+    "Wake"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://www.fvfoodpantry.com/about/",
+   "notes": "\"It is open to serve clients every Tuesday morning and Thursday afternoon throughout the year, providing a wholesome wagon load of food\" — proves ongoing direct food distribution; \"provides full service food distribution to residents of Fuquay Varina, Willow Springs, parts of Holly Springs, and Angier residents living in Wake and Johnston Counties\" — proves explicitly identified Wake and Johnston County service area; \"Fuquay Varina Emergency Food Pantry 216 W Academy St Fuquay Varina, NC 27526 919-552-7720\" — proves organization name, street address, city, ZIP, and phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"It is open to serve clients every Tuesday morning and Thursday afternoon throughout the year, providing a wholesome wagon load of food\" — proves ongoing direct food distribution; \"provides full service food distribution to residents of Fuquay Varina, Willow Springs, parts of Holly Springs, and Angier residents living in Wake and Johnston Counties\" — proves explicitly identified Wake and Johnston County service area; \"Fuquay Varina Emergency Food Pantry 216 W Academy St Fuquay Varina, NC 27526 919-552-7720\" — proves organization name, street address, city, ZIP, and phone.",
+    "source_url": "https://www.fvfoodpantry.com/about/"
+   }
+  },
+  {
+   "id": "beacon-nc-local-hope-street-food-pantry",
+   "state": "NC",
+   "state_fips": "37",
+   "category": "food_bank",
+   "name": "Hope Street Food Pantry",
+   "url": "https://hopestreetfoodpantry.com/get-help/",
+   "domain": "hopestreetfoodpantry.com",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "4100 Johnston Oehler Road",
+   "city": "Charlotte",
+   "zip": "28269",
+   "phone": "704-584-9073",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://hopestreetfoodpantry.com/get-help/",
+   "notes": "\"Hope Street Food Pantry\" — proves organization name; \"our Thursday mobile pantry at Hope Street\" — proves direct food distribution; \"Food Pick-Up\" and \"Each household may receive food once per week\" — prove recurring direct pickup; \"Hope Street Food Pantry 4100 Johnston Oehler Rd, Charlotte, NC 28269\" — proves street address, city, and ZIP; \"704-584-9073\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Hope Street Food Pantry\" — proves organization name; \"our Thursday mobile pantry at Hope Street\" — proves direct food distribution; \"Food Pick-Up\" and \"Each household may receive food once per week\" — prove recurring direct pickup; \"Hope Street Food Pantry 4100 Johnston Oehler Rd, Charlotte, NC 28269\" — proves street address, city, and ZIP; \"704-584-9073\" — proves phone.",
+    "source_url": "https://hopestreetfoodpantry.com/get-help/"
+   }
+  },
+  {
+   "id": "beacon-nc-local-urban-ministries-of-wake-county-food-pantry",
+   "state": "NC",
+   "state_fips": "37",
+   "category": "food_bank",
+   "name": "Urban Ministries of Wake County Food Pantry",
+   "url": "https://urbanmin.org/services/food-pantry",
+   "domain": "urbanmin.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1390 Capital Blvd",
+   "city": "Raleigh",
+   "zip": "27603",
+   "phone": "919-836-1642",
+   "service_counties": [
+    "Wake"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://urbanmin.org/services/food-pantry",
+   "notes": "\"Urban Ministries of Wake County provides weekly food assistance to individuals and families in need\" — proves ongoing direct food assistance; \"Any Wake County resident experiencing food insecurity\" — proves Wake County service area; \"serving our community curbside at 1390 Capital Blvd. in Raleigh, NC 27603\" — proves direct service address, city, and ZIP; \"1390 Capital Blvd Raleigh, NC 27603\" — confirms address and location; \"(919) 836-1642\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Urban Ministries of Wake County provides weekly food assistance to individuals and families in need\" — proves ongoing direct food assistance; \"Any Wake County resident experiencing food insecurity\" — proves Wake County service area; \"serving our community curbside at 1390 Capital Blvd. in Raleigh, NC 27603\" — proves direct service address, city, and ZIP; \"1390 Capital Blvd Raleigh, NC 27603\" — confirms address and location; \"(919) 836-1642\" — proves phone.",
+    "source_url": "https://urbanmin.org/services/food-pantry"
+   }
   }
  ]
 }

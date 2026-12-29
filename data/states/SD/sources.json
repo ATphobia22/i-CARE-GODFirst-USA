@@ -2,14 +2,14 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "SD",
  "state_fips": "46",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 38,
+ "count": 42,
  "verification_counts": {
-  "unavailable": 1,
   "connected": 8,
-  "human_verified": 23,
-  "listed": 6
+  "human_verified": 26,
+  "listed": 7,
+  "unavailable": 1
  },
  "sources": [
   {
@@ -796,6 +796,129 @@
    "purpose": "Community beacon (aging/disability) — Dakota at Home",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-sd-feeding-south-dakota",
+   "state": "SD",
+   "state_fips": "46",
+   "category": "food_bank",
+   "name": "Feeding South Dakota",
+   "url": "https://www.feedingsouthdakota.org/",
+   "domain": "www.feedingsouthdakota.org",
+   "official": true,
+   "discovered_via": "Official Feeding South Dakota Find Food page and Feeding America organization record independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "4701 North Westport Avenue, Sioux Falls, SD 57107",
+   "city": "Sioux Falls",
+   "zip": "57107",
+   "phone": "605-335-0364",
+   "service_states": [
+    "SD"
+   ],
+   "source_url": "https://www.feedingsouthdakota.org/",
+   "notes": "Official site provides a city-based Find Food locator and states its network serves all 66 South Dakota counties. Feeding America independently lists the Sioux Falls address and phone. This network locator routes residents to food providers; it does not establish current hours or availability at an individual pantry.",
+   "purpose": "Statewide food assistance routing and local food provider discovery.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, city-based food locator, statewide service statement, physical address and phone",
+    "evidence": "https://www.feedingsouthdakota.org/; https://www.feedingamerica.org/find-your-local-foodbank/feeding-south-dakota"
+   }
+  },
+  {
+   "id": "beacon-sd-local-brandon-area-food-pantry",
+   "state": "SD",
+   "state_fips": "46",
+   "category": "food_bank",
+   "name": "Brandon Area Food Pantry",
+   "url": "https://brandonpantry.org/",
+   "domain": "brandonpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "406 Main Ave",
+   "city": "Brandon",
+   "zip": "57005",
+   "phone": "(605) 582-7001",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://brandonpantry.org/",
+   "notes": "Name: “Brandon Area Food Pantry”; direct service: “provides an emergency 5-day supply of food”; address: “406 Main Ave, Brandon, SD 57005”; phone: “(605) 582-7001”; standing service: “Distribution Hours By Appointment Only Tuesdays & Thursdays: 3:30 PM – 5:30 PM”",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "Name: “Brandon Area Food Pantry”; direct service: “provides an emergency 5-day supply of food”; address: “406 Main Ave, Brandon, SD 57005”; phone: “(605) 582-7001”; standing service: “Distribution Hours By Appointment Only Tuesdays & Thursdays: 3:30 PM – 5:30 PM”",
+    "source_url": "https://brandonpantry.org/"
+   }
+  },
+  {
+   "id": "beacon-sd-local-emergency-food-pantry-salvation-army-of-sioux-falls-the",
+   "state": "SD",
+   "state_fips": "46",
+   "category": "food_bank",
+   "name": "Emergency Food Pantry | Salvation Army of Sioux Falls, The",
+   "url": "https://dakotaathome.sd.gov/search/8eb0a57b-9fec-5703-9edd-243de305cf19",
+   "domain": "dakotaathome.sd.gov",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "listed",
+   "address": "900 N. Cliff Avenue",
+   "city": "Sioux Falls",
+   "zip": "57103",
+   "phone": "(605) 332-2331",
+   "service_counties": [
+    "Lincoln County",
+    "Minnehaha County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://dakotaathome.sd.gov/search/8eb0a57b-9fec-5703-9edd-243de305cf19",
+   "notes": "Name: “Emergency Food Pantry | Salvation Army of Sioux Falls, The”; direct service: “Offers packaged and canned food, as well as fresh fruit, produce and meat”; address: “900 N. Cliff Avenue, Sioux Falls, SD 57103”; phone: “(605) 332-2331”; coverage: “Service area Lincoln County, SD Minnehaha County, SD”; currentness: “Last Assured 09/10/2026”",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official directory listing confirms provider identity; no service availability or eligibility asserted.",
+    "evidence": "Name: “Emergency Food Pantry | Salvation Army of Sioux Falls, The”; direct service: “Offers packaged and canned food, as well as fresh fruit, produce and meat”; address: “900 N. Cliff Avenue, Sioux Falls, SD 57103”; phone: “(605) 332-2331”; coverage: “Service area Lincoln County, SD Minnehaha County, SD”; currentness: “Last Assured 09/10/2026”",
+    "source_url": "https://dakotaathome.sd.gov/search/8eb0a57b-9fec-5703-9edd-243de305cf19"
+   }
+  },
+  {
+   "id": "beacon-sd-local-kingsbury-county-food-pantry",
+   "state": "SD",
+   "state_fips": "46",
+   "category": "food_bank",
+   "name": "Kingsbury County Food Pantry",
+   "url": "https://kingsburycountyfoodpantry.org/get-food.php",
+   "domain": "kingsburycountyfoodpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "221 Calumet Ave SW",
+   "city": "De Smet",
+   "zip": "57231",
+   "phone": "605-291-9916",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://kingsburycountyfoodpantry.org/get-food.php",
+   "notes": "Name: “Kingsbury County Food Pantry”; direct service: “If you are in need of food, please stop by the Kingsbury County Food Pantry”; address: “221 Calumet Ave SW PO Box 202 De Smet, SD 57231”; hours: “We are open Tuesdays 1pm to 4pm”; phone: “Phone: 605-291-9916”",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "Name: “Kingsbury County Food Pantry”; direct service: “If you are in need of food, please stop by the Kingsbury County Food Pantry”; address: “221 Calumet Ave SW PO Box 202 De Smet, SD 57231”; hours: “We are open Tuesdays 1pm to 4pm”; phone: “Phone: 605-291-9916”",
+    "source_url": "https://kingsburycountyfoodpantry.org/get-food.php"
+   }
   }
  ]
 }

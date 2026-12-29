@@ -2,14 +2,14 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "OR",
  "state_fips": "41",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 51,
+ "count": 55,
  "verification_counts": {
   "connected": 5,
-  "unavailable": 1,
-  "human_verified": 38,
-  "listed": 7
+  "human_verified": 39,
+  "listed": 10,
+  "unavailable": 1
  },
  "sources": [
   {
@@ -846,6 +846,127 @@
    "purpose": "Community beacon (childcare) — Oregon Head Start Association",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-or-local-beavercreek-united-church-of-christ",
+   "state": "OR",
+   "state_fips": "41",
+   "category": "food_bank",
+   "name": "Beavercreek United Church of Christ",
+   "url": "https://foodfinder.oregonfoodbank.org/",
+   "domain": "foodfinder.oregonfoodbank.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "listed",
+   "address": "23345 S Beavercreek Rd",
+   "city": "Beavercreek",
+   "zip": "97004",
+   "phone": "(971) 359-3707",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://foodfinder.oregonfoodbank.org/",
+   "notes": "\"Beavercreek United Church of Christ\" — proves organization; \"Free Groceries\" and \"Find fresh produce, protein options and dry goods\" — prove direct food assistance; \"Location: 23345 S Beavercreek Rd Beavercreek, OR 97004\" — proves street address, city, and ZIP; \"Phone: (971) 359-3707\" — proves phone; \"1st & 3rd Thursdays, or call for an appointment\" — proves recurring distribution availability.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official directory listing confirms provider identity; no service availability or eligibility asserted.",
+    "evidence": "\"Beavercreek United Church of Christ\" — proves organization; \"Free Groceries\" and \"Find fresh produce, protein options and dry goods\" — prove direct food assistance; \"Location: 23345 S Beavercreek Rd Beavercreek, OR 97004\" — proves street address, city, and ZIP; \"Phone: (971) 359-3707\" — proves phone; \"1st & 3rd Thursdays, or call for an appointment\" — proves recurring distribution availability.",
+    "source_url": "https://foodfinder.oregonfoodbank.org/"
+   }
+  },
+  {
+   "id": "beacon-or-local-oregon-city-view-manor-free-food-market",
+   "state": "OR",
+   "state_fips": "41",
+   "category": "food_bank",
+   "name": "Oregon City View Manor Free Food Market",
+   "url": "https://foodfinder.oregonfoodbank.org/",
+   "domain": "foodfinder.oregonfoodbank.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "listed",
+   "address": "200 S Longview Way",
+   "city": "Oregon City",
+   "zip": "97045",
+   "phone": "(503) 282-0555",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://foodfinder.oregonfoodbank.org/",
+   "notes": "\"Oregon City View Manor Free Food Market\" — proves organization; \"Free Produce & more\" and \"Find fresh, seasonal fruits and vegetables, along with dry and canned goods\" — prove direct food assistance; \"Location: 200 S Longview Way Oregon City, OR 97045\" — proves street address, city, and ZIP; \"Phone: (503) 282-0555\" — proves phone; \"Every 2nd Wednesday. Open to anyone in need of food assistance, no income verification required\" — proves recurring direct assistance and eligibility.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official directory listing confirms provider identity; no service availability or eligibility asserted.",
+    "evidence": "\"Oregon City View Manor Free Food Market\" — proves organization; \"Free Produce & more\" and \"Find fresh, seasonal fruits and vegetables, along with dry and canned goods\" — prove direct food assistance; \"Location: 200 S Longview Way Oregon City, OR 97045\" — proves street address, city, and ZIP; \"Phone: (503) 282-0555\" — proves phone; \"Every 2nd Wednesday. Open to anyone in need of food assistance, no income verification required\" — proves recurring direct assistance and eligibility.",
+    "source_url": "https://foodfinder.oregonfoodbank.org/"
+   }
+  },
+  {
+   "id": "beacon-or-local-salvation-army-hope-center",
+   "state": "OR",
+   "state_fips": "41",
+   "category": "food_bank",
+   "name": "Salvation Army Hope Center",
+   "url": "https://foodfinder.oregonfoodbank.org/",
+   "domain": "foodfinder.oregonfoodbank.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "listed",
+   "address": "1440 SE 21st Ave.",
+   "city": "Hillsboro",
+   "zip": "97123",
+   "phone": "(503) 640-4311",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://foodfinder.oregonfoodbank.org/",
+   "notes": "\"Salvation Army Hope Center\" — proves organization; \"Free Groceries\" and \"Find fresh produce, protein options and dry goods\" — prove direct food assistance; \"Location: 1440 SE 21st Ave. Hillsboro, OR 97123\" — proves street address, city, and ZIP; \"Phone: (503) 640-4311\" — proves phone; \"Hours: - Mon - Tues: 1 pm - 3:45 pm - Thurs - Fri: 1 pm - 3:45 pm\" — proves recurring distribution schedule.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official directory listing confirms provider identity; no service availability or eligibility asserted.",
+    "evidence": "\"Salvation Army Hope Center\" — proves organization; \"Free Groceries\" and \"Find fresh produce, protein options and dry goods\" — prove direct food assistance; \"Location: 1440 SE 21st Ave. Hillsboro, OR 97123\" — proves street address, city, and ZIP; \"Phone: (503) 640-4311\" — proves phone; \"Hours: - Mon - Tues: 1 pm - 3:45 pm - Thurs - Fri: 1 pm - 3:45 pm\" — proves recurring distribution schedule.",
+    "source_url": "https://foodfinder.oregonfoodbank.org/"
+   }
+  },
+  {
+   "id": "beacon-or-oregon-food-bank",
+   "state": "OR",
+   "state_fips": "41",
+   "category": "food_bank",
+   "name": "Oregon Food Bank",
+   "url": "https://www.oregonfoodbank.org/find-support",
+   "domain": "www.oregonfoodbank.org",
+   "official": true,
+   "discovered_via": "Official organization directory or state/association locator independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "7900 NE 33rd Drive, Portland, OR 97211",
+   "city": "Portland",
+   "zip": "97211",
+   "phone": "503-282-0555",
+   "service_counties": [],
+   "service_states": [
+    "OR"
+   ],
+   "source_url": "https://www.oregonfoodbank.org/find-support/food-support-network",
+   "notes": "Official organization pages identify the Portland headquarters, a searchable Food Finder, and a regional network of five Oregon Food Bank branches, sixteen independent regional food banks and more than 1,200 food assistance sites across Oregon and Southwest Washington. The Portland facility is not a substitute for the local Food Finder.",
+   "purpose": "Food-access network and local pantry discovery; verify the individual distribution site, schedule, current availability, and any program requirements directly.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator/contact information, and only the published service geography described in notes",
+    "evidence": "https://www.oregonfoodbank.org/find-support/food-support-network"
+   }
   }
  ]
 }

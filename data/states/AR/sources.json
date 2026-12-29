@@ -2,12 +2,12 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "AR",
  "state_fips": "05",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 49,
+ "count": 53,
  "verification_counts": {
-  "human_verified": 43,
   "connected": 1,
+  "human_verified": 47,
   "listed": 5
  },
  "sources": [
@@ -1079,6 +1079,129 @@
    "purpose": "Community beacon (senior center) — Area Agency on Aging of Northwest Arkansas",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-ar-arkansas-foodbank",
+   "state": "AR",
+   "state_fips": "05",
+   "category": "food_bank",
+   "name": "Arkansas Foodbank",
+   "url": "https://arkansasfoodbank.org/food/",
+   "domain": "arkansasfoodbank.org",
+   "official": true,
+   "discovered_via": "Official organization/state food network directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "4301 West 65th Street, Little Rock, AR 72209",
+   "city": "Little Rock",
+   "zip": "72209",
+   "phone": "501-565-8121",
+   "service_counties": [],
+   "service_states": [
+    "AR"
+   ],
+   "source_url": "https://arkansasfoodbank.org/contact-us/",
+   "notes": "Official Find Food page provides a map of partner agencies. Official contact and About pages identify the Little Rock distribution center and central/southern Arkansas hunger-relief role. A distribution center is not assumed to be a public pantry; residents should use the partner map for local locations.",
+   "purpose": "Food-access navigation. The organization directory is a discovery path; check the local provider for current distribution site, hours, eligibility and availability.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official directory/locator and published address/contact or service area",
+    "evidence": "https://arkansasfoodbank.org/contact-us/"
+   }
+  },
+  {
+   "id": "beacon-ar-local-community-service-organization-of-hot-springs-cso",
+   "state": "AR",
+   "state_fips": "05",
+   "category": "food_bank",
+   "name": "Community Service Organization of Hot Springs (CSO)",
+   "url": "https://csoark.org/food-assistance/",
+   "domain": "csoark.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "2228 Albert Pike Road",
+   "city": "Hot Springs",
+   "zip": null,
+   "phone": "501-624-5724",
+   "service_counties": [
+    "Garland County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://csoark.org/food-assistance/",
+   "notes": "\"The Food Distribution Program was established to help people in need get access to USDA donated nutritious foods ... across the Hot Springs and Garland County community.\" — proves direct food assistance and Garland County coverage. \"CSO's Food Pantry at 2228 Albert Pike Road in Hot Springs is open Tuesdays & Thursdays from 9 a.m.-4 p.m.\" — proves pantry service, recurring schedule, address, and city. \"Applicants must bring ... Proof of Garland County, Arkansas, residency\" — further proves the explicitly stated county connection. \"Phone: 501-624-5724\" and \"If you have any questions or need assistance, please contact us at 501-624-5724\" — prove phone. The page lists ZIP 71913 only with the separate 2254 Albert Pike Road contact address, so ZIP is omitted for the pantry location.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"The Food Distribution Program was established to help people in need get access to USDA donated nutritious foods ... across the Hot Springs and Garland County community.\" — proves direct food assistance and Garland County coverage. \"CSO's Food Pantry at 2228 Albert Pike Road in Hot Springs is open Tuesdays & Thursdays from 9 a.m.-4 p.m.\" — proves pantry service, recurring schedule, address, and city. \"Applicants must bring ... Proof of Garland County, Arkansas, residency\" — further proves the explicitly stated county connection. \"Phone: 501-624-5724\" and \"If you have any questions or need assistance, please contact us at 501-624-5724\" — prove phone. The page lists ZIP 71913 only with the separate 2254 Albert Pike Road contact address, so ZIP is omitted for the pantry location.",
+    "source_url": "https://csoark.org/food-assistance/"
+   }
+  },
+  {
+   "id": "beacon-ar-local-flint-street",
+   "state": "AR",
+   "state_fips": "05",
+   "category": "food_bank",
+   "name": "Flint Street",
+   "url": "https://flintstreet.org/contact-us/",
+   "domain": "flintstreet.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "33 North Main Street",
+   "city": "Eureka Springs",
+   "zip": "72632",
+   "phone": "479-253-9491",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://flintstreet.org/contact-us/",
+   "notes": "\"Food Distribution: Monday & Wednesday 10:00 am - 2:00 pm\" — proves recurring direct food distribution. \"The Little Chapel at Flint & Main 33 North Main Street PO Box 323 Eureka Springs, AR 72632\" — proves service address, city, and ZIP. \"Phone: 479-253-9491 - Pantry\" — proves pantry phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Food Distribution: Monday & Wednesday 10:00 am - 2:00 pm\" — proves recurring direct food distribution. \"The Little Chapel at Flint & Main 33 North Main Street PO Box 323 Eureka Springs, AR 72632\" — proves service address, city, and ZIP. \"Phone: 479-253-9491 - Pantry\" — proves pantry phone.",
+    "source_url": "https://flintstreet.org/contact-us/"
+   }
+  },
+  {
+   "id": "beacon-ar-local-second-street-pantry-missions-inc",
+   "state": "AR",
+   "state_fips": "05",
+   "category": "food_bank",
+   "name": "Second Street Pantry Missions, Inc.",
+   "url": "https://2ndstpantry.org/how-to-get-help/",
+   "domain": "2ndstpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "201 NW 2nd Street",
+   "city": "Bentonville",
+   "zip": "72712",
+   "phone": "(479) 273-2712",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://2ndstpantry.org/how-to-get-help/",
+   "notes": "\"Where do I go for help from Second Street Pantry Missions? Come to the First United Methodist Church at 201 NW 2nd Street in Bentonville.\" — proves organization, direct service, address, and city. \"We are open every Tuesday from 12:00 pm until 5:30 pm.\" — proves recurring service. \"We are currently offering curbside pick-up.\" — proves direct food pickup. \"Second Street Pantry Missions, Inc. 201 NW 2nd Street PO Box 2594 Bentonville, AR 72712 (479) 273-2712\" — proves name, address, ZIP, and phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Where do I go for help from Second Street Pantry Missions? Come to the First United Methodist Church at 201 NW 2nd Street in Bentonville.\" — proves organization, direct service, address, and city. \"We are open every Tuesday from 12:00 pm until 5:30 pm.\" — proves recurring service. \"We are currently offering curbside pick-up.\" — proves direct food pickup. \"Second Street Pantry Missions, Inc. 201 NW 2nd Street PO Box 2594 Bentonville, AR 72712 (479) 273-2712\" — proves name, address, ZIP, and phone.",
+    "source_url": "https://2ndstpantry.org/how-to-get-help/"
+   }
   }
  ]
 }

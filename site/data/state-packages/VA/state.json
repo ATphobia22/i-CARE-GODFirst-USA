@@ -4,17 +4,17 @@
  "state_fips": "51",
  "name": "Virginia",
  "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "county_count": 133,
  "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_va.html",
  "data_status": "complete",
  "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
  "package_status": "complete",
- "source_count": 39,
+ "source_count": 44,
  "verification_counts": {
-  "human_verified": 31,
-  "listed": 7,
-  "connected": 1
+  "connected": 1,
+  "human_verified": 35,
+  "listed": 8
  },
  "files": [
   "README.md",
@@ -28,5 +28,25 @@
   "emergency": "911",
   "suicide_crisis": "988",
   "community_services": "211"
+ },
+ "source_reconciliation": {
+  "as_of": "2026-12-29",
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [],
+  "canonical_rows_before": 39,
+  "published_mirror_rows_before": 44,
+  "delta_rows_seen": 0,
+  "mirror_rows_restored": 5,
+  "mirror_ids_restored": [
+   "beacon-va-all-nations-harvest-food-pantry",
+   "beacon-va-feed-more-central-virginia",
+   "beacon-va-local-colonial-heights-food-pantry",
+   "beacon-va-local-food-for-others",
+   "beacon-va-local-share-of-mclean-food-and-clothing-pantry"
+  ],
+  "delta_rows_restored": 0,
+  "delta_ids_restored": [],
+  "conflicting_ids_canonical_preferred": [],
+  "rows_after": 44
  }
 }

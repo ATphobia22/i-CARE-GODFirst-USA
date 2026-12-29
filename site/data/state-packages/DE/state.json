@@ -4,29 +4,55 @@
  "state_fips": "10",
  "name": "Delaware",
  "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "county_count": 3,
  "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_de.html",
  "data_status": "complete",
- "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
  "package_status": "complete",
- "source_count": 37,
+ "source_count": 45,
  "verification_counts": {
-  "human_verified": 31,
   "connected": 4,
-  "listed": 2
+  "human_verified": 35,
+  "listed": 6
  },
  "files": [
   "README.md",
   "state.json",
   "counties.json",
-  "sources.json"
+  "sources.json",
+  "sources_public_safety_delta.json"
  ],
- "origin": "complete package in source repo; enriched copy generated from live registry+geography 2026-12-25",
- "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
+ "public_safety_trio": "listed_delta_2026-12-29",
+ "honesty": "Listed/connected/human_verified describe source identity only. Emergencies: 911. Community: 211.",
  "one_front_door": {
   "emergency": "911",
   "suicide_crisis": "988",
   "community_services": "211"
+ },
+ "source_reconciliation": {
+  "as_of": "2026-12-29",
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [
+   "sources_public_safety_delta.json"
+  ],
+  "canonical_rows_before": 37,
+  "published_mirror_rows_before": 42,
+  "delta_rows_seen": 3,
+  "mirror_rows_restored": 5,
+  "mirror_ids_restored": [
+   "beacon-de-first-state-community-action-food-pantry",
+   "beacon-de-food-bank-of-delaware",
+   "beacon-de-local-cape-henlopen-food-basket",
+   "beacon-de-local-food-bank-of-delaware-newark-healthy-pantry-center",
+   "beacon-de-local-lcs-food-pantry-at-st-stephen-s"
+  ],
+  "delta_rows_restored": 3,
+  "delta_ids_restored": [
+   "us-de-ems",
+   "us-de-fire-marshal",
+   "us-de-state-police"
+  ],
+  "conflicting_ids_canonical_preferred": [],
+  "rows_after": 45
  }
 }

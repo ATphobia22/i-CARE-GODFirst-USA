@@ -4,15 +4,15 @@
  "state_fips": "42",
  "name": "Pennsylvania",
  "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "county_count": 67,
  "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_pa.html",
  "data_status": "complete",
  "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
  "package_status": "complete",
- "source_count": 39,
+ "source_count": 43,
  "verification_counts": {
-  "human_verified": 36,
+  "human_verified": 40,
   "listed": 3
  },
  "files": [
@@ -27,5 +27,24 @@
   "emergency": "911",
   "suicide_crisis": "988",
   "community_services": "211"
+ },
+ "source_reconciliation": {
+  "as_of": "2026-12-29",
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [],
+  "canonical_rows_before": 39,
+  "published_mirror_rows_before": 43,
+  "delta_rows_seen": 0,
+  "mirror_rows_restored": 4,
+  "mirror_ids_restored": [
+   "beacon-pa-central-pennsylvania-food-bank",
+   "beacon-pa-local-light-of-life-rescue-mission-food-pantry",
+   "beacon-pa-local-mattie-n-dixon-community-cupboard",
+   "beacon-pa-local-media-food-bank-first-church"
+  ],
+  "delta_rows_restored": 0,
+  "delta_ids_restored": [],
+  "conflicting_ids_canonical_preferred": [],
+  "rows_after": 43
  }
 }

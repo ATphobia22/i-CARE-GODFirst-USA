@@ -2,13 +2,13 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "AL",
  "state_fips": "01",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 43,
+ "count": 47,
  "verification_counts": {
-  "human_verified": 31,
-  "listed": 11,
-  "connected": 1
+  "connected": 1,
+  "human_verified": 35,
+  "listed": 11
  },
  "sources": [
   {
@@ -896,6 +896,129 @@
    "purpose": "Community beacon (faith community) — The Birmingham Jewish Federation",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-al-feeding-alabama-network",
+   "state": "AL",
+   "state_fips": "01",
+   "category": "food_bank",
+   "name": "Feeding Alabama",
+   "url": "https://feedingalabama.org/need-help/",
+   "domain": "feedingalabama.org",
+   "official": true,
+   "discovered_via": "Official organization/state food network directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": null,
+   "city": null,
+   "zip": null,
+   "phone": null,
+   "service_counties": [],
+   "service_states": [
+    "AL"
+   ],
+   "source_url": "https://feedingalabama.org/alabama-food-bank-network/",
+   "notes": "Official state food-bank association says its eight regional food banks and partner pantries cover all 67 Alabama counties and directs residents to county-based regional food-bank finders, a food locator and 211. Feeding Alabama is a network coordinator, not itself a pantry or direct food-distribution site.",
+   "purpose": "Food-access navigation. The organization directory is a discovery path; check the local provider for current distribution site, hours, eligibility and availability.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official directory/locator and published address/contact or service area",
+    "evidence": "https://feedingalabama.org/alabama-food-bank-network/"
+   }
+  },
+  {
+   "id": "beacon-al-local-coc-food-pantry",
+   "state": "AL",
+   "state_fips": "01",
+   "category": "food_bank",
+   "name": "COC Food Pantry",
+   "url": "https://cocfoodpantry.org/",
+   "domain": "cocfoodpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "13533 Alabama Hwy 157",
+   "city": "Moulton",
+   "zip": "35650",
+   "phone": "(256) 227-1674",
+   "service_counties": [
+    "Lawrence"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://cocfoodpantry.org/",
+   "notes": "\"COC Food Pantry helps neighbors facing food insecurity with no-cost groceries, community meals\" — proves direct food assistance; \"Tuesday & Thursday Food Pantry 12:00 PM – 2:00 PM\" — proves standing pantry service; \"Local Focused on Moulton and Lawrence County\" — proves service county; \"Service address 13533 Alabama Hwy 157 Moulton, AL 35650\" — proves address, city, and ZIP; \"Phone (256) 227-1674\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms direct food assistance and published contact details.",
+    "evidence": "\"COC Food Pantry helps neighbors facing food insecurity with no-cost groceries, community meals\" — proves direct food assistance; \"Tuesday & Thursday Food Pantry 12:00 PM – 2:00 PM\" — proves standing pantry service; \"Local Focused on Moulton and Lawrence County\" — proves service county; \"Service address 13533 Alabama Hwy 157 Moulton, AL 35650\" — proves address, city, and ZIP; \"Phone (256) 227-1674\" — proves phone.",
+    "source_url": "https://cocfoodpantry.org/"
+   }
+  },
+  {
+   "id": "beacon-al-local-greater-birmingham-ministries-food-pantry",
+   "state": "AL",
+   "state_fips": "01",
+   "category": "food_bank",
+   "name": "Greater Birmingham Ministries Food Pantry",
+   "url": "https://gbm.org/serving-people/food-assistance/",
+   "domain": "gbm.org",
+   "official": true,
+   "discovered_via": "Official local provider page independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "2304 12th Avenue North",
+   "city": "Birmingham",
+   "zip": "35234",
+   "phone": "(205) 326-6821",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://gbm.org/serving-people/food-assistance/",
+   "notes": "\"GBM’s Emergency Food Assistance Program serves families and individuals\" — proves direct assistance; \"Every third Friday is ‘food day’ at GBM when we distribute over 100 bags of groceries\" — proves direct distribution; \"Food Pantry\" — proves pantry service; \"2304 12th Avenue North Birmingham, AL 35234\" — proves address, city, and ZIP; \"Phone: (205) 326-6821\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms direct food assistance and published contact details.",
+    "evidence": "\"GBM’s Emergency Food Assistance Program serves families and individuals\" — proves direct assistance; \"Every third Friday is ‘food day’ at GBM when we distribute over 100 bags of groceries\" — proves direct distribution; \"Food Pantry\" — proves pantry service; \"2304 12th Avenue North Birmingham, AL 35234\" — proves address, city, and ZIP; \"Phone: (205) 326-6821\" — proves phone.",
+    "source_url": "https://gbm.org/serving-people/food-assistance/"
+   }
+  },
+  {
+   "id": "beacon-al-local-loaves-fishes-food-pantry",
+   "state": "AL",
+   "state_fips": "01",
+   "category": "food_bank",
+   "name": "Loaves & Fishes Food Pantry",
+   "url": "https://loavesandfishesfoodpantry.com/apply-2/",
+   "domain": "loavesandfishesfoodpantry.com",
+   "official": true,
+   "discovered_via": "Official local provider page independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "337 Hatcher Street",
+   "city": "Dadeville",
+   "zip": "36853",
+   "phone": "+1 256-307-6383",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://loavesandfishesfoodpantry.com/apply-2/",
+   "notes": "\"Apply for Assistance\" — proves direct assistance; \"Loaves & Fishes Food Pantry\" — proves organization name and pantry type; \"337 Hatcher Street, Dadeville, AL 36853, USA\" — proves address, city, and ZIP; \"Tell: +1 256-307-6383\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms direct food assistance and published contact details.",
+    "evidence": "\"Apply for Assistance\" — proves direct assistance; \"Loaves & Fishes Food Pantry\" — proves organization name and pantry type; \"337 Hatcher Street, Dadeville, AL 36853, USA\" — proves address, city, and ZIP; \"Tell: +1 256-307-6383\" — proves phone.",
+    "source_url": "https://loavesandfishesfoodpantry.com/apply-2/"
+   }
   }
  ]
 }

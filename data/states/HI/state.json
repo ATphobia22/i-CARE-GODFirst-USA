@@ -1,17 +1,58 @@
 {
-  "schema": "icare.state_package.v1",
-  "state_code": "HI",
-  "state_fips": "15",
-  "name": "Hawaii",
-  "vintage": "BAS27/Gazetteer-2024",
+ "schema": "icare.state_package.v1",
+ "state_code": "HI",
+ "state_fips": "15",
+ "name": "Hawaii",
+ "vintage": "BAS27/Gazetteer-2024",
+ "as_of": "2026-12-29",
+ "county_count": 5,
+ "data_status": "complete",
+ "package_status": "complete",
+ "source_count": 54,
+ "verification_counts": {
+  "connected": 4,
+  "human_verified": 38,
+  "listed": 11,
+  "unavailable": 1
+ },
+ "files": [
+  "README.md",
+  "state.json",
+  "counties.json",
+  "sources.json",
+  "sources_public_safety_delta.json"
+ ],
+ "public_safety_trio": "listed_delta_2026-12-29",
+ "honesty": "Listed/connected/human_verified describe source identity only. Emergencies: 911. Community: 211.",
+ "one_front_door": {
+  "emergency": "911",
+  "suicide_crisis": "988",
+  "community_services": "211"
+ },
+ "source_reconciliation": {
   "as_of": "2026-12-29",
-  "county_count": 5,
-  "data_status": "complete",
-  "package_status": "complete",
-  "source_count": 49,
-  "verification_counts": {"unavailable": 1, "human_verified": 34, "connected": 4, "listed": 10},
-  "files": ["README.md", "state.json", "counties.json", "sources.json", "sources_public_safety_delta.json"],
-  "public_safety_trio": "listed_delta_2026-12-29",
-  "honesty": "Listed/connected/human_verified describe source identity only. Emergencies: 911. Community: 211.",
-  "one_front_door": {"emergency": "911", "suicide_crisis": "988", "community_services": "211"}
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [
+   "sources_public_safety_delta.json"
+  ],
+  "canonical_rows_before": 46,
+  "published_mirror_rows_before": 51,
+  "delta_rows_seen": 3,
+  "mirror_rows_restored": 5,
+  "mirror_ids_restored": [
+   "beacon-hi-hawaii-foodbank",
+   "beacon-hi-local-kauai-independent-food-bank",
+   "beacon-hi-local-the-food-basket-inc",
+   "beacon-hi-local-the-pantry-by-feeding-hawai-i-together",
+   "beacon-hi-the-food-basket-hawaii-island"
+  ],
+  "delta_rows_restored": 3,
+  "delta_ids_restored": [
+   "us-hi-ems",
+   "us-hi-fire-marshal",
+   "us-hi-state-police"
+  ],
+  "conflicting_ids_canonical_preferred": [],
+  "rows_after": 54
+ }
 }

@@ -4,17 +4,17 @@
  "state_fips": "01",
  "name": "Alabama",
  "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "county_count": 67,
  "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_al.html",
  "data_status": "complete",
  "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
  "package_status": "complete",
- "source_count": 43,
+ "source_count": 47,
  "verification_counts": {
-  "human_verified": 31,
-  "listed": 11,
-  "connected": 1
+  "connected": 1,
+  "human_verified": 35,
+  "listed": 11
  },
  "files": [
   "README.md",
@@ -28,5 +28,24 @@
   "emergency": "911",
   "suicide_crisis": "988",
   "community_services": "211"
+ },
+ "source_reconciliation": {
+  "as_of": "2026-12-29",
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [],
+  "canonical_rows_before": 43,
+  "published_mirror_rows_before": 47,
+  "delta_rows_seen": 0,
+  "mirror_rows_restored": 4,
+  "mirror_ids_restored": [
+   "beacon-al-feeding-alabama-network",
+   "beacon-al-local-coc-food-pantry",
+   "beacon-al-local-greater-birmingham-ministries-food-pantry",
+   "beacon-al-local-loaves-fishes-food-pantry"
+  ],
+  "delta_rows_restored": 0,
+  "delta_ids_restored": [],
+  "conflicting_ids_canonical_preferred": [],
+  "rows_after": 47
  }
 }

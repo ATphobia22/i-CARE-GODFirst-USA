@@ -2,13 +2,13 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "NJ",
  "state_fips": "34",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 39,
+ "count": 43,
  "verification_counts": {
-  "human_verified": 31,
   "connected": 2,
-  "listed": 6
+  "human_verified": 34,
+  "listed": 7
  },
  "sources": [
   {
@@ -830,6 +830,147 @@
    "purpose": "Community beacon (faith community) — CAIR New Jersey",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-nj-community-foodbank-of-new-jersey",
+   "state": "NJ",
+   "state_fips": "34",
+   "category": "food_bank",
+   "name": "Community FoodBank of New Jersey",
+   "url": "https://cfbnj.org/find-foods-services/",
+   "domain": "cfbnj.org",
+   "official": true,
+   "discovered_via": "Official organization source independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "31 Evans Terminal, Hillside, NJ 07205",
+   "city": "Hillside",
+   "zip": "07205",
+   "phone": "908-355-3663",
+   "service_counties": [
+    "Atlantic",
+    "Bergen",
+    "Cape May",
+    "Cumberland",
+    "Essex",
+    "Hudson",
+    "Middlesex",
+    "Morris",
+    "Passaic",
+    "Somerset",
+    "Union"
+   ],
+   "service_states": [
+    "NJ"
+   ],
+   "source_url": "https://cfbnj.org/our-story/cfbnj-locations/",
+   "notes": "Official organization pages identify the Hillside location, service counties and ZIP-based food finder for partner pantries, soup kitchens and shelters. Partner addresses, phone numbers and hours can change; confirm with each local provider.",
+   "purpose": "Food-access network and local pantry discovery; verify individual distribution site, schedule, current availability, and any program requirements directly.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator/contact information, and only the published service geography described in notes",
+    "evidence": "https://cfbnj.org/our-story/cfbnj-locations/"
+   }
+  },
+  {
+   "id": "beacon-nj-local-flemington-area-food-pantry",
+   "state": "NJ",
+   "state_fips": "34",
+   "category": "food_bank",
+   "name": "Flemington Area Food Pantry",
+   "url": "https://flemingtonfoodpantry.org/need-help/",
+   "domain": "flemingtonfoodpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "154 Route 31 North",
+   "city": "Flemington",
+   "zip": "08822",
+   "phone": "908-788-5568",
+   "service_counties": [
+    "Hunterdon County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://flemingtonfoodpantry.org/need-help/",
+   "notes": "\"We provide food through a drive-thru service\" — proves direct food distribution; \"If you do not have transportation, you may come to the front of the Pantry, and we will serve you there\" — proves direct pickup; \"Eligibility is based on The Emergency Food Assistance Program (TEFAP) guidelines\" and \"you live in Hunterdon County\" — proves explicitly identified service county; \"Street Address: 154 Route 31 North, Flemington, NJ 08822\" — proves address, city, and ZIP; \"(908) 788-5568\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"We provide food through a drive-thru service\" — proves direct food distribution; \"If you do not have transportation, you may come to the front of the Pantry, and we will serve you there\" — proves direct pickup; \"Eligibility is based on The Emergency Food Assistance Program (TEFAP) guidelines\" and \"you live in Hunterdon County\" — proves explicitly identified service county; \"Street Address: 154 Route 31 North, Flemington, NJ 08822\" — proves address, city, and ZIP; \"(908) 788-5568\" — proves phone.",
+    "source_url": "https://flemingtonfoodpantry.org/need-help/"
+   }
+  },
+  {
+   "id": "beacon-nj-local-franklin-food-bank",
+   "state": "NJ",
+   "state_fips": "34",
+   "category": "food_bank",
+   "name": "Franklin Food Bank",
+   "url": "https://franklinfoodbank.org/find-food/",
+   "domain": "franklinfoodbank.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "224 Churchill Avenue",
+   "city": "Somerset",
+   "zip": "08873",
+   "phone": "732-246-0009",
+   "service_counties": [],
+   "service_area_scope": "UNSPECIFIED",
+   "source_url": "https://franklinfoodbank.org/find-food/",
+   "notes": "\"The Market is the heart of Franklin Food Bank. Families can shop in a grocery store–style setting\" — proves direct grocery assistance; \"Shopping visits are by appointment only\" — proves ongoing service; \"Street Address: 224 Churchill Avenue, Somerset, NJ 08873\" — proves address, city, and ZIP; \"Phone: 732-246-0009\" — proves phone; \"The 1st Wednesday of each month, Franklin Food Bank hosts Community Distribution; a drive-through, walk-up produce distribution\" — proves direct produce distribution.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"The Market is the heart of Franklin Food Bank. Families can shop in a grocery store–style setting\" — proves direct grocery assistance; \"Shopping visits are by appointment only\" — proves ongoing service; \"Street Address: 224 Churchill Avenue, Somerset, NJ 08873\" — proves address, city, and ZIP; \"Phone: 732-246-0009\" — proves phone; \"The 1st Wednesday of each month, Franklin Food Bank hosts Community Distribution; a drive-through, walk-up produce distribution\" — proves direct produce distribution.",
+    "source_url": "https://franklinfoodbank.org/find-food/"
+   }
+  },
+  {
+   "id": "beacon-nj-local-human-needs-food-pantry",
+   "state": "NJ",
+   "state_fips": "34",
+   "category": "food_bank",
+   "name": "Human Needs Food Pantry",
+   "url": "https://search.nj211.org/search/dd32fe33-f736-5fde-ad5b-42213f85661a",
+   "domain": "search.nj211.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "listed",
+   "address": "9 Label St",
+   "city": "Montclair",
+   "zip": "07042",
+   "phone": "(973) 746-4669",
+   "service_counties": [
+    "Bergen County",
+    "Essex County",
+    "Hudson County",
+    "Morris County",
+    "Passaic County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://search.nj211.org/search/dd32fe33-f736-5fde-ad5b-42213f85661a",
+   "notes": "\"Resource Name: Food Pantry | Human Needs Food Pantry\" and \"Provides food assistance and clothing\" — prove direct food assistance; \"Distribution: Tues, Thurs 12:00 pm - 3:00 pm\" — proves standing distribution service; \"9 Label St, Montclair, NJ 07042\" — proves address, city, and ZIP; \"(973) 746-4669\" — proves phone; \"Service area Bergen County, NJ Essex County, NJ Hudson County, NJ Morris County, NJ Passaic County, NJ\" — proves explicitly listed service counties.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official directory listing confirms provider identity; no service availability or eligibility asserted.",
+    "evidence": "\"Resource Name: Food Pantry | Human Needs Food Pantry\" and \"Provides food assistance and clothing\" — prove direct food assistance; \"Distribution: Tues, Thurs 12:00 pm - 3:00 pm\" — proves standing distribution service; \"9 Label St, Montclair, NJ 07042\" — proves address, city, and ZIP; \"(973) 746-4669\" — proves phone; \"Service area Bergen County, NJ Essex County, NJ Hudson County, NJ Morris County, NJ Passaic County, NJ\" — proves explicitly listed service counties.",
+    "source_url": "https://search.nj211.org/search/dd32fe33-f736-5fde-ad5b-42213f85661a"
+   }
   }
  ]
 }

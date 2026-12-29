@@ -4,17 +4,17 @@
  "state_fips": "19",
  "name": "Iowa",
  "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "county_count": 99,
  "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_ia.html",
  "data_status": "complete",
  "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
  "package_status": "complete",
- "source_count": 34,
+ "source_count": 38,
  "verification_counts": {
-  "human_verified": 23,
-  "listed": 6,
-  "connected": 5
+  "connected": 5,
+  "human_verified": 27,
+  "listed": 6
  },
  "files": [
   "README.md",
@@ -28,5 +28,24 @@
   "emergency": "911",
   "suicide_crisis": "988",
   "community_services": "211"
+ },
+ "source_reconciliation": {
+  "as_of": "2026-12-29",
+  "policy": "canonical_preferred_union_of_canonical_published_mirror_and_append_only_deltas",
+  "delta_files": [],
+  "canonical_rows_before": 34,
+  "published_mirror_rows_before": 38,
+  "delta_rows_seen": 0,
+  "mirror_rows_restored": 4,
+  "mirror_ids_restored": [
+   "beacon-ia-iowa-food-bank-association",
+   "beacon-ia-local-community-food-pantry-at-pepperwood-plaza",
+   "beacon-ia-local-coralville-community-food-pantry",
+   "beacon-ia-local-lord-s-cupboard-community-pantry"
+  ],
+  "delta_rows_restored": 0,
+  "delta_ids_restored": [],
+  "conflicting_ids_canonical_preferred": [],
+  "rows_after": 38
  }
 }

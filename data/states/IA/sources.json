@@ -2,13 +2,13 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "IA",
  "state_fips": "19",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 34,
+ "count": 38,
  "verification_counts": {
-  "human_verified": 23,
-  "listed": 6,
-  "connected": 5
+  "connected": 5,
+  "human_verified": 27,
+  "listed": 6
  },
  "sources": [
   {
@@ -722,6 +722,133 @@
    "purpose": "Community beacon (faith community) — CAIR-Iowa",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-ia-iowa-food-bank-association",
+   "state": "IA",
+   "state_fips": "19",
+   "category": "food_bank",
+   "name": "Iowa Food Bank Association",
+   "url": "https://www.iowafba.org/find-food-bank",
+   "domain": "www.iowafba.org",
+   "official": true,
+   "discovered_via": "Official Iowa Food Bank Association Find a Food Bank and About pages independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1605 Lafayette Street, Waterloo, IA 50703",
+   "city": "Waterloo",
+   "zip": "50703",
+   "phone": "319-423-3427",
+   "service_states": [
+    "IA"
+   ],
+   "source_url": "https://iowafba.org/about-us",
+   "notes": "Official association says member Feeding America food banks and affiliates serve all 99 Iowa counties through more than 1,500 nonprofit organizations, including food pantries, emergency meal sites, congregational meal sites and shelters. Its Find a Food Bank directory lists local member organizations, addresses and phone numbers. Association office is not a food pantry.",
+   "purpose": "Statewide routing to the correct local food bank and community pantry network.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "association identity, 99-county coverage statement, local member directory and office contact",
+    "evidence": "https://www.iowafba.org/find-food-bank; https://iowafba.org/about-us"
+   }
+  },
+  {
+   "id": "beacon-ia-local-community-food-pantry-at-pepperwood-plaza",
+   "state": "IA",
+   "state_fips": "19",
+   "category": "food_bank",
+   "name": "CommUnity Food Pantry at Pepperwood Plaza",
+   "url": "https://builtbycommunity.org/i-need-help/food-bank/",
+   "domain": "builtbycommunity.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "1045 Highway 6 East",
+   "city": "Iowa City",
+   "zip": "52240",
+   "phone": "319-351-0128",
+   "service_counties": [
+    "Johnson County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://builtbycommunity.org/i-need-help/food-bank/",
+   "notes": "\"CommUnity Food Pantry at Pepperwood Plaza\" — proves provider name; \"The Food Bank at Pepperwood Plaza provides produce, bakery, deli, dairy, health, baby, hygiene and non-perishable items\" — proves direct food assistance; \"Each household may receive grocery assistance once per week\" — proves ongoing service; \"1045 Highway 6 East Iowa City, IA 52240\" — proves address, city, and ZIP; \"(319) 351-0128\" — proves pantry phone; \"We primarily serve residents of Johnson County, IA\" — proves explicitly identified service county.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"CommUnity Food Pantry at Pepperwood Plaza\" — proves provider name; \"The Food Bank at Pepperwood Plaza provides produce, bakery, deli, dairy, health, baby, hygiene and non-perishable items\" — proves direct food assistance; \"Each household may receive grocery assistance once per week\" — proves ongoing service; \"1045 Highway 6 East Iowa City, IA 52240\" — proves address, city, and ZIP; \"(319) 351-0128\" — proves pantry phone; \"We primarily serve residents of Johnson County, IA\" — proves explicitly identified service county.",
+    "source_url": "https://builtbycommunity.org/i-need-help/food-bank/"
+   }
+  },
+  {
+   "id": "beacon-ia-local-coralville-community-food-pantry",
+   "state": "IA",
+   "state_fips": "19",
+   "category": "food_bank",
+   "name": "Coralville Community Food Pantry",
+   "url": "https://www.coralvillefoodpantry.org/needfood",
+   "domain": "www.coralvillefoodpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "804 13th Avenue",
+   "city": "Coralville",
+   "zip": "52241",
+   "phone": "319-337-3663",
+   "service_counties": [
+    "Iowa County",
+    "Washington County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://www.coralvillefoodpantry.org/needfood",
+   "notes": "\"Coralville Community Food Pantry\" — proves provider name; \"Visit our pantry during our open hours (or get a home delivery)\" — proves ongoing direct food assistance; \"804 13th Avenue\" — proves street address; \"Coralville, IA 52241\" — proves city and ZIP; \"PHONE: 319-337-3663\" — proves phone; \"Households with addresses residing in Coralville, Tiffin, or Washington & Iowa Counties are eligible for full Food Pantry Membership\" — proves explicitly identified service counties.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Coralville Community Food Pantry\" — proves provider name; \"Visit our pantry during our open hours (or get a home delivery)\" — proves ongoing direct food assistance; \"804 13th Avenue\" — proves street address; \"Coralville, IA 52241\" — proves city and ZIP; \"PHONE: 319-337-3663\" — proves phone; \"Households with addresses residing in Coralville, Tiffin, or Washington & Iowa Counties are eligible for full Food Pantry Membership\" — proves explicitly identified service counties.",
+    "source_url": "https://www.coralvillefoodpantry.org/needfood"
+   }
+  },
+  {
+   "id": "beacon-ia-local-lord-s-cupboard-community-pantry",
+   "state": "IA",
+   "state_fips": "19",
+   "category": "food_bank",
+   "name": "Lord's Cupboard Community Pantry",
+   "url": "https://www.lordscupboardfd.org/",
+   "domain": "www.lordscupboardfd.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "127 N. 10th St.",
+   "city": "Fort Dodge",
+   "zip": "50501",
+   "phone": "515-227-3337",
+   "service_counties": [
+    "Webster County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://www.lordscupboardfd.org/",
+   "notes": "\"The Lord's Cupboard Community Pantry provides emergency food assistance to Fort Dodge and Webster County residents\" — proves provider name, direct food assistance, and service county; \"Food is distributed to those in need during our pantry hours\" — proves ongoing direct distribution; \"127 N. 10th St. | Fort Dodge | 50501\" — proves address, city, and ZIP; \"515-227-3337\" — proves phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"The Lord's Cupboard Community Pantry provides emergency food assistance to Fort Dodge and Webster County residents\" — proves provider name, direct food assistance, and service county; \"Food is distributed to those in need during our pantry hours\" — proves ongoing direct distribution; \"127 N. 10th St. | Fort Dodge | 50501\" — proves address, city, and ZIP; \"515-227-3337\" — proves phone.",
+    "source_url": "https://www.lordscupboardfd.org/"
+   }
   }
  ]
 }

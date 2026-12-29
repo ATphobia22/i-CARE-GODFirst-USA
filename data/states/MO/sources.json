@@ -2,13 +2,13 @@
  "schema": "icare.state_package.sources.v1",
  "state_code": "MO",
  "state_fips": "29",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
- "count": 37,
+ "count": 44,
  "verification_counts": {
-  "human_verified": 26,
   "connected": 7,
-  "listed": 4
+  "human_verified": 30,
+  "listed": 7
  },
  "sources": [
   {
@@ -781,6 +781,180 @@
    "purpose": "Community beacon (faith community) — CAIR Missouri",
    "address": null,
    "as_of": "2026-12-26"
+  },
+  {
+   "id": "beacon-mo-local-crosslines-primary-food-pantry",
+   "state": "MO",
+   "state_fips": "29",
+   "category": "food_bank",
+   "name": "Crosslines Primary Food Pantry",
+   "url": "https://crosslines.org/get-help/food/",
+   "domain": "crosslines.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "3055 E. Division Street",
+   "city": "Springfield",
+   "zip": "65802",
+   "phone": "417-862-3586",
+   "service_counties": [
+    "Greene County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://crosslines.org/get-help/food/",
+   "notes": "\"We’re an emergency food pantry that helps families through difficult times\" — direct food assistance; \"Crosslines Primary Food Pantry\" — pantry name; \"Be a resident of Greene County\" — service county; \"Address 3055 E. Division Street Springfield, MO 65802\" — address, city, and ZIP; \"Call 417-862-3586\" — phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"We’re an emergency food pantry that helps families through difficult times\" — direct food assistance; \"Crosslines Primary Food Pantry\" — pantry name; \"Be a resident of Greene County\" — service county; \"Address 3055 E. Division Street Springfield, MO 65802\" — address, city, and ZIP; \"Call 417-862-3586\" — phone.",
+    "source_url": "https://crosslines.org/get-help/food/"
+   }
+  },
+  {
+   "id": "beacon-mo-local-gateway-food-pantry",
+   "state": "MO",
+   "state_fips": "29",
+   "category": "food_bank",
+   "name": "Gateway Food Pantry",
+   "url": "https://www.gatewayfoodpantry.org/need-help",
+   "domain": "www.gatewayfoodpantry.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "2024 Key West Drive",
+   "city": "Arnold",
+   "zip": "63010",
+   "phone": "(636) 287-FOOD (3663)",
+   "service_counties": [
+    "Jefferson County",
+    "South St. Louis County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://www.gatewayfoodpantry.org/need-help",
+   "notes": "\"Gateway Food Pantry offers drive-through service on a bi-weekly basis to our families\" — direct food distribution; \"Gateway Food Pantry\" — organization name; \"Gateway Food Pantry proudly serves families in Jefferson and South St. Louis County\" — service counties; \"Address 2024 Key West Drive Arnold, MO, 63010\" — address, city, and ZIP; \"Phone (636) 287-FOOD (3663)\" — phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Gateway Food Pantry offers drive-through service on a bi-weekly basis to our families\" — direct food distribution; \"Gateway Food Pantry\" — organization name; \"Gateway Food Pantry proudly serves families in Jefferson and South St. Louis County\" — service counties; \"Address 2024 Key West Drive Arnold, MO, 63010\" — address, city, and ZIP; \"Phone (636) 287-FOOD (3663)\" — phone.",
+    "source_url": "https://www.gatewayfoodpantry.org/need-help"
+   }
+  },
+  {
+   "id": "beacon-mo-local-open-door-food-pantry",
+   "state": "MO",
+   "state_fips": "29",
+   "category": "food_bank",
+   "name": "Open Door Food Pantry",
+   "url": "https://opendoorservicecenter.org/open-door-food-pantry",
+   "domain": "opendoorservicecenter.org",
+   "official": true,
+   "discovered_via": "Official local provider page or official directory independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": "111 W. 6th St.",
+   "city": "Sedalia",
+   "zip": "65301",
+   "phone": "(660) 827-1613",
+   "service_counties": [
+    "Pettis County"
+   ],
+   "service_area_scope": "COUNTY_LIST",
+   "source_url": "https://opendoorservicecenter.org/open-door-food-pantry",
+   "notes": "\"Open Door Food Pantry\" — organization name; \"we provide a variety of different food packages\" — direct food assistance; \"Proof of address to verify you live in Pettis County\" — service county; \"The Open Door Service Center & Open Door Food Pantry are both located at: 111 W. 6th St. Sedalia, MO 65301\" — address, city, and ZIP; \"(660) 827-1613\" — phone.",
+   "purpose": "Local food assistance discovery. Contact the organization to confirm current hours, intake and availability before travel.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "Official organization page confirms provider identity and direct food assistance; location and service area only as explicitly published.",
+    "evidence": "\"Open Door Food Pantry\" — organization name; \"we provide a variety of different food packages\" — direct food assistance; \"Proof of address to verify you live in Pettis County\" — service county; \"The Open Door Service Center & Open Door Food Pantry are both located at: 111 W. 6th St. Sedalia, MO 65301\" — address, city, and ZIP; \"(660) 827-1613\" — phone.",
+    "source_url": "https://opendoorservicecenter.org/open-door-food-pantry"
+   }
+  },
+  {
+   "id": "beacon-mo-st-louis-area-foodbank-network",
+   "state": "MO",
+   "state_fips": "29",
+   "category": "food_bank",
+   "name": "St. Louis Area Foodbank",
+   "url": "https://stlfoodbank.org/find-food/",
+   "domain": "stlfoodbank.org",
+   "official": true,
+   "discovered_via": "Official organization source independently reviewed 2026-12-28",
+   "verified_live_date": "2026-12-28",
+   "verification_level": "human_verified",
+   "address": null,
+   "city": null,
+   "zip": null,
+   "phone": null,
+   "service_counties": [],
+   "service_states": [
+    "MO",
+    "IL"
+   ],
+   "source_url": "https://stlfoodbank.org/find-food/",
+   "notes": "Official Foodbank locator states it works with nearly 600 partners across 26 counties in the Missouri–Illinois bi-state region and provides pantry and distribution-event search. Residents should confirm program availability with each local partner.",
+   "purpose": "Food-access network and local pantry discovery; verify individual distribution site, schedule, current availability, and any program requirements directly.",
+   "as_of": "2026-12-28",
+   "verification": {
+    "verified_at": "2026-12-28",
+    "verifier": "primary-source-review",
+    "scope": "organization identity, official locator/contact information, and only the published service geography described in notes",
+    "evidence": "https://stlfoodbank.org/find-food/"
+   }
+  },
+  {
+   "id": "us-mo-ems",
+   "state": "MO",
+   "state_fips": "29",
+   "category": "ems_state_office",
+   "name": "Missouri Bureau of EMS",
+   "url": "https://health.mo.gov/safety/ems/",
+   "official": true,
+   "discovered_via": "national public_safety_directory 2026-12-29",
+   "verified_live_date": "2026-12-29",
+   "verification_level": "listed",
+   "notes": "State-level directory identity only. Emergencies: 911. Community: 211.",
+   "purpose": "State ems_state_office portal for MO.",
+   "as_of": "2026-12-29"
+  },
+  {
+   "id": "us-mo-fire-marshal",
+   "state": "MO",
+   "state_fips": "29",
+   "category": "fire_marshal",
+   "name": "Missouri Division of Fire Safety",
+   "url": "https://dfs.dps.mo.gov/",
+   "official": true,
+   "discovered_via": "national public_safety_directory 2026-12-29",
+   "verified_live_date": "2026-12-29",
+   "verification_level": "listed",
+   "notes": "State-level directory identity only. Emergencies: 911. Community: 211.",
+   "purpose": "State fire_marshal portal for MO.",
+   "as_of": "2026-12-29"
+  },
+  {
+   "id": "us-mo-state-police",
+   "state": "MO",
+   "state_fips": "29",
+   "category": "state_police",
+   "name": "Missouri State Highway Patrol",
+   "url": "https://www.mshp.dps.mo.gov/",
+   "official": true,
+   "discovered_via": "national public_safety_directory 2026-12-29",
+   "verified_live_date": "2026-12-29",
+   "verification_level": "listed",
+   "notes": "State-level directory identity only. Emergencies: 911. Community: 211.",
+   "purpose": "State state_police portal for MO.",
+   "as_of": "2026-12-29"
   }
  ]
 }

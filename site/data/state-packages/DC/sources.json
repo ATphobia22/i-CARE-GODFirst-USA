@@ -6,8 +6,8 @@
  "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
  "count": 38,
  "verification_counts": {
-  "human_verified": 35,
   "connected": 1,
+  "human_verified": 35,
   "listed": 2
  },
  "sources": [
