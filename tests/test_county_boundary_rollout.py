@@ -33,3 +33,17 @@ def test_state_boundary_rollout_creates_independent_reviewable_state_branches():
 
 def test_boundary_explorer_cache_version_is_current():
     assert 'const CACHE="icare-godfirst-usa-v44"' in SERVICE_WORKER
+
+def test_missing_state_rollout_targets_all_and_only_the_fifty_states():
+    import re
+
+    match = re.search(r'state_codes = set\("""(.*?)"""\.split\(\)\)', WORKFLOW, re.S)
+    assert match is not None
+    codes = match.group(1).split()
+    assert len(codes) == 50
+    assert len(set(codes)) == 50
+    assert "DC" not in codes
+    assert "PR" not in codes
+    assert 'inputs.states || \'MISSING_STATES\'' in WORKFLOW
+    assert "branches: [main]" in WORKFLOW
+    assert "MISSING_STATES" in WORKFLOW
