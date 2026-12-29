@@ -99,3 +99,30 @@ test("review queue requires a configured reviewer credential and returns only au
   assert.deepEqual(body.jurisdiction_scope, ["IN", "IL"]);
   assert.deepEqual(body.submissions, []);
 });
+
+test("reviewers can request updated confirmation and publishers can reject or retire only after independent review", () => {
+  const prior = [
+    { reviewer_id: "reviewer-1", reviewer_role: "reviewer", decision: "VERIFY_SOURCE" },
+    { reviewer_id: "reviewer-2", reviewer_role: "reviewer", decision: "CONFIRM_PROVIDER" }
+  ];
+  const request = transitionOrganizationSubmission({ id: "org-2", status: "PUBLISHED" }, {
+    reviewer_role: "reviewer", reviewer_id: "reviewer-1", decision: "REQUEST_CONFIRMATION",
+    evidence_url: "https://example.org/contact", evidence_summary: "Current contact details require confirmation."
+  }, prior);
+  assert.equal(request.value.status, "NEEDS_CONFIRMATION");
+  const rejected = transitionOrganizationSubmission({ id: "org-2", status: "PROVIDER_CONFIRMED" }, {
+    reviewer_role: "publisher", reviewer_id: "publisher-1", decision: "REJECT",
+    evidence_url: "https://example.org/about", evidence_summary: "The organization identity could not be validated."
+  }, prior);
+  assert.equal(rejected.value.status, "REJECTED");
+  const retired = transitionOrganizationSubmission({ id: "org-2", status: "PUBLISHED" }, {
+    reviewer_role: "publisher", reviewer_id: "publisher-1", decision: "RETIRE",
+    evidence_url: "https://example.org/contact", evidence_summary: "Organization requested removal from the public directory."
+  }, prior);
+  assert.equal(retired.value.status, "RETIRED");
+  const invalidReject = transitionOrganizationSubmission({ id: "org-2", status: "PROVIDER_CONFIRMED" }, {
+    reviewer_role: "publisher", reviewer_id: "publisher-1", decision: "REJECT",
+    evidence_url: "https://example.org/about", evidence_summary: "Not enough reviews."
+  }, prior.slice(0, 1));
+  assert.equal(invalidReject.ok, false);
+});
