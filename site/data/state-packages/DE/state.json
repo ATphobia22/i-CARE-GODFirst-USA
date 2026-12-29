@@ -4,29 +4,41 @@
  "state_fips": "10",
  "name": "Delaware",
  "vintage": "BAS27/Gazetteer-2024",
- "as_of": "2026-12-26",
+ "as_of": "2026-12-29",
  "county_count": 3,
  "source_url": "https://tigerweb.geo.census.gov/tigerwebmain/Files/bas27/tigerweb_bas27_county_de.html",
  "data_status": "complete",
- "scope": "Four-file state package: README.md, state.json, counties.json, sources.json",
  "package_status": "complete",
- "source_count": 37,
+ "source_count": 40,
  "verification_counts": {
-  "human_verified": 31,
   "connected": 4,
-  "listed": 2
+  "human_verified": 31,
+  "listed": 5
  },
  "files": [
   "README.md",
   "state.json",
   "counties.json",
-  "sources.json"
+  "sources.json",
+  "sources_public_safety_delta.json"
  ],
- "origin": "complete package in source repo; enriched copy generated from live registry+geography 2026-12-25",
- "honesty": "Listed/connected/human_verified describe source identity/category evidence only — never proof of facilities, coverage, program eligibility, deadlines, or amounts. Verify in the official NOFO/source. Missing = UNAVAILABLE, never invented.",
+ "public_safety_trio": "listed_delta_2026-12-29",
+ "honesty": "Listed/connected/human_verified describe source identity only. Emergencies: 911. Community: 211.",
  "one_front_door": {
   "emergency": "911",
   "suicide_crisis": "988",
   "community_services": "211"
- }
+ },
+ "applied_source_deltas": [
+  {
+   "path": "sources_public_safety_delta.json",
+   "as_of": "2026-12-29",
+   "operation": "append_if_missing",
+   "appended_ids": [
+    "us-de-ems",
+    "us-de-fire-marshal",
+    "us-de-state-police"
+   ]
+  }
+ ]
 }
