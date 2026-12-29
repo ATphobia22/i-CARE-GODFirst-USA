@@ -468,6 +468,7 @@ The platform's engineering decisions are evidence-led and cost-aware. The follow
 - [File operations security reference](docs/enterprise/FILE-OPERATIONS-SECURITY-REFERENCE.md) — adopts FileRise-inspired authorization, filename validation, archive safety, and save-recovery requirements without introducing a separate PHP file server.
 - [Cloudflare Free-tier operations runbook](docs/enterprise/CLOUDFLARE-FREE-TIER-RUNBOOK.md) — production topology, quotas, deployment lanes, and operational verification.
 - [National Beacon Ecosystem](docs/enterprise/NATIONAL-BEACON-ECOSYSTEM.md) — HSDS-compatible directory profile, source-authority registry, Indiana discovery package, human verification, privacy-minimized referrals, partner gates, and D1 migrations 0011–0012.
+- [State-by-State Resource API Integration](docs/enterprise/STATE-BY-STATE-RESOURCE-API-INTEGRATION.md) — 50-state HFA baseline, federal master directories, source authorization gates, program lifecycle, and national Beacon API contracts.
 - [Zero-dollar architecture](docs/enterprise/ZERO-DOLLAR.md) — the no-card, self-hostable design constraints.
 
 ## Privacy, safety, and responsible use
