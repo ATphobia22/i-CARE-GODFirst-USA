@@ -112,7 +112,6 @@ jobs:
             evidence/state-funding-reopen-2026-12-27/review-queue.json \
             site/data/care/faith-beacons.json \
             site/data/care/beacons-by-state \
-            site/data/state-packages
       - name: Rebuild and validate national sparse search shards
         run: |
           python scripts/agents/build_search_index.py
