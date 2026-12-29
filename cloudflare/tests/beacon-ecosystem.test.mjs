@@ -426,6 +426,17 @@ test("Indiana package adds authoritative WIC, 988 and VOAD navigation without im
 });
 
 
+test("unrevalidated state LIHEAP candidates cannot be submitted as referral targets", () => {
+  const result = validateBeaconReferral({
+    resource_id: "state-liheap-candidate:AL",
+    jurisdiction_code: "AL",
+    need_category: "energy_assistance",
+    consent: { granted: true, scope: "REFERRAL_METADATA", granted_at: "2026-12-28T12:00:00.000Z" }
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /not in the published discovery package/i);
+});
+
 test("crisis entry points cannot be queued as ordinary referrals", () => {
   const result = validateBeaconReferral({
     resource_id: "in-988-indiana",
