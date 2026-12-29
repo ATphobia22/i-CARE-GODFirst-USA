@@ -48,7 +48,7 @@ def create_fixture_root(root: Path, invalid_place_county: bool = False) -> None:
             "county_count": 1,
         })
         (root / "data" / "states" / code / "README.md").write_text(
-            "# " + code + "\n\nCensus 2024 Gazetteer. NOT PUSHED — staged.\n",
+            "# " + code + "\n\nCensus 2024 Gazetteer. NOT PUSHED — staged.\n\nGeography also records 675 places and 586 subdivisions for " + code + ".\n",
             encoding="utf-8",
         )
         common = {"state_geoid": fips, "provenance": "OBSERVED"}
