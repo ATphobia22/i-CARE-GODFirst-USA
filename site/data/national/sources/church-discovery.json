@@ -631,6 +631,177 @@
       "republication_review_required": true,
       "status": "DISCOVERY_SOURCE_ONLY",
       "source_role": "AGGREGATE_COVERAGE_CONTEXT"
+    },
+    {
+      "id": "us-church-source-34",
+      "name": "Church of Jesus Christ of Latter-day Saints — Meetinghouse Locator",
+      "owner": "The Church of Jesus Christ of Latter-day Saints",
+      "url": "https://local.churchofjesuschrist.org/en/us",
+      "traditions": [
+        "latter_day_saint"
+      ],
+      "geographic_scope": "U.S. congregation and meetinghouse location search.",
+      "access_mode": "Public locator; no bulk/API permission established.",
+      "refresh_policy": "Check publisher periodically; cadence not published.",
+      "limitations": "A location listing does not establish community service capacity or partnership.",
+      "confidence": "high",
+      "source_role": "CONGREGATION_DISCOVERY",
+      "bulk_access_available": false,
+      "bulk_access_authorized": false,
+      "republication_review_required": true,
+      "status": "DISCOVERY_SOURCE_ONLY"
+    },
+    {
+      "id": "us-church-source-35",
+      "name": "Seventh-day Adventist Church Locator",
+      "owner": "Seventh-day Adventist Church",
+      "url": "https://www.adventistlocator.org/",
+      "traditions": [
+        "adventist"
+      ],
+      "geographic_scope": "U.S. Adventist churches and other denominational entities.",
+      "access_mode": "Public locator; no bulk/API permission established.",
+      "refresh_policy": "Check publisher periodically; cadence not published.",
+      "limitations": "The locator includes churches, schools, hospitals, conferences and other entities; classify each result before adding it as a congregation.",
+      "confidence": "high",
+      "source_role": "CONGREGATION_DISCOVERY",
+      "bulk_access_available": false,
+      "bulk_access_authorized": false,
+      "republication_review_required": true,
+      "status": "DISCOVERY_SOURCE_ONLY"
+    },
+    {
+      "id": "us-church-source-36",
+      "name": "Presbyterian Church (U.S.A.) Find a Church",
+      "owner": "Presbyterian Church (U.S.A.)",
+      "url": "https://centernet.pcusa.org/find-a-church/",
+      "traditions": [
+        "presbyterian"
+      ],
+      "geographic_scope": "PC(USA) congregations and new worshiping communities.",
+      "access_mode": "Public web locator; no bulk/API permission established.",
+      "refresh_policy": "Check publisher periodically; cadence not published.",
+      "limitations": "PC(USA) affiliation only; not all Presbyterian denominations.",
+      "confidence": "high",
+      "source_role": "CONGREGATION_DISCOVERY",
+      "bulk_access_available": false,
+      "bulk_access_authorized": false,
+      "republication_review_required": true,
+      "status": "DISCOVERY_SOURCE_ONLY"
+    },
+    {
+      "id": "us-church-source-37",
+      "name": "Church of the Nazarene — Find a Church",
+      "owner": "Church of the Nazarene",
+      "url": "https://findachurch.nazarene.org/",
+      "traditions": [
+        "nazarene"
+      ],
+      "geographic_scope": "Official Church of the Nazarene congregation and district locator; supports U.S. state/city/postal searches.",
+      "access_mode": "Public interactive locator; no bulk/API permission established.",
+      "refresh_policy": "Check publisher periodically; cadence not published.",
+      "limitations": "Publisher identifies listings as official Church of the Nazarene information; confirm local details and active status.",
+      "confidence": "high",
+      "source_role": "CONGREGATION_DISCOVERY",
+      "bulk_access_available": false,
+      "bulk_access_authorized": false,
+      "republication_review_required": true,
+      "status": "DISCOVERY_SOURCE_ONLY"
+    },
+    {
+      "id": "us-church-source-38",
+      "name": "Christian Church (Disciples of Christ) — Find a Congregation",
+      "owner": "Christian Church (Disciples of Christ)",
+      "url": "https://disciples.org/find-congregation/",
+      "traditions": [
+        "disciples_of_christ"
+      ],
+      "geographic_scope": "U.S. Disciples of Christ congregations.",
+      "access_mode": "Public web locator; no bulk/API permission established.",
+      "refresh_policy": "Check publisher periodically; cadence not published.",
+      "limitations": "Affiliation directory; not all independent Christian Churches or other traditions.",
+      "confidence": "high",
+      "source_role": "CONGREGATION_DISCOVERY",
+      "bulk_access_available": false,
+      "bulk_access_authorized": false,
+      "republication_review_required": true,
+      "status": "DISCOVERY_SOURCE_ONLY"
+    },
+    {
+      "id": "us-church-source-39",
+      "name": "African Methodist Episcopal Church — Directory",
+      "owner": "African Methodist Episcopal Church",
+      "url": "https://www.ame-church.com/directory/",
+      "traditions": [
+        "african_methodist_episcopal"
+      ],
+      "geographic_scope": "AME churches and institutions in the United States and wider denomination.",
+      "access_mode": "Public directory entry point; no bulk/API permission established.",
+      "refresh_policy": "Check publisher periodically; cadence not published.",
+      "limitations": "Confirm whether each result is a church, institution, or other entity.",
+      "confidence": "high",
+      "source_role": "CONGREGATION_DISCOVERY",
+      "bulk_access_available": false,
+      "bulk_access_authorized": false,
+      "republication_review_required": true,
+      "status": "DISCOVERY_SOURCE_ONLY"
+    },
+    {
+      "id": "us-church-source-40",
+      "name": "African Methodist Episcopal Zion Church — Locations",
+      "owner": "African Methodist Episcopal Zion Church",
+      "url": "https://amezion.org/locations/",
+      "traditions": [
+        "ame_zion"
+      ],
+      "geographic_scope": "AME Zion church locations in the United States.",
+      "access_mode": "Public searchable locations page; no bulk/API permission established.",
+      "refresh_policy": "Check publisher periodically; cadence not published.",
+      "limitations": "Location data can be incomplete; verify public worship address and status directly.",
+      "confidence": "high",
+      "source_role": "CONGREGATION_DISCOVERY",
+      "bulk_access_available": false,
+      "bulk_access_authorized": false,
+      "republication_review_required": true,
+      "status": "DISCOVERY_SOURCE_ONLY"
+    },
+    {
+      "id": "us-church-source-41",
+      "name": "Friends General Conference — Quaker Finder",
+      "owner": "Friends General Conference",
+      "url": "https://www.fgcquaker.org/find-a-meeting/",
+      "traditions": [
+        "quaker"
+      ],
+      "geographic_scope": "Quaker meetings, churches and worship groups primarily affiliated with FGC in the United States and Canada.",
+      "access_mode": "Public finder; FGC staff reviews updates submitted by meetings; no bulk/API permission established.",
+      "refresh_policy": "Check publisher periodically; meetings are responsible for submitting updates; cadence not published.",
+      "limitations": "FGC coverage is not all Friends/Quaker traditions; some meetings outside its affiliation criteria are not included.",
+      "confidence": "high",
+      "source_role": "CONGREGATION_DISCOVERY",
+      "bulk_access_available": false,
+      "bulk_access_authorized": false,
+      "republication_review_required": true,
+      "status": "DISCOVERY_SOURCE_ONLY"
+    },
+    {
+      "id": "us-church-source-42",
+      "name": "Church of God — Church Locator",
+      "owner": "Church of God",
+      "url": "https://churchofgod.org/",
+      "traditions": [
+        "church_of_god"
+      ],
+      "geographic_scope": "Church of God congregations and ministry locations; official site exposes a Church Locator / Find a Church entry point.",
+      "access_mode": "Public website locator entry point; no bulk/API permission established.",
+      "refresh_policy": "Check publisher periodically; cadence not published.",
+      "limitations": "This is one Church of God movement, not all churches using that name.",
+      "confidence": "high",
+      "source_role": "CONGREGATION_DISCOVERY",
+      "bulk_access_available": false,
+      "bulk_access_authorized": false,
+      "republication_review_required": true,
+      "status": "DISCOVERY_SOURCE_ONLY"
     }
   ],
   "state_coverage": [
@@ -676,7 +847,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -721,7 +901,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -766,7 +955,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -811,7 +1009,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -856,7 +1063,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -901,7 +1117,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -946,7 +1171,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -990,7 +1224,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ],
       "refresh_policy": "Use agency-published filing and portal status; no public bulk refresh SLA was established.",
       "notes": "District legal-entity registry includes nonprofit corporations but is not a congregation directory. Registration does not establish active worship, public access, service delivery, or eligibility."
@@ -1037,7 +1280,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1083,7 +1335,16 @@
         "us-church-source-31",
         "us-church-source-32",
         "us-church-source-33",
-        "us-church-source-10"
+        "us-church-source-10",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1128,7 +1389,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1173,7 +1443,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1218,7 +1497,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1263,7 +1551,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1308,7 +1605,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1353,7 +1659,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1398,7 +1713,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1443,7 +1767,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1488,7 +1821,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1533,7 +1875,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1578,7 +1929,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1623,7 +1983,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1668,7 +2037,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1713,7 +2091,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1758,7 +2145,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1803,7 +2199,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1848,7 +2253,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1894,7 +2308,16 @@
         "us-church-source-31",
         "us-church-source-32",
         "us-church-source-33",
-        "us-church-source-09"
+        "us-church-source-09",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1939,7 +2362,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -1984,7 +2416,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2029,7 +2470,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2074,7 +2524,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2119,7 +2578,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2164,7 +2632,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2209,7 +2686,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2254,7 +2740,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2299,7 +2794,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2344,7 +2848,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2389,7 +2902,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2433,7 +2955,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ],
       "refresh_policy": "Check the Department of State registry and filing records; annual-report status is not a universal freshness signal for nonprofit religious corporations.",
       "notes": "Legal-entity registry only. Religious nonprofit annual-report exceptions and separate legal-entity rules mean a missing or old filing must not be interpreted as an inactive congregation."
@@ -2480,7 +3011,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2525,7 +3065,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2570,7 +3119,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2615,7 +3173,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2661,7 +3228,16 @@
         "us-church-source-31",
         "us-church-source-32",
         "us-church-source-33",
-        "us-church-source-11"
+        "us-church-source-11",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2706,7 +3282,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2752,7 +3337,16 @@
         "us-church-source-31",
         "us-church-source-32",
         "us-church-source-33",
-        "us-church-source-12"
+        "us-church-source-12",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2797,7 +3391,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2842,7 +3445,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2887,7 +3499,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2932,7 +3553,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     },
     {
@@ -2977,7 +3607,16 @@
         "us-church-source-30",
         "us-church-source-31",
         "us-church-source-32",
-        "us-church-source-33"
+        "us-church-source-33",
+        "us-church-source-34",
+        "us-church-source-35",
+        "us-church-source-36",
+        "us-church-source-37",
+        "us-church-source-38",
+        "us-church-source-39",
+        "us-church-source-40",
+        "us-church-source-41",
+        "us-church-source-42"
       ]
     }
   ],
@@ -3064,6 +3703,33 @@
     "us-church-source-30": [],
     "us-church-source-31": [],
     "us-church-source-32": [],
-    "us-church-source-33": []
+    "us-church-source-33": [],
+    "us-church-source-34": [
+      "https://local.churchofjesuschrist.org/en/us"
+    ],
+    "us-church-source-35": [
+      "https://www.adventistlocator.org/"
+    ],
+    "us-church-source-36": [
+      "https://centernet.pcusa.org/find-a-church/"
+    ],
+    "us-church-source-37": [
+      "https://findachurch.nazarene.org/"
+    ],
+    "us-church-source-38": [
+      "https://disciples.org/find-congregation/"
+    ],
+    "us-church-source-39": [
+      "https://www.ame-church.com/directory/"
+    ],
+    "us-church-source-40": [
+      "https://amezion.org/locations/"
+    ],
+    "us-church-source-41": [
+      "https://www.fgcquaker.org/find-a-meeting/"
+    ],
+    "us-church-source-42": [
+      "https://churchofgod.org/"
+    ]
   }
 }
