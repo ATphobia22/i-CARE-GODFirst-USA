@@ -1,5 +1,5 @@
 import { makeEvidence, writeEvidenceToD1, fetchOpenFema, fetchGrantsGov } from "./connectors.mjs";
-import { FEDERAL_CONNECTOR_SOURCES, FEDERAL_CONNECTORS } from "./federal-connectors.mjs";
+import { FEDERAL_CONNECTOR_SOURCES, FEDERAL_CONNECTORS, fetchUSGSHistoricalContinuous } from "./federal-connectors.mjs";
 export const INTEROPERABILITY_VERSION = "1.0.0";
 export const EVIDENCE_CLASSES = Object.freeze(["WEATHER_OBSERVATION","HYDROLOGIC_OBSERVATION","WEATHER_ALERT","FLOOD_FORECAST","DISASTER_DECLARATION","COMMUNITY_REPORT","AGENCY_VERIFIED_PROVIDER","REFERENCE_DATA","FUNDING_OPPORTUNITY","PROCUREMENT_OPPORTUNITY"]);
 export const SOURCE_CATALOG = Object.freeze([
