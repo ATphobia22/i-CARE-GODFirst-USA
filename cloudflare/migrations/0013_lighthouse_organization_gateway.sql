@@ -57,3 +57,10 @@ BEGIN SELECT RAISE(ABORT,'organization events are append-only'); END;
 CREATE TRIGGER IF NOT EXISTS lighthouse_organization_events_no_delete
 BEFORE DELETE ON lighthouse_organization_events
 BEGIN SELECT RAISE(ABORT,'organization events are append-only'); END;
+
+CREATE TRIGGER IF NOT EXISTS lighthouse_organization_reviews_no_update
+BEFORE UPDATE ON lighthouse_organization_reviews
+BEGIN SELECT RAISE(ABORT,'organization review evidence is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS lighthouse_organization_reviews_no_delete
+BEFORE DELETE ON lighthouse_organization_reviews
+BEGIN SELECT RAISE(ABORT,'organization review evidence is append-only'); END;
