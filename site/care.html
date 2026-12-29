@@ -42,6 +42,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:v
     <a href="./lighthouses.html">Lighthouses</a><a href="./us-grant-matrix.html">US Grant Matrix</a>
     <a href="./apply.html">Apply</a><a href="./care.html" aria-current="page">Care &amp; Song</a>
     <a href="./help.html">Help &amp; Install</a>
+  <a href="./churches.html">Church &amp; Ministry Gateway</a>
   <a href="./agency.html">Agency Workspace</a></nav>
 </header>
 <main id="main">
@@ -126,18 +127,22 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:v
     <div class="card"><h3>🕊️ Grace</h3><p>The open door: welcome and wayfinding without a belief, worthiness, or shame test — 211, libraries, community and faith doors, youth and learning, walking people to the next door.</p></div>
     <div class="card"><h3>🌿 Mercy</h3><p>Restoration: crisis, recovery, counseling and family support — forgiveness first; a mistake is not a person's whole story.</p></div>
   </div>
-  <p>The original family snapshot mapped <strong>61 beacons across 22 towns</strong> as its worked example (November 2026 snapshot — hours and services change, so always call 211 or the organization to confirm). The national platform carries that same model to all 50 states + DC + Puerto Rico (52 U.S. jurisdictions) through the <a href="./">Dashboard beacons</a> and the <a href="./lighthouses.html">Lighthouses registry</a>. Keep these published counts distinct: the national source ledger contains <strong>808 entries</strong> (728 state, 34 federal, 46 supplemental) and <strong>620 human-verified</strong> entries (591 state, 29 federal); the searchable Lighthouses view displays the <strong>762 state/federal rows</strong> and does not include the 46 supplemental ledger entries. Separately, the 52-jurisdiction state-package index contains <strong>2,112 source rows</strong>, including <strong>1,661 human-verified</strong> rows (as of 2026-12-26). These are different index scopes, not additive totals. Current United States Grant Matrix count (2026-12-26 state-funding depth pass): <strong>1,306 records</strong> — the 944-record figure in the 2026-12-25 timeline entry below is that day's snapshot, superseded the next day when 362 net state-program records landed (944 &rarr; 1,306). Likewise the 808-entry ledger count above is the lighthouse source-ledger layer, distinct from both the 2,112-row state-package index and the 1,306-record Grant Matrix. Every record retains its listed, connected, human-verified or UNAVAILABLE label. A listing is never proof of facilities, coverage or eligibility.</p>
+  <p>The national platform carries the Franchise of Grace model across all supported U.S. jurisdictions through the <a href="./">Dashboard beacons</a> and the <a href="./lighthouses.html">Lighthouses registry</a>. Every record retains its evidence label and source provenance. A listing is never proof of facilities, coverage, current service, or eligibility. Communities grow through verified care, not a scoreboard.</p>
 
   <section class="card" aria-labelledby="coverage-h">
     <h3 id="coverage-h">Coverage check — Covered, Thin, or Gap?</h3>
     <p>Use the Franchise of Grace reach standard for your own town. Enter what you can verify locally; anything you cannot verify stays UNAVAILABLE — never guessed.</p>
-    <label for="cov-count">Verified beacons within 10 miles</label>
-    <input id="cov-count" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 3">
-    <label for="cov-nearest">Miles to the nearest verified beacon</label>
-    <input id="cov-nearest" type="number" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 4.5">
-    <button type="button" id="cov-btn">Check coverage</button>
+    <label for="cov-status">What best describes access to verified help in your community?</label>
+    <select id="cov-status">
+      <option value="">Choose the answer that best fits</option>
+      <option value="covered">People can reach several verified doors for essential needs.</option>
+      <option value="thin">Some needs have a known door; other needs remain difficult to reach.</option>
+      <option value="gap">We do not yet know a verified door for the needs people are facing.</option>
+      <option value="unknown">I do not have enough verified information to say.</option>
+    </select>
+    <button type="button" id="cov-btn">Reflect on community reach</button>
     <p class="result" id="cov-out" aria-live="polite"></p>
-    <p class="small">Covered = 3+ beacons within 10 miles and nearest within 5. Thin = at least one beacon, but sparse or far. Gap = none verified within reach — a planting opportunity, ranked by need and distance, never by who deserves help. Verify beacons on the <a href="./">Dashboard</a> and through 211 before counting them.</p>
+    <p class="small">This is a community reflection, not a measured coverage score or a claim about capacity. Confirm details directly with each organization and call <a href="tel:211">211</a> for local help. An unknown answer stays UNAVAILABLE — never guessed.</p>
   </section>
 
   <h2>Crisis Watch — watch with mercy</h2>
@@ -162,6 +167,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:v
   <h2>Beacons of Light</h2>
   <p>A beacon is any verified door to help — food pantry, shelter, clinic, church, library, extension office, agency, nonprofit — that a family can actually reach. On this platform beacons live in the registry with evidence labels and timestamps, tended by per-state steward agents, and proposals for change wait for human approval.</p>
   <p><a href="./">Find beacons in your state →</a> · <a href="./lighthouses.html">Search the Lighthouses registry →</a></p>
+  <section class="card" aria-labelledby="church-gateway-h"><h3 id="church-gateway-h">Churches, ministries &amp; community partners</h3><p>Every congregation and community organization may offer public information about its work. Registration is voluntary; listing is not a partnership or proof of current services. Organizations are reviewed before publication, and assistance is always open to everyone.</p><p><a href="./churches.html">Open the Church &amp; Ministry Gateway →</a></p></section>
 
 <!-- Care layer fragment: positive news / beacons. Data: data/positive-beacons.json.
      Registered human-verified sources only; no invented stories/quotes/outcomes. -->
@@ -217,24 +223,9 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:v
 <!-- Care layer fragment: timeline. Data: data/timeline.json. Facts cited per item; nothing invented. -->
 <section class="card" id="timeline" aria-labelledby="timeline-h">
  <h2 id="timeline-h">🕊️ Love, Grace &amp; Mercy across time — how we got here</h2>
- <p>From a family snapshot of beacons to a national platform for every state, community and
- family — all are God&rsquo;s creations and all His children. All are welcome; faith is our
- charter, never a gate on who is served.</p>
- <ol>
-  <li><strong><time datetime="2026-11">2026-11</time> — Family snapshot — 61 beacons, 22 towns</strong><br>Original I-CARE-GODFirst family snapshot (November 2026) mapped 61 beacons across 22 towns as the worked example; legacy Love/Grace/Mercy registry: 277 source records, 259 entities, pillar candidates Love 45 / Grace 112 / Mercy 96.<br><span class="small mut">Source: care.html (staged dashboard-home copy); source-archive love-grace-mercy.json as_of 2026-11</span></li>
-  <li><strong><time datetime="2026-12-08">2026-12-08</time> — Posey County Historical Society grant calendar built</strong><br>Grant calendar built for the Posey County Historical Society; handoff unconfirmed after their 2026-12-15 space deadline.<br><span class="small mut">Source: grant-system.md</span></li>
-  <li><strong><time datetime="2026-12-19">2026-12-19</time> — Curated catalog as of this date — 101 programs</strong><br>101 curated Tri-State programs (verified-depth subset) in what became the United States Grant Matrix module; federated-bindings-only rule in SECURITY.md dated 2026-12-19.<br><span class="small mut">Source: grant-system.md</span></li>
-  <li><strong><time datetime="2026-12-24">2026-12-24</time> — Mount Vernon enrichment live</strong><br>Mount Vernon CivicPlus enrichment (official website, City Hall, 12 grant-routing rows) live since 2026-12-24; 120 jurisdiction units across 9 counties as worked example.<br><span class="small mut">Source: grant-system.md</span></li>
-  <li><strong><time datetime="2026-12-25">2026-12-25</time> — i-CARE GODFirst Edition — national platform</strong><br>Anthony named it i-CARE GODFirst Edition (17:11 CST) for the entire United States (correction 21:19 CST): all states, communities and families are home; faith never a service gate. Repo renamed ATphobia22/i-CARE-GODFirst-USA, public owner-only. Site tri-state-grant-matrix.pages.dev; Worker v2.3.0.<br><span class="small mut">Source: grant-system.md</span></li>
-  <li><strong><time datetime="2026-12-25">2026-12-25</time> — 52 jurisdiction packages + national layers live</strong><br>All 52 four-file state packages live (1,254 sources, 946 human-verified); Census 2024 geography 52 / 3,222 counties / 32,333 places / 36,421 subdivisions; 808 lighthouse sources; Grant Matrix 944 records; care.html (Franchise of Grace, Crisis Watch, Positive News First) and Oak Grove Mercy by Anthony Tucker woven in (MP3 binary upload pending, source link live).<br><span class="small mut">Source: grant-system.md</span></li>
-  <li><strong><time datetime="2026-12-25">2026-12-25</time> — Beacon deep search — +661 community beacons</strong><br>661 community beacons added across every state (churches/faith all traditions, nonprofits, community centers, YMCA/YWCA, youth, senior, library, food bank, shelter, recovery, veterans, mutual aid, tribal/Native); totals 1,921 sources / 1,633 human-verified.<br><span class="small mut">Source: grant-system.md beacon deep search entry</span></li>
-  <li><strong><time datetime="2026-12-26">2026-12-26</time> — Point Township Church beacon + dedication</strong><br>Point Township Church of the Nazarene added as human-verified Indiana church beacon (1,922 / 1,634). Anthony&#x27;s dedication to his parents Bill and Beverly Tucker, Point Township Community and Church Family added as footer on every public page + README, attributed Anthony John Tucker.<br><span class="small mut">Source: grant-system.md 2026-12-26 entry; task brief</span></li>
-  <li><strong><time datetime="2026-12-26">2026-12-26</time> — Dashboard becomes the homepage</strong><br>Full-map dashboard is now home (site/index.html == dashboard.html, canonical /); old homepage tools preserved at /catalog; service worker v17. Worker v2.4.0 national APIs landed same day, warnings [].<br><span class="small mut">Source: grant-system.md 2026-12-26 entries</span></li>
-   <li><strong><time datetime="2026-12-26">2026-12-26</time> — State-funding depth — Grant Matrix 944 &rarr; 1,306 records</strong><br>367 state funding programs across all 52 jurisdictions (294 human-verified / 73 listed; loans distinguished from grants; missing deadlines UNAVAILABLE with cadence). Grant Matrix <code>state_program</code> layer +362 net records, taking the matrix from the 2026-12-25 snapshot of 944 to the current 1,306.<br><span class="small mut">Source: docs/enterprise/STATE-FUNDING-DEPTH-2026-12-26.md</span></li>
-   <li><strong><time datetime="2026-12-26">2026-12-26</time> — Beacon round 2 + care layer — 2,112 sources</strong><br>190 beacons added across all 52 packages (14 human-verified, 176 listed), 13 listed upgraded on re-open evidence; totals 2,112 sources / 1,661 human-verified. Love/Grace/Mercy tagging, positive beacons, this timeline and public-domain Amazing Grace added.<br><span class="small mut">Source: docs/enterprise/FINISH-ALL-2026-12-26.md</span></li>
- </ol>
- <p class="small mut">Dedicated to Bill and Beverly Tucker, the Point Township Community and
- Church Family — Anthony John Tucker. Song: &ldquo;Oak Grove Mercy&rdquo; by Anthony Tucker.</p>
+ <p>From a family snapshot of local beacons to a national platform for every state, community and family, i-CARE continues to grow through shared service, verified evidence, and the work of neighbors helping neighbors. Every person is welcome; faith is never a condition of assistance.</p>
+ <p>Our history is preserved in the project records and source archive so that the story, provenance, and lessons remain available without turning the public experience into a scoreboard.</p>
+ <p class="small mut">Dedicated to Bill and Beverly Tucker, the Point Township Community and Church Family — Anthony John Tucker. Song: “Oak Grove Mercy” by Anthony Tucker.</p>
 </section>
 
   <section class="card" aria-labelledby="doc-h">
@@ -285,11 +276,14 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:v
   song.addEventListener("pause",function(){toggle.textContent="▶ Play “Oak Grove Mercy”";toggle.setAttribute("aria-pressed","false");});
 
   document.getElementById("cov-btn").addEventListener("click",function(){
-    var c=parseFloat(document.getElementById("cov-count").value),n=parseFloat(document.getElementById("cov-nearest").value),out=document.getElementById("cov-out");
-    if(isNaN(c)||isNaN(n)){out.textContent="UNAVAILABLE — enter verified local numbers; we never guess coverage.";return;}
-    if(c>=3&&n<=5)out.textContent="Covered — keep the beacons tended and verified.";
-    else if(c>=1)out.textContent="Thin — beacons exist but are sparse or far; strengthen and plant.";
-    else out.textContent="Gap — no verified beacon within reach; a Franchise of Grace planting opportunity.";
+    var status=document.getElementById("cov-status").value,out=document.getElementById("cov-out");
+    var messages={
+      covered:"Covered — keep the doors tended, current, accessible, and welcoming.",
+      thin:"Thin — strengthen existing connections and invite more trusted community doors.",
+      gap:"Gap — a planting opportunity. Begin with listening, local partners, and the needs residents identify.",
+      unknown:"UNAVAILABLE — seek reliable local evidence before describing community reach."
+    };
+    out.textContent=messages[status]||"Choose the answer that best reflects what your community can verify.";
   });
 
   function buildFields(id,names,min,max,labels){
@@ -306,9 +300,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:v
   document.getElementById("cw-btn").addEventListener("click",function(){
     var total=0,worst=0,worstName="";
     dims.forEach(function(name,i){var v=parseInt(document.getElementById("cw-fields-"+i).value,10);total+=v;if(v>worst){worst=v;worstName=name;}});
-    var msg="Concern total "+total+" of 15. ";
-    msg+=worst===0?"Steady across dimensions — lead with positive news and keep watch with mercy.":
-      "Highest concern: "+worstName+" ("+worst+"/3). Start there, with forgiveness first, and connect to a beacon or 211.";
+    var msg=worst===0?"Steady across dimensions — lead with positive news and keep watch with mercy.":
+      "Highest concern: "+worstName+". Start there, with forgiveness first, and connect to a beacon or 211.";
     document.getElementById("cw-out").textContent=msg;
   });
 
@@ -320,7 +313,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:v
       total>=1?"A light with shadows — strengthen the dim dimensions.":
       total===0?"Neutral — neither lighting nor dimming; an invitation to serve.":
       "Dimming its community — honest repair needed, with mercy for the people inside it.";
-    document.getElementById("lh-out").textContent="Lighthouse score "+total+" of +10 (negative-output points: "+neg+"). "+verdict+" Editorial reflection only.";
+    document.getElementById("lh-out").textContent=verdict+" Editorial reflection only; this is not a government rating or eligibility decision.";
   });
 
   function docText(){
