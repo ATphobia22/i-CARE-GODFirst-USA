@@ -223,6 +223,122 @@
       "partner_state": "NOT_PARTNERED",
       "service_availability": "AUTHORIZED_AGENCY_REFERRAL_REQUIRED",
       "referral_mode": "AUTHORIZED_AGENCY_WORKFLOW_ONLY"
+    },
+    {
+      "id": "in-wic",
+      "record_type": "GOVERNMENT_BENEFIT_PROGRAM",
+      "name": "Indiana WIC — Indiana Department of Health",
+      "source_id": "in-wic",
+      "source_url": "https://www.in.gov/health/wic/contact-us/",
+      "need_categories": [
+        "wic",
+        "maternal_health",
+        "child_nutrition"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "STATEWIDE"
+      },
+      "publication_state": "SOURCE_LISTED",
+      "verification_state": "SOURCE_AUTHORITY_RECORDED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "OFFICIAL_STATE_CONTACT_PUBLISHED",
+      "referral_mode": "OFFICIAL_APPLICATION_NAVIGATION",
+      "contact": {
+        "phone": "1-800-522-0874"
+      }
+    },
+    {
+      "id": "in-988-indiana",
+      "record_type": "STATE_CRISIS_ENTRY_POINT",
+      "name": "988 Indiana",
+      "source_id": "in-988-indiana",
+      "source_url": "https://988indiana.org/",
+      "need_categories": [
+        "suicide_prevention",
+        "mental_health_crisis",
+        "substance_use"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "STATEWIDE"
+      },
+      "publication_state": "SOURCE_LISTED",
+      "verification_state": "SOURCE_AUTHORITY_RECORDED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "OFFICIAL_24_7_988_ENTRY_POINT_LOCAL_CAPACITY_NOT_ASSERTED",
+      "referral_mode": "DIRECT_CONTACT",
+      "contact": {
+        "call": "988",
+        "text": "988"
+      },
+      "directory_entries": [
+        {
+          "name": "Crisis Center, Inc.",
+          "relationship": "STATE_988_ANSWERING_PROVIDER_LISTED",
+          "partner_state": "NOT_PARTNERED"
+        },
+        {
+          "name": "A Better Way, Inc.",
+          "relationship": "STATE_988_ANSWERING_PROVIDER_LISTED",
+          "partner_state": "NOT_PARTNERED"
+        },
+        {
+          "name": "Mental Health America of Indiana",
+          "relationship": "STATE_988_ANSWERING_PROVIDER_LISTED",
+          "partner_state": "NOT_PARTNERED"
+        }
+      ]
+    },
+    {
+      "id": "in-voad",
+      "record_type": "DISASTER_NETWORK_DIRECTORY_REFERENCE",
+      "name": "Indiana Voluntary Organizations Active in Disaster",
+      "source_id": "in-voad-directory",
+      "source_url": "https://www.in.gov/dhs/emergency-management-and-preparedness/eoc-operations/state-agenciesvoluntary-organizations",
+      "need_categories": [
+        "disaster_response",
+        "volunteer_coordination",
+        "community_organizations_active_in_disaster"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "STATEWIDE_CHAPTER_DIRECTORY"
+      },
+      "publication_state": "SOURCE_LISTED",
+      "verification_state": "SOURCE_AUTHORITY_RECORDED",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "CHAPTER_DIRECTORY_REFERENCE_LOCAL_COAD_CONFIRMATION_REQUIRED",
+      "referral_mode": "DIRECTORY_NAVIGATION"
+    },
+    {
+      "id": "in-hfa",
+      "record_type": "STATE_HOUSING_FINANCE_AGENCY",
+      "name": "Indiana Housing and Community Development Authority",
+      "source_id": "ncsha-state-hfas",
+      "source_url": "https://www.in.gov/ihcda/",
+      "need_categories": [
+        "affordable_housing",
+        "rental_housing",
+        "homebuyer_assistance"
+      ],
+      "geography": {
+        "state": "IN",
+        "state_fips": "18",
+        "county_fips": [],
+        "coverage": "STATEWIDE_AGENCY"
+      },
+      "publication_state": "SOURCE_LISTED",
+      "verification_state": "DIRECTORY_LISTED_REQUIRES_REVALIDATION",
+      "partner_state": "NOT_PARTNERED",
+      "service_availability": "PROGRAM_SPECIFIC_CONFIRMATION_REQUIRED",
+      "referral_mode": "OFFICIAL_AGENCY_NAVIGATION"
     }
   ]
 }
