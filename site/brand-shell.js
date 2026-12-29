@@ -4,9 +4,9 @@
   const NO_BELIEF_GATE = "Faith is the charter, never a condition of service.";
   const routes = [
     ["Find","./index.html"],["Check","./apply.html"],["Prepare","./apply.html#application-preparation"],
-    ["Track","./index.html#deadlines"],["Manage","./community.html"]
+    ["Track","./index.html#deadlines"],["Manage","./community.html"],["Harbor","./harbor.html"]
   ];
-  const secondary = [["National Source Search","./source-search.html"],["Lighthouses","./lighthouses.html"],["Data & Proof","./lighthouses.html#data-proof"],["Help","./help.html"]];
+  const secondary = [["National Source Search","./source-search.html"],["Lighthouses","./lighthouses.html"],["Data & Proof","./lighthouses.html#data-proof"],["Help","./help.html"],["Harbor","./harbor.html"]];
   const path = location.pathname.toLowerCase();
   const current = path.endsWith("/") ? "index.html" : path.split("/").pop();
   const navLink = ([label,href]) => '<li><a href="' + href + '"' + ((href.split("#")[0].replace("./","") === current) ? ' aria-current="page"' : "") + '>' + label + '</a></li>';
@@ -30,21 +30,28 @@
     tick(); setInterval(tick, 30000);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", shell); else shell();
-  // Adaptive UX loader
+
+  // UX adaptive + Living Lighthouse
   try {
     if (!document.querySelector('link[data-icare-ux]')) {
       const l = document.createElement('link');
-      l.rel = 'stylesheet';
-      l.href = './ux-adaptive.css';
-      l.setAttribute('data-icare-ux', '1');
+      l.rel = 'stylesheet'; l.href = './ux-adaptive.css'; l.setAttribute('data-icare-ux', '1');
       document.head.appendChild(l);
+    }
+    if (!document.querySelector('link[data-ll-css]')) {
+      const l2 = document.createElement('link');
+      l2.rel = 'stylesheet'; l2.href = './living-lighthouse.css'; l2.setAttribute('data-ll-css', '1');
+      document.head.appendChild(l2);
     }
     if (!document.querySelector('script[data-icare-ux]')) {
       const s = document.createElement('script');
-      s.src = './ux-shell.js';
-      s.defer = true;
-      s.setAttribute('data-icare-ux', '1');
+      s.src = './ux-shell.js'; s.defer = true; s.setAttribute('data-icare-ux', '1');
       (document.body || document.documentElement).appendChild(s);
+    }
+    if (!document.querySelector('script[data-ll-js]')) {
+      const s2 = document.createElement('script');
+      s2.src = './living-lighthouse.js'; s2.defer = true; s2.setAttribute('data-ll-js', '1');
+      (document.body || document.documentElement).appendChild(s2);
     }
   } catch (_) {}
 })();
