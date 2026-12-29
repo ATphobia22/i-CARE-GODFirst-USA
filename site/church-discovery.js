@@ -67,12 +67,18 @@
         throw new Error("Church discovery source registry has an unsupported format.");
       }
       registry = data;
+      stateSelect.replaceChildren();
+      var placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Select a state";
+      stateSelect.appendChild(placeholder);
       data.state_coverage.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (state) {
         var option = document.createElement("option");
         option.value = state.code;
         option.textContent = state.name;
         stateSelect.appendChild(option);
       });
+      stateSelect.value = "IN";
       render();
       status.textContent = "Source directory loaded. These are discovery and corroboration links, not verified service providers.";
     })
