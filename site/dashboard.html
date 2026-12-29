@@ -105,6 +105,9 @@ body.reduced *{transition:none!important;animation:none!important}
   <a href="./care.html">❤️ Care, Beacons &amp; Song</a><a href="./help.html">❓ Help &amp; Install App</a>
   <a href="./catalog.html">📚 Grant Catalog &amp; Tools</a>
   <a href="./community.html">🤝 Community Assistance Network</a>
+  <a href="./churches.html">🕊️ Church &amp; Ministry Gateway</a>
+  <a href="./caregivers.html">🌿 Caregiver Sanctuary</a>
+  <a href="./academy.html">🕯️ Lighthouse Academy</a>
   <a href="./agency.html">🏛️ Agency Workspace</a>
   <a href="./" aria-current="page">🏡 Home Dashboard</a>
  </nav>
@@ -735,9 +738,16 @@ function drawLights(){
  }else{
   for(const p of DATA.packages){
    const rec=stateRec(p.code);if(!rec)continue;
-   L.marker(dispPt(p.code,rec.lat,rec.lon),{icon:lhIcon("list"),title:p.name+" — open state resources",keyboard:true})
-    .bindPopup("🗼 <strong>"+esc(p.name)+"</strong><br>Explore official sources and community Beacons."+'<br><button type="button" onclick="selectState(\\''+p.code+'\\')">Open state</button>')
-    .addTo(lightLayer);
+   const marker=L.marker(dispPt(p.code,rec.lat,rec.lon),{icon:lhIcon("list"),title:p.name+" — open state resources",keyboard:true})
+    .bindPopup("🗼 <strong>"+esc(p.name)+"</strong><br>Explore official sources and community Beacons.<br><button type=\"button\" data-state=\""+esc(p.code)+"\">Open state</button>");
+   marker.on("popupopen",event=>{
+    const button=event.popup.getElement()?.querySelector("button[data-state]");
+    if(button&&button.dataset.bound!=="true"){
+     button.dataset.bound="true";
+     button.addEventListener("click",()=>selectState(button.dataset.state));
+    }
+   });
+   marker.addTo(lightLayer);
   }
  }
  if($("#lyrLights").getAttribute("aria-pressed")==="true")lightLayer.addTo(map);
