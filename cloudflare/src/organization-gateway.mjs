@@ -195,7 +195,7 @@ async function createOrganizationSubmission(request, env) {
           JSON.stringify(record.service_categories), record.service_area, record.public_description, "SUBMITTED", now, now),
       env.GRANTS_DB.prepare("INSERT INTO lighthouse_organization_events(id,submission_id,from_status,to_status,actor_type,actor_id,event_type,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)")
         .bind(crypto.randomUUID(), id, null, "SUBMITTED", "SYSTEM", "PUBLIC_REGISTRATION", "ORGANIZATION_SUBMITTED",
-          JSON.stringify({ organization_type: record.organization_type, jurisdiction_code: record.jurisdiction_code }), now)
+          JSON.stringify({ organization_type: record.organization_type, jurisdiction_code: record.jurisdiction_code, consent_version: "2026-12-29", public_listing_consent: true, accuracy_attestation: true, no_beneficiary_data: true }), now)
     ]);
   } catch (error) {
     console.error(JSON.stringify({ event: "lighthouse_organization_submission_failed", error: error?.name || "Error" }));
@@ -270,21 +270,28 @@ async function publicOrganizations(request, env) {
   const state = new URL(request.url).searchParams.get("state")?.toUpperCase();
   if (state && !/^[A-Z]{2}$/.test(state)) return problem(request, env, 400, "State must be a two-letter jurisdiction code.");
   const now = new Date().toISOString();
+  const columns = "s.id,s.organization_name,s.organization_type,s.website,s.public_email,s.public_phone,s.public_address,s.city,s.jurisdiction_code,s.postal_code,s.service_categories_json,s.service_area,s.public_description,s.published_at,s.expires_at,(SELECT json_group_array(json_object('decision',r.decision,'evidence_url',r.evidence_url,'evidence_summary',r.evidence_summary,'reviewed_at',r.created_at)) FROM lighthouse_organization_reviews r WHERE r.submission_id=s.id) AS evidence_json";
   const query = state
-    ? "SELECT id,organization_name,organization_type,website,public_email,public_phone,public_address,city,jurisdiction_code,postal_code,service_categories_json,service_area,public_description,published_at,expires_at FROM lighthouse_organization_submissions WHERE status='PUBLISHED' AND expires_at>? AND jurisdiction_code=? ORDER BY organization_name LIMIT 500"
-    : "SELECT id,organization_name,organization_type,website,public_email,public_phone,public_address,city,jurisdiction_code,postal_code,service_categories_json,service_area,public_description,published_at,expires_at FROM lighthouse_organization_submissions WHERE status='PUBLISHED' AND expires_at>? ORDER BY jurisdiction_code,organization_name LIMIT 500";
-  const result = await (state ? env.GRANTS_DB.prepare(query).bind(now, state) : env.GRANTS_DB.prepare(query).bind(now)).all();
-  return response(request, env, {
-    organizations: (result.results || []).map((row) => ({
-      id: row.id, name: row.organization_name, type: row.organization_type, website: row.website,
-      public_email: row.public_email, public_phone: row.public_phone, address: row.public_address,
-      city: row.city, jurisdiction_code: row.jurisdiction_code, postal_code: row.postal_code,
-      service_categories: JSON.parse(row.service_categories_json), service_area: row.service_area,
-      description: row.public_description, published_at: row.published_at, expires_at: row.expires_at,
-      verification_state: "INDEPENDENTLY_REVIEWED", partner_state: "NOT_PARTNERED",
-      service_availability: "NOT_ASSERTED", eligibility: "NOT_ASSESSED"
-    }))
-  });
+    ? "SELECT " + columns + " FROM lighthouse_organization_submissions s WHERE s.status='PUBLISHED' AND s.expires_at>? AND s.jurisdiction_code=? ORDER BY s.organization_name LIMIT 500"
+    : "SELECT " + columns + " FROM lighthouse_organization_submissions s WHERE s.status='PUBLISHED' AND s.expires_at>? ORDER BY s.jurisdiction_code,s.organization_name LIMIT 500";
+  try {
+    const result = await (state ? env.GRANTS_DB.prepare(query).bind(now, state) : env.GRANTS_DB.prepare(query).bind(now)).all();
+    return response(request, env, {
+      organizations: (result.results || []).map((row) => ({
+        id: row.id, name: row.organization_name, type: row.organization_type, website: row.website,
+        public_email: row.public_email, public_phone: row.public_phone, address: row.public_address,
+        city: row.city, jurisdiction_code: row.jurisdiction_code, postal_code: row.postal_code,
+        service_categories: JSON.parse(row.service_categories_json), service_area: row.service_area,
+        description: row.public_description, published_at: row.published_at, expires_at: row.expires_at,
+        source_evidence: JSON.parse(row.evidence_json || "[]"),
+        verification_state: "INDEPENDENTLY_REVIEWED", partner_state: "NOT_PARTNERED",
+        service_availability: "NOT_ASSERTED", eligibility: "NOT_ASSESSED"
+      }))
+    });
+  } catch (error) {
+    console.error(JSON.stringify({ event: "lighthouse_public_organizations_unavailable", error: error?.name || "Error" }));
+    return problem(request, env, 503, "The public organization registry is temporarily unavailable.");
+  }
 }
 
 export async function expireOrganizationSubmissions(env = {}) {
