@@ -1763,7 +1763,8 @@
         "FM",
         "MH",
         "PW"
-      ]
+      ],
+      "additional_jurisdictions_endpoint": "/api/community/providers?zip={ZIP}&state={STATE}"
     },
     {
       "id": "hsds-ingest",
