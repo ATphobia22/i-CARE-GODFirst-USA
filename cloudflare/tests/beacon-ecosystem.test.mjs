@@ -548,6 +548,14 @@ test("every observed national provider dataset is represented in the source-auth
 });
 
 
+test("provider snapshot manifest covers every state, U.S. territory, and named freely associated geography", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../../site/data/community/providers-manifest.json", import.meta.url), "utf8"));
+  const codes = new Set(Object.keys(manifest.provider_shards));
+  const states = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+  const additional = ["AS", "DC", "GU", "MP", "PR", "VI", "FM", "MH", "PW"];
+  for (const code of [...states, ...additional]) assert.ok(codes.has(code), "missing provider shard " + code);
+});
+
 test("national index declares the published static provider snapshot and its data-source lineage", () => {
   const integration = NATIONAL_STATE_DIRECTORY.integrations.find((item) => item.id === "national-provider-snapshot");
   assert.ok(integration);
