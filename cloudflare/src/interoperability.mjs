@@ -93,7 +93,7 @@ export function validateFloodHindcast(input={}){
  for(const gauge of spatial){
   const id=safeText(gauge.gauge_id,40),url=gauge.source_url,obs=gauge.observed,pred=gauge.predicted,lo=gauge.lower,hi=gauge.upper;
   if(!id||!/^USGS-[A-Z0-9-]{4,30}$/.test(id)||seen.has(id)||benchmarkGauges.has(id)||!authoritativeEvidenceUrl(url)||gauge.approval_status!=="Approved"||!Array.isArray(obs)||!Array.isArray(pred)||!Array.isArray(lo)||!Array.isArray(hi)||obs.length!==pred.length||lo.length!==obs.length||hi.length!==obs.length||obs.length<30||obs.length>10000)throw Error("spatial validation requires three distinct, independent USGS Approved gauge series and uncertainty bounds");
-  seen.add(id);const o=obs.map(Number),p=pred.map(Number),l=lo.map(Number),u=hi.map(Number);if([...o,...p,...l,...u].some(v=>!Number.isFinite(v))||o.some(v=>v<0)||p.some(v=>v<0)||l.some(v=>v<0)||u.some(v=>v<l[o.indexOf(v)]))throw Error("spatial validation values and bounds must be finite, non-negative and ordered");
+  seen.add(id);const o=obs.map(Number),p=pred.map(Number),l=lo.map(Number),u=hi.map(Number);if([...o,...p,...l,...u].some(v=>!Number.isFinite(v))||o.some(v=>v<0)||p.some(v=>v<0)||l.some(v=>v<0)||u.some((v,i)=>v<l[i]))throw Error("spatial validation values and bounds must be finite, non-negative and ordered");
   const m=o.reduce((a,b)=>a+b,0)/o.length,d=o.reduce((s,v)=>s+(v-m)**2,0);if(d===0)throw Error("spatial gauge observations have no variance");
   const e=o.reduce((s,v,i)=>s+(v-p[i])**2,0),total=o.reduce((a,b)=>a+b,0),b=p.reduce((s,v,i)=>s+v-o[i],0);
   const gaugeNse=1-e/d,gaugeBias=total?100*b/total:null,gaugeCoverage=o.reduce((count,v,i)=>count+(v>=l[i]&&v<=u[i]?1:0),0)/o.length;
