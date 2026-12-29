@@ -222,12 +222,17 @@ async function withdrawReferral(request, env, referralId) {
   if (!transitioned.ok) return problem(request, env, 409, transitioned.error);
   const now = new Date().toISOString();
   try {
-    const update = await db.prepare("UPDATE beacon_referrals SET status='WITHDRAWN',updated_at=? WHERE id=? AND status=?")
-      .bind(now, referralId, current.status).run();
-    if (update?.meta?.changes !== 1) return problem(request, env, 409, "The referral changed concurrently; reload before retrying.");
-    await db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
-      .bind(crypto.randomUUID(), referralId, current.status, "WITHDRAWN", "RESIDENT_WITHDREW_CONSENT",
-        "resident", "RESIDENT_TOKEN", current.partner_id, JSON.stringify({ consent_scope: "REFERRAL_METADATA" }), now).run();
+    const eventId = crypto.randomUUID();
+    const results = await db.batch([
+      db.prepare("UPDATE beacon_referrals SET status='WITHDRAWN',updated_at=? WHERE id=? AND status=?")
+        .bind(now, referralId, current.status),
+      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_referrals WHERE id=? AND status='WITHDRAWN')")
+        .bind(eventId, referralId, current.status, "WITHDRAWN", "RESIDENT_WITHDREW_CONSENT",
+          "resident", "RESIDENT_TOKEN", current.partner_id, JSON.stringify({ consent_scope: "REFERRAL_METADATA" }), now, referralId)
+    ]);
+    if (results?.[0]?.meta?.changes !== 1 || results?.[1]?.meta?.changes !== 1) {
+      return problem(request, env, 409, "The referral changed concurrently; reload before retrying.");
+    }
   } catch (error) {
     console.error(JSON.stringify({ event: "beacon_referral_withdraw_failed", error: error?.name || "Error" }));
     return problem(request, env, 503, "The referral withdrawal could not be recorded.");
@@ -257,12 +262,18 @@ async function recordPartnerEvent(request, env, referralId) {
   if (!transitioned.ok) return problem(request, env, 409, transitioned.error);
   const now = new Date().toISOString();
   try {
-    const update = await db.prepare("UPDATE beacon_referrals SET status=?,updated_at=? WHERE id=? AND status=? AND partner_id=?")
-      .bind(transitioned.value.status, now, referralId, current.status, partnerId).run();
-    if (update?.meta?.changes !== 1) return problem(request, env, 409, "The referral changed concurrently; reload before retrying.");
-    await db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
-      .bind(crypto.randomUUID(), referralId, current.status, transitioned.value.status, input.event,
-        "partner", partnerId, partnerId, JSON.stringify({ event_reference: input.event_reference || null }), now).run();
+    const eventId = crypto.randomUUID();
+    const results = await db.batch([
+      db.prepare("UPDATE beacon_referrals SET status=?,updated_at=? WHERE id=? AND status=? AND partner_id=?")
+        .bind(transitioned.value.status, now, referralId, current.status, partnerId),
+      db.prepare("INSERT INTO beacon_referral_events(id,referral_id,from_status,to_status,event_type,actor_type,actor_id,partner_id,event_json,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM beacon_referrals WHERE id=? AND status=? AND partner_id=?)")
+        .bind(eventId, referralId, current.status, transitioned.value.status, input.event,
+          "partner", partnerId, partnerId, JSON.stringify({ event_reference: input.event_reference || null }), now,
+          referralId, transitioned.value.status, partnerId)
+    ]);
+    if (results?.[0]?.meta?.changes !== 1 || results?.[1]?.meta?.changes !== 1) {
+      return problem(request, env, 409, "The referral changed concurrently; reload before retrying.");
+    }
   } catch (error) {
     console.error(JSON.stringify({ event: "beacon_referral_event_failed", error: error?.name || "Error" }));
     return problem(request, env, 503, "The referral update could not be recorded.");
