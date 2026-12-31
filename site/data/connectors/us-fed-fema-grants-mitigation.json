@@ -2,7 +2,7 @@
   "schema": "tristate.connector-snapshot.v1",
   "source_id": "us-fed-fema-grants-mitigation",
   "SourceURL": "https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries?%24top=25&%24skip=0&%24format=json&%24orderby=declarationDate+desc",
-  "VerifiedAt": "2026-12-29T20:07:30Z",
+  "VerifiedAt": "2026-12-31T06:45:34Z",
   "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
   "evidence_label": "OBSERVED",
   "eligibility_verified": false,
