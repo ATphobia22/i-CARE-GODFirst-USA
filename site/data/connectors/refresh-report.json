@@ -1,8 +1,14 @@
 {
   "schema": "tristate.connector-refresh-report.v1",
-  "ran_at": "2026-12-31T19:57:59Z",
+  "ran_at": "2027-01-01T07:12:08Z",
   "dry_run": false,
   "ran": [
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "connector_type": "openfema",
+      "count": 25,
+      "snapshot": "site/data/connectors/us-fed-fema-grants-mitigation.json"
+    },
     {
       "source_id": "us-fed-grants-gov-search",
       "connector_type": "grants_gov",
@@ -70,10 +76,6 @@
     {
       "source_id": "us-fed-fcc-usac-universal-service",
       "reason": "not-connected: manual_review connector (listed/unavailable only; never scraped)"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "reason": "not-due: last_checked 2026-12-31T06:45:34Z, interval 24.0h"
     },
     {
       "source_id": "us-fed-great-lakes-authority",
@@ -3769,8 +3771,10 @@
     },
     {
       "source_id": "us-fed-fema-grants-mitigation",
-      "status": "NOT_DUE",
-      "reason": "not-due: last_checked 2026-12-31T06:45:34Z, interval 24.0h"
+      "connector_type": "openfema",
+      "status": "OK",
+      "record_count": 25,
+      "snapshot": "site/data/connectors/us-fed-fema-grants-mitigation.json"
     },
     {
       "source_id": "us-fed-grants-gov-search",
@@ -6881,8 +6885,8 @@
     }
   ],
   "summary": {
-    "ran": 1,
-    "skipped": 762,
+    "ran": 2,
+    "skipped": 761,
     "errors": 0
   },
   "load_warnings": [],

@@ -1,7 +1,7 @@
 {
   "source_id": "us-fed-fema-grants-mitigation",
   "SourceURL": "https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries?%24top=25&%24skip=0&%24format=json&%24orderby=declarationDate+desc",
-  "VerifiedAt": "2026-12-31T06:45:34Z",
+  "VerifiedAt": "2027-01-01T07:12:09Z",
   "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
   "evidence_label": "OBSERVED",
   "eligibility_verified": false,
@@ -10,16 +10,16 @@
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4967-NJ-99009"
+      "opportunity_id": "openfema-FM-5680-HI-99001"
     },
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
@@ -28,7 +28,16 @@
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4967-NJ-99009"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
@@ -37,70 +46,7 @@
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4965-KS-99029"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4964-NM-47990"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4965-KS-99123"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4965-KS-99149"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4964-NM-37210"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4962-WA-14240"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4965-KS-99197"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
@@ -109,25 +55,7 @@
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4966-CO-99083"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4963-AL-99097"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
@@ -136,7 +64,16 @@
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4965-KS-99123"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
@@ -145,34 +82,16 @@
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4965-KS-99089"
+      "opportunity_id": "openfema-DR-4965-KS-99197"
     },
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4966-CO-99067"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4964-NM-660"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
@@ -181,34 +100,7 @@
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4966-CO-99105"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4965-KS-99141"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
-      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4960-SD-55980"
-    },
-    {
-      "source_id": "us-fed-fema-grants-mitigation",
-      "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
@@ -217,7 +109,115 @@
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4966-CO-99083"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4963-AL-99097"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4965-KS-99141"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4966-CO-99067"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4964-NM-660"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4964-NM-37210"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4964-NM-47990"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4965-KS-99089"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4966-CO-99105"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4962-WA-14240"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4960-SD-55980"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
+      "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "opportunity_id": "openfema-DR-4965-KS-99149"
+    },
+    {
+      "source_id": "us-fed-fema-grants-mitigation",
+      "SourceURL": "https://www.fema.gov/disaster/declarations",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
@@ -226,11 +226,11 @@
     {
       "source_id": "us-fed-fema-grants-mitigation",
       "SourceURL": "https://www.fema.gov/disaster/declarations",
-      "VerifiedAt": "2026-12-31T06:45:34Z",
+      "VerifiedAt": "2027-01-01T07:12:09Z",
       "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
-      "opportunity_id": "openfema-DR-4965-KS-99117"
+      "opportunity_id": "openfema-DR-4965-KS-99029"
     }
   ]
 }

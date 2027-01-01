@@ -2,38 +2,37 @@
   "schema": "tristate.connector-snapshot.v1",
   "source_id": "us-fed-fema-grants-mitigation",
   "SourceURL": "https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries?%24top=25&%24skip=0&%24format=json&%24orderby=declarationDate+desc",
-  "VerifiedAt": "2026-12-31T06:45:34Z",
+  "VerifiedAt": "2027-01-01T07:12:09Z",
   "Notes": "OpenFEMA DisasterDeclarationsSummaries observations. A declaration may signal HMGP/PA/IA availability for the designated area; it is not a funding opportunity and not proof of eligibility. Confirm program status with FEMA / the state hazard mitigation officer.",
   "evidence_label": "OBSERVED",
   "eligibility_verified": false,
   "record_count": 25,
   "records": [
     {
-      "opportunity_id": "openfema-DR-4967-NJ-99009",
-      "title": "DR-4967-NJ \u2014 SEVERE STORMS \u2014 Cape May County",
+      "opportunity_id": "openfema-FM-5680-HI-99001",
+      "title": "FM-5680-HI \u2014 KONA FIRE \u2014 Hawaii County",
       "agency": "Federal Emergency Management Agency (FEMA)",
       "close_date": null,
       "url": "https://www.fema.gov/disaster/declarations",
-      "jurisdiction_code": "NJ",
+      "jurisdiction_code": "HI",
       "source_id": "us-fed-fema-grants-mitigation",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
-      "open_date": "2026-12-02",
+      "open_date": "2026-12-29",
       "status": "declared",
       "extra": {
         "record_type": "observation",
         "programs_declared": [
           "PA"
         ],
-        "disasterNumber": 4967,
-        "declarationType": "DR",
-        "incidentType": "Coastal Storm",
-        "designatedArea": "Cape May County",
-        "fipsStateCode": "34",
-        "fipsCountyCode": "009",
-        "incidentBeginDate": "2026-09-25T00:00:00.000Z",
-        "incidentEndDate": "2026-09-27T00:00:00.000Z",
-        "lastRefresh": "2026-12-12T12:05:27.541Z"
+        "disasterNumber": 5680,
+        "declarationType": "FM",
+        "incidentType": "Fire",
+        "designatedArea": "Hawaii County",
+        "fipsStateCode": "15",
+        "fipsCountyCode": "001",
+        "incidentBeginDate": "2026-12-28T00:00:00.000Z",
+        "lastRefresh": "2026-12-31T12:05:13.071Z"
       }
     },
     {
@@ -59,6 +58,34 @@
         "designatedArea": "Monmouth County",
         "fipsStateCode": "34",
         "fipsCountyCode": "025",
+        "incidentBeginDate": "2026-09-25T00:00:00.000Z",
+        "incidentEndDate": "2026-09-27T00:00:00.000Z",
+        "lastRefresh": "2026-12-12T12:05:27.541Z"
+      }
+    },
+    {
+      "opportunity_id": "openfema-DR-4967-NJ-99009",
+      "title": "DR-4967-NJ \u2014 SEVERE STORMS \u2014 Cape May County",
+      "agency": "Federal Emergency Management Agency (FEMA)",
+      "close_date": null,
+      "url": "https://www.fema.gov/disaster/declarations",
+      "jurisdiction_code": "NJ",
+      "source_id": "us-fed-fema-grants-mitigation",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "open_date": "2026-12-02",
+      "status": "declared",
+      "extra": {
+        "record_type": "observation",
+        "programs_declared": [
+          "PA"
+        ],
+        "disasterNumber": 4967,
+        "declarationType": "DR",
+        "incidentType": "Coastal Storm",
+        "designatedArea": "Cape May County",
+        "fipsStateCode": "34",
+        "fipsCountyCode": "009",
         "incidentBeginDate": "2026-09-25T00:00:00.000Z",
         "incidentEndDate": "2026-09-27T00:00:00.000Z",
         "lastRefresh": "2026-12-12T12:05:27.541Z"
@@ -93,8 +120,36 @@
       }
     },
     {
-      "opportunity_id": "openfema-DR-4965-KS-99029",
-      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Cloud County",
+      "opportunity_id": "openfema-DR-4966-CO-99079",
+      "title": "DR-4966-CO \u2014 SEVERE STORMS, FLOODING, LANDSLIDES, AND MUDSLIDES \u2014 Mineral County",
+      "agency": "Federal Emergency Management Agency (FEMA)",
+      "close_date": null,
+      "url": "https://www.fema.gov/disaster/declarations",
+      "jurisdiction_code": "CO",
+      "source_id": "us-fed-fema-grants-mitigation",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "open_date": "2026-12-01",
+      "status": "declared",
+      "extra": {
+        "record_type": "observation",
+        "programs_declared": [
+          "PA"
+        ],
+        "disasterNumber": 4966,
+        "declarationType": "DR",
+        "incidentType": "Flood",
+        "designatedArea": "Mineral County",
+        "fipsStateCode": "08",
+        "fipsCountyCode": "079",
+        "incidentBeginDate": "2026-10-22T00:00:00.000Z",
+        "incidentEndDate": "2026-11-05T00:00:00.000Z",
+        "lastRefresh": "2026-12-29T19:03:52.154Z"
+      }
+    },
+    {
+      "opportunity_id": "openfema-DR-4965-KS-99105",
+      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Lincoln County",
       "agency": "Federal Emergency Management Agency (FEMA)",
       "close_date": null,
       "url": "https://www.fema.gov/disaster/declarations",
@@ -112,40 +167,12 @@
         "disasterNumber": 4965,
         "declarationType": "DR",
         "incidentType": "Severe Storm",
-        "designatedArea": "Cloud County",
+        "designatedArea": "Lincoln County",
         "fipsStateCode": "20",
-        "fipsCountyCode": "029",
+        "fipsCountyCode": "105",
         "incidentBeginDate": "2026-09-30T00:00:00.000Z",
         "incidentEndDate": "2026-10-02T00:00:00.000Z",
         "lastRefresh": "2026-12-12T12:05:27.541Z"
-      }
-    },
-    {
-      "opportunity_id": "openfema-DR-4964-NM-47990",
-      "title": "DR-4964-NM \u2014 SEVERE STORMS AND FLOODING ASSOCIATED WITH HURRICANE POLO \u2014 Mescalero Tribe",
-      "agency": "Federal Emergency Management Agency (FEMA)",
-      "close_date": null,
-      "url": "https://www.fema.gov/disaster/declarations",
-      "jurisdiction_code": "NM",
-      "source_id": "us-fed-fema-grants-mitigation",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "open_date": "2026-12-01",
-      "status": "declared",
-      "extra": {
-        "record_type": "observation",
-        "programs_declared": [
-          "PA"
-        ],
-        "disasterNumber": 4964,
-        "declarationType": "DR",
-        "incidentType": "Flood",
-        "designatedArea": "Mescalero Tribe",
-        "fipsStateCode": "35",
-        "fipsCountyCode": "000",
-        "incidentBeginDate": "2026-09-20T00:00:00.000Z",
-        "incidentEndDate": "2026-10-02T00:00:00.000Z",
-        "lastRefresh": "2026-12-03T12:04:21.455Z"
       }
     },
     {
@@ -177,64 +204,8 @@
       }
     },
     {
-      "opportunity_id": "openfema-DR-4965-KS-99149",
-      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Pottawatomie County",
-      "agency": "Federal Emergency Management Agency (FEMA)",
-      "close_date": null,
-      "url": "https://www.fema.gov/disaster/declarations",
-      "jurisdiction_code": "KS",
-      "source_id": "us-fed-fema-grants-mitigation",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "open_date": "2026-12-01",
-      "status": "declared",
-      "extra": {
-        "record_type": "observation",
-        "programs_declared": [
-          "PA"
-        ],
-        "disasterNumber": 4965,
-        "declarationType": "DR",
-        "incidentType": "Severe Storm",
-        "designatedArea": "Pottawatomie County",
-        "fipsStateCode": "20",
-        "fipsCountyCode": "149",
-        "incidentBeginDate": "2026-09-30T00:00:00.000Z",
-        "incidentEndDate": "2026-10-02T00:00:00.000Z",
-        "lastRefresh": "2026-12-12T12:05:27.541Z"
-      }
-    },
-    {
-      "opportunity_id": "openfema-DR-4964-NM-37210",
-      "title": "DR-4964-NM \u2014 SEVERE STORMS AND FLOODING ASSOCIATED WITH HURRICANE POLO \u2014 Laguna Pueblo (Indian Reservation)",
-      "agency": "Federal Emergency Management Agency (FEMA)",
-      "close_date": null,
-      "url": "https://www.fema.gov/disaster/declarations",
-      "jurisdiction_code": "NM",
-      "source_id": "us-fed-fema-grants-mitigation",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "open_date": "2026-12-01",
-      "status": "declared",
-      "extra": {
-        "record_type": "observation",
-        "programs_declared": [
-          "PA"
-        ],
-        "disasterNumber": 4964,
-        "declarationType": "DR",
-        "incidentType": "Flood",
-        "designatedArea": "Laguna Pueblo (Indian Reservation)",
-        "fipsStateCode": "35",
-        "fipsCountyCode": "000",
-        "incidentBeginDate": "2026-09-20T00:00:00.000Z",
-        "incidentEndDate": "2026-10-02T00:00:00.000Z",
-        "lastRefresh": "2026-12-03T12:04:21.455Z"
-      }
-    },
-    {
-      "opportunity_id": "openfema-DR-4962-WA-14240",
-      "title": "DR-4962-WA \u2014 WILDFIRES \u2014 Colville Indian Reservation",
+      "opportunity_id": "openfema-DR-4961-WA-79995",
+      "title": "DR-4961-WA \u2014 WILDFIRES \u2014 Yakama Reservation",
       "agency": "Federal Emergency Management Agency (FEMA)",
       "close_date": null,
       "url": "https://www.fema.gov/disaster/declarations",
@@ -250,15 +221,15 @@
           "PA",
           "IH"
         ],
-        "disasterNumber": 4962,
+        "disasterNumber": 4961,
         "declarationType": "DR",
         "incidentType": "Fire",
-        "designatedArea": "Colville Indian Reservation",
+        "designatedArea": "Yakama Reservation",
         "fipsStateCode": "53",
         "fipsCountyCode": "000",
-        "incidentBeginDate": "2026-07-16T00:00:00.000Z",
-        "incidentEndDate": "2026-08-25T00:00:00.000Z",
-        "lastRefresh": "2026-12-07T18:24:22.001Z"
+        "incidentBeginDate": "2026-07-24T00:00:00.000Z",
+        "incidentEndDate": "2026-08-03T00:00:00.000Z",
+        "lastRefresh": "2026-12-03T18:46:56.484Z"
       }
     },
     {
@@ -290,8 +261,36 @@
       }
     },
     {
-      "opportunity_id": "openfema-DR-4966-CO-99079",
-      "title": "DR-4966-CO \u2014 SEVERE STORMS, FLOODING, LANDSLIDES, AND MUDSLIDES \u2014 Mineral County",
+      "opportunity_id": "openfema-DR-4965-KS-99127",
+      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Morris County",
+      "agency": "Federal Emergency Management Agency (FEMA)",
+      "close_date": null,
+      "url": "https://www.fema.gov/disaster/declarations",
+      "jurisdiction_code": "KS",
+      "source_id": "us-fed-fema-grants-mitigation",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "open_date": "2026-12-01",
+      "status": "declared",
+      "extra": {
+        "record_type": "observation",
+        "programs_declared": [
+          "PA"
+        ],
+        "disasterNumber": 4965,
+        "declarationType": "DR",
+        "incidentType": "Severe Storm",
+        "designatedArea": "Morris County",
+        "fipsStateCode": "20",
+        "fipsCountyCode": "127",
+        "incidentBeginDate": "2026-09-30T00:00:00.000Z",
+        "incidentEndDate": "2026-10-02T00:00:00.000Z",
+        "lastRefresh": "2026-12-12T12:05:27.541Z"
+      }
+    },
+    {
+      "opportunity_id": "openfema-DR-4966-CO-99021",
+      "title": "DR-4966-CO \u2014 SEVERE STORMS, FLOODING, LANDSLIDES, AND MUDSLIDES \u2014 Conejos County",
       "agency": "Federal Emergency Management Agency (FEMA)",
       "close_date": null,
       "url": "https://www.fema.gov/disaster/declarations",
@@ -304,14 +303,15 @@
       "extra": {
         "record_type": "observation",
         "programs_declared": [
-          "PA"
+          "PA",
+          "IH"
         ],
         "disasterNumber": 4966,
         "declarationType": "DR",
         "incidentType": "Flood",
-        "designatedArea": "Mineral County",
+        "designatedArea": "Conejos County",
         "fipsStateCode": "08",
-        "fipsCountyCode": "079",
+        "fipsCountyCode": "021",
         "incidentBeginDate": "2026-10-22T00:00:00.000Z",
         "incidentEndDate": "2026-11-05T00:00:00.000Z",
         "lastRefresh": "2026-12-29T19:03:52.154Z"
@@ -374,8 +374,8 @@
       }
     },
     {
-      "opportunity_id": "openfema-DR-4965-KS-99105",
-      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Lincoln County",
+      "opportunity_id": "openfema-DR-4965-KS-99141",
+      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Osborne County",
       "agency": "Federal Emergency Management Agency (FEMA)",
       "close_date": null,
       "url": "https://www.fema.gov/disaster/declarations",
@@ -393,66 +393,9 @@
         "disasterNumber": 4965,
         "declarationType": "DR",
         "incidentType": "Severe Storm",
-        "designatedArea": "Lincoln County",
+        "designatedArea": "Osborne County",
         "fipsStateCode": "20",
-        "fipsCountyCode": "105",
-        "incidentBeginDate": "2026-09-30T00:00:00.000Z",
-        "incidentEndDate": "2026-10-02T00:00:00.000Z",
-        "lastRefresh": "2026-12-12T12:05:27.541Z"
-      }
-    },
-    {
-      "opportunity_id": "openfema-DR-4961-WA-79995",
-      "title": "DR-4961-WA \u2014 WILDFIRES \u2014 Yakama Reservation",
-      "agency": "Federal Emergency Management Agency (FEMA)",
-      "close_date": null,
-      "url": "https://www.fema.gov/disaster/declarations",
-      "jurisdiction_code": "WA",
-      "source_id": "us-fed-fema-grants-mitigation",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "open_date": "2026-12-01",
-      "status": "declared",
-      "extra": {
-        "record_type": "observation",
-        "programs_declared": [
-          "PA",
-          "IH"
-        ],
-        "disasterNumber": 4961,
-        "declarationType": "DR",
-        "incidentType": "Fire",
-        "designatedArea": "Yakama Reservation",
-        "fipsStateCode": "53",
-        "fipsCountyCode": "000",
-        "incidentBeginDate": "2026-07-24T00:00:00.000Z",
-        "incidentEndDate": "2026-08-03T00:00:00.000Z",
-        "lastRefresh": "2026-12-03T18:46:56.484Z"
-      }
-    },
-    {
-      "opportunity_id": "openfema-DR-4965-KS-99089",
-      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Jewell County",
-      "agency": "Federal Emergency Management Agency (FEMA)",
-      "close_date": null,
-      "url": "https://www.fema.gov/disaster/declarations",
-      "jurisdiction_code": "KS",
-      "source_id": "us-fed-fema-grants-mitigation",
-      "evidence_label": "OBSERVED",
-      "eligibility_verified": false,
-      "open_date": "2026-12-01",
-      "status": "declared",
-      "extra": {
-        "record_type": "observation",
-        "programs_declared": [
-          "PA"
-        ],
-        "disasterNumber": 4965,
-        "declarationType": "DR",
-        "incidentType": "Severe Storm",
-        "designatedArea": "Jewell County",
-        "fipsStateCode": "20",
-        "fipsCountyCode": "089",
+        "fipsCountyCode": "141",
         "incidentBeginDate": "2026-09-30T00:00:00.000Z",
         "incidentEndDate": "2026-10-02T00:00:00.000Z",
         "lastRefresh": "2026-12-12T12:05:27.541Z"
@@ -516,8 +459,64 @@
       }
     },
     {
-      "opportunity_id": "openfema-DR-4965-KS-99127",
-      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Morris County",
+      "opportunity_id": "openfema-DR-4964-NM-37210",
+      "title": "DR-4964-NM \u2014 SEVERE STORMS AND FLOODING ASSOCIATED WITH HURRICANE POLO \u2014 Laguna Pueblo (Indian Reservation)",
+      "agency": "Federal Emergency Management Agency (FEMA)",
+      "close_date": null,
+      "url": "https://www.fema.gov/disaster/declarations",
+      "jurisdiction_code": "NM",
+      "source_id": "us-fed-fema-grants-mitigation",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "open_date": "2026-12-01",
+      "status": "declared",
+      "extra": {
+        "record_type": "observation",
+        "programs_declared": [
+          "PA"
+        ],
+        "disasterNumber": 4964,
+        "declarationType": "DR",
+        "incidentType": "Flood",
+        "designatedArea": "Laguna Pueblo (Indian Reservation)",
+        "fipsStateCode": "35",
+        "fipsCountyCode": "000",
+        "incidentBeginDate": "2026-09-20T00:00:00.000Z",
+        "incidentEndDate": "2026-10-02T00:00:00.000Z",
+        "lastRefresh": "2026-12-03T12:04:21.455Z"
+      }
+    },
+    {
+      "opportunity_id": "openfema-DR-4964-NM-47990",
+      "title": "DR-4964-NM \u2014 SEVERE STORMS AND FLOODING ASSOCIATED WITH HURRICANE POLO \u2014 Mescalero Tribe",
+      "agency": "Federal Emergency Management Agency (FEMA)",
+      "close_date": null,
+      "url": "https://www.fema.gov/disaster/declarations",
+      "jurisdiction_code": "NM",
+      "source_id": "us-fed-fema-grants-mitigation",
+      "evidence_label": "OBSERVED",
+      "eligibility_verified": false,
+      "open_date": "2026-12-01",
+      "status": "declared",
+      "extra": {
+        "record_type": "observation",
+        "programs_declared": [
+          "PA"
+        ],
+        "disasterNumber": 4964,
+        "declarationType": "DR",
+        "incidentType": "Flood",
+        "designatedArea": "Mescalero Tribe",
+        "fipsStateCode": "35",
+        "fipsCountyCode": "000",
+        "incidentBeginDate": "2026-09-20T00:00:00.000Z",
+        "incidentEndDate": "2026-10-02T00:00:00.000Z",
+        "lastRefresh": "2026-12-03T12:04:21.455Z"
+      }
+    },
+    {
+      "opportunity_id": "openfema-DR-4965-KS-99089",
+      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Jewell County",
       "agency": "Federal Emergency Management Agency (FEMA)",
       "close_date": null,
       "url": "https://www.fema.gov/disaster/declarations",
@@ -535,9 +534,9 @@
         "disasterNumber": 4965,
         "declarationType": "DR",
         "incidentType": "Severe Storm",
-        "designatedArea": "Morris County",
+        "designatedArea": "Jewell County",
         "fipsStateCode": "20",
-        "fipsCountyCode": "127",
+        "fipsCountyCode": "089",
         "incidentBeginDate": "2026-09-30T00:00:00.000Z",
         "incidentEndDate": "2026-10-02T00:00:00.000Z",
         "lastRefresh": "2026-12-12T12:05:27.541Z"
@@ -573,12 +572,12 @@
       }
     },
     {
-      "opportunity_id": "openfema-DR-4965-KS-99141",
-      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Osborne County",
+      "opportunity_id": "openfema-DR-4962-WA-14240",
+      "title": "DR-4962-WA \u2014 WILDFIRES \u2014 Colville Indian Reservation",
       "agency": "Federal Emergency Management Agency (FEMA)",
       "close_date": null,
       "url": "https://www.fema.gov/disaster/declarations",
-      "jurisdiction_code": "KS",
+      "jurisdiction_code": "WA",
       "source_id": "us-fed-fema-grants-mitigation",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
@@ -587,17 +586,18 @@
       "extra": {
         "record_type": "observation",
         "programs_declared": [
-          "PA"
+          "PA",
+          "IH"
         ],
-        "disasterNumber": 4965,
+        "disasterNumber": 4962,
         "declarationType": "DR",
-        "incidentType": "Severe Storm",
-        "designatedArea": "Osborne County",
-        "fipsStateCode": "20",
-        "fipsCountyCode": "141",
-        "incidentBeginDate": "2026-09-30T00:00:00.000Z",
-        "incidentEndDate": "2026-10-02T00:00:00.000Z",
-        "lastRefresh": "2026-12-12T12:05:27.541Z"
+        "incidentType": "Fire",
+        "designatedArea": "Colville Indian Reservation",
+        "fipsStateCode": "53",
+        "fipsCountyCode": "000",
+        "incidentBeginDate": "2026-07-16T00:00:00.000Z",
+        "incidentEndDate": "2026-08-25T00:00:00.000Z",
+        "lastRefresh": "2026-12-07T18:24:22.001Z"
       }
     },
     {
@@ -630,12 +630,12 @@
       }
     },
     {
-      "opportunity_id": "openfema-DR-4966-CO-99021",
-      "title": "DR-4966-CO \u2014 SEVERE STORMS, FLOODING, LANDSLIDES, AND MUDSLIDES \u2014 Conejos County",
+      "opportunity_id": "openfema-DR-4965-KS-99149",
+      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Pottawatomie County",
       "agency": "Federal Emergency Management Agency (FEMA)",
       "close_date": null,
       "url": "https://www.fema.gov/disaster/declarations",
-      "jurisdiction_code": "CO",
+      "jurisdiction_code": "KS",
       "source_id": "us-fed-fema-grants-mitigation",
       "evidence_label": "OBSERVED",
       "eligibility_verified": false,
@@ -644,18 +644,17 @@
       "extra": {
         "record_type": "observation",
         "programs_declared": [
-          "PA",
-          "IH"
+          "PA"
         ],
-        "disasterNumber": 4966,
+        "disasterNumber": 4965,
         "declarationType": "DR",
-        "incidentType": "Flood",
-        "designatedArea": "Conejos County",
-        "fipsStateCode": "08",
-        "fipsCountyCode": "021",
-        "incidentBeginDate": "2026-10-22T00:00:00.000Z",
-        "incidentEndDate": "2026-11-05T00:00:00.000Z",
-        "lastRefresh": "2026-12-29T19:03:52.154Z"
+        "incidentType": "Severe Storm",
+        "designatedArea": "Pottawatomie County",
+        "fipsStateCode": "20",
+        "fipsCountyCode": "149",
+        "incidentBeginDate": "2026-09-30T00:00:00.000Z",
+        "incidentEndDate": "2026-10-02T00:00:00.000Z",
+        "lastRefresh": "2026-12-12T12:05:27.541Z"
       }
     },
     {
@@ -688,8 +687,8 @@
       }
     },
     {
-      "opportunity_id": "openfema-DR-4965-KS-99117",
-      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Marshall County",
+      "opportunity_id": "openfema-DR-4965-KS-99029",
+      "title": "DR-4965-KS \u2014 SEVERE STORMS, STRAIGHT-LINE WINDS, TORNADOES, AND FLOODING \u2014 Cloud County",
       "agency": "Federal Emergency Management Agency (FEMA)",
       "close_date": null,
       "url": "https://www.fema.gov/disaster/declarations",
@@ -707,9 +706,9 @@
         "disasterNumber": 4965,
         "declarationType": "DR",
         "incidentType": "Severe Storm",
-        "designatedArea": "Marshall County",
+        "designatedArea": "Cloud County",
         "fipsStateCode": "20",
-        "fipsCountyCode": "117",
+        "fipsCountyCode": "029",
         "incidentBeginDate": "2026-09-30T00:00:00.000Z",
         "incidentEndDate": "2026-10-02T00:00:00.000Z",
         "lastRefresh": "2026-12-12T12:05:27.541Z"

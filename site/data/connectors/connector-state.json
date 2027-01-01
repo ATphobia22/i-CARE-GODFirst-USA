@@ -1,12 +1,12 @@
 {
   "us-fed-fema-grants-mitigation": {
-    "last_checked": "2026-12-31T06:45:34Z",
+    "last_checked": "2027-01-01T07:12:09Z",
     "status": "ok",
     "record_count": 25,
     "connector_type": "openfema"
   },
   "us-fed-grants-gov-search": {
-    "last_checked": "2026-12-31T19:57:59Z",
+    "last_checked": "2027-01-01T07:12:09Z",
     "status": "ok",
     "record_count": 25,
     "connector_type": "grants_gov"
