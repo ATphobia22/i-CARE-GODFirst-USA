@@ -6,7 +6,7 @@
     "connector_type": "openfema"
   },
   "us-fed-grants-gov-search": {
-    "last_checked": "2027-01-01T19:59:49Z",
+    "last_checked": "2027-01-02T06:43:00Z",
     "status": "ok",
     "record_count": 25,
     "connector_type": "grants_gov"
